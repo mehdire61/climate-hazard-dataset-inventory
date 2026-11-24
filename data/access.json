@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-23T19:50:43Z",
+  "reviewedAt": "2026-11-24T12:57:35+00:00",
   "profiles": {
     "ghcn_daily": {
       "productId": "ghcn_daily",
@@ -6937,7 +6937,8 @@
         "A13",
         "A22",
         "ERA5_TIME",
-        "ERA5_DAILY_FIX"
+        "ERA5_DAILY_FIX",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "preserveCatalogCaveats": true,
       "requestTemplate": {
@@ -7062,7 +7063,8 @@
         "A12",
         "ERA5_TIME",
         "ERA5_DAILY_FIX",
-        "A13"
+        "A13",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "preserveCatalogCaveats": true,
       "requestTemplate": {
@@ -7186,7 +7188,8 @@
       "catalogEvidenceIds": [
         "A11",
         "A12",
-        "A22"
+        "A22",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "preserveCatalogCaveats": true,
       "requestTemplate": {
@@ -7307,7 +7310,8 @@
         "A13",
         "A22",
         "ERA5_TIME",
-        "ERA5_DAILY_FIX"
+        "ERA5_DAILY_FIX",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "preserveCatalogCaveats": true,
       "requestTemplate": {
@@ -29497,7 +29501,8 @@
       "catalogEvidenceIds": [
         "NOAA_ATLAS14_PRECIP_FREQUENCY_DOC",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_REF1",
-        "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS"
+        "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS",
+        "NOAA_CURRENT_PF"
       ],
       "requiredSelections": [
         "Regional volume",
@@ -29542,9 +29547,9 @@
     },
     "era5_single_level_water_balance": {
       "productId": "era5_single_level_water_balance",
-      "kind": "external",
-      "strategy": "portal",
-      "summary": "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+      "kind": "request",
+      "strategy": "cds",
+      "summary": "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
       "auth": "A CDS account and acceptance of the dataset terms are required for download.",
       "providerUrl": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download",
       "docsUrl": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
@@ -29552,14 +29557,14 @@
       "temporalDelivery": "Hourly output. In the hourly high-resolution stream, precipitation and runoff accumulate over the preceding hour. SWE is an instantaneous state.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Provider documentation and access route reviewed.",
-        "checkedAt": "2026-11-23"
+        "label": "CDS collection form and parameter choices checked. The generated Python request was dry-run locally. Authenticated transfer requires a CDS account.",
+        "checkedAt": "2026-11-24"
       },
       "notes": [
         "Precipitation and runoff are modeled grid amounts; distinguish hourly high-resolution fields from ensemble or monthly statistics."
       ],
       "steps": [
-        "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+        "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
         "Examine historical water balance and seasonal snow storage after aligning grid cells, accumulation windows and units."
       ],
       "options": [],
@@ -29571,17 +29576,31 @@
         "ERA5_SINGLE_LEVEL_WATER_BALANCE_REF2",
         "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
-      "requiredSelections": [
-        "Variable",
-        "Date and hour",
-        "Area and format"
+      "requiredSelections": [],
+      "parameterMapping": {
+        "dataset": "reanalysis-era5-single-levels",
+        "variable": [
+          "total_precipitation",
+          "runoff",
+          "snow_depth"
+        ],
+        "data_format": "grib",
+        "download_format": "unarchived",
+        "product_type": [
+          "reanalysis"
+        ]
+      },
+      "documentationUrls": [
+        "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download",
+        "https://cds.climate.copernicus.eu/how-to-api",
+        "https://confluence.ecmwf.int/display/CKB/ERA5-Land%3A+data+documentation"
       ]
     },
     "era5_land_water_balance": {
       "productId": "era5_land_water_balance",
-      "kind": "external",
-      "strategy": "portal",
-      "summary": "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+      "kind": "request",
+      "strategy": "cds",
+      "summary": "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
       "auth": "A CDS account and acceptance of the dataset terms are required for download.",
       "providerUrl": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=download",
       "docsUrl": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
@@ -29589,14 +29608,14 @@
       "temporalDelivery": "Hourly output. Precipitation and runoff in the hourly CDS archive accumulate from the start of the 00 UTC forecast. Difference successive steps within a forecast, preserving the midnight 24-hour total. SWE is an instantaneous state.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Provider documentation and access route reviewed.",
-        "checkedAt": "2026-11-23"
+        "label": "CDS collection form and parameter choices checked. The generated Python request was dry-run locally. Authenticated transfer requires a CDS account.",
+        "checkedAt": "2026-11-24"
       },
       "notes": [
         "The forecast reset changes the differencing rule at midnight; retain the forecast steps."
       ],
       "steps": [
-        "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+        "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
         "Examine historical water balance and seasonal snow storage after aligning grid cells, accumulation windows and units."
       ],
       "options": [],
@@ -29608,10 +29627,21 @@
         "ERA5_LAND_WATER_BALANCE_REF2",
         "ERA5_LAND_WATER_BALANCE_TERMS"
       ],
-      "requiredSelections": [
-        "Variable",
-        "Date and hour",
-        "Area and format"
+      "requiredSelections": [],
+      "parameterMapping": {
+        "dataset": "reanalysis-era5-land",
+        "variable": [
+          "total_precipitation",
+          "runoff",
+          "snow_depth_water_equivalent"
+        ],
+        "data_format": "grib",
+        "download_format": "unarchived"
+      },
+      "documentationUrls": [
+        "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=download",
+        "https://cds.climate.copernicus.eu/how-to-api",
+        "https://confluence.ecmwf.int/display/CKB/ERA5-Land%3A+data+documentation"
       ]
     },
     "prism_conus_daily_ppt": {
@@ -29643,7 +29673,8 @@
         "PRISM_CONUS_DAILY_PPT_DOC",
         "PRISM_CONUS_DAILY_PPT_ACCESS",
         "PRISM_CONUS_DAILY_PPT_REF1",
-        "PRISM_CONUS_DAILY_PPT_TERMS"
+        "PRISM_CONUS_DAILY_PPT_TERMS",
+        "PRISM_DAILY_20261123"
       ],
       "requiredSelections": [
         "Daily ppt, 4 km",
@@ -29718,7 +29749,8 @@
       "catalogEvidenceIds": [
         "GRIDMET_DAILY_PRECIPITATION_DOC",
         "GRIDMET_DAILY_PRECIPITATION_ACCESS",
-        "GRIDMET_DAILY_PRECIPITATION_REF1"
+        "GRIDMET_DAILY_PRECIPITATION_REF1",
+        "GRIDMET_DAILY_20261122"
       ],
       "requiredSelections": [
         "Year and pr file",
@@ -29769,11 +29801,11 @@
       "productId": "usdm_weekly_drought",
       "kind": "external",
       "strategy": "portal",
-      "summary": "Choose a Tuesday in the merged GIS archive. Intersect the CONUS polygons with the project in an equal-area projection, assigning the highest class at each location to calculate exclusive areas.",
+      "summary": "Choose the Tuesday edition of the national merged polygon archive. Use an equal-area projection and assign the highest mapped class at each location when calculating exclusive class areas. For the U.S. Virgin Islands, use the separate island assessments linked in the record.",
       "auth": "Public provider access.",
       "providerUrl": "https://droughtmonitor.unl.edu/Data/shapefiles_m/",
       "docsUrl": "https://droughtmonitor.unl.edu/About/WhatistheUSDM.aspx",
-      "spatialDelivery": "Regional drought-class polygons. A polygon can cross many watersheds and contains no within-class intensity measurement.",
+      "spatialDelivery": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments.",
       "temporalDelivery": "Weekly map valid Tuesday and normally released Thursday. Compare editions by their valid date.",
       "verification": {
         "status": "metadata-checked",
@@ -29784,7 +29816,7 @@
         "Use mutually exclusive polygons for class areas. Overlapping threshold files must not be summed across classes."
       ],
       "steps": [
-        "Choose a Tuesday in the merged GIS archive. Intersect the CONUS polygons with the project in an equal-area projection, assigning the highest class at each location to calculate exclusive areas.",
+        "Choose the Tuesday edition of the national merged polygon archive. Use an equal-area projection and assign the highest mapped class at each location when calculating exclusive class areas. For the U.S. Virgin Islands, use the separate island assessments linked in the record.",
         "Report the fraction of a project area in each mutually exclusive weekly drought class."
       ],
       "options": [],
@@ -29793,7 +29825,8 @@
         "USDM_WEEKLY_DROUGHT_DOC",
         "USDM_WEEKLY_DROUGHT_ACCESS",
         "USDM_WEEKLY_DROUGHT_REF1",
-        "USDM_WEEKLY_DROUGHT_TERMS"
+        "USDM_WEEKLY_DROUGHT_TERMS",
+        "USDM_ISLAND_ASSESSMENTS"
       ],
       "requiredSelections": [
         "Tuesday map date",
@@ -29828,7 +29861,9 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_DOC",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_ACCESS",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_TERMS",
-        "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR"
+        "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
+        "SMAP_2019_SAFE_MODE",
+        "SMAP_2019_RECOVERY"
       ],
       "collections": [
         {
@@ -29868,7 +29903,9 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_DOC",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_ACCESS",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_TERMS",
-        "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR"
+        "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
+        "SMAP_2019_SAFE_MODE",
+        "SMAP_2019_RECOVERY"
       ],
       "collections": [
         {
@@ -29960,8 +29997,8 @@
       "strategy": "portal",
       "summary": "Filter field measurements to parameter 72019, a monitoring location or bounding box, and project dates. Follow pagination and retain depth reference, approval and qualifiers.",
       "auth": "Public provider access.",
-      "providerUrl": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements/items?parameter_code=72019&limit=10&f=html",
-      "docsUrl": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements?f=html",
+      "providerUrl": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?parameter_code=72019&limit=10&f=html",
+      "docsUrl": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements?f=html",
       "spatialDelivery": "Individual monitoring well and screened aquifer interval. Nearby wells may represent different aquifers.",
       "temporalDelivery": "Irregular individual visits with time, quality/approval and well condition qualifiers.",
       "verification": {

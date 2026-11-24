@@ -54,3 +54,17 @@ for (const [id, distinction] of records) {
     }
   });
 }
+
+test('ERA5 terms match across six records and the groundwater route retains its parameter on USGS v1',()=>{
+  const era=products.filter(p=>p.product_id.startsWith('era5_'));
+  assert.equal(era.length,6);
+  for(const p of era) {
+    assert.equal(p.license_id,'CC-BY-4.0');
+    assert.equal(p.license_url,'https://cds.climate.copernicus.eu/licences/cc-by');
+    assert.equal(rules[p.product_id].time.publication_policy.kind,'era5_cds');
+  }
+  const id='usgs_groundwater_discrete_levels',p=products.find(p=>p.product_id===id);
+  for(const url of [p.documentation_url,p.access_url,p.access_example_url,access.describe(id).providerUrl])
+    assert.match(url,/\/ogcapi\/v1\/collections\/field-measurements/);
+  assert.equal(new URL(p.access_url).searchParams.get('parameter_code'),'72019');
+});

@@ -29,6 +29,12 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
     }
     await openRecord('mrms_mesh');
     assert.equal(await page.getByRole('dialog').getByText('NOAA_NODD_OPEN_DATA',{exact:true}).count(),1);
+    await page.goto(new URL('#inventory?compare=era5_single_level_water_balance,era5_land_water_balance',address).href);
+    assert.deepEqual(await page.getByRole('row',{name:/Terms ID/}).locator('td').allTextContents(),['CC-BY-4.0','CC-BY-4.0']);
+    assert.equal(await page.locator('#compare-periods .period-line.policy').count(),2);
+    await page.goto(new URL('#inventory?compare=prism_conus_daily_ppt,daymet_v4r1_daily_prcp,gridmet_daily_precipitation,nldas2_hourly_forcing_precip',address).href);
+    assert.match(await page.locator('#compare-periods [data-product="daymet_v4r1_daily_prcp"] > p').innerText(),/1950–1979 covers Puerto Rico only/);
+    assert.ok(await page.locator('#compare-periods .period-shared .period-line').count()>0);
     const searches={cmr:0,stac:0};
     await page.route('https://cmr.earthdata.nasa.gov/search/granules.json?**',route=>{
       searches.cmr++;

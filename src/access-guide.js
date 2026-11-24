@@ -39,10 +39,10 @@
     guide.links.push({label:'Get Python',url:pythonURL});
     guide.commands.push({label:'Check Python',text:interpreter+' --version'});
     if(profile.strategy==='cds'){
-      const lake=id==='c3s_lake_water_level';
-      guide.requirements.push('A CDS account, accepted terms for '+(lake?'satellite lake water levels':'ERA5 single levels')+', and your own local CDS personal access token configured using the official setup page. The inventory never asks for the token.');
+      const lake=id==='c3s_lake_water_level',dataset=lake?'satellite lake water levels':id==='era5_land_water_balance'?'ERA5-Land':'ERA5 single levels';
+      guide.requirements.push('A CDS account, accepted terms for '+dataset+', and your own local CDS personal access token configured using the official setup page. The inventory never asks for the token.');
       guide.links.push({label:'Set up your CDS account and API access',url:'https://cds.climate.copernicus.eu/how-to-api'},
-        {label:lake?'Accept terms / use the lake download form':'Accept terms / use the ERA5 web form',url:profile.providerUrl.split('?')[0]+'?tab=download'});
+        {label:'Accept terms / use the '+dataset+' download form',url:profile.providerUrl.split('?')[0]+'?tab=download'});
       guide.commands.push({label:'Install the CDS client once',text:interpreter+' -m pip install "cdsapi>=0.7.7"'});
     }else guide.requirements.push('No extra Python packages are needed for this script. '+profile.auth);
     guide.commands.push({label:'Preview the request (no download)',text:cmd});

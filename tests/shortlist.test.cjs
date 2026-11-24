@@ -3,12 +3,47 @@ const S=require('../src/shortlist.js'),screen=require('../src/screening.js');
 const {products}=require('../data/catalog.json'),{rules}=require('../data/screening.json');
 const groups=require('../data/hazard_groups.json'),byId=new Map(products.map(p=>[p.product_id,p]));
 const point=(lat,lon,start='2017-08-24',end='2017-09-03')=>({mode:'point',lat,lon,radiusKm:25,start,end});
-function ids(hazard,query,evidence=new Map()) {
+function ids(hazard,query,evidence=new Map(),limit=3) {
   const all=screen.evaluateAll(products,rules,query,'2026-11-18'), group=groups.find(g=>g.id===hazard);
   const scoped=all.filter(r=>group.products.includes(r.productId));
   const regionalRain=hazard==='precipitation' && scoped.some(r=>r.productId==='stage_iv'&&r.status==='possible'&&r.spatialRelation==='within');
-  return [...S.rank(scoped,{byId,rules,evidence,hazard,query,offshore:all.some(r=>r.landCheck?.land===false),regionalRain,limit:3})];
+  return [...S.rank(scoped,{byId,rules,evidence,hazard,query,offshore:all.some(r=>r.landCheck?.land===false),regionalRain,limit})];
 }
+test('summer drought starts with regional classification, local gauges and moisture indicators',()=>{
+  for (const [lat,lon] of [[33.45,-112.07],[25.76,-80.19],[38.90,-77.04]]) {
+    const q=point(lat,lon,'2020-07-01','2020-07-03');
+    const live=new Map(['usgs_streamflow','daymet_v4r1_daily_prcp','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'].map(id=>[id,{level:2}]));
+    for (const ev of [new Map(),new Map([['usgs_streamflow',{level:2}]]),live]) {
+      const shortlist=ids('drought',q,ev);
+      assert.ok(shortlist.includes('usdm_weekly_drought'),shortlist);
+      assert.ok(shortlist.some(id=>/smap|cci_sm|spei/.test(id)),shortlist);
+      assert.ok(!shortlist.some(id=>/snodas|snotel/.test(id)),shortlist);
+      if(ev.size) assert.equal(shortlist[0],'usgs_streamflow');
+    }
+    const all=ids('drought',q,new Map(),40);
+    assert.ok(all.indexOf('openet_ensemble_monthly_v2')<all.indexOf('nohrsc_snodas_daily_swe'));
+  }
+});
+test('a monitored lake center can fall in a point radius or polygon and outside a polygon hole',()=>{
+  const lake='c3s_lake_water_level',q=point(37.09,88.42,'2020-07-01','2020-07-03');
+  const listed=query=>ids('drought',query,new Map(),40).includes(lake);
+  assert.ok(listed(q));
+  const geometry=require('../src/geometry.js'),outer=geometry.rectangle(88.41,37.08,88.43,37.10);
+  const area={...q,mode:'area',geometry:outer,bufferKm:0};
+  assert.ok(listed(area));
+  const hole=geometry.rectangle(88.415,37.085,88.425,37.095);
+  assert.ok(!listed({...area,geometry:{type:'Polygon',coordinates:[outer.coordinates[0],hole.coordinates[0]]}}));
+  assert.ok(!listed({...q,lon:88.48,radiusKm:1}));
+});
+test('land flood archives stay off open-ocean shortlists even with a global file listing',()=>{
+  const land=['dfo_event_archive','fathom_gfm3','gfd_modis_v1'],q=point(35,-50,'2010-07-01','2010-07-03');
+  const ev=new Map([['gfd_modis_v1',S.fileEvidence({spatialMode:'global'},{files:[{}]},q)]]);
+  const sea=ids('flood',q,ev,50);
+  assert.ok(sea.includes('era5_single_level_water_balance'),sea);
+  for(const id of land) assert.ok(!sea.includes(id),id);
+  const inland=ids('flood',{...q,lat:29.76,lon:-95.37},new Map(),50);
+  for(const id of land) assert.ok(inland.includes(id),id);
+});
 test('SNOTEL is a station search in its network and stays off distant snow shortlists',()=>{
   const id='nrcs_snotel_daily_swe';
   const idaho=point(45.04315,-116.13253,'2024-04-01','2024-04-03');

@@ -1295,8 +1295,7 @@
         "weekly"
       ],
       "geography": [
-        "us",
-        "conus"
+        "us"
       ]
     },
     "smap_l3_enhanced_surface_moisture": {

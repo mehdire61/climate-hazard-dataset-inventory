@@ -155,6 +155,7 @@
         if (nominal.length>1) caption+=' · '+nominal.length+' documented intervals';
       } else caption = time.kind==='station' ? 'Choose a station for its period' : time.kind==='event' ? 'Event dates vary by report' : 'Record dates unresolved';
       if (horizon) caption+=' · '+horizon.label+' '+horizon.date;
+      if (time.regional_qualification) caption+=' · '+time.regional_qualification;
       if (bands.some(b=>b.style==='policy')) caption+=' · documented start, latest release follows the provider’s publication schedule';
       if (time.kind==='station' && nominal.length) caption+=' · station dates vary';
       if (time.kind==='event' && nominal.length) caption+=' · event archive';

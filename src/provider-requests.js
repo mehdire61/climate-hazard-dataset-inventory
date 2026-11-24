@@ -5,7 +5,9 @@
     era5_t2m: ['2m_temperature'],
     era5_t2m_interval_extrema: ['maximum_2m_temperature_since_previous_post_processing', 'minimum_2m_temperature_since_previous_post_processing'],
     era5_wind10: ['10m_u_component_of_wind', '10m_v_component_of_wind'],
-    era5_gust10: ['10m_wind_gust_since_previous_post_processing']
+    era5_gust10: ['10m_wind_gust_since_previous_post_processing'],
+    era5_single_level_water_balance: ['total_precipitation','runoff','snow_depth'],
+    era5_land_water_balance: ['total_precipitation','runoff','snow_depth_water_equivalent']
   });
   const MRMS = Object.freeze({
     mrms_radaronly_qpe: ['CONUS/RadarOnly_QPE_01H_00.00/'],
@@ -31,17 +33,18 @@
     if (!value) choices.unshift({value:'',label:domains.length?'Choose one intersecting domain and field…':'Outside the reviewed MRMS domains'});
     return [{key:'mrmsField',label:'MRMS domain and field / pass',value,required:true,choices}];
   }
-  function requestBoxes(query) {
+  function requestBoxes(query, gridStep) {
+    const factor=1/gridStep;
     let boxes;
     if (query.mode === 'area') boxes=geometry().searchBoxes({...query, geometry: geometry().normalize(query.geometry), bufferKm: 0})
-      .map(box=>[Math.max(-180,Math.floor(box[0]*4)/4),Math.max(-90,Math.floor(box[1]*4)/4),Math.min(180,Math.ceil(box[2]*4)/4),Math.min(90,Math.ceil(box[3]*4)/4)]);
+      .map(box=>[Math.max(-180,Math.floor(box[0]*factor)/factor),Math.max(-90,Math.floor(box[1]*factor)/factor),Math.min(180,Math.ceil(box[2]*factor)/factor),Math.min(90,Math.ceil(box[3]*factor)/factor)]);
     else {
-      const west=query.lon-0.125,east=query.lon+0.125,south=Math.max(-90,query.lat-0.125),north=Math.min(90,query.lat+0.125);
+      const half=gridStep/2,west=query.lon-half,east=query.lon+half,south=Math.max(-90,query.lat-half),north=Math.min(90,query.lat+half);
       boxes=west < -180?[[west+360,south,180,north],[-180,south,east,north]]:east > 180?[[west,south,180,north],[-180,south,east-360,north]]:[[west,south,east,north]];
     }
-    // ERA5's 0.25-degree grid has one dateline column. Keep -180 once when
+    // Each CDS grid has one dateline column. Keep -180 once when
     // partitions include it; +180 is the same meridian, not another cell.
-    if (boxes.some(b=>b[0]===-180)) boxes=boxes.map(b=>b[2]===180?[b[0],b[1],179.75,b[3]]:b).filter(b=>b[0]<=b[2]);
+    if (boxes.some(b=>b[0]===-180)) boxes=boxes.map(b=>b[2]===180?[b[0],b[1],180-gridStep,b[3]]:b).filter(b=>b[0]<=b[2]);
     return boxes;
   }
   function cdsRequests(config) {
@@ -58,7 +61,8 @@
       const first = year === start.getUTCFullYear() && month === start.getUTCMonth() + 1 ? start.getUTCDate() : 1;
       const last = year === end.getUTCFullYear() && month === end.getUTCMonth() + 1 ? end.getUTCDate() : new Date(Date.UTC(year, month, 0)).getUTCDate();
       const day = Array.from({length: last - first + 1}, (_, i) => String(i + first).padStart(2, '0'));
-      config.boxes.forEach((box, i) => requests.push({dataset: config.dataset, request: {product_type: ['reanalysis'], variable: config.variables, year: [String(year)], month: [String(month).padStart(2, '0')], day, time: Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), data_format: 'grib', download_format: 'unarchived', area: [box[3], box[0], box[1], box[2]]}, target: config.productId + '_' + year + String(month).padStart(2, '0') + '_box' + (i + 1) + '.grib'}));
+      const stream=config.dataset==='reanalysis-era5-land'?{}:{product_type:['reanalysis']};
+      config.boxes.forEach((box, i) => requests.push({dataset: config.dataset, request: {...stream, variable: config.variables, year: [String(year)], month: [String(month).padStart(2, '0')], day, time: Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), data_format: 'grib', download_format: 'unarchived', area: [box[3], box[0], box[1], box[2]]}, target: config.productId + '_' + year + String(month).padStart(2, '0') + '_box' + (i + 1) + '.grib'}));
       month++; if (month === 13) {month = 1; year++;}
     }
     return requests;
@@ -425,22 +429,32 @@ if __name__ == '__main__':
       notes.push(config.qualification);
       transferSummary={requestCount:1,fileCount:1,knownBytes:0,unknownCount:1,requiresConfirmation:true,unit:'lake records'};
     } else if (CDS[id]) {
+      const land=id==='era5_land_water_balance',waterBalance=land || id==='era5_single_level_water_balance';
+      const dataset=land?'reanalysis-era5-land':'reanalysis-era5-single-levels',gridStep=land?0.1:0.25;
+      const stream=land?'ERA5-Land-T':'ERA5T',startDate=land?'1950-01-01':'1940-01-01';
       const intervalParameters=id==='era5_t2m_interval_extrema'||id==='era5_gust10';
-      if (query.start < '1940-01-01') errors.push('This ERA5 route starts in 1940. Choose an in-scope period; dates will not be silently discarded.');
-      if (intervalParameters && query.end>=new Date().toISOString().slice(0,10)) errors.push('Hourly interval variables need 00:00 UTC on the following day. Choose a completed UTC day as the end date.');
-      if (mapping.dataset !== 'reanalysis-era5-single-levels' || JSON.stringify(mapping.variable) !== JSON.stringify(CDS[id]) || JSON.stringify(mapping.product_type) !== '["reanalysis"]' || mapping.data_format !== 'grib') errors.push('The ERA5 profile does not match the verified dataset, variables, stream or format.');
+      const closingHour=intervalParameters||waterBalance;
+      if (query.start < startDate) errors.push('This '+(land?'ERA5-Land':'ERA5')+' route starts in '+startDate.slice(0,4)+'. Choose an in-scope period; dates will not be silently discarded.');
+      if (closingHour && query.end>=new Date().toISOString().slice(0,10)) errors.push('Hourly interval variables need 00:00 UTC on the following day. Choose a completed UTC day as the end date.');
+      const validStream=land?mapping.product_type===undefined:JSON.stringify(mapping.product_type)==='["reanalysis"]';
+      if (mapping.dataset !== dataset || JSON.stringify(mapping.variable) !== JSON.stringify(CDS[id]) || !validStream || mapping.data_format !== 'grib') errors.push('The ERA5 profile does not match the verified dataset, variables, stream or format.');
       if (errors.length) return {requests, artifacts, notes, errors};
       const latestTypicalDay=new Date(Date.now()-5*86400000).toISOString().slice(0,10);
-      const lastRequestedDay=intervalParameters?new Date(Date.parse(query.end+'T00:00:00Z')+86400000).toISOString().slice(0,10):query.end;
-      if (lastRequestedDay>latestTypicalDay) notes.push(`Availability warning: this request includes ${lastRequestedDay}, within the usual ERA5T publication delay of about five days. The newest requested hours may not exist yet. ${intervalParameters?'Interval variables also require 00:00 UTC after the final project day. ':''}Choose an earlier end or check the CDS file dates before running; the request dates are unchanged.`);
+      const lastRequestedDay=closingHour?new Date(Date.parse(query.end+'T00:00:00Z')+86400000).toISOString().slice(0,10):query.end;
+      if (lastRequestedDay>latestTypicalDay) notes.push(`Availability warning: this request includes ${lastRequestedDay}, within the usual ${stream} publication delay of about five days. The newest requested hours may not exist yet. ${closingHour?'Interval variables also require 00:00 UTC after the final project day. ':''}Choose an earlier end or check the CDS file dates before running; the request dates are unchanged.`);
       notes.push('Prepared CDS requests only. Authenticated retrieval has not been tested here; no credentials were accessed.',
-        query.mode === 'area' ? 'Requests use bounding boxes around the original project geometry, with zero station-search buffer. Dateline parts are requested separately. The output is not polygon clipped or area averaged.' : 'The point is represented by an explicit 0.25-degree longitude by 0.25-degree latitude coordinate bracket (clamped at the poles and split at the dateline). This requests grid support, not point interpolation or a guaranteed nearest grid cell.',
-        intervalParameters ? 'Requests are split by month, spatial box and boundary-hour selections. Reanalysis HRES and GRIB are fixed; values are not aggregated or converted.' : 'Each calendar month and spatial box is a separate request, using the requested days and all 24 UTC hours. Reanalysis HRES and GRIB are fixed; values are not aggregated or converted.',
-        'Inspect received GRIB grid, time, forecast-step and interval metadata. Later ERA5T records can be revised; successful transfer does not qualify the data scientifically.');
+        query.mode === 'area' ? 'Requests use bounding boxes around the original project geometry, with zero station-search buffer. Dateline parts are requested separately. The output is not polygon clipped or area averaged.' : 'The point is represented by an explicit '+gridStep+'-degree longitude by '+gridStep+'-degree latitude coordinate bracket (clamped at the poles and split at the dateline). This requests grid support, not point interpolation or a guaranteed nearest grid cell.',
+        closingHour ? 'Requests are split by month, spatial box and boundary-hour selections. Values are delivered in GRIB without aggregation or conversion.' : 'Each calendar month and spatial box is a separate request, using the requested days and all 24 UTC hours. Reanalysis HRES and GRIB are fixed; values are not aggregated or converted.',
+        'Inspect received GRIB grid, time, forecast-step and interval metadata. Later '+stream+' records can be revised; successful transfer does not qualify the data scientifically.');
       if (intervalParameters) notes.push('Hourly intervals are requested from 01:00 UTC on the first project day through 00:00 UTC on the day after the final project day. The first midnight is omitted and the closing midnight is added. Each value describes the preceding hour; no daily aggregation is performed.');
-      if (query.mode==='area') notes.push('Each area bounding box is expanded outward to the 0.25-degree grid. The requested grid can extend outside the original project area; inspect or clip it after download.');
-      config = {productId: id, dataset: mapping.dataset, variables: copy(CDS[id]), start: query.start, end: query.end, intervalParameters, boxes: requestBoxes(query), originalQuery: copy(query), temporalDelivery: profile.temporalDelivery || null, parameterMetadata: copy(mapping.fields || {}), documentationUrls: copy(profile.documentationUrls || []), qualification: notes.join(' ')};
-      config.requests=cdsRequests(config);requests.push(...config.requests); script = cdsScript(config);
+      if (waterBalance) notes.push('Precipitation and runoff use 01:00 UTC on the first project day through 00:00 UTC following the final project day. SWE is requested separately at 00:00–23:00 UTC on each project day.',profile.temporalDelivery);
+      if (query.mode==='area') notes.push('Each area bounding box is expanded outward to the '+gridStep+'-degree grid. The requested grid can extend outside the original project area; inspect or clip it after download.');
+      config = {productId: id, dataset: mapping.dataset, variables: copy(CDS[id]), start: query.start, end: query.end, intervalParameters, boxes: requestBoxes(query,gridStep), originalQuery: copy(query), temporalDelivery: profile.temporalDelivery || null, parameterMetadata: copy(mapping.fields || {}), documentationUrls: copy(profile.documentationUrls || []), qualification: notes.join(' ')};
+      config.requests=waterBalance ? [
+        ...cdsRequests({...config,productId:id+'_accumulations',variables:config.variables.slice(0,2),intervalParameters:true}),
+        ...cdsRequests({...config,productId:id+'_swe',variables:config.variables.slice(2)})
+      ] : cdsRequests(config);
+      requests.push(...config.requests); script = cdsScript(config);
       transferSummary = {fileCount:requests.length,requestCount:requests.length,knownBytes:0,unknownCount:requests.length,approximateCount:0,requiresConfirmation:requests.length>0,byteThreshold:1000000000,fileThreshold:100,unit:'monthly/spatial requests'};
       instructions = 'Run python ' + id + '_request.py to inspect the dry-run request count, numbered monthly/spatial requests and unknown total size. No network request or credential access occurs in dry-run. Repeat --request N to select individual requests; omitting it selects all prepared requests.\nTo retrieve: accept the dataset terms on CDS, configure your own local personal access token as documented at https://cds.climate.copernicus.eu/how-to-api, and install cdsapi>=0.7.7. --execute alone stops before client/network access because size is unknown. Only after reviewing and accepting the transfer, run python ' + id + '_request.py --execute --confirm-transfer --output chosen-folder, adding --request N if selecting a subset. There is no size cap after explicit confirmation.\nAuthenticated retrieval was not tested. GRIB files and a transfer manifest with SHA-256 hashes will be written only on execution. Provider failures are reported with bounded, redacted diagnostics. The manifest does not replace scientific metadata checks.\n';
     } else {

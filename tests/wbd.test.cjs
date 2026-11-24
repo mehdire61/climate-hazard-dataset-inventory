@@ -57,8 +57,17 @@ test('a missing state label preserves mixed search results and a selectable poly
   await assert.rejects(areas.search({kind:'huc12',text:'Island'},{fetchImpl:async()=>json({features:[{attributes:{...island,name:''}}]})}),/identity/);
 });
 
+test('spaces and dashes find the same WBD region without requiring its exact punctuation',async()=>{
+  for(const text of ['Mid-Atlantic','Mid Atlantic','Mid–Atlantic']){
+    const result=await areas.search({kind:'huc2',text},{fetchImpl:async target=>{
+      assert.equal(new URL(target).searchParams.get('where'),"UPPER(name) LIKE '%MID%ATLANTIC%'");
+      return json({features:[{attributes:{huc2:'02',name:'Mid Atlantic Region',states:null}}]});
+    }});
+    assert.equal(result.items[0].id,'02');
+  }
+});
 test('invalid codes, wildcard searches and invalid coordinates are rejected', async () => {
-  for (const input of [{text:'20700100103'},{text:'12%_'},{point:{lon:190,lat:30}}]) {
+  for (const input of [{text:'20700100103'},{text:'12%_'},{text:'--'},{point:{lon:190,lat:30}}]) {
     await assert.rejects(areas.search({kind:'huc12',...input},{fetchImpl:noNetwork}));
   }
   await assert.rejects(areas.search({kind:'huc12',text:item.id},{fetchImpl:async()=>json({features:[{attributes:{huc12:'020700100104',name:'Other',states:'VA'}}]})}),/different/);

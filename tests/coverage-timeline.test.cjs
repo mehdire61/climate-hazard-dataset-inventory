@@ -121,3 +121,12 @@ test('shared dates exclude uncertain edges, internal gap days and unverified ope
   assert.deepEqual(compare(spei,rule([{start:'1940-01-01',end:'1970-12-31'}])),[]);
   assert.equal(compare(spei,rules.era5_t2m),null);
 });
+
+test('forcing comparisons show dated precipitation endpoints, shared dates and the early Daymet region',()=>{
+  const ids=['prism_conus_daily_ppt','gridmet_daily_precipitation','daymet_v4r1_daily_prcp','nldas2_hourly_forcing_precip'];
+  const {rows,shared}=T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-11-24');
+  assert.deepEqual(rows.slice(0,2).map(r=>[r.bands[0].style,r.horizon.date]),[['nominal','2026-11-23'],['nominal','2026-11-22']]);
+  assert.match(rows[2].caption,/1950–1979 covers Puerto Rico only/);
+  assert.equal(shared[0].start,'1981-01-01');
+  assert.ok(shared.some(w=>w.end==='2020-12-30') && shared.some(w=>w.start==='2021-01-01'));
+});

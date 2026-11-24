@@ -11,6 +11,9 @@ test('CDS supplies prerequisites, exact self-contained script commands and expec
  assert.deepEqual(g.commands.map(c=>c.text),['py -3 --version','py -3 -m pip install "cdsapi>=0.7.7"','py -3 era5_t2m_request.py']);
  assert.equal(g.requiresTransferChoice,true);assert.equal(g.confirmAllCommand.text,'py -3 era5_t2m_request.py --execute --confirm-transfer');assert.match(g.confirmationCommand.text,/--request 1 --confirm-transfer$/);
  assert.ok(g.links.some(l=>l.url.includes('how-to-api')));
+ const land=guide('era5_land_water_balance');
+ assert.match(land.requirements.join(' '),/accepted terms for ERA5-Land/);
+ assert.ok(land.links.some(l=>l.url.endsWith('reanalysis-era5-land?tab=download')));
 });
 test('Public request commands match their executable flags, downloaded names and output folders',()=>{
  for(const id of ['gesla41','esa_cci_sm_combined_v09_2','ims_snow_ice','nasa_coolr']){

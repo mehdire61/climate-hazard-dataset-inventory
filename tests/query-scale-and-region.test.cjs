@@ -74,3 +74,54 @@ test('GRACE warns about point and small-polygon support independently of monthly
   const hole=geo.rectangle(-108,29,-100,35);
   assert.ok(Math.abs(geo.areaKm2({type:'Polygon',coordinates:[large.coordinates[0],hole.coordinates[0]]})-(geo.areaKm2(large)-geo.areaKm2(hole)))<0.01);
 });
+
+test('short drought and ET windows retain archive dates and report their measurement support',()=>{
+  const time=(id,start,end)=>check(id,{...harvey,start,end}).resolutionChecks.map(c=>c.label);
+  for (const [id,label] of [['openet_ensemble_monthly_v2','Monthly ET totals only'],['usdm_weekly_drought','Weekly drought classification'],['modis_mod16a2gf_actual_et','Composite ET totals only']]) {
+    assert.deepEqual(time(id,'2020-07-01','2020-07-03'),[label]);
+    assert.deepEqual(time(id,'2020-07-01','2020-07-31'),[]);
+  }
+  assert.deepEqual(time('usdm_weekly_drought','2020-07-01','2020-07-07'),[]);
+  assert.deepEqual(time('modis_mod16a2gf_actual_et','2020-12-26','2020-12-31'),[]);
+  assert.deepEqual(time('modis_mod16a2gf_actual_et','2019-12-27','2019-12-31'),[]);
+  assert.deepEqual(time('modis_mod16a2gf_actual_et','2020-12-27','2020-12-31'),['Composite ET totals only']);
+});
+
+test('U.S. footprints distinguish foreign land, regional volumes and the national drought polygon archive',()=>{
+  const at=(id,lat,lon)=>check(id,{...harvey,lat,lon});
+  for (const id of ['prism_conus_daily_ppt','openet_ensemble_monthly_v2','gridmet_daily_precipitation','usdm_weekly_drought','noaa_atlas14_precip_frequency'])
+    assert.notEqual(at(id,43.65,-79.38).spatialRelation,'within',id);
+  for(const [lat,lon] of [[47.61,-122.33],[45.52,-122.68]]) {
+    const result=at('noaa_atlas14_precip_frequency',lat,lon);
+    assert.match(result.spatial,/Check published Atlas 14 volume/);
+    assert.match(result.reasons.join(' '),/Atlas 2/);
+  }
+  assert.equal(at('noaa_atlas14_precip_frequency',43.62,-116.20).spatialRelation,'within');
+  for(const [lat,lon] of [[61.22,-149.9],[21.31,-157.86],[18.26,-66.5]])
+    assert.equal(at('usdm_weekly_drought',lat,lon).spatialRelation,'within');
+  const island=at('usdm_weekly_drought',18.34,-64.93);
+  assert.equal(island.status,'excluded');assert.match(island.reasons.join(' '),/separate island assessments/);
+});
+
+test('Daymet assigns island dates to Puerto Rico and preserves mixed footprints and calendar gaps',()=>{
+  const id='daymet_v4r1_daily_prcp',q={...harvey,lat:18.47,lon:-66.11,start:'1970-06-01',end:'1970-06-30'};
+  const island=check(id,q);
+  assert.equal(island.status,'possible');assert.equal(island.temporalSegments[0].kind,'documented');
+  for(const [lat,lon] of [[38.9,-77.04],[21.31,-157.86],[43.65,-79.38]])
+    assert.equal(check(id,{...q,lat,lon}).status,'excluded');
+  const pr=geo.rectangle(-66.6,18.2,-66.5,18.3),md=geo.rectangle(-77.2,39,-77.1,39.1);
+  assert.equal(check(id,{...q,...queryFor(pr),start:q.start,end:q.end}).status,'possible');
+  const mixed=check(id,{...queryFor({type:'MultiPolygon',coordinates:[pr.coordinates,md.coordinates]}),start:q.start,end:q.end});
+  assert.equal(mixed.status,'unresolved');assert.equal(mixed.temporal,'Dates partly fit across the area');
+  assert.equal(check(id,{...q,start:'1968-12-31',end:'1968-12-31'}).status,'excluded');
+});
+
+test('SMAP safe mode separates the missing L3 retrievals from ongoing model-only L4 estimates',()=>{
+  const l3='smap_l3_enhanced_surface_moisture',l4='smap_l4_surface_rootzone_moisture';
+  const range=(id,start,end)=>check(id,{...harvey,start,end});
+  assert.equal(range(l3,'2019-06-20','2019-07-22').status,'excluded');
+  assert.equal(range(l3,'2019-06-19','2019-07-23').partial,true);
+  for(const date of ['2019-06-19','2019-07-23'])assert.equal(range(l3,date,date).status,'possible');
+  const model=range(l4,'2019-06-20','2019-07-22');
+  assert.equal(model.status,'possible');assert.match(model.reasons.join(' '),/without contemporaneous SMAP/);
+});

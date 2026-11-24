@@ -1213,7 +1213,12 @@
         } else {
           for (const choice of option.choices || []) select.append(node('option', {value: choice.value}, choice.label));
           select.value = String(accessOptions[option.key] ?? '');
-          choices.append(node('div', {class: 'sc-field'}, node('label', {for: id}, option.label), select));
+          const field=node('div', {class:'sc-field'},node('label',{for:id},option.label),select);
+          if (option.key==='stationTriplet' && select.value) {
+            const detail=p(select.selectedOptions[0].textContent,'sc-access-output-note');
+            detail.id=id+'-detail';select.setAttribute('aria-describedby',detail.id);field.append(detail);
+          }
+          choices.append(field);
         }
       }
       card.append(choices);
@@ -1224,6 +1229,7 @@
     const primary = button(accessFileResult?.origin === 'discovered' && profile.canDiscover ? 'Start a new file search' : primaryLabel, () => profile.canDiscover ? discoverAccessFiles(false) : prepareAccess(false), 'btn primary small', {id: 'sc-prepare-access'});
     primary.disabled = blocked || accessLoading || !window.SiteAccess || (profile.strategy==='awdb-daily' && !accessOptions.stationTriplet);
     actions.append(primary, link(profile.docsUrl || product.documentation_url, 'Access documentation ↗', 'btn small'));
+    if (selectedId==='usdm_weekly_drought') actions.append(link(data.sources.USDM_ISLAND_ASSESSMENTS.url,'U.S. Virgin Islands assessments ↗','btn small'));
     card.append(actions, delivery);
     if (accessLoading) card.append(node('div', {class: 'sc-loading', role: 'status'}, 'Searching provider file metadata…', button('Cancel', () => {accessController?.abort();}, 'btn small')));
     if (accessError) card.append(node('div', {class: 'sc-error', role: 'alert'}, accessError, accessFileResult?.files?.length ? ' Previously listed files remain visible; this does not establish complete availability.' : accessFileResult?.origin === 'discovered' ? ' No provider files are loaded. This does not establish that no data exist.' : ''));

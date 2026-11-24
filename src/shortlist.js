@@ -4,7 +4,8 @@
   const publicProviders=[
     [/^NOAA/,'NOAA'],[/^USGS/,'USGS'],[/^NASA/,'NASA'],[/^ESA /,'ESA'],[/^ECMWF/,'ECMWF / Copernicus'],
     [/^DWD /,'DWD / GPCC'],[/^GRDC /,'GRDC'],[/^(?:Copernicus|CEMS|European Commission Copernicus)/,'Copernicus'],
-    [/^Met Office/,'Met Office'],[/^US National Ice Center/,'USNIC / NSIDC'],[/^PSMSL$/,'PSMSL'],[/^USDA NRCS/,'USDA NRCS']
+    [/^Met Office/,'Met Office'],[/^US National Ice Center/,'USNIC / NSIDC'],[/^PSMSL$/,'PSMSL'],[/^USDA NRCS/,'USDA NRCS'],
+    [/^National Drought Mitigation Center/,'U.S. Drought Monitor partners']
   ];
   function publisher(name) {
     const match=publicProviders.find(([pattern])=>pattern.test(name));
@@ -52,41 +53,56 @@
   function rank(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query}) {
     const landNetworks=['ghcn_daily','ghcnh_hourly','isd_global_hourly','grdc_discharge','gsim_indices','usgs_streamflow','nrcs_snotel_daily_swe'];
     const terrestrial=['cems_gfm','cems_rapid_mapping','gesla3','gesla41','psmsl_rlr','c3s_lake_water_level','nasa_coolr'];
+    const landFloodLayers=['dfo_event_archive','fathom_gfm3','gfd_modis_v1'];
     const geo=root.SiteGeometry || (typeof require==='function' && require('./geometry.js'));
     function lakeInProject() {
       const profiles=root.InventoryApp?.data?.access.profiles || require('../data/access.json').profiles;
       const boxes=geo.searchBoxes(query);
-      return profiles.c3s_lake_water_level.options[0].choices.some(lake=>lake.bounds &&
-        boxes.some(([w,s,e,n])=>w<=lake.bounds[2] && e>=lake.bounds[0] && s<=lake.bounds[3] && n>=lake.bounds[1]) &&
-        (query.mode==='area' && !query.bufferKm ? geo.domainRelation(query,lake.bounds)!=='outside' : true));
+      return profiles.c3s_lake_water_level.options[0].choices.some(lake=>{
+        if (!lake.bounds) return Number.isFinite(lake.lat) && Number.isFinite(lake.lon) && geo.includesStation(query,lake);
+        return boxes.some(([w,s,e,n])=>w<=lake.bounds[2] && e>=lake.bounds[0] && s<=lake.bounds[3] && n>=lake.bounds[1]) &&
+          (query.mode!=='area' || query.bufferKm || geo.domainRelation(query,lake.bounds)!=='outside');
+      });
     }
     const state=r=>evidence.get(key(r.productId,hazard))?.level ?? 0;
     const kind=r=>rules[r.productId].support_type==='grid' && rules[r.productId].domain.kind==='regional'?'regional grid':rules[r.productId].support_type;
     const nationalRiver=r=>['flood','drought'].includes(hazard) && !offshore && r.productId==='usgs_streamflow' && r.networkInScope;
-    const regionalConcern=r=>state(r)<=0 && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r));
+    const regionalConcern=r=>state(r)<=0 && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r)&&!droughtMonitor(r));
     const regionalStorm=r=>regionalRain && r.status==='possible' ? (r.productId==='stage_iv'?2:r.productId==='gpm_imerg_final_v07b'?1:0) : 0;
     const fit=r=>r.status==='possible'?2:/^Find /.test(r.label)?1:0;
     const documented=r=>r.temporalSegments?.some(s=>s.kind==='documented');
-    const snowWater=r=>['snow','drought'].includes(hazard) && ((r.productId==='nrcs_snotel_daily_swe' && r.networkInScope) ||
+    const snowWater=r=>hazard==='snow' && ((r.productId==='nrcs_snotel_daily_swe' && r.networkInScope) ||
       (r.productId==='nohrsc_snodas_daily_swe' && r.status==='possible' && r.spatialRelation==='within'));
-    const localOperator=r=>snowWater(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope) ||
+    const droughtMonitor=r=>hazard==='drought' && r.productId==='usdm_weekly_drought' &&
+      (r.status==='possible' && r.spatialRelation==='within' || r.label==='Check extent edge' &&
+        r.landCheck?.nearCoast && r.landCheck.nearCountryIds?.length>0 && r.landCheck.nearCountryIds.every(id=>rules[r.productId].domain.country_ids.includes(id)));
+    const droughtIndicator=r=>hazard==='drought' && r.status==='possible' && ['spei_gd_v1','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture','esa_cci_sm_combined_v09_2'].includes(r.productId);
+    const localOperator=r=>snowWater(r) || droughtMonitor(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope) ||
       (r.status==='possible' && r.spatialRelation==='within' && rules[r.productId].domain.kind==='regional' && /^NOAA/.test(byId.get(r.productId).provider));
     const catalogue=byId, authority=r=>publisher(catalogue.get(r.productId).provider).publicService;
     const contextual=r=>rules[r.productId].context_for?.includes(hazard) || false;
-    const candidates=scoped.filter(r=>r.status!=='excluded' && state(r)>=0 &&
+    // The weekly drought classification remains a starting point for short drought queries.
+    // Its cadence warning still appears on the result and in exports.
+    const scaleConcern=r=>!!r.resolutionChecks?.length && !droughtMonitor(r);
+    const droughtContext=r=>hazard==='drought' && contextual(r) && state(r)<=0;
+    const candidates=scoped.filter(r=>r.status!=='excluded' && state(r)>=0 && !(offshore && landFloodLayers.includes(r.productId)) &&
       (state(r)>0 || (r.networkInScope!==false && !(offshore&&(landNetworks.includes(r.productId)||terrestrial.includes(r.productId)||rules[r.productId].domain.mask)) &&
         !(query && rules[r.productId].time?.access_route_end && query.start>rules[r.productId].time.access_route_end) &&
         !(query && r.productId==='c3s_lake_water_level' && !lakeInProject()))))
-      .sort((a,b)=>Number(regionalConcern(a))-Number(regionalConcern(b)) ||
-        Number(!!a.resolutionChecks?.length)-Number(!!b.resolutionChecks?.length) ||
+      .sort((a,b)=>Number(droughtContext(a))-Number(droughtContext(b)) ||
+        Number(regionalConcern(a))-Number(regionalConcern(b)) || Number(scaleConcern(a))-Number(scaleConcern(b)) ||
         Number(!!b.eventStudyMatch)-Number(!!a.eventStudyMatch) || state(b)-state(a) ||
         Number(contextual(a))-Number(contextual(b)) || regionalStorm(b)-regionalStorm(a) || Number(!!a.partial)-Number(!!b.partial) || Number(!!localOperator(b))-Number(!!localOperator(a)) ||
+        Number(droughtMonitor(b))-Number(droughtMonitor(a)) || Number(droughtIndicator(b))-Number(droughtIndicator(a)) ||
         fit(b)-fit(a) || Number(!!documented(b))-Number(!!documented(a)) ||
         Number(authority(b))-Number(authority(a)) ||
         Number(landNetworks.includes(b.productId)&&hazard==='flood')-Number(landNetworks.includes(a.productId)&&hazard==='flood') ||
         catalogue.get(a.productId).product_name.localeCompare(catalogue.get(b.productId).product_name));
     const picked=new Set();
-    for (const pool of [candidates.filter(r=>!regionalConcern(r)&&!r.resolutionChecks?.length),candidates.filter(r=>!regionalConcern(r)),candidates]) {
+    // Keep the regional classification alongside local evidence when several files are listed.
+    const monitor=candidates.find(droughtMonitor);
+    if (monitor && limit>1) picked.add(monitor);
+    for (const pool of [candidates.filter(r=>!regionalConcern(r)&&!scaleConcern(r)&&!droughtContext(r)),candidates.filter(r=>!regionalConcern(r)&&!droughtContext(r)),candidates]) {
       if (picked.size>=limit) break;
       for (const r of pool.filter(r=>r.eventStudyMatch || state(r)>0)) {
         if(picked.size>=limit)break;

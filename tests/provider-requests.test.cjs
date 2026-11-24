@@ -19,7 +19,7 @@ const prefixes = {
   mrms_multisensor_qpe: ['CONUS/MultiSensor_QPE_01H_Pass1_00.00/','CONUS/MultiSensor_QPE_01H_Pass2_00.00/'],
   mrms_mesh: ['CONUS/MESH_00.50/']
 };
-const profile = id => ({id, parameterMapping: variables[id] ? {dataset:'reanalysis-era5-single-levels',product_type:['reanalysis'],variable:variables[id],data_format:'grib'} : {verifiedCONUSPrefixes:prefixes[id]}, documentationUrls:['https://cds.climate.copernicus.eu/how-to-api']});
+const profile = id => structuredClone(require('../data/access.json').profiles[id]);
 const q = {mode:'point',lat:38.9,lon:-77.04,radiusKm:100,start:'2020-07-01',end:'2020-07-03'};
 const plan = (id='era5_t2m', query=q, options={}) => R.prepare(profile(id),query,options);
 const config = result => JSON.parse(result.artifacts.find(a=>a.name.endsWith('-config.json')).text);
@@ -117,6 +117,29 @@ test('MRMS long periods use lazy date-listing generation and never invent object
   const dry=runDry(p); assert.equal(dry.initialDateListings,44195); assert.match(dry.actionOnExecute,/no GRIB2/); assert.ok(script(p).text.length<script(plan('mrms_mesh')).text.length+2000);
 });
 
+test('water balance prepares accumulation and SWE requests at their native hour and CDS grid',()=>{
+  for(const [id,land] of [['era5_single_level_water_balance',false],['era5_land_water_balance',true]]){
+    const project={...q,lat:39,lon:-77,start:'2020-12-31',end:'2021-01-01'};
+    const prepared=plan(id,project);
+    assert.deepEqual(prepared.errors,[]);
+    const requests=runDry(prepared).requests;
+    assert.deepEqual(requests,prepared.requests);
+    assert.equal(new Set(requests.map(r=>r.target)).size,requests.length);
+    const flux=[],swe=[],half=land?0.05:0.125;
+    for(const {dataset,request} of requests) {
+      assert.equal(dataset,land?'reanalysis-era5-land':'reanalysis-era5-single-levels');
+      assert.deepEqual(request.product_type,land?undefined:['reanalysis']);
+      assert.deepEqual(request.area,[39+half,-77-half,39-half,-77+half]);
+      const amounts=request.variable.includes('runoff');
+      assert.deepEqual(request.variable,amounts?['total_precipitation','runoff']:[land?'snow_depth_water_equivalent':'snow_depth']);
+      for(const day of request.day) for(const hour of request.time)
+        (amounts?flux:swe).push([request.year[0],request.month[0],day].join('-')+' '+hour);
+    }
+    assert.deepEqual([flux.length,new Set(flux).size,flux.sort()[0],flux.at(-1)],[48,48,'2020-12-31 01:00','2021-01-02 00:00']);
+    assert.deepEqual([swe.length,new Set(swe).size,swe.sort()[0],swe.at(-1)],[48,48,'2020-12-31 00:00','2021-01-01 23:00']);
+    if(land)assert.match(plan(id,{...q,start:'1949-12-31',end:'1950-01-01'}).errors.join(' '),/1950/);
+  }
+});
 test('all supported generated scripts compile and dry-run without network or CDS credential access',()=>{
   for(const id of R.supported) {
     const p=id==='c3s_lake_water_level' ?

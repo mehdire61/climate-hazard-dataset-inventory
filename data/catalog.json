@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.3 | 2026-11-23 | Catalog snapshot",
+  "catalog_revision": "v0.3 | 2026-11-24 | Catalog snapshot",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -1475,14 +1475,15 @@
         "A13",
         "A22",
         "ERA5_TIME",
-        "ERA5_DAILY_FIX"
+        "ERA5_DAILY_FIX",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
       "access_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
       "access_method": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
-      "license_id": "CC-BY_DATASET_TERMS",
-      "license_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
-      "license_notes": "Current dataset page links CC-BY license; retain terms version from actual download.",
+      "license_id": "CC-BY-4.0",
+      "license_url": "https://cds.climate.copernicus.eu/licences/cc-by",
+      "license_notes": "The current CDS licence is CC BY 4.0. Credit the source and indicate modifications. Retain the terms supplied with the downloaded edition.",
       "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
       "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
@@ -1492,7 +1493,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "era5_t2m_interval_extrema",
@@ -1528,14 +1529,15 @@
         "A12",
         "ERA5_TIME",
         "ERA5_DAILY_FIX",
-        "A13"
+        "A13",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
       "access_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
       "access_method": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
-      "license_id": "CC-BY_DATASET_TERMS",
-      "license_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
-      "license_notes": "Current dataset page links CC-BY license; retain terms version from actual download.",
+      "license_id": "CC-BY-4.0",
+      "license_url": "https://cds.climate.copernicus.eu/licences/cc-by",
+      "license_notes": "The current CDS licence is CC BY 4.0. Credit the source and indicate modifications. Retain the terms supplied with the downloaded edition.",
       "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
       "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
@@ -1545,7 +1547,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "era5_wind10",
@@ -1578,14 +1580,15 @@
       "evidence_ids": [
         "A11",
         "A12",
-        "A22"
+        "A22",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
       "access_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
       "access_method": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
-      "license_id": "CC-BY_DATASET_TERMS",
-      "license_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
-      "license_notes": "Current dataset page links CC-BY license; retain terms version from actual download.",
+      "license_id": "CC-BY-4.0",
+      "license_url": "https://cds.climate.copernicus.eu/licences/cc-by",
+      "license_notes": "The current CDS licence is CC BY 4.0. Credit the source and indicate modifications. Retain the terms supplied with the downloaded edition.",
       "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
       "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
@@ -1595,7 +1598,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "era5_gust10",
@@ -1632,14 +1635,15 @@
         "A13",
         "A22",
         "ERA5_TIME",
-        "ERA5_DAILY_FIX"
+        "ERA5_DAILY_FIX",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
       "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
       "access_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
       "access_method": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
-      "license_id": "CC-BY_DATASET_TERMS",
-      "license_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
-      "license_notes": "Current dataset page links CC-BY license; retain terms version from actual download.",
+      "license_id": "CC-BY-4.0",
+      "license_url": "https://cds.climate.copernicus.eu/licences/cc-by",
+      "license_notes": "The current CDS licence is CC BY 4.0. Credit the source and indicate modifications. Retain the terms supplied with the downloaded edition.",
       "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
       "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
@@ -1649,7 +1653,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "ghcn_daily",
@@ -3195,7 +3199,7 @@
       "spatial_support": "Point estimates and regional frequency grids. A point depth requires an areal adjustment when used for a basin design storm.",
       "temporal_support": "Select a storm duration, frequency and series definition. The project dates do not select one observed storm.",
       "temporal_coverage": "Fixed frequency estimates by volume and version. Source record lengths and release dates vary.",
-      "geographic_coverage": "Published U.S. volumes and island areas shown on PFDS. Some regions use older references. Confirm that the result identifies NOAA Atlas 14 and a volume.",
+      "geographic_coverage": "The envelopes cover published U.S. and island volumes. Washington and Oregon use Atlas 2. Confirm the volume and point estimate in PFDS, especially at borders and on islands.",
       "supported_use_cases": [
         "Select a duration, probability and confidence limits to characterize historical design rainfall at a site."
       ],
@@ -3210,7 +3214,8 @@
       "evidence_ids": [
         "NOAA_ATLAS14_PRECIP_FREQUENCY_DOC",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_REF1",
-        "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS"
+        "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS",
+        "NOAA_CURRENT_PF"
       ],
       "documentation_url": "https://hdsc.nws.noaa.gov/pfds/",
       "access_url": "https://hdsc.nws.noaa.gov/pfds/",
@@ -3229,7 +3234,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "noaa_atlas15_montana_v1_pilot",
@@ -3321,7 +3326,7 @@
       "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
       "access_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download",
       "access_example_url": null,
-      "access_method": "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+      "access_method": "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
       "license_id": "CC-BY-4.0",
       "license_url": "https://cds.climate.copernicus.eu/licences/cc-by",
       "license_url_label": "Provider reuse and attribution terms",
@@ -3335,7 +3340,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "era5_land_water_balance",
@@ -3376,7 +3381,7 @@
       "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
       "access_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=download",
       "access_example_url": null,
-      "access_method": "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+      "access_method": "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
       "license_id": "CC-BY-4.0",
       "license_url": "https://cds.climate.copernicus.eu/licences/cc-by",
       "license_url_label": "Provider reuse and attribution terms",
@@ -3390,7 +3395,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "prism_conus_daily_ppt",
@@ -3407,7 +3412,7 @@
       "data_nature": "Station precipitation interpolated using climate–terrain relationships",
       "spatial_support": "4 km CONUS grid. Local terrain and station coverage affect representativeness.",
       "temporal_support": "Daily total for the 24 hours ending at 12 UTC on the labeled day. Compare station observation-day boundaries.",
-      "temporal_coverage": "January 1981 onward for daily CONUS fields. Recent grids can be revised.",
+      "temporal_coverage": "Daily CONUS precipitation begins in 1981. The November 23, 2026 archive contains the dated 4 km precipitation raster. Recent PRISM grids can be revised.",
       "geographic_coverage": "Conterminous U.S. raster. Check edge and coastal cells against the data mask.",
       "supported_use_cases": [
         "Summarize observed-based daily rainfall over catchments or characterize antecedent precipitation."
@@ -3425,7 +3430,8 @@
         "PRISM_CONUS_DAILY_PPT_DOC",
         "PRISM_CONUS_DAILY_PPT_ACCESS",
         "PRISM_CONUS_DAILY_PPT_REF1",
-        "PRISM_CONUS_DAILY_PPT_TERMS"
+        "PRISM_CONUS_DAILY_PPT_TERMS",
+        "PRISM_DAILY_20261123"
       ],
       "documentation_url": "https://prism.oregonstate.edu/data/",
       "access_url": "https://prism.oregonstate.edu/downloads/",
@@ -3444,7 +3450,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "daymet_v4r1_daily_prcp",
@@ -3496,7 +3502,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "gridmet_daily_precipitation",
@@ -3513,7 +3519,7 @@
       "data_nature": "Gridded meteorological forcing blending station-derived climatology and regional weather data",
       "spatial_support": "1/24° CONUS grid, approximately 4 km. Effective spatial detail depends on the source fields.",
       "temporal_support": "Daily accumulations. The precipitation day follows the source observing convention; align with gauge observation windows.",
-      "temporal_coverage": "1979 onward. The checked annual NetCDF distribution includes 2024.",
+      "temporal_coverage": "Daily CONUS precipitation begins in 1979. On November 24, 2026 the provider time axis and a sampled land cell reached November 22. Recent data can be revised.",
       "geographic_coverage": "Contiguous United States. Use the original raster mask near coastlines and domain edges.",
       "supported_use_cases": [
         "Assess daily rainfall and antecedent moisture inputs alongside other gridMET meteorological variables."
@@ -3528,11 +3534,12 @@
       "evidence_ids": [
         "GRIDMET_DAILY_PRECIPITATION_DOC",
         "GRIDMET_DAILY_PRECIPITATION_ACCESS",
-        "GRIDMET_DAILY_PRECIPITATION_REF1"
+        "GRIDMET_DAILY_PRECIPITATION_REF1",
+        "GRIDMET_DAILY_20261122"
       ],
       "documentation_url": "https://www.climatologylab.org/gridmet.html",
       "access_url": "https://www.northwestknowledge.net/metdata/data/",
-      "access_example_url": "https://www.northwestknowledge.net/metdata/data/pr_2024.nc",
+      "access_example_url": "https://www.northwestknowledge.net/metdata/data/pr_2026.nc",
       "access_method": "Choose the pr_YYYY.nc precipitation file for each requested year. Read its coordinates, units, time axis and fill value.",
       "license_id": "CC0-1.0",
       "license_url": "https://www.climatologylab.org/gridmet.html",
@@ -3546,7 +3553,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "nldas2_hourly_forcing_precip",
@@ -3613,8 +3620,8 @@
       "data_nature": "Weekly expert synthesis of physical indicators, observations and local impact reports",
       "spatial_support": "Regional drought-class polygons. A polygon can cross many watersheds and contains no within-class intensity measurement.",
       "temporal_support": "Weekly map valid Tuesday and normally released Thursday. Compare editions by their valid date.",
-      "temporal_coverage": "The catalog selects the CONUS GIS archive from January 4, 2000 onward. Territorial extensions have other histories.",
-      "geographic_coverage": "The selected archive use is the contiguous U.S. Other U.S. regions have separately documented coverage.",
+      "temporal_coverage": "The weekly GIS archive begins January 4, 2000. The November 17, 2026 merged shapefile was checked on November 24. D0–D4 polygons occur only where a class is mapped that week.",
+      "geographic_coverage": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments.",
       "supported_use_cases": [
         "Report the fraction of a project area in each mutually exclusive weekly drought class."
       ],
@@ -3629,12 +3636,13 @@
         "USDM_WEEKLY_DROUGHT_DOC",
         "USDM_WEEKLY_DROUGHT_ACCESS",
         "USDM_WEEKLY_DROUGHT_REF1",
-        "USDM_WEEKLY_DROUGHT_TERMS"
+        "USDM_WEEKLY_DROUGHT_TERMS",
+        "USDM_ISLAND_ASSESSMENTS"
       ],
       "documentation_url": "https://droughtmonitor.unl.edu/About/WhatistheUSDM.aspx",
       "access_url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/",
       "access_example_url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/USDM_20240402_M.zip",
-      "access_method": "Choose a Tuesday in the merged GIS archive. Intersect the CONUS polygons with the project in an equal-area projection, assigning the highest class at each location to calculate exclusive areas.",
+      "access_method": "Choose the Tuesday edition of the national merged polygon archive. Use an equal-area projection and assign the highest mapped class at each location when calculating exclusive class areas. For the U.S. Virgin Islands, use the separate island assessments linked in the record.",
       "license_id": "PROVIDER_SPECIFIC_TERMS",
       "license_url": "https://droughtmonitor.unl.edu/About/Permission.aspx",
       "license_url_label": "Provider reuse and attribution terms",
@@ -3648,7 +3656,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "smap_l3_enhanced_surface_moisture",
@@ -3673,14 +3681,17 @@
         "Root-zone storage, a daily spatially complete analysis or a point-probe measurement."
       ],
       "limitations": [
-        "Apply retrieval-quality, surface, frozen-ground and radio-frequency-interference flags before spatial averaging."
+        "Apply retrieval-quality, surface, frozen-ground and radio-frequency-interference flags before spatial averaging.",
+        "The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22."
       ],
       "dependence_notes": "L3 and L4 use the SMAP radiometer. Shared sensor information limits their independence.",
       "evidence_ids": [
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_DOC",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_ACCESS",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_TERMS",
-        "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR"
+        "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
+        "SMAP_2019_SAFE_MODE",
+        "SMAP_2019_RECOVERY"
       ],
       "documentation_url": "https://nsidc.org/data/spl3smp_e/versions/6",
       "access_url": "https://doi.org/10.5067/M20OXIZHY3RJ",
@@ -3698,7 +3709,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "smap_l4_surface_rootzone_moisture",
@@ -3723,14 +3734,17 @@
         "An independently measured root-zone profile or a field-scale irrigation diagnosis."
       ],
       "limitations": [
-        "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks."
+        "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks.",
+        "During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation."
       ],
       "dependence_notes": "L4 uses SMAP brightness temperatures and meteorological forcing. L3 and L4 are scientifically dependent.",
       "evidence_ids": [
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_DOC",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_ACCESS",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_TERMS",
-        "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR"
+        "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
+        "SMAP_2019_SAFE_MODE",
+        "SMAP_2019_RECOVERY"
       ],
       "documentation_url": "https://nsidc.org/data/spl4smgp/versions/8",
       "access_url": "https://doi.org/10.5067/T5RUATAQREF8",
@@ -3748,7 +3762,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "openet_ensemble_monthly_v2",
@@ -3795,7 +3809,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "modis_mod16a2gf_actual_et",
@@ -3879,9 +3893,9 @@
         "USGS_GROUNDWATER_DISCRETE_LEVELS_REF1",
         "USGS_GROUNDWATER_DISCRETE_LEVELS_TERMS"
       ],
-      "documentation_url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements?f=html",
-      "access_url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements/items?parameter_code=72019&limit=10&f=html",
-      "access_example_url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements/items?f=json&parameter_code=72019&limit=1",
+      "documentation_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements?f=html",
+      "access_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?parameter_code=72019&limit=10&f=html",
+      "access_example_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?f=json&parameter_code=72019&limit=1",
       "access_method": "Filter field measurements to parameter 72019, a monitoring location or bounding box, and project dates. Follow pagination and retain depth reference, approval and qualifiers.",
       "license_id": "US_GOVERNMENT_DATA_TERMS",
       "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
@@ -3896,7 +3910,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-11-24",
       "vertical_reference": "Depth below local land-surface datum. A separate surveyed land elevation and its vertical datum are required to compute comparable groundwater elevations.",
       "vertical_reference_sources": [
         "USGS_GROUNDWATER_DISCRETE_LEVELS_DOC",

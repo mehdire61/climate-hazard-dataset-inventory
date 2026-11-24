@@ -2140,8 +2140,8 @@
     "evidence_id": "ERA5_LAND_WATER_BALANCE_REF1",
     "title": "ECMWF · accumulation conventions",
     "url": "https://confluence.ecmwf.int/display/CKB/ERA5-Land%3A+data+documentation",
-    "claims": "Defines the ERA5-Land forecast accumulations and contrasts them with ERA5 hourly accumulations.",
-    "checked_date": "2026-11-23",
+    "claims": "Documents forecast-start accumulations and provisional ERA5-Land-T, usually about five days behind real time and replaced by the consolidated record roughly two to three months later.",
+    "checked_date": "2026-11-24",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
@@ -2220,8 +2220,8 @@
     "evidence_id": "DAYMET_V4R1_DAILY_PRCP_CMR",
     "title": "Daymet: Daily Surface Weather Data on a 1-km Grid for North America, Version 4 R1 · CMR collection",
     "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2532426483-ORNL_CLOUD.umm_json",
-    "claims": "Exact version, spatial and temporal metadata, and independently listed provider granule.",
-    "checked_date": "2026-11-23",
+    "claims": "Exact version, spatial and temporal metadata, and independently listed provider granule. The precipitation search for San Juan in June 1970 returned the Puerto Rico annual granule.",
+    "checked_date": "2026-11-24",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
@@ -2292,8 +2292,8 @@
     "evidence_id": "USDM_WEEKLY_DROUGHT_ACCESS",
     "title": "U.S. Drought Monitor · weekly drought categories · provider access",
     "url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/",
-    "claims": "Choose a Tuesday in the merged GIS archive. Intersect the CONUS polygons with the project in an equal-area projection, assigning the highest class at each location to calculate exclusive areas.",
-    "checked_date": "2026-11-23",
+    "claims": "The June 23, 2026 national merged shapefile contains drought-class polygons in Alaska, Hawaii and Puerto Rico. The November 17, 2026 ZIP contains the dated SHP, DBF and projection files.",
+    "checked_date": "2026-11-24",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
@@ -2427,23 +2427,23 @@
   {
     "evidence_id": "USGS_GROUNDWATER_DISCRETE_LEVELS_DOC",
     "title": "USGS groundwater · discrete depth to water · provider documentation",
-    "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements?f=html",
+    "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements?f=html",
     "claims": "Individual monitoring well and screened aquifer interval. Nearby wells may represent different aquifers. Irregular individual visits with time, quality/approval and well condition qualifiers.",
-    "checked_date": "2026-11-23",
+    "checked_date": "2026-11-24",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
     "evidence_id": "USGS_GROUNDWATER_DISCRETE_LEVELS_ACCESS",
     "title": "USGS groundwater · discrete depth to water · provider access",
-    "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements/items?parameter_code=72019&limit=10&f=html",
-    "claims": "Filter field measurements to parameter 72019, a monitoring location or bounding box, and project dates. Follow pagination and retain depth reference, approval and qualifiers.",
-    "checked_date": "2026-11-23",
+    "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?parameter_code=72019&limit=10&f=html",
+    "claims": "Filter field measurements to parameter 72019, a monitoring location or bounding box, and project dates. Follow pagination and retain depth reference, approval and qualifiers. A v1 GeoJSON sample returned parameter 72019 and a depth in feet.",
+    "checked_date": "2026-11-24",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
     "evidence_id": "USGS_GROUNDWATER_DISCRETE_LEVELS_REF1",
     "title": "USGS · discrete level sample (72019)",
-    "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/field-measurements/items?f=json&parameter_code=72019&limit=1",
+    "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?f=json&parameter_code=72019&limit=1",
     "claims": "A public response carried the depth, unit, local datum, static qualifier, date and monitoring location.",
     "checked_date": "2026-11-23",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
@@ -2455,5 +2455,53 @@
     "claims": "Credit USGS and the measuring agency. Check third-party notices and preserve station, parameter, datum and qualifier information.",
     "checked_date": "2026-11-23",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
+  },
+  {
+    "evidence_id": "NOAA_CURRENT_PF",
+    "title": "NWS precipitation-frequency documents by state and volume",
+    "url": "https://www.weather.gov/owp/hdsc_currentpf",
+    "claims": "NOAA lists Atlas 2 for Washington and Oregon and identifies the regions served by published Atlas 14 volumes.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "PRISM_DAILY_20261123",
+    "title": "PRISM daily 4 km CONUS precipitation distribution for 2026",
+    "url": "https://ftp.prism.oregonstate.edu/time_series/us/an/4km/ppt/daily/2026/",
+    "claims": "The November 23 ZIP was listed and downloaded on November 24, 2026. Its members include the dated precipitation GeoTIFF and metadata.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "GRIDMET_DAILY_20261122",
+    "title": "gridMET precipitation time coordinates and sample cells",
+    "url": "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.ascii?precipitation_amount%5B17484:1:17492%5D%5B240%5D%5B650%5D",
+    "claims": "The final nine reported days ended November 22, 2026 (day 46346 since 1900-01-01). The selected Kansas grid cell had a non-fill value that day. The annual directory also listed pr_2026.nc.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "USDM_ISLAND_ASSESSMENTS",
+    "title": "U.S. Virgin Islands drought assessments",
+    "url": "https://www.drought.gov/states/us-virgin-islands",
+    "claims": "Provides local drought classifications for St. Croix, St. John and St. Thomas.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "SMAP_2019_SAFE_MODE",
+    "title": "NSIDC notice on the 2019 SMAP outage and model-based L4 data",
+    "url": "https://nsidc.org/data/user-resources/data-announcements/smap-safe-mode",
+    "claims": "Science observations stopped on June 19, 2019. L4 production continued using the model without current radiometer observations.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "SMAP_2019_RECOVERY",
+    "title": "NSIDC date and time of resumed SMAP science collection",
+    "url": "https://nsidc.org/data/user-resources/data-announcements/update-smap-science-mode",
+    "claims": "Science observations resumed on July 23, 2019 at 22:28 UTC. The pinned L3 collection lists granules for June 19 and July 23.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   }
 ]

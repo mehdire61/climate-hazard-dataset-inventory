@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "review_date": "2026-11-23",
-  "catalog_revision": "v0.3 | 2026-11-23 | Catalog snapshot",
+  "review_date": "2026-11-24",
+  "catalog_revision": "v0.3 | 2026-11-24 | Catalog snapshot",
   "scope": "Documented dates and extents for dataset discovery; actual files or station observations require a separate check.",
   "date_policy": "Historical inclusive calendar dates, ending no later than today in UTC. Monthly/annual/event/scenario support remains explicit; dates are not converted into daily availability.",
   "spatial_policy": "WGS84 longitude/latitude. Regional boxes are conservative screening bounds. A generalized Natural Earth country layer provides a coarse land check only; a possible mask conflict is never a firm no-data finding.",
@@ -6687,10 +6687,11 @@
         "A13",
         "A22",
         "ERA5_TIME",
-        "ERA5_DAILY_FIX"
+        "ERA5_DAILY_FIX",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Hourly analysed instantaneous samples are not daily extrema without explicit aggregation and day boundaries."
     },
@@ -6730,10 +6731,11 @@
         "A12",
         "ERA5_TIME",
         "ERA5_DAILY_FIX",
-        "A13"
+        "A13",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "These extrema cover forecast intervals preceding validity time; retain forecast origin, step and interval bounds."
     },
@@ -6771,10 +6773,11 @@
       "evidence_ids": [
         "A11",
         "A12",
-        "A22"
+        "A22",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Wind components and modeled grid support require comparison on matched height, terrain and time support."
     },
@@ -6815,10 +6818,11 @@
         "A13",
         "A22",
         "ERA5_TIME",
-        "ERA5_DAILY_FIX"
+        "ERA5_DAILY_FIX",
+        "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Diagnosed maximum three-second gust has a processing interval; it is not an instantaneous observed station gust."
     },
@@ -13371,12 +13375,13 @@
         "NRCS_SNOTEL_WTEQ_SAMPLE",
         "USDA_DIGITAL_RIGHTS"
       ],
-      "curation_reviewed_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-23",
       "basis": "Coarse regions enclose coordinates in the cited provider directory, including inactive stations. The cited WTEQ sample verifies three daily values at one site.",
       "note": "Choose a SNOTEL station whose location and elevation represent the project. Verify its daily observations and flags at NRCS.",
       "context_for": [
-        "flood"
+        "flood",
+        "drought"
       ]
     },
     "gleam_v4_2a_actual_evaporation": {
@@ -13554,10 +13559,11 @@
         "SNODAS_SAMPLE",
         "SNODAS_NWS_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-23",
       "context_for": [
-        "flood"
+        "flood",
+        "drought"
       ]
     },
     "noaa_atlas14_precip_frequency": {
@@ -13568,7 +13574,7 @@
         "bounds": null,
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "Published U.S. volumes and island areas shown on PFDS. Some regions use older references. Confirm that the result identifies NOAA Atlas 14 and a volume.",
+        "note": "The envelopes cover published U.S. and island volumes. Washington and Oregon use Atlas 2. Confirm the volume and point estimate in PFDS, especially at borders and on islands.",
         "regions": [
           {
             "name": "Contiguous United States",
@@ -13578,6 +13584,16 @@
               -66,
               50
             ]
+          },
+          {
+            "name": "Pacific Northwest volume lookup",
+            "bounds": [
+              -125,
+              41.9,
+              -116.4,
+              49.1
+            ],
+            "volume_note": "This screening box covers Washington, Oregon and nearby state borders. NOAA lists Atlas 2 for Washington and Oregon. Use PFDS to identify the applicable reference at the project location."
           },
           {
             "name": "Alaska",
@@ -13613,8 +13629,22 @@
               -16,
               -168,
               23
-            ]
+            ],
+            "volume_note": "Volume 5 has estimates for selected Pacific islands and atolls. Check the named island in PFDS."
           }
+        ],
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA",
+          "PRI",
+          "VIR",
+          "GUM",
+          "MNP",
+          "ASM",
+          "PLW",
+          "FSM",
+          "MHL",
+          "UMI"
         ]
       },
       "time": {
@@ -13630,10 +13660,11 @@
       "evidence_ids": [
         "NOAA_ATLAS14_PRECIP_FREQUENCY_DOC",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_REF1",
-        "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS"
+        "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS",
+        "NOAA_CURRENT_PF"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Point-to-area conversion and temporal storm distribution are separate design choices.",
       "context_for": [
@@ -13709,7 +13740,7 @@
         }
       },
       "access_requirement": "cds_account_and_terms",
-      "access_note": "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+      "access_note": "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
       "evidence_ids": [
         "ERA5_SINGLE_LEVEL_WATER_BALANCE_DOC",
         "ERA5_SINGLE_LEVEL_WATER_BALANCE_ACCESS",
@@ -13717,8 +13748,8 @@
         "ERA5_SINGLE_LEVEL_WATER_BALANCE_REF2",
         "ERA5_SINGLE_LEVEL_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Precipitation and runoff are modeled grid amounts; distinguish hourly high-resolution fields from ensemble or monthly statistics.",
       "context_for": [
@@ -13746,11 +13777,16 @@
         "uncertain_windows": [],
         "known_through": null,
         "note": "1950 onward, with a provisional recent tail. Verify actual file dates and production status in CDS.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "publication_policy": {
+          "kind": "era5_cds",
+          "checked_on": "2026-11-24",
+          "source_urls": [
+            "https://confluence.ecmwf.int/display/CKB/ERA5-Land%3A+data+documentation"
+          ]
+        }
       },
       "access_requirement": "cds_account_and_terms",
-      "access_note": "Choose total precipitation, runoff and snow depth in the CDS hourly form. Set dates, area and output format.",
+      "access_note": "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
       "evidence_ids": [
         "ERA5_LAND_WATER_BALANCE_DOC",
         "ERA5_LAND_WATER_BALANCE_ACCESS",
@@ -13758,8 +13794,8 @@
         "ERA5_LAND_WATER_BALANCE_REF2",
         "ERA5_LAND_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "The forecast reset changes the differencing rule at midnight; retain the forecast steps.",
       "context_for": [
@@ -13779,7 +13815,11 @@
         ],
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "Conterminous U.S. raster. Check edge and coastal cells against the data mask."
+        "note": "Conterminous U.S. raster. Check edge and coastal cells against the data mask.",
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA"
+        ]
       },
       "time": {
         "kind": "range",
@@ -13790,10 +13830,8 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": null,
-        "note": "January 1981 onward for daily CONUS fields. Recent grids can be revised.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "known_through": "2026-11-23",
+        "note": "Daily CONUS precipitation begins in 1981. The November 23, 2026 archive contains the dated 4 km precipitation raster. Recent PRISM grids can be revised."
       },
       "access_requirement": "provider_terms",
       "access_note": "Choose U.S., 4 km, daily precipitation and a date in the PRISM download service. Retain the supplied raster metadata.",
@@ -13801,10 +13839,11 @@
         "PRISM_CONUS_DAILY_PPT_DOC",
         "PRISM_CONUS_DAILY_PPT_ACCESS",
         "PRISM_CONUS_DAILY_PPT_REF1",
-        "PRISM_CONUS_DAILY_PPT_TERMS"
+        "PRISM_CONUS_DAILY_PPT_TERMS",
+        "PRISM_DAILY_20261123"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Station density, terrain and changing input networks affect local estimates and trends.",
       "context_for": [
@@ -13829,7 +13868,12 @@
               -52,
               83
             ],
-            "start": "1980-01-01"
+            "start": "1980-01-01",
+            "country_ids": [
+              "USA",
+              "CAN",
+              "MEX"
+            ]
           },
           {
             "name": "Hawaii",
@@ -13839,7 +13883,10 @@
               -154,
               23
             ],
-            "start": "1980-01-01"
+            "start": "1980-01-01",
+            "country_ids": [
+              "USA"
+            ]
           },
           {
             "name": "Puerto Rico",
@@ -13849,8 +13896,18 @@
               -65,
               18.6
             ],
-            "start": "1950-01-01"
+            "start": "1950-01-01",
+            "country_ids": [
+              "PRI"
+            ]
           }
+        ],
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA",
+          "CAN",
+          "MEX",
+          "PRI"
         ]
       },
       "time": {
@@ -13939,7 +13996,8 @@
         ],
         "uncertain_windows": [],
         "known_through": "2025-12-31",
-        "note": "Continental North America and Hawaii begin 1980. Puerto Rico begins 1950. Annual file releases; the checked catalog includes 2025."
+        "note": "Continental North America and Hawaii begin 1980. Puerto Rico begins 1950. Annual file releases; the checked catalog includes 2025.",
+        "regional_qualification": "1950–1979 covers Puerto Rico only. Continental North America and Hawaii begin in 1980."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find yearly precipitation granules for the regional grid. Extract prcp and preserve the Daymet calendar.",
@@ -13949,8 +14007,8 @@
         "DAYMET_V4R1_DAILY_PRCP_TERMS",
         "DAYMET_V4R1_DAILY_PRCP_CMR"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Leap-year December 31 is absent. Align calendars before comparing annual totals or daily events.",
       "context_for": [
@@ -13970,7 +14028,11 @@
         ],
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "Contiguous United States. Use the original raster mask near coastlines and domain edges."
+        "note": "Contiguous United States. Use the original raster mask near coastlines and domain edges.",
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA"
+        ]
       },
       "time": {
         "kind": "range",
@@ -13981,20 +14043,19 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": null,
-        "note": "1979 onward. The checked annual NetCDF distribution includes 2024.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "known_through": "2026-11-22",
+        "note": "Daily CONUS precipitation begins in 1979. On November 24, 2026 the provider time axis and a sampled land cell reached November 22. Recent data can be revised."
       },
       "access_requirement": "provider_terms",
       "access_note": "Choose the pr_YYYY.nc precipitation file for each requested year. Read its coordinates, units, time axis and fill value.",
       "evidence_ids": [
         "GRIDMET_DAILY_PRECIPITATION_DOC",
         "GRIDMET_DAILY_PRECIPITATION_ACCESS",
-        "GRIDMET_DAILY_PRECIPITATION_REF1"
+        "GRIDMET_DAILY_PRECIPITATION_REF1",
+        "GRIDMET_DAILY_20261122"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Terrain-scale precipitation gradients and extremes can be smoothed; verify time support and provisional updates.",
       "context_for": [
@@ -14048,16 +14109,54 @@
       "support_type": "area",
       "time_step": "weekly",
       "domain": {
-        "kind": "envelope",
-        "bounds": [
-          -125,
-          24,
-          -66,
-          50
-        ],
+        "kind": "regional",
+        "bounds": null,
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "The selected archive use is the contiguous U.S. Other U.S. regions have separately documented coverage."
+        "note": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments.",
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA",
+          "PRI"
+        ],
+        "regions": [
+          {
+            "name": "Contiguous United States",
+            "bounds": [
+              -125,
+              24,
+              -66,
+              50
+            ]
+          },
+          {
+            "name": "Alaska",
+            "bounds": [
+              170,
+              50,
+              -129,
+              72
+            ]
+          },
+          {
+            "name": "Hawaii",
+            "bounds": [
+              -161,
+              18,
+              -154,
+              23
+            ]
+          },
+          {
+            "name": "Puerto Rico",
+            "bounds": [
+              -68,
+              17.8,
+              -65.2,
+              18.6
+            ]
+          }
+        ]
       },
       "time": {
         "kind": "range",
@@ -14068,19 +14167,20 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-06-23",
-        "note": "The catalog selects the CONUS GIS archive from January 4, 2000 onward. Territorial extensions have other histories."
+        "known_through": "2026-11-17",
+        "note": "The weekly GIS archive begins January 4, 2000. The November 17, 2026 merged shapefile was checked on November 24. D0–D4 polygons occur only where a class is mapped that week."
       },
       "access_requirement": "provider_terms",
-      "access_note": "Choose a Tuesday in the merged GIS archive. Intersect the CONUS polygons with the project in an equal-area projection, assigning the highest class at each location to calculate exclusive areas.",
+      "access_note": "Choose the Tuesday edition of the national merged polygon archive. Use an equal-area projection and assign the highest mapped class at each location when calculating exclusive class areas. For the U.S. Virgin Islands, use the separate island assessments linked in the record.",
       "evidence_ids": [
         "USDM_WEEKLY_DROUGHT_DOC",
         "USDM_WEEKLY_DROUGHT_ACCESS",
         "USDM_WEEKLY_DROUGHT_REF1",
-        "USDM_WEEKLY_DROUGHT_TERMS"
+        "USDM_WEEKLY_DROUGHT_TERMS",
+        "USDM_ISLAND_ASSESSMENTS"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Use mutually exclusive polygons for class areas. Overlapping threshold files must not be summed across classes."
     },
@@ -14104,12 +14204,16 @@
         "intervals": [
           {
             "start": "2015-03-31",
+            "end": "2019-06-19"
+          },
+          {
+            "start": "2019-07-23",
             "end": null
           }
         ],
         "uncertain_windows": [],
         "known_through": "2026-11-22",
-        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026."
+        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find exact-version granules, then choose the appropriate orbit, grid, soil-moisture field and quality flags.",
@@ -14117,10 +14221,12 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_DOC",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_ACCESS",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_TERMS",
-        "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR"
+        "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
+        "SMAP_2019_SAFE_MODE",
+        "SMAP_2019_RECOVERY"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Apply retrieval-quality, surface, frozen-ground and radio-frequency-interference flags before spatial averaging.",
       "context_for": [
@@ -14152,7 +14258,7 @@
         ],
         "uncertain_windows": [],
         "known_through": "2026-11-21",
-        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026."
+        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find exact-version granules, then choose surface or root-zone soil moisture and the corresponding quality information.",
@@ -14160,10 +14266,12 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_DOC",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_ACCESS",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_TERMS",
-        "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR"
+        "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
+        "SMAP_2019_SAFE_MODE",
+        "SMAP_2019_RECOVERY"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks.",
       "context_for": [
@@ -14183,7 +14291,11 @@
         ],
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "CONUS collection; usable footprint varies by pixel, month and model availability."
+        "note": "CONUS collection; usable footprint varies by pixel, month and model availability.",
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA"
+        ]
       },
       "time": {
         "kind": "range",
@@ -14202,8 +14314,8 @@
       "evidence_ids": [
         "OPENET_ENSEMBLE_MONTHLY_V2_DOC"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "DisALEXI is unavailable before 2001. Inspect ensemble count and model range, especially across changes in coverage."
     },
@@ -14315,8 +14427,8 @@
         "USGS_GROUNDWATER_DISCRETE_LEVELS_REF1",
         "USGS_GROUNDWATER_DISCRETE_LEVELS_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Depth below local land surface cannot be subtracted across wells to infer a hydraulic gradient without surveyed elevations and consistent datums."
     }

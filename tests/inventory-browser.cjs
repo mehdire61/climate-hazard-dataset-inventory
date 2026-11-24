@@ -587,6 +587,10 @@ async function checkStationSnow(context) {
     await select.press('ArrowDown');
     await page.keyboard.press('Tab');
     assert.equal(await select.inputValue(),'370:ID:SNTL');
+    const detail=page.locator('#'+await select.getAttribute('aria-describedby'));
+    assert.equal(await detail.innerText(),await select.locator('option:checked').innerText());
+    assert.match(await detail.innerText(),/Brundage Reservoir.*6280 ft.*1985-10-01/i);
+    assert.ok(await detail.evaluate(el=>el.clientWidth>0 && el.scrollWidth<=el.clientWidth && el.clientWidth<=innerWidth));
     await page.getByRole('button',{name:'Show download steps'}).click();
     const link=page.getByRole('link',{name:/Open daily SWE/});
     const href=await link.getAttribute('href');

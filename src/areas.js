@@ -93,7 +93,9 @@
       params.where = kind + "='" + term + "'";
     } else {
       if (term.length < 2 || term.length > 80 || /[\x00-\x1f%_]/.test(term)) throw new Error('Enter a complete HUC code or 2–80 name characters without wildcards.');
-      params.where = "UPPER(name) LIKE '%" + term.toUpperCase().replace(/'/g, "''") + "%'";
+      const words=term.toUpperCase().split(/[\s\u2010-\u2014-]+/).filter(Boolean);
+      if (words.join('').length<2) throw new Error('Enter at least two name characters for the hydrologic unit lookup.');
+      params.where = "UPPER(name) LIKE '%" + words.map(word=>word.replace(/'/g, "''")).join('%') + "%'";
     }
     const answer = await request(wbdUrl(kind, params), options);
     if (!Array.isArray(answer.data.features)) throw new Error('USGS returned no list of hydrologic units.');

@@ -108,6 +108,7 @@
     // file, for example, carries a day-of-year estimate for each burned pixel.
     const aggregates={
       gpcc_monthly_v2025:['Monthly totals only','GPCC reports a calendar-month precipitation total in mm/month. It cannot isolate rainfall during these dates.'],
+      openet_ensemble_monthly_v2:['Monthly ET totals only','OpenET supplies a calendar-month evapotranspiration depth. A shorter event total cannot be separated from the monthly value.'],
       hadex3:['Monthly or coarser indices','HadEX3 reports annual indices and selected monthly indices. Event-scale observations are needed to characterize these dates.'],
       psmsl_rlr:['Monthly or annual means','PSMSL monthly and annual mean sea levels cannot resolve a tide or surge during this interval.'],
       gsim_indices:['Monthly or coarser indices','GSIM publishes monthly, seasonal and annual streamflow indices. Use a discharge series to investigate this shorter period.'],
@@ -115,6 +116,15 @@
     };
     const aggregate=aggregates[product.product_id];
     if(aggregate&&!containsFullMonth(query))checks.push({dimension:'time',label:aggregate[0],detail:aggregate[1]});
+    if (product.product_id==='usdm_weekly_drought' && Date.parse(query.end)-Date.parse(query.start)<6*86400000)
+      checks.push({dimension:'time',label:'Weekly drought classification',detail:'Use the map valid Tuesday for weekly drought context. Its classes give no daily onset or change within this shorter period.'});
+    if (product.product_id==='modis_mod16a2gf_actual_et') {
+      const first=Date.parse(query.start),year=Number(query.start.slice(0,4)),jan1=Date.UTC(year,0,1),nextYear=Date.UTC(year+1,0,1),day=86400000;
+      // Composites restart on January 1. The final composite spans five or six days.
+      const start=Math.min(nextYear,jan1+Math.ceil((first-jan1)/(8*day))*8*day);
+      const end=start===nextYear?start+7*day:Math.min(start+8*day,nextYear)-day;
+      if (end>Date.parse(query.end)) checks.push({dimension:'time',label:'Composite ET totals only',detail:'MOD16 ET integrates over an 8-day composite, or the shorter final composite of the year. The request contains no complete composite. Inspect the composite dates and quality flags.'});
+    }
     if(rule.time.solution_calendar){
       // JPL solves 4,551 equal-area mascons. Mean spherical area provides a
       // screening comparison independent of latitude or the 0.5° output grid.
@@ -337,6 +347,13 @@
     if (errors.length) return {status:'unresolved',label:'Check inputs',reasons:errors,spatial:'Not evaluated',spatialRelation:'unknown',temporal:'Not evaluated'};
     if (!validRule(rule) || rule.time.index_reference && rule.time.index_reference!==product.product_id) return {status:'unresolved',label:'Check screening metadata',reasons:['Screening metadata is missing or invalid. Open the cited documentation.'],spatial:'Unknown',spatialRelation:'unknown',temporal:'Unknown'};
     const domain=rule.domain, period=rule.time, snapshot=snapshotFor(period), reasons=[], decisions=[];
+    let regionCountries;
+    if (domain.regions?.some(r=>r.country_ids)) {
+      const land=landCheck(query);
+      regionCountries=land.countryIds?.length ? land.countryIds : land.nearCountryIds;
+    }
+    const localRegions=domain.regions?.filter(r=>geometry.domainRelation(query,r.bounds,true)!=='outside' &&
+      (!r.country_ids || !regionCountries?.length || regionCountries.some(id=>r.country_ids.includes(id))));
     let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check';
     let spatialExcluded=false,timeExcluded=false,uncertain=false,uncertainOnly=false,partial=false,areaPartial=false,datesPartial=false,recent=false,confirmedThrough=null,uncheckedFrom=null,checkLabel='',landResult=null;
     const uncertainPeriods=period.uncertain_windows.filter(interval=>overlaps(query,interval));
@@ -363,7 +380,14 @@
         countries.length&&countries.every(id=>domain.country_ids.includes(id));
       const coastalGrid=domain.conus_grid&&query.mode==='area'&&spatialRelation==='within'&&land.areaLandCoverage==='partial'&&land.majorityLand&&
         countries.length===1&&countries[0]==='USA'&&withinConusGrid(query,domain.conus_grid);
-      if(coastalNetwork&&!mappedInterior){
+      const volumeCheck=domain.regions?.find(r=>r.volume_note && geometry.domainRelation(query,r.bounds)!=='outside');
+      if(volumeCheck){
+        uncertain=true;checkLabel='Check published PFDS volume';spatialRelation='near';spatial='Check published Atlas 14 volume';
+        decisions.push(volumeCheck.volume_note);
+      }else if(query.mode!=='area' && land.nearCoast && regionCountries?.length===1 && localRegions?.length===1 && localRegions[0].country_ids?.includes(regionCountries[0])){
+        spatial='Inside '+localRegions[0].name+' grid envelope';
+        reasons.push('The regional grid covers this coordinate. Check the land mask at this coastal cell.');
+      }else if(coastalNetwork&&!mappedInterior){
         spatial='Project land within the usual USGS region';
         reasons.push('The mapped land in this mostly land project belongs to the USGS service region. Search for a streamgage and verify its drainage basin and record.');
       }else if(coastalGrid){
@@ -425,7 +449,6 @@
         if (datesPartial) decisions.push('Documented date overlap: '+matches.map(interval=>[interval.start&&interval.start>query.start?interval.start:query.start,interval.end&&interval.end<query.end?interval.end:query.end].join(' to ')).join('; ')+(uncertainPeriods.length?'. Other requested dates include an explicitly uncertain period; inspect the source. Dates beyond both documented and uncertain periods remain outside the stated scope.':'. Other requested dates are outside these periods or in a documented gap.'));
       }
     }
-    const localRegions=domain.regions?.filter(r=>geometry.domainRelation(query,r.bounds,true)!=='outside');
     if (!timeExcluded && localRegions?.length && localRegions.some(r=>r.start||r.end)) {
       // A covering region cannot confer its dates on a different region of the project.
       // Overlapping screening boxes are ambiguous, so disagreement requires a source check.
@@ -463,7 +486,8 @@
       const now=new Date(today+'T00:00:00Z'), monthStart=new Date(today.slice(0,7)+'-01T00:00:00Z');
       if (policy.kind==='era5_cds') {
         monthStart.setUTCMonth(monthStart.getUTCMonth()-3);
-        markRecent(new Date(+monthStart-86400000).toISOString().slice(0,10),'Recent ERA5T can be preliminary and is normally replaced after two to three months. The newest data are typically about five days behind real time.');
+        const stream=product.product_id==='era5_land_water_balance'?'ERA5-Land-T':'ERA5T';
+        markRecent(new Date(+monthStart-86400000).toISOString().slice(0,10),'Recent '+stream+' can be preliminary and is normally replaced after two to three months. The newest data are typically about five days behind real time.');
       } else if (policy.kind==='merra2_monthly') {
         if(now.getUTCDate()<=21)monthStart.setUTCMonth(monthStart.getUTCMonth()-1);
         markRecent(new Date(+monthStart-86400000).toISOString().slice(0,10),'MERRA-2 is normally released by month about three weeks after month end.');
