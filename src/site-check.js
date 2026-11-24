@@ -163,11 +163,13 @@
     button('Find unit at coordinates', findHucAtCoordinates, 'btn small', {id:'sc-huc-find'}));
   const hucHelp = p('HUC12 is the primary U.S. assessment unit. Choose a unit to screen its mapped area. A custom upstream drainage area requires outlet delineation. Full detail may exceed the browser geometry limit.', 'sc-area-help');
   hucHelp.append(' For an outlet, ',link('https://streamstats.usgs.gov/ss/','delineate a basin in StreamStats'),' or ',link('https://api.water.usgs.gov/docs/nldi/basin/','retrieve the upstream basin for an NLDI feature'),'. Import the resulting WGS84 polygon using Upload GeoJSON.');
+  const hucInfo = node('details', {class:'sc-disclosure'}, node('summary',{},'About HUC boundaries and upstream drainage'), hucHelp);
+  const hucHint = node('p', {id:'sc-huc-hint',class:'sc-area-help'}, 'Leave blank to browse, or enter a name, a parent HUC or a complete code.');
   const areaSearchButton = button('Find boundaries', () => searchAreas(), 'btn small');
   const areaMatches = node('div', {class: 'sc-area-matches'});
   const areaStatus = p('', 'sc-area-help'); areaStatus.setAttribute('role', 'status');
   const namedAreaBox = node('div', {'data-area-method': 'named'}, node('div', {class: 'sc-area-row'}, areaKind, areaState),
-    hucLevel, hucDetail, hucHelp, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), hucLocation, areaStatus, areaMatches);
+    hucLevel, hucDetail, hucHint, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), areaStatus, areaMatches, hucLocation, hucInfo);
   const rectangleBox = node('div', {'data-area-method': 'rectangle', hidden: ''},
     node('div', {class: 'sc-rectangle-fields'}, field('sc-west', 'West', 'number', -77.3, {step: 'any'}), field('sc-south', 'South', 'number', 38.8, {step: 'any'}), field('sc-east', 'East', 'number', -76.9, {step: 'any'}), field('sc-north', 'North', 'number', 39.1, {step: 'any'})),
     node('div', {class: 'sc-area-row'}, button('Use rectangle', useRectangle, 'btn small'), button('Draw two corners', () => mapApi?.beginRectangle(), 'btn small')),
@@ -301,12 +303,13 @@
   function showAreaMethod() {
     const huc = areaMethod.value === 'huc';
     for (const section of areaControls.querySelectorAll('[data-area-method]')) section.hidden = section.dataset.areaMethod !== (huc ? 'named' : areaMethod.value);
-    for (const control of [hucLevel,hucDetail,hucHelp,hucLocation]) control.hidden = !huc;
+    for (const control of [hucLevel,hucDetail,hucHint,hucLocation,hucInfo]) control.hidden = !huc;
     areaKind.hidden = huc;
     areaState.hidden = !huc && ['country','state'].includes(areaKind.value);
-    areaState.setAttribute('aria-label',huc?'State for hydrologic unit name search':'State for boundary search');
+    areaState.setAttribute('aria-label',huc?'State for hydrologic unit search':'State for boundary search');
     areaText.placeholder = huc ? 'Name or HUC code' : 'Boundary name…';
     areaText.setAttribute('aria-label',huc ? 'Hydrologic unit name or code' : 'Boundary name');
+    if (huc) areaText.setAttribute('aria-describedby',hucHint.id); else areaText.removeAttribute('aria-describedby');
   }
   function resetAreaSearch() {
     cancelAreaLookup(); mapApi?.cancelDrawing(); areaLookup = null; hucDetailTarget = null; areaMatches.replaceChildren(); areaStatus.textContent = '';
@@ -337,11 +340,19 @@
   function updateHucDetailLabel() {
     hucDetail.options[0].textContent='USGS screening · '+SiteAreas.screeningOffset(hucLevel.value)+'° tolerance'+(Number(hucLevel.value.slice(3))<=6?' · dissolve touching rings':'');
   }
-  hucLevel.addEventListener('change', () => {updateHucDetailLabel(); resetAreaSearch();});
+  hucLevel.addEventListener('change', () => {
+    const term = areaText.value.trim();
+    if (/^\d+$/.test(term) && term.length > Number(hucLevel.value.slice(3))) areaText.value = '';
+    updateHucDetailLabel(); resetAreaSearch();
+  });
   hucDetail.addEventListener('change', () => {
     if (hucDetailTarget) loadNamedArea(hucDetailTarget);
   });
-  areaText.addEventListener('input', resetAreaSearch); areaState.addEventListener('change', resetAreaSearch);
+  areaText.addEventListener('input', resetAreaSearch);
+  areaState.addEventListener('change', () => {
+    if (areaMethod.value === 'huc' && isExactHuc(areaText.value.trim())) areaText.value = '';
+    resetAreaSearch();
+  });
   areaText.addEventListener('keydown', event => {if (event.key === 'Enter') {event.preventDefault(); searchAreas();}});
   uploadInput.addEventListener('change', uploadArea);
   try {
@@ -809,20 +820,59 @@
     } catch (error) {if (token === areaGeneration) geometryError('GeoJSON could not be accepted: ' + userError(error));}
   }
   function cancelAreaLookup() {areaGeneration++; areaController?.abort(); areaController = null; runSite.disabled = false;}
-  async function searchAreas(point) {
+  function isExactHuc(term) {return /^\d+$/.test(term) && term.length === Number(hucLevel.value.slice(3));}
+  function showHucMatches(result, point, page, scope) {
+    const {items, complete} = result, pageNumber = page ?? 0;
+    const focusResult = page !== undefined && areaMatches.contains(document.activeElement);
+    const list = node('ul', {class:'sc-huc-results','aria-label':'Hydrologic unit results'});
+    for (const item of items) {
+      const states = item.states.split(',').map(s => s.trim()).filter(Boolean);
+      const label = [node('strong',{},item.unitName), node('span',{},item.kind.toUpperCase()+' '+item.id+(states.length?' · '+states.join(', '):''))];
+      list.append(node('li',{},button(label,() => loadNamedArea(item),'sc-huc-result',{'data-huc':item.id})));
+    }
+    areaMatches.replaceChildren();
+    if (items.length) {
+      areaMatches.append(list);
+      markCurrentHuc();
+      const count = complete && !pageNumber ? ' · '+items.length+(items.length===1?' match':' matches') : '';
+      areaStatus.textContent = scope + count + '. Choose a unit to load its boundary.';
+    } else {
+      const hint = point ? '' : areaText.value.trim() ? ' Clear the field to browse or try a location.' : ' Try a different state or a location.';
+      areaStatus.textContent = scope + (complete && !pageNumber ? '. USGS returned no matches.' : '. No matches on this page.') + hint;
+    }
+    if (pageNumber || !complete) {
+      const previous = button('Previous',() => searchAreas(point,pageNumber-1),'btn small',{'aria-label':'Previous page of hydrologic units'});
+      const next = button('Next',() => searchAreas(point,pageNumber+1),'btn small',{'aria-label':'Next page of hydrologic units'});
+      previous.disabled = !pageNumber; next.disabled = complete;
+      areaMatches.append(node('div',{class:'sc-huc-pager'},previous,node('span',{},'Page '+(pageNumber+1)),next));
+    }
+    if (focusResult) areaMatches.querySelector('button:enabled')?.focus();
+  }
+  function markCurrentHuc() {
+    for (const row of areaMatches.querySelectorAll('[data-huc]')) {
+      if (row.dataset.huc === draftArea?.source?.id && (draftArea.source.hucKind || draftArea.source.kind) === hucLevel.value) row.setAttribute('aria-current','true');
+      else row.removeAttribute('aria-current');
+    }
+  }
+  async function searchAreas(point, page) {
     const huc = areaMethod.value === 'huc', text = areaText.value.trim();
-    resetAreaSearch();
-    if (!text && !point) {areaStatus.textContent = huc ? 'Enter a unit name or HUC code, or choose a location below.' : 'Enter a boundary name.'; return;}
+    if (page === undefined) resetAreaSearch();
+    else {cancelAreaLookup(); hucDetailTarget = null;}
+    if (!huc && !text) {areaStatus.textContent = 'Enter a boundary name.'; return;}
     const location = point ? ' at '+point.lat+'°, '+point.lon+'°' : '';
+    const exactHuc = isExactHuc(text);
+    const stateScope = exactHuc ? 'exact code' : areaState.selectedOptions[0].textContent;
+    const scope = hucLevel.value.toUpperCase() + (point ? location : ' · '+stateScope);
     if (point) mapApi?.showHucPoint(point);
     areaController = new AbortController(); const token = areaGeneration;
-    areaStatus.textContent = point ? 'Looking up '+hucLevel.value.toUpperCase()+location+'…' : 'Finding named boundaries…';
+    areaStatus.textContent = huc ? 'Looking up '+scope+'…' : 'Finding named boundaries…';
     try {
       const result = await window.SiteAreas.search({kind:huc ? hucLevel.value : areaKind.value, text,
-        state:areaState.value || undefined, point}, {signal: areaController.signal});
+        state:areaState.value || undefined, point, page}, {signal: areaController.signal});
       if (token !== areaGeneration) return;
       areaLookup = result;
-      areaStatus.textContent = result.items.length + (result.items.length === 1 ? ' match' : ' matches') + location + (result.complete === false ? ' · partial search; refine the name or inspect scope.' : '.') + (result.items.length ? ' Select one to load its polygon.' : point ? ' USGS returned no unit here.' : '');
+      if (huc) {showHucMatches(result, point, page, scope); return;}
+      areaStatus.textContent = result.items.length + (result.items.length === 1 ? ' match' : ' matches') + (result.complete === false ? ' · partial search; refine the name or inspect scope.' : '.') + (result.items.length ? ' Select one to load its polygon.' : '');
       if (!result.items.length) return;
       const matches = node('select', {id: 'sc-area-match', class: 'sc-select', 'aria-label': 'Boundary search results'}, node('option', {value: ''}, 'Select the exact boundary…'));
       result.items.forEach((item, i) => matches.append(node('option', {value: i}, item.name)));
@@ -833,7 +883,7 @@
       areaMatches.replaceChildren(matches);
       if (result.notes?.length) areaMatches.append(node('details', {class: 'sc-disclosure'}, node('summary', {}, 'Boundary search scope'), node('ul', {}, result.notes.map(note => node('li', {}, note)))));
     } catch (error) {if (token === areaGeneration) {
-      const retry = huc && !point && !/^\d+$/.test(text) && /timed out|HTTP 5\d\d/i.test(error.message)
+      const retry = huc && !point && !exactHuc && /timed out|HTTP 5\d\d/i.test(error.message)
         ? ' Try the complete HUC code or choose a location on the map.' : '';
       areaStatus.textContent = error.name === 'AbortError' ? 'Boundary search cancelled.' : userError(error) + retry;
     }}
@@ -848,9 +898,11 @@
       if (token !== areaGeneration) return;
       const prior = draftArea?.source;
       const searchRequests = areaLookup?.requests || (prior?.kind === item.kind && prior.id === item.id ? prior.searchRequests : null) || [];
-      acceptArea({...area, source: {...area.source, searchRequests}}); areaStatus.textContent = 'Boundary accepted. Check site to apply it.';
+      acceptArea({...area, source: {...area.source, searchRequests}}); markCurrentHuc(); areaStatus.textContent = 'Boundary accepted. Check site to apply it.';
     } catch (error) {if (token === areaGeneration) {
-      const retry = /^huc(2|4|6|8|10|12)$/.test(item.kind) && hucDetail.value === 'full' && /limit|vertices|validation budget|too complex|timed out/i.test(error.message) ? ' Select USGS screening geometry to request a generalized boundary.' : '';
+      let retry = '';
+      if (hucDetailTarget && hucDetail.value === 'full' && /limit|vertices|validation budget|too complex|timed out/i.test(error.message)) retry = ' Select USGS screening geometry to request a generalized boundary.';
+      if (hucDetailTarget && hucDetail.value === 'screening' && /self-intersection|repeats a vertex|touching/i.test(error.message)) retry = ' Try Full USGS geometry for this unit.';
       const prior = draftArea?.source;
       if (hucDetailTarget && (prior?.hucKind || prior?.kind) === item.kind && prior.id === item.id) hucDetail.value = prior.maxAllowableOffsetDegrees === 0 ? 'full' : 'screening';
       areaStatus.textContent = error.name === 'AbortError' ? 'Boundary loading cancelled.' : 'Boundary not loaded. '+userError(error)+retry+(draftArea ? ' The selected boundary is still '+draftArea.name+'.' : '');
@@ -881,7 +933,8 @@
     if (next.mode === 'area' && /^huc(2|4|6|8|10|12)$/.test(hucKind) && (!submitted || areaMethod.value === 'huc')) {
       areaMethod.value = 'huc'; hucLevel.value = hucKind;
       hucDetail.value = boundary.maxAllowableOffsetDegrees === 0 ? 'full' : 'screening';
-      areaText.value = boundary.id; hucDetailTarget = {kind:hucKind,id:boundary.id};
+      if (!submitted) areaText.value = boundary.id;
+      hucDetailTarget = {kind:hucKind,id:boundary.id};
       updateHucDetailLabel(); showAreaMethod();
     }
     const applyCurrent = submitted || (!dirty && draftMode===next.mode);

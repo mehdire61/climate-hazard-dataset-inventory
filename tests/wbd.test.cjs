@@ -39,6 +39,34 @@ test('All six HUC levels query the correct WBD layer and preserve leading zeros'
   }
 });
 
+test('browsing and parent codes page alphabetized WBD identities within the selected state', async () => {
+  const data = require('../data/geography.json');
+  for (const [kind, state, term, where] of [
+    ['huc2','Maryland','',"states LIKE '%MD%'"], ['huc4','Hawaii','20',"huc4 LIKE '20%' AND states LIKE '%HI%'"],
+    ['huc6','Alaska','',"states LIKE '%AK%'"], ['huc8','Alabama','0315',"huc8 LIKE '0315%' AND states LIKE '%AL%'"],
+    ['huc10','Idaho','',"states LIKE '%ID%'"], ['huc12','','','1=1']
+  ]) {
+    const id = (term || '01').padEnd(Number(kind.slice(3)), '0');
+    const features = [{attributes:{[kind]:id,name:'Example unit',states:null}}];
+    for (const page of [0,1]) {
+      const result = await areas.search({kind,state,text:term,page},{data,fetchImpl:async target => {
+        const q = new URL(target).searchParams;
+        assert.equal(q.get('where'),where);
+        assert.equal(q.get('orderByFields'),'name,'+kind);
+        assert.equal(q.get('returnGeometry'),'false');
+        assert.equal(q.get('resultOffset'),String(page * Number(q.get('resultRecordCount'))));
+        assert.ok(Number(q.get('resultRecordCount')) <= 10);
+        return json(page ? {features} : {features:[],exceededTransferLimit:true});
+      }});
+      assert.equal(result.complete, page === 1);
+      if (page) assert.equal(result.items[0].unitName, 'Example unit');
+    }
+  }
+  await assert.rejects(areas.search({kind:'huc8',page:-1},{fetchImpl:noNetwork}),/page/);
+  await assert.rejects(areas.search({kind:'huc8',state:'xy'},{data,fetchImpl:noNetwork}),/state/);
+  await assert.rejects(areas.search({kind:'huc8',text:'0315'},{fetchImpl:async()=>json({features:[{attributes:{huc8:'06030006',name:'Bear',states:'AL,MS,TN'}}]})}),/different/);
+});
+
 test('name and point searches present ambiguous or truncated matches for explicit selection', async () => {
   const features = [item.id,'020700100104'].map(id => ({attributes:{huc12:id,name:"King's Run",states:'VA'}}));
   for (const input of [{text:"King's"},{point:{lon:-77.04,lat:38.9}}]) {

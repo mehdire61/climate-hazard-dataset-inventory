@@ -5,6 +5,7 @@
   const LAYERS = Object.freeze({state: [80], county: [82], place: [28, 30]});
   const WBD = 'https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer';
   const HUC_LAYERS = Object.freeze({huc12: 6, huc10: 5, huc8: 4, huc6: 3, huc4: 2, huc2: 1});
+  const HUC_PAGE_SIZE = 6;
   const screeningOffset = kind => ({huc2:0.01,huc4:0.003,huc6:0.001}[kind] || 0.00001);
   const MAX_BYTES = 8 * 1024 * 1024;
   const geometry = () => root.SiteGeometry || (typeof require === 'function' ? require('./geometry.js') : null);
@@ -76,38 +77,44 @@
         typeof name !== 'string' || !name.trim() || typeof states !== 'string') {
       throw new Error('USGS returned an incomplete hydrologic-unit identity.');
     }
-    return {id, kind, name:'HUC' + level + ' ' + id + ' · ' + name + (states ? ' (' + states + ')' : ''), states};
+    return {id, kind, unitName:name.trim(), name:'HUC' + level + ' ' + id + ' · ' + name + (states ? ' (' + states + ')' : ''), states};
   }
   async function searchWbd(input, options) {
-    const {kind, point} = input;
+    const {kind, point, page = 0} = input;
     const term = String(input.text || '').trim();
+    const level = HUC_LAYERS[kind] * 2;
+    const numeric = /^\d+$/.test(term), exact = numeric && term.length === level;
+    if (!Number.isSafeInteger(page) || page < 0 || !Number.isSafeInteger(page * HUC_PAGE_SIZE)) throw new Error('Invalid hydrologic-unit results page.');
     const params = {f:'json', outFields:kind + ',name,states', returnGeometry:'false',
-      orderByFields:'name,' + kind, resultRecordCount:'100'};
+      orderByFields:'name,' + kind, resultRecordCount:String(HUC_PAGE_SIZE), resultOffset:String(page * HUC_PAGE_SIZE)};
     if (point) {
       if (!Number.isFinite(point.lon) || Math.abs(point.lon) > 180 ||
           !Number.isFinite(point.lat) || Math.abs(point.lat) > 90) throw new Error('Enter a valid latitude and longitude for the hydrologic unit lookup.');
       Object.assign(params, {geometryType:'esriGeometryPoint', geometry:[point.lon,point.lat].join(','),
         inSR:'4326', spatialRel:'esriSpatialRelIntersects'});
-    } else if (/^\d+$/.test(term)) {
-      if (term.length !== HUC_LAYERS[kind] * 2) throw new Error('Enter the complete ' + kind.slice(3) + '-digit HUC, including leading zeros.');
+    } else if (exact) {
       params.where = kind + "='" + term + "'";
-    } else {
+    } else if (numeric) {
+      if (term.length > level || term.length % 2) throw new Error('Enter the complete ' + level + '-digit HUC or a shorter parent HUC with an even number of digits. Keep leading zeros.');
+      params.where = kind + " LIKE '" + term + "%'";
+    } else if (term) {
       if (term.length < 2 || term.length > 80 || /[\x00-\x1f%_]/.test(term)) throw new Error('Enter a complete HUC code or 2–80 name characters without wildcards.');
       const words=term.toUpperCase().split(/[\s\u2010-\u2014-]+/).filter(Boolean);
       if (words.join('').length<2) throw new Error('Enter at least two name characters for the hydrologic unit lookup.');
       params.where = "UPPER(name) LIKE '%" + words.map(word=>word.replace(/'/g, "''")).join('%') + "%'";
-      if (input.state) {
-        const data=catalog(options), id=stateCode(input.state,data);
-        const abbreviation=data.states.find(state=>state.id===id).abbreviation;
-        params.where+=" AND states LIKE '%"+abbreviation+"%'";
-      }
     }
+    if (!point && !exact && input.state) {
+      const data=catalog(options), id=stateCode(input.state,data);
+      const abbreviation=data.states.find(state=>state.id===id).abbreviation;
+      const filter = "states LIKE '%" + abbreviation + "%'";
+      params.where = params.where ? params.where + ' AND ' + filter : filter;
+    }
+    if (!point && !params.where) params.where = '1=1';
     const answer = await request(wbdUrl(kind, params), options);
     if (!Array.isArray(answer.data.features)) throw new Error('USGS returned no list of hydrologic units.');
     const items = answer.data.features.map(feature => wbdMetadata(feature.attributes, kind));
-    if (params.where && /^\d+$/.test(term) && items.some(item => item.id !== term)) throw new Error('USGS returned a different hydrologic-unit code.');
-    const complete = !answer.data.exceededTransferLimit && items.length < 100;
-    return {items, requests:[answer.receipt], complete, notes:complete ? [] : ['Only the first 100 matches were requested. Choose a state, refine the name or enter the exact HUC.']};
+    if (!point && numeric && items.some(item => !item.id.startsWith(term))) throw new Error('USGS returned a different hydrologic-unit code.');
+    return {items, requests:[answer.receipt], complete:!answer.data.exceededTransferLimit};
   }
   async function loadWbd(item, options) {
     const {kind, id} = item, level = HUC_LAYERS[kind] * 2;

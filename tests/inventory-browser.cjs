@@ -348,6 +348,57 @@ async function checkObservationGap(page) {
   assert.deepEqual(bytes, Buffer.from(raw));
 }
 
+async function checkHucDirectory(context) {
+  const page = await context.newPage();
+  const units = [['06030006','Bear'],['03140104','Blackwater'],['03160103','Buttahatchee'],
+    ['03150202','Cahaba'],['03130012','Chipola'],['03140305','Escambia'],['03170008','Escatawpa']];
+  const requests = [];
+  let failNext = true;
+  try {
+    await page.route('https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?*', async route => {
+      const q = new URL(route.request().url()).searchParams;
+      requests.push(q);
+      const offset = Number(q.get('resultOffset')), limit = Number(q.get('resultRecordCount'));
+      if (offset && failNext) {failNext = false; return route.fulfill({status:503,body:'Service unavailable'});}
+      const matches = q.get('where') === "states LIKE '%AL%'" ? units : [];
+      const features = matches.slice(offset,offset+limit).map(([huc8,name]) => ({attributes:{huc8,name,states:'AL'}}));
+      return route.fulfill({json:{features,exceededTransferLimit:matches.length>offset+limit}});
+    });
+    await page.goto(new URL('#site-check',address).href);
+    await page.locator('#sc-mode').selectOption('area');
+    await page.getByLabel('Hydrologic unit level').selectOption('huc8');
+    await page.locator('#sc-area-state').selectOption({label:'Alabama'});
+    await page.getByRole('button',{name:'Find boundaries'}).click();
+    const list = page.getByRole('list',{name:'Hydrologic unit results'});
+    await list.getByRole('button',{name:/Cahaba.*03150202/}).waitFor();
+    const first = list.getByRole('button').first(), next = page.getByRole('button',{name:'Next page of hydrologic units'});
+    assert.equal(await list.getByRole('button').count(),6);
+    await first.focus(); await first.press('Tab');
+    assert.match(await page.locator(':focus').innerText(), /Blackwater/);
+    await next.press('Enter');
+    await page.getByText(/Boundary provider returned HTTP 503/).waitFor();
+    assert.match(await first.innerText(),/Bear/);
+    await next.press('Enter');
+    await list.getByRole('button',{name:/Escatawpa.*03170008/}).waitFor();
+    assert.equal(await next.isDisabled(),true);
+    assert.match(await page.locator(':focus').innerText(),/Escatawpa/);
+    await page.getByRole('button',{name:'Previous page of hydrologic units'}).click();
+    await list.getByRole('button',{name:/Bear.*06030006/}).waitFor();
+    await page.locator('#sc-area-state').selectOption({label:'Maryland'});
+    assert.equal(await list.count(),0);
+    await page.getByLabel('Hydrologic unit name or code').press('Enter');
+    await page.getByText(/HUC8 · Maryland.*USGS returned no matches/).waitFor();
+    const text = page.getByLabel('Hydrologic unit name or code'), level = page.getByLabel('Hydrologic unit level');
+    await text.fill('03150202'); await page.locator('#sc-area-state').selectOption({label:'Alabama'});
+    assert.equal(await text.inputValue(),'');
+    await text.fill('0315'); await level.selectOption('huc10');
+    assert.equal(await text.inputValue(),'0315');
+    await text.fill('0315020209'); await level.selectOption('huc8');
+    assert.equal(await text.inputValue(),'');
+    assert.ok(requests.every(q => q.get('returnGeometry') === 'false'));
+  } finally {await page.close();}
+}
+
 async function checkHydrologicUnit(context) {
   const raw = gunzipSync(readFileSync(join(__dirname,'fixtures/wbd/pimmit-huc12-screening.geojson.gz')));
   const attrs = JSON.parse(raw).features[0].properties;
@@ -365,7 +416,11 @@ async function checkHydrologicUnit(context) {
         return route.fulfill({json:{features}});
       }
       if (params.get('where')?.startsWith('UPPER(name)')) return route.fulfill({status:503,body:'Service unavailable'});
-      if (params.get('f')==='geojson' && params.get('where')?.includes('020700100104')) return route.fulfill({status:503,body:'Service unavailable'});
+      if (params.get('f')==='geojson' && params.get('where')?.includes('020700100104')) {
+        const adjacent = {type:'Feature',properties:{...attrs,huc12:'020700100104',name:'Adjacent unit'},
+          geometry:{type:'Polygon',coordinates:[[[0,0],[2,0],[2,2],[1,2],[1,3],[1,2],[0,2],[0,0]]]}};
+        return route.fulfill({json:{type:'FeatureCollection',features:[adjacent]}});
+      }
       if (params.get('f') === 'geojson' && !params.has('maxAllowableOffset') && ++fullRequests === 1) {
         await firstFullResponse;
         return route.fulfill({status:503,body:'Service unavailable'});
@@ -383,7 +438,7 @@ async function checkHydrologicUnit(context) {
     await page.getByText(/Try the complete HUC code or choose a location on the map/).waitFor();
     await page.getByLabel('Hydrologic unit name or code').fill(attrs.huc12);
     await page.getByRole('button',{name:'Find boundaries',exact:true}).click();
-    await page.getByLabel('Boundary search results').selectOption({label:'HUC12 020700100103 · Pimmit Run-Potomac River (DC,MD,VA)'});
+    await page.getByRole('button',{name:/Pimmit Run-Potomac River.*020700100103.*DC, MD, VA/}).click();
     await page.getByText('Boundary accepted. Check site to apply it.',{exact:true}).waitFor();
     await page.locator('#sc-run').click();
     await page.getByText('Boundary applied to this site check.',{exact:true}).waitFor();
@@ -417,22 +472,22 @@ async function checkHydrologicUnit(context) {
     assert.equal(await page.locator('#sc-huc-pick').getAttribute('aria-pressed'),'false');
     await page.locator('#sc-huc-pick').click();
     await page.locator('#sc-project-map').click({position:{x:130,y:106}});
-    await page.getByText(/2 matches at/).waitFor();
+    await page.getByText(/HUC12 at .*2 matches/).waitFor();
     const coordinate = async axis => Number(await page.locator('#sc-huc-'+axis).inputValue());
     assert.equal(points.at(-1),[await coordinate('lon'),await coordinate('lat')].join(','));
     assert.notEqual(points.at(-1),'-77.04,38.9');
-    assert.equal(await page.locator('#sc-area-match').inputValue(),'');
+    assert.equal(await page.getByRole('button',{name:/Adjacent unit/}).getAttribute('aria-current'),null);
     assert.equal(await page.locator('#sc-mode').inputValue(),'area');
     assert.equal(await page.locator('.sc-huc-pin').count(),1);
-    await page.locator('#sc-area-match').selectOption('1');
-    await page.getByText(/Boundary not loaded/).waitFor();
+    await page.getByRole('button',{name:/Adjacent unit/}).click();
+    await page.getByText(/Boundary not loaded.*Try Full USGS geometry for this unit/).waitFor();
     assert.match(await page.locator('.sc-area-name').innerText(),/Pimmit/);
     await page.locator('#sc-huc-lat').fill('0');
     await page.locator('#sc-huc-lon').fill('0');
     await page.locator('#sc-huc-lon').press('Enter');
-    await page.getByText(/0 matches at 0°, 0°/).waitFor();
+    await page.getByText(/HUC12 at 0°, 0°.*USGS returned no matches/).waitFor();
     assert.equal(points.at(-1),'0,0');
-    assert.equal(await page.locator('#sc-area-match').count(),0);
+    assert.equal(await page.getByRole('list',{name:'Hydrologic unit results'}).count(),0);
     assert.match(await page.locator('.sc-area-name').innerText(),/Pimmit/);
     assert.equal(await page.locator('.sc-input-change').isVisible(),false);
     await page.getByRole('button',{name:'All datasets',exact:true}).click();
@@ -484,7 +539,7 @@ async function checkHydrologicUnit(context) {
     assert.equal(await coordinate('lon'),-116.13253);
     assert.equal(points.at(-1),'0,0');
     await page.locator('#sc-huc-find').click();
-    await page.getByText(/2 matches at 45.04315°, -116.13253°/).waitFor();
+    await page.getByText(/HUC12 at 45.04315°, -116.13253°.*2 matches/).waitFor();
     assert.equal(points.at(-1),'-116.13253,45.04315');
   } finally {
     await page.close();
@@ -704,6 +759,7 @@ async function main() {
     await page.setViewportSize({width:1280,height:850});
     await checkProjectReturn(page);
     await checkObservationGap(page);
+    await checkHucDirectory(context);
     await checkHydrologicUnit(context);
     await checkSnowMap(context);
     await checkFloodDepth(context);
