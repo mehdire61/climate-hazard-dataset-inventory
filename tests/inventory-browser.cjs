@@ -399,6 +399,33 @@ async function checkHucDirectory(context) {
   } finally {await page.close();}
 }
 
+async function checkPlaceSearchRecovery(context) {
+  const page=await context.newPage();
+  try {
+    let availableLayers=0;
+    await page.route('**/tigerWMS_ACS2026/MapServer/*/query?*',route=>{
+      if (!availableLayers || (availableLayers===1 && route.request().url().includes('/28/'))) return route.fulfill({status:503,body:'Service unavailable'});
+      const features=route.request().url().includes('/28/') ? [{attributes:{GEOID:'2360545',NAME:'Portland city',STATE:'23'}}] : [];
+      return route.fulfill({json:{features}});
+    });
+    await page.goto(new URL('#site-check',address).href);
+    await page.locator('#sc-mode').selectOption('area');
+    await page.locator('#sc-area-method').selectOption('named');
+    await page.locator('#sc-area-kind').selectOption('place');
+    await page.locator('#sc-area-state').selectOption('23');
+    await page.locator('#sc-area-text').fill('Portland');
+    const find=page.getByRole('button',{name:'Find boundaries'});
+    await find.click();await page.getByText(/Both place layers failed/).waitFor();
+    availableLayers=1;
+    await find.click();await page.getByText(/No matches confirmed/).waitFor();
+    await page.getByText('Boundary search scope',{exact:true}).click();
+    await page.getByText(/The incorporated-place search was incomplete/).waitFor();
+    availableLayers=2;
+    await find.click();await page.locator('#sc-area-match').waitFor();
+    assert.match(await page.locator('#sc-area-match').textContent(),/Portland city, Maine/);
+  } finally {await page.close();}
+}
+
 async function checkHydrologicUnit(context) {
   const raw = gunzipSync(readFileSync(join(__dirname,'fixtures/wbd/pimmit-huc12-screening.geojson.gz')));
   const attrs = JSON.parse(raw).features[0].properties;
@@ -448,7 +475,7 @@ async function checkHydrologicUnit(context) {
     await page.getByText('Loading and validating the selected boundary…',{exact:true}).waitFor();
     assert.equal(await page.locator('#sc-run').isDisabled(),true);
     failFullRequest();
-    await page.getByText(/Boundary not loaded.*selected boundary is still HUC12/).waitFor();
+    await page.getByText(/Boundary not loaded.*selected boundary is still HUC12.*USGS screening geometry/).waitFor();
     assert.equal(await detail.inputValue(),'screening');
     assert.equal(await page.locator('#sc-run').isEnabled(),true);
     await detail.selectOption('full');
@@ -760,6 +787,7 @@ async function main() {
     await checkProjectReturn(page);
     await checkObservationGap(page);
     await checkHucDirectory(context);
+    await checkPlaceSearchRecovery(context);
     await checkHydrologicUnit(context);
     await checkSnowMap(context);
     await checkFloodDepth(context);

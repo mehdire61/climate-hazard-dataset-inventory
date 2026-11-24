@@ -827,6 +827,7 @@
     const list = node('ul', {class:'sc-huc-results','aria-label':'Hydrologic unit results'});
     for (const item of items) {
       const states = item.states.split(',').map(s => s.trim()).filter(Boolean);
+      for (const state of item.hierarchyStates || []) states.push(state+' (WBD hierarchy)');
       const label = [node('strong',{},item.unitName), node('span',{},item.kind.toUpperCase()+' '+item.id+(states.length?' · '+states.join(', '):''))];
       list.append(node('li',{},button(label,() => loadNamedArea(item),'sc-huc-result',{'data-huc':item.id})));
     }
@@ -873,15 +874,18 @@
       areaLookup = result;
       if (huc) {showHucMatches(result, point, page, scope); return;}
       areaStatus.textContent = result.items.length + (result.items.length === 1 ? ' match' : ' matches') + (result.complete === false ? ' · partial search; refine the name or inspect scope.' : '.') + (result.items.length ? ' Select one to load its polygon.' : '');
-      if (!result.items.length) return;
-      const matches = node('select', {id: 'sc-area-match', class: 'sc-select', 'aria-label': 'Boundary search results'}, node('option', {value: ''}, 'Select the exact boundary…'));
-      result.items.forEach((item, i) => matches.append(node('option', {value: i}, item.name)));
-      matches.addEventListener('change', () => {
-        if (matches.value !== '') loadNamedArea(result.items[Number(matches.value)]);
-        else {cancelAreaLookup(); hucDetailTarget = null; areaStatus.textContent='Select a result to load its polygon.';}
-      });
-      areaMatches.replaceChildren(matches);
-      if (result.notes?.length) areaMatches.append(node('details', {class: 'sc-disclosure'}, node('summary', {}, 'Boundary search scope'), node('ul', {}, result.notes.map(note => node('li', {}, note)))));
+      if (result.items.length) {
+        const matches = node('select', {id: 'sc-area-match', class: 'sc-select', 'aria-label': 'Boundary search results'}, node('option', {value: ''}, 'Select the exact boundary…'));
+        result.items.forEach((item, i) => matches.append(node('option', {value: i}, item.name)));
+        matches.addEventListener('change', () => {
+          if (matches.value !== '') loadNamedArea(result.items[Number(matches.value)]);
+          else {cancelAreaLookup(); hucDetailTarget = null; areaStatus.textContent='Select a result to load its polygon.';}
+        });
+        areaMatches.replaceChildren(matches);
+      } else if (!result.complete) {
+        areaStatus.textContent = 'No matches confirmed. The boundary search was incomplete. Review the search scope or retry Find boundaries.';
+      }
+      if (result.notes?.length && (result.items.length || !result.complete)) areaMatches.append(node('details', {class: 'sc-disclosure'}, node('summary', {}, 'Boundary search scope'), node('ul', {}, result.notes.map(note => node('li', {}, note)))));
     } catch (error) {if (token === areaGeneration) {
       const retry = huc && !point && !exactHuc && /timed out|HTTP 5\d\d/i.test(error.message)
         ? ' Try the complete HUC code or choose a location on the map.' : '';
@@ -901,11 +905,18 @@
       acceptArea({...area, source: {...area.source, searchRequests}}); markCurrentHuc(); areaStatus.textContent = 'Boundary accepted. Check site to apply it.';
     } catch (error) {if (token === areaGeneration) {
       let retry = '';
-      if (hucDetailTarget && hucDetail.value === 'full' && /limit|vertices|validation budget|too complex|timed out/i.test(error.message)) retry = ' Select USGS screening geometry to request a generalized boundary.';
+      if (hucDetailTarget && hucDetail.value === 'full' && /limit|vertices|validation budget|too complex|timed out|self-intersection|repeats a vertex|touching/i.test(error.message)) retry = ' Select USGS screening geometry to request a generalized boundary.';
       if (hucDetailTarget && hucDetail.value === 'screening' && /self-intersection|repeats a vertex|touching/i.test(error.message)) retry = ' Try Full USGS geometry for this unit.';
       const prior = draftArea?.source;
-      if (hucDetailTarget && (prior?.hucKind || prior?.kind) === item.kind && prior.id === item.id) hucDetail.value = prior.maxAllowableOffsetDegrees === 0 ? 'full' : 'screening';
-      areaStatus.textContent = error.name === 'AbortError' ? 'Boundary loading cancelled.' : 'Boundary not loaded. '+userError(error)+retry+(draftArea ? ' The selected boundary is still '+draftArea.name+'.' : '');
+      let retained = draftArea ? ' The selected boundary is still '+draftArea.name : '';
+      if (hucDetailTarget && (prior?.hucKind || prior?.kind) === item.kind && prior.id === item.id && Number.isFinite(prior.maxAllowableOffsetDegrees)) {
+        const detail = prior.maxAllowableOffsetDegrees === 0 ? 'full' : 'screening';
+        if (detail !== hucDetail.value) retry = '';
+        hucDetail.value = detail;
+        retained += detail === 'full' ? ' (full USGS geometry)' : ' (USGS screening geometry)';
+      }
+      areaStatus.textContent = error.name === 'AbortError' ? 'Boundary loading cancelled.' : 'Boundary not loaded. '+userError(error)+retry+(retained ? retained+'.' : '');
+      if (error.sourceGeometryUrl) areaStatus.append(' ',link(error.sourceGeometryUrl,'Open Census source GeoJSON'));
     }}
     finally {if (token === areaGeneration) {areaController = null; runSite.disabled = false;}}
   }

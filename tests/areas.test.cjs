@@ -46,6 +46,25 @@ test('loaded boundary retains full geometry, fixed vintage, exact response hash 
   assert.equal(result.source.rawSha256,crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'));
   assert.equal(result.source.geometrySha256,crypto.createHash('sha256').update(JSON.stringify(polygon)).digest('hex'));
 });
+test('place search distinguishes two failed layers, one complete empty layer, and two complete empty layers',async()=>{
+  const input={kind:'place',text:'Portland',state:'ME'};
+  await assert.rejects(areas.search(input,{...opts,fetchImpl:async()=>payload({},503)}),/Both place layers failed/);
+  const partial=await areas.search(input,{...opts,fetchImpl:async url=>url.includes('/28/')?payload({},503):payload({features:[]})});
+  assert.equal(partial.items.length,0);assert.equal(partial.complete,false);assert.equal(partial.requests.length,1);
+  assert.match(partial.notes.join(' '),/incorporated-place.*incomplete/);
+  const empty=await areas.search(input,{...opts,fetchImpl:async()=>payload({features:[]})});
+  assert.equal(empty.complete,true);assert.equal(empty.requests.length,2);
+});
+
+test('a rejected Census polygon exposes the exact source geometry for inspection',async()=>{
+  const ring=[[0,0],[2,0],[2,2],[1,2],[1,3],[1,2],[0,2],[0,0]];
+  const data={type:'FeatureCollection',features:[{type:'Feature',properties:{GEOID:censusItem.id},geometry:{type:'Polygon',coordinates:[ring]}}]};
+  await assert.rejects(areas.load(censusItem,{...opts,fetchImpl:async()=>payload(data)}),error=>{
+    assert.match(error.message,/repeats a vertex/);
+    assert.equal(new URL(error.sourceGeometryUrl).searchParams.get('where'),"GEOID='"+censusItem.id+"'");
+    return true;
+  });
+});
 test('wrong or partial Census geometry cannot become a project boundary',async () => {
   for (const body of [{type:'FeatureCollection',features:[]}, {type:'FeatureCollection',exceededTransferLimit:true,features:[{geometry:polygon}]}, {type:'FeatureCollection',features:[{properties:{GEOID:'other'},geometry:polygon}]}])
     await assert.rejects(areas.load(censusItem,{...opts,fetchImpl:async () => payload(body)}));

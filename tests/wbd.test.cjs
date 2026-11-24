@@ -89,10 +89,38 @@ test('a missing state label preserves mixed search results and a selectable poly
   const island={huc12:'220201030000',name:'Aguijan Island',states:null};
   const result=await areas.search({kind:'huc12',text:'Island'},{fetchImpl:async()=>json({features:[{attributes:island},{attributes:feature.properties}]})});
   assert.equal(result.items.length,2);
-  assert.equal(result.items[0].name,'HUC12 220201030000 · Aguijan Island');
+  assert.equal(result.items[0].name,'HUC12 220201030000 · Aguijan Island (MP from WBD hierarchy)');
   const selected=await areas.load(result.items[0],{fetchImpl:async()=>json({type:'FeatureCollection',features:[{...feature,properties:{...feature.properties,...island}}]})});
   assert.equal(selected.source.id,island.huc12);
+  assert.equal(selected.source.states,'');
+  assert.deepEqual(selected.source.hierarchyStates,['MP']);
+  assert.match(selected.source.note,/states field is empty/);
   await assert.rejects(areas.search({kind:'huc12',text:'Island'},{fetchImpl:async()=>json({features:[{attributes:{...island,name:''}}]})}),/identity/);
+});
+
+test('territory browsing includes verified ancestors and descendants at the provider while keeping source tags separate',async()=>{
+  const data=require('../data/geography.json');
+  const cases=[
+    ['MP','huc2','','22','AS,GU',"(states LIKE '%MP%' OR huc2='22')"],
+    ['MP','huc4','','2202','',"(states LIKE '%MP%' OR huc4='2202')"],
+    ['MP','huc12','220201','220201030000','',"huc12 LIKE '220201%' AND (states LIKE '%MP%' OR huc12 LIKE '2202%')"],
+    ['VI','huc2','','21','PR',"(states LIKE '%VI%' OR huc2='21')"],
+    ['VI','huc10','Thomas','2102000101','',"UPPER(name) LIKE '%THOMAS%' AND (states LIKE '%VI%' OR huc10 LIKE '21020001%')"],
+    ['VI','huc8','','21020001','VI',"(states LIKE '%VI%' OR huc8='21020001')"]
+  ];
+  for(const [state,kind,text,id,states,where] of cases) {
+    const result=await areas.search({kind,state,text},{data,fetchImpl:async target=>{
+      assert.equal(new URL(target).searchParams.get('where'),where);
+      return json({features:[{attributes:{[kind]:id,name:'Unit',states}}]});
+    }});
+    assert.equal(result.items[0].states,states);
+    assert.deepEqual(result.items[0].hierarchyStates,states===state ? undefined : [state]);
+  }
+  const outside=await areas.search({kind:'huc12',state:'MP',text:'220400010000'},{data,fetchImpl:async target=>{
+    assert.equal(new URL(target).searchParams.get('where'),"huc12='220400010000'");
+    return json({features:[{attributes:{huc12:'220400010000',name:'Wake Island',states:null}}]});
+  }});
+  assert.equal(outside.items[0].hierarchyStates,undefined);
 });
 
 test('spaces and dashes find the same WBD region without requiring its exact punctuation',async()=>{

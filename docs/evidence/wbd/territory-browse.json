@@ -1,0 +1,24 @@
+{
+  "checked": "2026-11-24",
+  "method": "Intersected each current USGS HUC12 polygon in these two territories with its Census TIGERweb ACS 2026 state polygon in WGS84. All 34 intersections had positive area. The additional browse rules follow only the verified branches and their ancestors. Original WBD state tags are retained.",
+  "hierarchy": "https://www.usgs.gov/national-hydrography/watershed-boundary-dataset",
+  "cases": [
+    {
+      "territory": "MP",
+      "branch": "2202",
+      "unit": "Northern Mariana Islands",
+      "intersectingHuc12InBranch": 18,
+      "usgs": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?where=huc12%20LIKE%20%272202%25%27&outFields=huc12,name,states&returnGeometry=true&outSR=4326&f=geojson",
+      "census": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?where=STATE%3D%2769%27&outFields=STATE,NAME&returnGeometry=true&outSR=4326&f=geojson"
+    },
+    {
+      "territory": "VI",
+      "branch": "21020001",
+      "unit": "St. John-St. Thomas",
+      "intersectingHuc12InBranch": 8,
+      "intersectingHuc12InTerritory": 16,
+      "usgs": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?where=huc12%20LIKE%20%272102%25%27&outFields=huc12,name,states&returnGeometry=true&outSR=4326&f=geojson",
+      "census": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?where=STATE%3D%2778%27&outFields=STATE,NAME&returnGeometry=true&outSR=4326&f=geojson"
+    }
+  ]
+}

@@ -6,6 +6,9 @@
   const WBD = 'https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer';
   const HUC_LAYERS = Object.freeze({huc12: 6, huc10: 5, huc8: 4, huc6: 3, huc4: 2, huc2: 1});
   const HUC_PAGE_SIZE = 6;
+  // These WBD branches intersect the territories even where USGS omits the state tag.
+  // See docs/evidence/wbd/territory-browse.json for the polygon and hierarchy checks.
+  const WBD_TERRITORY_BRANCH = Object.freeze({MP:'2202', VI:'21020001'});
   const screeningOffset = kind => ({huc2:0.01,huc4:0.003,huc6:0.001}[kind] || 0.00001);
   const MAX_BYTES = 8 * 1024 * 1024;
   const geometry = () => root.SiteGeometry || (typeof require === 'function' ? require('./geometry.js') : null);
@@ -77,7 +80,14 @@
         typeof name !== 'string' || !name.trim() || typeof states !== 'string') {
       throw new Error('USGS returned an incomplete hydrologic-unit identity.');
     }
-    return {id, kind, unitName:name.trim(), name:'HUC' + level + ' ' + id + ' · ' + name + (states ? ' (' + states + ')' : ''), states};
+    const reported = states.split(',').map(s => s.trim());
+    const hierarchyStates = Object.keys(WBD_TERRITORY_BRANCH).filter(state => {
+      const branch = WBD_TERRITORY_BRANCH[state];
+      return !reported.includes(state) && (id.startsWith(branch) || branch.startsWith(id));
+    });
+    const label = [states, ...hierarchyStates.map(state=>state+' from WBD hierarchy')].filter(Boolean).join(', ');
+    return {id, kind, unitName:name.trim(), name:'HUC' + level + ' ' + id + ' · ' + name + (label ? ' (' + label + ')' : ''), states,
+      ...(hierarchyStates.length ? {hierarchyStates} : {})};
   }
   async function searchWbd(input, options) {
     const {kind, point, page = 0} = input;
@@ -106,7 +116,12 @@
     if (!point && !exact && input.state) {
       const data=catalog(options), id=stateCode(input.state,data);
       const abbreviation=data.states.find(state=>state.id===id).abbreviation;
-      const filter = "states LIKE '%" + abbreviation + "%'";
+      let filter = "states LIKE '%" + abbreviation + "%'";
+      const branch = WBD_TERRITORY_BRANCH[abbreviation];
+      if (branch) {
+        const match = level > branch.length ? kind+" LIKE '"+branch+"%'" : kind+"='"+branch.slice(0,level)+"'";
+        filter = '('+filter+' OR '+match+')';
+      }
       params.where = params.where ? params.where + ' AND ' + filter : filter;
     }
     if (!point && !params.where) params.where = '1=1';
@@ -145,6 +160,9 @@
     const loaded = date && Number.isFinite(+date) ? date.toISOString().slice(0,10) : null;
     const source = {provider:'U.S. Geological Survey', dataset:'Watershed Boundary Dataset (WBD)', kind, id,
       level, states:metadata.states, url:WBD + '/' + HUC_LAYERS[kind], fullGeometryUrl, generalized,
+      ...(metadata.hierarchyStates ? {hierarchyStates:metadata.hierarchyStates,
+        note:(metadata.states ? 'The USGS states field lists '+metadata.states+'.' : 'The USGS states field is empty.')+
+          ' The WBD hierarchy identifies overlap with '+metadata.hierarchyStates.join(', ')+'.'} : {}),
       maxAllowableOffsetDegrees:generalized ? screeningOffset(kind) : 0, ...(overlayNote ? {touchingRingsDissolved:true} : {}), featureLoadDate:loaded,
       vintage:loaded ? 'USGS feature load ' + loaded : 'Live WBD service; see retrieval date',
       coordinateReferenceSystem:'WGS84 longitude/latitude (EPSG:4326)', providerAreaKm2:a.areasqkm ?? null,
@@ -175,23 +193,25 @@
     for (const layer of LAYERS[kind]) {
       try {
         const answer = await request(url(layer, {f:'json',where,outFields:'GEOID,NAME,STATE',returnGeometry:'false',orderByFields:'NAME,GEOID',resultRecordCount:'100'}), options);
-        requests.push(answer.receipt);
         if (!Array.isArray(answer.data.features)) throw new Error('Boundary search returned no feature array.');
         if (answer.data.exceededTransferLimit || answer.data.features.length >= 100) {
           complete = false; notes.push('Name search returned a first batch of up to 100 matches per layer. Refine the name or state to see a complete selection list.');
         }
-        for (const feature of answer.data.features) {
+        const matches = answer.data.features.map(feature => {
           const a = feature.attributes;
           if (!a || typeof a.GEOID !== 'string' || typeof a.NAME !== 'string') throw new Error('Boundary search metadata are incomplete.');
           const stateName = (data.states || []).find(s => s.id === a.STATE)?.name;
           const name = a.NAME + (kind !== 'state' && stateName ? ', ' + stateName : '');
-          items.push({id:a.GEOID,name,kind,layer,state:a.STATE,source:censusSource(kind,a.GEOID,layer)});
-        }
+          return {id:a.GEOID,name,kind,layer,state:a.STATE,source:censusSource(kind,a.GEOID,layer)};
+        });
+        items.push(...matches);
+        requests.push(answer.receipt);
       } catch (error) {
         if (error.name === 'AbortError' || LAYERS[kind].length === 1) throw error;
         complete = false; notes.push('The ' + (layer === 28 ? 'incorporated-place' : 'census-designated-place') + ' search was incomplete: ' + error.message);
       }
     }
+    if (!requests.length) throw new Error('Census place search is unavailable. Both place layers failed. Retry Find boundaries.');
     return {items:items.sort((a,b) => a.name.localeCompare(b.name)), notes:[...new Set(notes)], requests, complete};
   }
   async function load(item, options = {}) {
@@ -215,7 +235,9 @@
     if (answer.data.exceededTransferLimit) throw new Error('Provider returned a partial boundary. Use a complete GeoJSON boundary.');
     if (answer.data.type !== 'FeatureCollection' || !Array.isArray(answer.data.features) || !answer.data.features.length) throw new Error('Provider returned no polygon boundary.');
     if (item.kind !== 'country' && (answer.data.features.length !== 1 || answer.data.features[0].properties?.GEOID !== item.id)) throw new Error('Returned boundary does not match the selected Census identifier.');
-    const shape = geometry().normalize(answer.data);
+    let shape;
+    try {shape = geometry().normalize(answer.data);}
+    catch (error) {error.sourceGeometryUrl = target; throw error;}
     return {name, geometry:shape, source:{...source,...answer.receipt,geometrySha256:await sha256(JSON.stringify(shape)),featureIds:answer.data.features.map(feature => feature.properties?.GEOID || feature.properties?.shapeID || null),request:answer.receipt}};
   }
   const api = {search,load,configure,screeningOffset,sha256};
