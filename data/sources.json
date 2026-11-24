@@ -2503,5 +2503,53 @@
     "claims": "Science observations resumed on July 23, 2019 at 22:28 UTC. The pinned L3 collection lists granules for June 19 and July 23.",
     "checked_date": "2026-11-24",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_MRMS_OPERATIONS",
+    "title": "NOAA NSSL operational MRMS build timeline",
+    "url": "https://inside.nssl.noaa.gov/mrms/build_timeline/",
+    "claims": "Initial operating capability in September 2014. Individual fields and archives require separate checks.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_SMAP_L3_DAYS",
+    "title": "NASA CMR global daily granule timeline for SPL3SMP_E version 006",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2938664763-NSIDC_CPRD&start_date=2015-03-31T00%3A00%3A00Z&end_date=2026-11-24T00%3A00%3A00Z&interval=day",
+    "claims": "Global daily granule presence through November 22, 2026. Range ends in the CMR response are exclusive. A positive count can reflect partial spatial coverage.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_MOD10_DAYS",
+    "title": "NASA CMR global daily granule timeline for MOD10A1 Collection 6.1",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2000-02-24T00%3A00%3A00Z&end_date=2026-11-24T00%3A00%3A00Z&interval=day",
+    "claims": "Global daily granule presence through November 22, 2026. Range ends in the CMR response are exclusive. A positive count can reflect partial spatial coverage.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_SMAP_ASSIMILATION",
+    "title": "NSIDC user notice on SMAP recovery and L4 assimilation",
+    "url": "https://nsidc.org/data/user-resources/data-announcements/user-notice-smap-returns-operational-mode",
+    "claims": "L4 used model forcing through the instrument outage. Assimilation restarted with data from October 3, 2022.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_MERRA_LISTING",
+    "title": "NASA GES DISC M2I1NXASM latest granule",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1276812820-GES_DISC&sort_key=-start_date&page_size=1",
+    "claims": "The latest M2I1NXASM daily file listed on November 24, 2026 contains hourly timestamps through October 1 at 23:00 UTC. Check the current listing for later dates.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_NWS_TERMS",
+    "title": "National Weather Service data use and third-party notices",
+    "url": "https://www.weather.gov/disclaimer",
+    "claims": "NWS-produced information may be reused for lawful purposes subject to identification, modification and endorsement conditions. Third-party material can carry separate rights.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   }
 ]

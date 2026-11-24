@@ -303,7 +303,8 @@
     for (const section of areaControls.querySelectorAll('[data-area-method]')) section.hidden = section.dataset.areaMethod !== (huc ? 'named' : areaMethod.value);
     for (const control of [hucLevel,hucDetail,hucHelp,hucLocation]) control.hidden = !huc;
     areaKind.hidden = huc;
-    areaState.hidden = huc || ['country','state'].includes(areaKind.value);
+    areaState.hidden = !huc && ['country','state'].includes(areaKind.value);
+    areaState.setAttribute('aria-label',huc?'State for hydrologic unit name search':'State for boundary search');
     areaText.placeholder = huc ? 'Name or HUC code' : 'Boundary name…';
     areaText.setAttribute('aria-label',huc ? 'Hydrologic unit name or code' : 'Boundary name');
   }
@@ -388,10 +389,12 @@
   async function shareProject(){
     if(dirty){projectMessage.textContent='Run Check site before sharing the changed inputs.';return;}
     const generation=++shareGeneration;
-    try{const fragment=SiteProjectState.fragment(projectState()),url=location.href.split('#')[0]+fragment;shareField.value=url;shareField.hidden=false;history.replaceState(null,'',fragment);
+    try{const fragment=await SiteProjectState.shareFragment(projectState()),url=location.href.split('#')[0]+fragment;
+      if(generation!==shareGeneration||dirty)return;
+      shareField.value=url;shareField.hidden=false;history.replaceState(null,'',fragment);
       let copied=false;try{await navigator.clipboard.writeText(url);copied=true;}catch(_){}
       if(generation!==shareGeneration||dirty)return;
-      projectMessage.textContent=(copied?'Project link copied.':'Project link ready; select and copy the field.')+(/^(127\.|localhost$)/.test(location.hostname)||location.protocol==='file:'?' This is a local preview link; it works only where this local app is reachable. Use the project file for another computer.':'');shareField.focus();shareField.select();
+      projectMessage.textContent=(copied?'Project link copied.':'Project link ready; select and copy the field.')+(fragment.includes('climate-inventory-huc-link')?' Opening this link retrieves and verifies the USGS boundary. The project file also works offline.':'')+(/^(127\.|localhost$)/.test(location.hostname)||location.protocol==='file:'?' This is a local preview link; it works only where this local app is reachable. Use the project file for another computer.':'');shareField.focus();shareField.select();
     }catch(error){projectMessage.textContent=error.message;}
   }
   function restoreProject(state){
@@ -402,18 +405,26 @@
     finally{restoringProject=false;}
     updateSharedProject();saveRecent();
   }
-  function restoreHash(event){
+  async function restoreHash(event){
+    const generation=++projectImportGeneration, hash=location.hash;
     if(!location.hash.startsWith('#site-check?project='))return;
     try{
       const encoded=location.hash.slice('#site-check?project='.length);
       if(encoded.length>12000)throw Error('This project link is too large. Open a project file instead.');
       const saved=decodeURIComponent(encoded);
       // Returning from record details should preserve the observations in the open project.
-      if(event?.oldURL && new URL(event.oldURL).hash.startsWith('#inventory?record=') &&
-          saved===JSON.stringify(projectState()))return;
-      restoreProject(SiteProjectState.parse(saved,[...byId.keys()],data.hazard_groups.map(g=>g.id)));
+      if(event?.oldURL && new URL(event.oldURL).hash.startsWith('#inventory?record=')) {
+        let current;try{current=SiteProjectState.fragment(projectState());}catch{/* The open project requires a file. */}
+        if(hash===current)return;
+      }
+      const compact=saved.includes('"schema":"climate-inventory-huc-link/1"');
+      if(compact){projectTools.open=true;projectMessage.textContent='Retrieving the shared HUC boundary from USGS…';}
+      const project=await SiteProjectState.openLink(saved,[...byId.keys()],data.hazard_groups.map(g=>g.id));
+      if(generation!==projectImportGeneration||location.hash!==hash)return;
+      restoreProject(project);
+      if(compact) projectMessage.textContent='Shared USGS boundary retrieved and verified.';
     }
-    catch(error){projectMessage.textContent='Project link could not open: '+error.message;projectTools.open=true;}
+    catch(error){if(generation!==projectImportGeneration||location.hash!==hash)return;projectMessage.textContent='Project link could not open. '+error.message+' Open the downloaded project file to work offline.';projectTools.open=true;}
   }
   function readRecent(){try{const value=JSON.parse(localStorage.getItem(recentKey)||'null');return value?.enabled&&Array.isArray(value.projects)?value:null;}catch(_){return null;}}
   function loadRecent(){
@@ -461,7 +472,13 @@
     if (!value) return;
     const key=SiteShortlist.key(id,hazard), old=projectEvidence.get(key);
     if (old?.level===3 && value.level<3 || old && value.level===0 && old.level!==0) return;
-    projectEvidence.set(key,{...value,checkedAt:new Date().toISOString(),source:requests.at(-1)?.url || byId.get(id).documentation_url});
+    projectEvidence.set(key,{...value,checkedAt:value.savedPreview?(requests.at(-1)?.retrievedAt||null):new Date().toISOString(),source:requests.at(-1)?.url || byId.get(id).documentation_url});
+  }
+  function recordPreview(id,response,savedPreview=false) {
+    for(const hazard of id==='ghcn_daily'?['temperature','precipitation','',null]:['']){
+      const evidence=SiteShortlist.previewEvidence(id,hazard,response);
+      if(evidence)rememberEvidence(id,hazard,savedPreview?{...evidence,savedPreview:true,label:'Saved preview · '+evidence.label}:evidence,response.requests);
+    }
   }
   function recordStations(id,response) {
     for(const hazard of id==='ghcn_daily'?['temperature','precipitation']:[''])
@@ -568,13 +585,20 @@
   }
   function matrixDates(result, dates) {
     if (result.spatialRelation === 'outside') return 'Outside geographic coverage';
+    const observation=evidenceFor(result.productId);
+    if(observation?.observationDays?.length) {
+      const count=observation.observationDays.length, total=(Date.parse(query.end)-Date.parse(query.start))/86400000+1;
+      return count+' of '+total+' project '+(total===1?'day':'days')+' with '+(observation.savedPreview?'saved':'returned')+' values at '+observation.stationId;
+    }
     const segments = result.temporalSegments || [];
     if (!segments.length) return 'Dates not assessed';
-    const meaning = kind => kind === 'documented' ? 'documented' : kind === 'outside' ? 'outside documented dates' : 'to check';
+    const time=rules[result.productId]?.time;
+    const scheduled=time?.publication_policy && !time.known_through && !time.index_reference;
+    const meaning = kind => kind === 'documented' ? (scheduled?'within nominal release period':'documented') : kind === 'outside' ? 'outside documented dates' : 'to check';
     if (segments.length === 1) {
       const kind = segments[0].kind;
       if(result.temporalResolution==='monthly_solution')return kind==='documented'?'Monthly solution coverage documented':kind==='outside'?'No documented monthly solution':'Monthly solutions need checking';
-      return kind === 'documented' ? 'Full period documented' : kind === 'outside' ? 'No documented date overlap' : 'Dates need checking';
+      return kind === 'documented' ? (scheduled?'Within nominal release period':'Full period documented') : kind === 'outside' ? 'No documented date overlap' : 'Dates need checking';
     }
     if(result.temporalResolution==='monthly_solution'){
       const month=new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
@@ -610,7 +634,7 @@
     const picks=compact?shortlistIds(scoped):null;
     const grid=node('div',{class:'sc-matrix'+(!compact&&scoped.length>16?' sc-matrix-many':''),id:'sc-matrix-results',role:'group','aria-label':compact?'Project dataset shortlist':scoped.length+' dataset screening results in the selected hazard group'});
     const rows=node('div',{class:'sc-matrix-rows'});
-    grid.append(node('div',{class:'sc-matrix-head','aria-hidden':'true'},node('span',{},'Dataset'),node('span',{},'Screening result'),node('span',{},'Catalog date coverage')),rows);
+    grid.append(node('div',{class:'sc-matrix-head','aria-hidden':'true'},node('span',{},'Dataset'),node('span',{},'Screening result'),node('span',{},'Date coverage')),rows);
     const start=Date.parse(query.start),end=Date.parse(query.end)+86400000,span=end-start;
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC',...(query.start.slice(0,4)!==query.end.slice(0,4)?{year:'numeric'}:{})});
     const projectDates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).formatRange(start,Date.parse(query.end)).replace(/\s*–\s*/g,'–');
@@ -628,6 +652,11 @@
           style:'left:'+((a-start)/span*100)+'%;width:'+((b-a)/span*100)+'%'}));
       }
       const coverage=matrixDates(result,dates);
+      for(const date of evidenceFor(result.productId)?.observationDays||[]) {
+        const ms=Date.parse(date);
+        if(ms>=start && ms<end) track.append(node('span',{class:'sc-observed-day',title:'Station value returned on '+date,
+          'data-day':date,style:'left:'+((ms-start)/span*100)+'%;width:'+(86400000/span*100)+'%'}));
+      }
       const label=product.product_name+' · '+result.label+' · '+coverage+(result.notices?.length?' · '+result.notices.join('; '):'');
       const control=button('',()=>{clearFilters();selectProduct(result.productId);reveal(panel);},'sc-matrix-row '+g.key,{'data-overview-product':result.productId,'aria-pressed':String(result.productId===selectedId),'aria-description':result.notices?.join('. ')||undefined,title:label});
       const rule=rules[result.productId],extras=compact&&explicitSelection&&result.productId===selectedId&&!picks.has(selectedId);
@@ -652,9 +681,11 @@
       tools.append(select,open,toggle);
     }
     const patterns=node('ul',{class:'sc-matrix-legend-items'});
-    for(const [kind,label] of [['solid','Documented dates'],['striped','Dates to check'],['blank','Outside documented dates']]){
+    const datePatterns=[['solid','Documented dates'],['striped','Dates to check'],['blank','Outside documented dates']];
+    if(scoped.some(result=>evidenceFor(result.productId)?.observationDays?.length)) datePatterns.push(['observed','Station values returned']);
+    for(const [kind,label] of datePatterns){
       const swatch=node('span',{class:'sc-matrix-track','aria-hidden':'true'});
-      if(kind!=='blank')swatch.append(node('span',{class:kind==='striped'?'sc-matrix-unchecked':'sc-matrix-bar',style:'left:0;width:100%'}));
+      if(kind!=='blank')swatch.append(node('span',{class:kind==='striped'?'sc-matrix-unchecked':kind==='observed'?'sc-observed-day':'sc-matrix-bar',style:'left:0;width:100%'}));
       patterns.append(node('li',{'data-pattern':kind},swatch,node('span',{},label)));
     }
     const patternLegend=node('aside',{class:'sc-matrix-legend-box','aria-labelledby':'sc-matrix-legend-title'},
@@ -949,7 +980,7 @@
   function renderCoverageTimeline(rule) {
     if (!window.SiteCoverageTimeline) return null;
     const station = discovery?.stations.find(item => item.id === selectedStationId);
-    const model = SiteCoverageTimeline.model(query, rule, station,{fullRecord:timelineFull});
+    const model = SiteCoverageTimeline.model(query, rule, station,{fullRecord:timelineFull,index:rule?.time?.index_reference?SiteScreening.deriveIndexSnapshot(data.gridAccess,rule.time.index_reference):null});
     if (model.state !== 'ready') return p('Metadata timeline: ' + (model.rows.find(row => row.id !== 'project')?.note || model.notes.find(note => !note.startsWith('This is a metadata') && !note.startsWith('The axis focuses')) || 'Dated product or station metadata are not established.'), 'sc-timeline-unknown');
     const section = node('section', {class: 'sc-timeline', 'aria-label': 'Project and metadata period timeline'}, node('h3', {}, model.title),
       p(station ? 'Station bars show listed record spans. Individual days can have gaps.' : 'Dataset-wide record spans can contain gaps. See the matrix for regional coverage.', 'sc-timeline-note'),button(timelineFull?'Zoom to project':'Show full record',()=>{timelineFull=!timelineFull;renderPanel();},'btn small'));
@@ -1540,7 +1571,7 @@
   }
   function renderProvider(body, product, screening) {
     const guidance = {
-      ghcn_daily: 'Find a nearby station. Elevation, exposure and distance affect how well it represents your site.',
+      ghcn_daily: 'Choose a station using element coverage, elevation and distance. Compare reporting to count actual days for the first 31 project days at up to three candidates.',
       noaa_coops_water_level: 'Choose a water-level product and gauge. Compare elevations using the same vertical datum. These gauges measure total water level.',
       usgs_streamflow: 'Check the river and contributing catchment. The nearest gauge may drain a different basin.'
     }[selectedId];
@@ -1613,7 +1644,11 @@
   function filteredStations() {
     const coops = selectedId === 'noaa_coops_water_level', rank = station => coopsStatus(station).state === 'match' ? 0 : coopsStatus(station).state === 'partial' ? 1 : coopsGroup(station) === 'unresolved' ? 2 : 3;
     return (discovery?.stations || []).filter(station => (!coops || coopsFilter === 'all' || coopsGroup(station) === coopsFilter) && (stationRelation === 'all' || station.relation === stationRelation) && (selectedId !== 'ghcn_daily' || stationNetwork === 'all' || SiteProviders.ghcnNetwork(station.id).networkLabel === stationNetwork) && (!stationSearch || [station.name, station.id, ...(station.variables || []).map(variable => variable.key)].join(' ').toLowerCase().includes(stationSearch.toLowerCase())))
-      .sort((a,b) => (coops ? rank(a) - rank(b) : Number(a.dailyRecordUndated===true)-Number(b.dailyRecordUndated===true)) || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || (a.name || a.id).localeCompare(b.name || b.id));
+      .sort((a,b) => (selectedId==='ghcn_daily' ? Number(!!a.locationConflict)-Number(!!b.locationConflict) ||
+        Number(b.relation==='inside')-Number(a.relation==='inside') ||
+        (b.checkedReporting?.[hazardFilter]?.count??-1)-(a.checkedReporting?.[hazardFilter]?.count??-1) ||
+        (SiteShortlist.ghcnHint(b,hazardFilter,query)?.score??-1)-(SiteShortlist.ghcnHint(a,hazardFilter,query)?.score??-1) : 0) ||
+        (coops ? rank(a) - rank(b) : Number(a.dailyRecordUndated===true)-Number(b.dailyRecordUndated===true)) || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || (a.name || a.id).localeCompare(b.name || b.id));
   }
   function applyStationFilter() {
     stationPage = 0;
@@ -1658,6 +1693,11 @@
       const siteType=station.siteType?({ST:'Stream',ST_CA:'Canal',LK:'Lake',ES:'Estuary'}[station.siteType]||station.siteType):'';
       const context=[catchment,siteType,station.dailyRecordUndated?'No dated daily record; values unconfirmed':'',station.adjustedRecord?'Adjusted/derived record':''].filter(Boolean).join(' · ');
       if(context)rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-context'},context));
+      if(selectedId==='ghcn_daily'){
+        const checked=station.checkedReporting?.[hazardFilter],hint=SiteShortlist.ghcnHint(station,hazardFilter,query);
+        if(checked) rows.lastChild.firstElementChild.append(node('small',{},checked.count+' reporting days · '+checked.start+' to '+checked.end));
+        else if(hint) rows.lastChild.firstElementChild.append(node('small',{},hint.key+' · '+hint.percent+'% across NOAA’s element record. Project days unchecked.'));
+      }
       if (station.elevationNote) rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-note'},'Elevation conflicts with local terrain · check station metadata'));
       if (station.locationConflict) rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-note'},'Possible coordinate sign conflict · review location'));
       if (coops) {
@@ -1699,7 +1739,8 @@
     const missingDetails = selectedId === 'usgs_streamflow' ? page.filter(station=>station.name===station.id) : [];
     const loadDetails = missingDetails.length ? button('Load names and catchment details for this page',()=>runStationDetails(missingDetails),'btn small',{id:'sc-station-details'}) : null;
     if (loadDetails) loadDetails.disabled=dirty||!!loading;
-    return node('div', {class: 'sc-station-box'}, node('div', {class: 'sc-station-filters'}, stationFind, relationSelect, networkSelect), rows, loadDetails,
+    const compareReporting=selectedId==='ghcn_daily' && filtered.length>1 ? button('Compare reporting at up to 3 stations',()=>checkGhcnReporting(filtered.slice(0,3)),'btn small',{disabled:loading||dirty?'':undefined}) : null;
+    return node('div', {class: 'sc-station-box'}, node('div', {class: 'sc-station-filters'}, stationFind, relationSelect, networkSelect), compareReporting, rows, loadDetails,
       node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-station-page-status', tabindex: '-1'}, filtered.length + (coops ? ' listed' : ' matches') + ' · display page ' + (stationPage + 1) + ' / ' + pages), node('span', {}, previous, next)),
       details);
   }
@@ -1894,7 +1935,7 @@
       complete: response.complete === true, paginationComplete: response.paginationComplete ?? response.complete === true,
       error: response.error || null, cancelled: response.cancelled === true, continuation: response.continuation || null,
       searchedRecordsTotal: response.searchedRecordsTotal ?? ((previous.searchedRecordsTotal || 0) + (response.searchedRecords || 0)), savedExample: false};
-    if (!stationChoiceRequired && !selectedStationId && discovery.stations.length && selectedId !== 'noaa_coops_water_level' && !stationSearch && stationRelation === 'all' && stationNetwork === 'all') selectedStationId = discovery.stations[0].id;
+    if (!stationChoiceRequired && !selectedStationId && discovery.stations.length && selectedId !== 'noaa_coops_water_level' && !stationSearch && stationRelation === 'all' && stationNetwork === 'all') selectedStationId = filteredStations()[0]?.id||'';
   }
   function cancelUserRequest() {
     if (['discovery', 'coops-preflight'].includes(loadingKind) && controller) {controller.abort(); loading = loadingKind === 'coops-preflight' ? 'Stopping metadata checks and retaining completed results…' : 'Stopping search and retaining accepted pages…'; renderPanel();}
@@ -1966,6 +2007,30 @@
       announce.textContent = networkError;
     } finally { if (token === generation) {loading = ''; loadingKind = ''; controller = null; renderPanel();} }
   }
+  async function checkGhcnReporting(stations) {
+    if(dirty||loading||selectedId!=='ghcn_daily')return;
+    const hazard=hazardFilter, start=query.start, end=new Date(Math.min(Date.parse(query.end),Date.parse(start)+30*86400000)).toISOString().slice(0,10);
+    const period={...query,start,end};
+    cancelPending();controller=new AbortController();const token=generation, signal=controller.signal;
+    loadingKind='retrieval';loading='Checking reporting for '+start+' to '+end+'…';networkError='';renderPanel();
+    const failures=[];
+    try {
+      for(const station of stations) {
+        let count=0;
+        try {
+          const response=await SiteProviders.retrieve('ghcn_daily',station,period,{signal});
+          count=SiteShortlist.previewEvidence('ghcn_daily',hazard,response)?.observationDays?.length||0;
+        } catch(error) {
+          if(token!==generation||signal.aborted)return;
+          if(error.code!=='NO_DATA'){failures.push(station.id);continue;}
+        }
+        if(token!==generation||signal.aborted)return;
+        (station.checkedReporting||={})[hazard]={start,end,count};
+      }
+      networkError=failures.length?'Reporting check unavailable for '+failures.join(', ')+'. Their counts remain unknown.':'';
+      announce.textContent='Station reporting comparison finished. Choose a station to inspect its values.';
+    } finally {if(token===generation){loading='';loadingKind='';controller=null;renderPanel();}}
+  }
   async function runRetrieval(allowUnverified = false) {
     if (dirty || loading || !discovery) return;
     const station = discovery.stations.find(s => s.id === selectedStationId);
@@ -1987,8 +2052,7 @@
         onAnnualArchive: () => progress('Checking the dates in NOAA’s annual archive…')});
       if (token !== generation) return;
       sample = response; candidateDrawerOpen = false; activeSeries = preferredSeries(response.series);
-      for(const hazard of selectedId==='ghcn_daily'?['temperature','precipitation']:[''])
-        rememberEvidence(selectedId,hazard,SiteShortlist.previewEvidence(selectedId,hazard,response),response.requests);
+      recordPreview(selectedId,response);
       renderOverview();
       if (coops && allowUnverified) sample.coopsMetadataUnverified = true;
       discovery.stations = discovery.stations.map(candidate => candidate.id === response.station.id ? {...candidate, ...response.station,
@@ -2016,6 +2080,7 @@
     cancelAvailability();checkOnHazardChoice=false;
     selectedId = example.productId; explicitSelection=true; includeProduct(selectedId); clearFilters(); setQuery(example.query);
     sample = example.result; savedLabel = example.label; candidateDrawerOpen = false;
+    recordPreview(selectedId,sample,true);
     if (selectedId === 'noaa_coops_water_level') coopsFilter = 'all';
     selectedStationId = example.station.id;
     discovery = {stations: [{...example.station, ...window.SiteGeometry.classify(query, example.station)}], requests: example.discovery?.requests || [], notes: ['Saved example station only. This is not a census for the current radius; start a live lookup to discover candidate records.'], complete: false, paginationComplete: false, continuation: null, savedExample: true};

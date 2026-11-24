@@ -64,6 +64,51 @@
     const query=q.mode==='area'?{mode:'area',start:q.start,end:q.end,bufferKm:q.bufferKm??0,geometry:{type:q.geometry.type,coordinates:q.geometry.coordinates}}:{mode:'point',start:q.start,end:q.end,lat:q.lat,lon:q.lon,radiusKm:q.radiusKm??100};
     return JSON.stringify({query,selectedId:value.selectedId,hazard:value.hazard===null?null:value.hazard||'',...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})});
   }
-  function fragment(value){const result='#site-check?project='+encodeURIComponent(JSON.stringify(value));if(result.length>MAX_LINK)throw Error('This boundary is too detailed for a reliable link. Download the project file to share its full geometry.');return result;}
-  const api={validate,parse,serialize,fragment,key,MAX_BYTES,MAX_FORMATTED_BYTES,fileSizeError};root.SiteProjectState=api;if(typeof module==='object'&&module.exports)module.exports=api;
+  const verifiedShapes=new WeakMap();
+  const linkPrefix='#site-check?project=';
+  function hucReference(query) {
+    const source=query.areaSource||{}, kind=source.hucKind||source.kind, hash=source.geometrySha256||source.reportedGeometrySha256;
+    const areas=root.SiteAreas||(typeof require==='function' && require('./areas.js'));
+    if (!/^huc(2|4|6|8|10|12)$/.test(kind)||typeof source.id!=='string'||!/^\d+$/.test(source.id)||source.id.length!==Number(kind.slice(3))||!/^[a-f0-9]{64}$/.test(hash)) return null;
+    const offset=source.maxAllowableOffsetDegrees;
+    if (offset!==0 && offset!==areas.screeningOffset(kind)) return null;
+    return {kind,id:source.id,detail:offset===0?'full':'screening',sha256:hash};
+  }
+  function fragment(value) {
+    const q=value.query, ref=q.mode==='area' && hucReference(q);
+    const json=JSON.stringify(value);
+    if(json.length+linkPrefix.length<=MAX_LINK) {
+      const inline=linkPrefix+encodeURIComponent(json);
+      if(inline.length<=MAX_LINK) return inline;
+    }
+    if(ref && (q.areaSource.kind===ref.kind || verifiedShapes.get(q.geometry)===ref.sha256)) {
+      const {start,end,bufferKm}=q;
+      return linkPrefix+encodeURIComponent(JSON.stringify({...value,schema:'climate-inventory-huc-link/1',query:{mode:'area',start,end,bufferKm},huc:ref}));
+    }
+    throw Error('This boundary is too detailed for a reliable link. Download the project file to share its full geometry.');
+  }
+  async function shareFragment(value) {
+    const q=value.query,ref=q.mode==='area' && q.areaSource?.kind==='project-link' && hucReference(q);
+    if(ref && !verifiedShapes.has(q.geometry)) {
+      const areas=root.SiteAreas||(typeof require==='function' && require('./areas.js'));
+      if(await areas.sha256(JSON.stringify(q.geometry))===ref.sha256) verifiedShapes.set(q.geometry,ref.sha256);
+    }
+    return fragment(value);
+  }
+  async function openLink(text,products,hazards,options={}) {
+    const value=JSON.parse(text);
+    if(value?.schema!=='climate-inventory-huc-link/1') return parse(text,products,hazards);
+    const ref=value.huc, q=value.query;
+    if(!ref || !/^huc(2|4|6|8|10|12)$/.test(ref.kind) || typeof ref.id!=='string' || !/^\d+$/.test(ref.id) ||
+        ref.id.length!==Number(ref.kind.slice(3)) || !['full','screening'].includes(ref.detail) ||
+        !/^[a-f0-9]{64}$/.test(ref.sha256) || q?.mode!=='area' || !products.includes(value.selectedId))
+      throw Error('Invalid shared HUC reference.');
+    const areas=root.SiteAreas||(typeof require==='function' && require('./areas.js'));
+    const area=await areas.load({kind:ref.kind,id:ref.id},{...options,wbdDetail:ref.detail});
+    if(area.source.geometrySha256!==ref.sha256) throw Error('The USGS boundary has changed or its geometry could not be verified. Open the sender’s project file to use the original boundary.');
+    const project=validate({...value,schema:'climate-inventory-project/1',query:{...q,geometry:area.geometry,areaName:area.name,areaSource:area.source}},products,hazards);
+    project.query.areaSource=area.source;
+    return project;
+  }
+  const api={validate,parse,serialize,fragment,shareFragment,openLink,key,MAX_BYTES,MAX_FORMATTED_BYTES,fileSizeError};root.SiteProjectState=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

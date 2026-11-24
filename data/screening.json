@@ -12167,10 +12167,11 @@
         "A19",
         "A18",
         "ATLAS_ATM_S35",
-        "R26_HURDAT"
+        "R26_HURDAT",
+        "V03_NWS_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-01",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Best tracks are not complete local wind fields; six-hourly and special fixes need consistent handling."
     },
@@ -12193,7 +12194,7 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": null,
+        "known_through": "2026-10-01",
         "publication_policy": {
           "kind": "merra2_monthly",
           "checked_on": "2026-11-14",
@@ -12202,17 +12203,18 @@
             "https://gmao.gsfc.nasa.gov/gmao-products/merra-2/faq_merra-2/"
           ]
         },
-        "note": "Exact latest file and timestamps have not been inspected."
+        "note": "The latest M2I1NXASM daily file listed on November 24, 2026 contains hourly timestamps through October 1 at 23:00 UTC. Check the current listing for later dates."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download or API",
       "evidence_ids": [
         "A20",
         "A05",
-        "ATLAS_ATM_S13"
+        "ATLAS_ATM_S13",
+        "V03_MERRA_LISTING"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Hourly instantaneous modeled diagnostics should not be treated as observed peak gusts."
     },
@@ -12266,12 +12268,44 @@
         "intervals": [
           {
             "start": "2000-02-24",
+            "end": "2000-08-05"
+          },
+          {
+            "start": "2000-08-18",
+            "end": "2001-06-15"
+          },
+          {
+            "start": "2001-07-03",
+            "end": "2002-03-19"
+          },
+          {
+            "start": "2002-03-28",
+            "end": "2002-04-14"
+          },
+          {
+            "start": "2002-04-16",
+            "end": "2003-12-16"
+          },
+          {
+            "start": "2003-12-24",
+            "end": "2008-12-20"
+          },
+          {
+            "start": "2008-12-23",
+            "end": "2016-02-18"
+          },
+          {
+            "start": "2016-02-28",
+            "end": "2022-10-10"
+          },
+          {
+            "start": "2022-10-23",
             "end": null
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-14",
-        "note": "MOD10A1 Collection 61 metadata checked 2026-11-16 begin 2000-02-24. Selected granules, valid pixels and the current archive endpoint require lookup. Latest-start CMR granule metadata checked 2026-11-16 ends 2026-11-14. This is a soft checked horizon, not a mission end or proof of valid snow observations at each pixel."
+        "known_through": "2026-11-22",
+        "note": "The global daily granule listing contains record gaps. A listed day can have files for only some tiles. Check the project tile, cloud, polar darkness and QA flags. Global CMR day counts checked November 24, 2026 cover the record through November 22. Dates between intervals have no listed daily file in this collection."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download or API",
@@ -12279,10 +12313,11 @@
         "CRYO01",
         "A05",
         "R26_MOD10A1",
-        "REV2_MOD10_LATEST"
+        "REV2_MOD10_LATEST",
+        "V03_MOD10_DAYS"
       ],
-      "curation_reviewed_on": "2026-11-16",
-      "catalog_documentation_checked_on": "2026-11-16",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Daily product cadence does not guarantee valid daily snow observations at this point."
     },
@@ -12670,19 +12705,19 @@
         "kind": "range",
         "intervals": [
           {
-            "start": null,
+            "start": "2015-01-01",
             "end": null
           }
         ],
         "uncertain_windows": [
           {
-            "start": null,
+            "start": "2014-01-01",
             "end": "2014-12-31",
             "reason": "NOAA documents operational MRMS deployment in 2014. An exact start for this field is not established; earlier research/NMQ products and archives need separate verification."
           }
         ],
         "known_through": null,
-        "note": "NOAA documents the operational transition in 2014, without establishing a universal field start. The built-in AWS archive begins 2020-10-14. Earlier dates require a separately verified archive and field. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "The operational transition year (2014) is uncertain for individual fields. Research and NMQ predecessors are separate records. The selected AWS archive begins 2020-10-14. Check field, domain and pass for historical dates.",
         "access_route_start": "2020-10-14",
         "latest_availability": "unchecked",
         "recent_window_days": 90
@@ -12696,10 +12731,11 @@
         "OBS24",
         "R26_MRMS",
         "R2_MRMS_NOAA",
-        "SCS_MRMS_04"
+        "SCS_MRMS_04",
+        "V03_MRMS_OPERATIONS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-02",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Choose accumulation and refresh separately; radar-only QPE is distinct from multi-sensor passes."
     },
@@ -12769,19 +12805,19 @@
         "kind": "range",
         "intervals": [
           {
-            "start": null,
+            "start": "2015-01-01",
             "end": null
           }
         ],
         "uncertain_windows": [
           {
-            "start": null,
+            "start": "2014-01-01",
             "end": "2014-12-31",
             "reason": "NOAA documents operational MRMS deployment in 2014. An exact start for this field is not established; earlier research/NMQ products and archives need separate verification."
           }
         ],
         "known_through": null,
-        "note": "NOAA documents the operational transition in 2014, without establishing a universal field start. The built-in AWS archive begins 2020-10-14. Earlier dates require a separately verified archive and field. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "The operational transition year (2014) is uncertain for individual fields. Research and NMQ predecessors are separate records. The selected AWS archive begins 2020-10-14. Check field, domain and pass for historical dates.",
         "access_route_start": "2020-10-14",
         "latest_availability": "unchecked",
         "recent_window_days": 90
@@ -12795,10 +12831,11 @@
         "OBS23",
         "R26_MRMS",
         "R2_MRMS_NOAA",
-        "SCS_MRMS_04"
+        "SCS_MRMS_04",
+        "V03_MRMS_OPERATIONS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-02",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Gauge input, latency and processing pass differ; do not borrow radar-only cadence."
     },
@@ -12976,10 +13013,11 @@
         "NWS_ZONES",
         "NWS_MARINE",
         "STORM_FSM",
-        "STORM_MHL"
+        "STORM_MHL",
+        "V03_NWS_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-04",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Hail sizes and reporting completeness vary; a reported maximum is not an area-wide hail footprint. No report does not establish no event."
     },
@@ -13033,10 +13071,11 @@
         "NWS_ZONES",
         "NWS_MARINE",
         "STORM_FSM",
-        "STORM_MHL"
+        "STORM_MHL",
+        "V03_NWS_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-04",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Reported path segments and EF ratings are not spatially uniform wind observations. No report does not establish no event."
     },
@@ -13088,10 +13127,11 @@
         "NWS_ZONES",
         "NWS_MARINE",
         "STORM_FSM",
-        "STORM_MHL"
+        "STORM_MHL",
+        "V03_NWS_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-04",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Separate measured from estimated gusts and damage reports; reporting bias is substantial. No report does not establish no event."
     },
@@ -13161,19 +13201,19 @@
         "kind": "range",
         "intervals": [
           {
-            "start": null,
+            "start": "2015-01-01",
             "end": null
           }
         ],
         "uncertain_windows": [
           {
-            "start": null,
+            "start": "2014-01-01",
             "end": "2014-12-31",
             "reason": "NOAA documents operational MRMS deployment in 2014. An exact start for this field is not established; earlier research/NMQ products and archives need separate verification."
           }
         ],
         "known_through": null,
-        "note": "NOAA documents the operational transition in 2014, without establishing a universal field start. The built-in AWS archive begins 2020-10-14. Earlier dates require a separately verified archive and field. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "The operational transition year (2014) is uncertain for individual fields. Research and NMQ predecessors are separate records. The selected AWS archive begins 2020-10-14. Check field, domain and pass for historical dates.",
         "access_route_start": "2020-10-14",
         "latest_availability": "unchecked",
         "recent_window_days": 90
@@ -13188,10 +13228,11 @@
         "SCS_MRMS_05",
         "SCS_IEM_01",
         "R26_MRMS",
-        "R2_MRMS_NOAA"
+        "R2_MRMS_NOAA",
+        "V03_MRMS_OPERATIONS"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-04",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "MESH is radar-derived hail-size estimation, not observed hail truth; MESHMax windows are separate products."
     },
@@ -13467,7 +13508,11 @@
         ],
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "Outer envelope spans both grid registrations. Confirm the masked CONUS cell in the original raster."
+        "note": "Masked conterminous U.S. grid. Check the original cell at borders, shorelines and lakes.",
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA"
+        ]
       },
       "time": {
         "kind": "range",
@@ -13560,7 +13605,7 @@
         "SNODAS_NWS_TERMS"
       ],
       "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "catalog_documentation_checked_on": "2026-11-24",
       "context_for": [
         "flood",
         "drought"
@@ -14204,16 +14249,56 @@
         "intervals": [
           {
             "start": "2015-03-31",
+            "end": "2015-05-12"
+          },
+          {
+            "start": "2015-05-14",
+            "end": "2015-12-15"
+          },
+          {
+            "start": "2015-12-17",
+            "end": "2016-04-30"
+          },
+          {
+            "start": "2016-05-02",
+            "end": "2016-09-26"
+          },
+          {
+            "start": "2016-09-28",
             "end": "2019-06-19"
           },
           {
             "start": "2019-07-23",
+            "end": "2022-08-06"
+          },
+          {
+            "start": "2022-09-20",
+            "end": "2022-09-20"
+          },
+          {
+            "start": "2022-09-22",
+            "end": "2022-11-16"
+          },
+          {
+            "start": "2022-11-18",
+            "end": "2025-03-17"
+          },
+          {
+            "start": "2025-03-19",
+            "end": "2026-10-17"
+          },
+          {
+            "start": "2026-10-19",
+            "end": "2026-11-18"
+          },
+          {
+            "start": "2026-11-20",
             "end": null
           }
         ],
         "uncertain_windows": [],
         "known_through": "2026-11-22",
-        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22."
+        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22. In 2022 no L3 daily files were listed August 7–September 19 or September 21. A file was listed September 20 and listings resumed September 22. Global CMR day counts checked November 24, 2026 cover the record through November 22. Dates between intervals have no listed daily file in this collection."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find exact-version granules, then choose the appropriate orbit, grid, soil-moisture field and quality flags.",
@@ -14223,7 +14308,8 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_TERMS",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
-        "SMAP_2019_RECOVERY"
+        "SMAP_2019_RECOVERY",
+        "V03_SMAP_L3_DAYS"
       ],
       "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-24",
@@ -14258,7 +14344,7 @@
         ],
         "uncertain_windows": [],
         "known_through": "2026-11-21",
-        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation."
+        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation. During the 2022 outage, L4 continued as a model estimate without contemporaneous SMAP brightness temperatures. NSIDC reports that assimilation resumed with observations dated October 3, 2022."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find exact-version granules, then choose surface or root-zone soil moisture and the corresponding quality information.",
@@ -14268,7 +14354,8 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_TERMS",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
-        "SMAP_2019_RECOVERY"
+        "SMAP_2019_RECOVERY",
+        "V03_SMAP_ASSIMILATION"
       ],
       "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-24",

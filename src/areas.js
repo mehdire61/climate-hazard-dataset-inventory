@@ -96,13 +96,18 @@
       const words=term.toUpperCase().split(/[\s\u2010-\u2014-]+/).filter(Boolean);
       if (words.join('').length<2) throw new Error('Enter at least two name characters for the hydrologic unit lookup.');
       params.where = "UPPER(name) LIKE '%" + words.map(word=>word.replace(/'/g, "''")).join('%') + "%'";
+      if (input.state) {
+        const data=catalog(options), id=stateCode(input.state,data);
+        const abbreviation=data.states.find(state=>state.id===id).abbreviation;
+        params.where+=" AND states LIKE '%"+abbreviation+"%'";
+      }
     }
     const answer = await request(wbdUrl(kind, params), options);
     if (!Array.isArray(answer.data.features)) throw new Error('USGS returned no list of hydrologic units.');
     const items = answer.data.features.map(feature => wbdMetadata(feature.attributes, kind));
     if (params.where && /^\d+$/.test(term) && items.some(item => item.id !== term)) throw new Error('USGS returned a different hydrologic-unit code.');
     const complete = !answer.data.exceededTransferLimit && items.length < 100;
-    return {items, requests:[answer.receipt], complete, notes:complete ? [] : ['Only the first 100 matches were requested. Refine the name or enter the exact HUC.']};
+    return {items, requests:[answer.receipt], complete, notes:complete ? [] : ['Only the first 100 matches were requested. Choose a state, refine the name or enter the exact HUC.']};
   }
   async function loadWbd(item, options) {
     const {kind, id} = item, level = HUC_LAYERS[kind] * 2;
@@ -206,7 +211,7 @@
     const shape = geometry().normalize(answer.data);
     return {name, geometry:shape, source:{...source,...answer.receipt,geometrySha256:await sha256(JSON.stringify(shape)),featureIds:answer.data.features.map(feature => feature.properties?.GEOID || feature.properties?.shapeID || null),request:answer.receipt}};
   }
-  const api = {search,load,configure,screeningOffset};
+  const api = {search,load,configure,screeningOffset,sha256};
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.SiteAreas = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -27,7 +27,7 @@ test('Public request commands match their executable flags, downloaded names and
  }
 });
 test('MRMS retains file discovery and offers a bounded payload download command',()=>{
- const g=guide('mrms_mesh');assert.match(g.scriptResult,/mrms_mesh_file-links\.html/);assert.match(g.scriptResult,/--execute only lists files/);assert.ok(g.commands.some(c=>/--execute$/.test(c.text)));assert.match(g.commands.at(-1).text,/--download --file 1$/);
+ const id='mrms_mesh',dates={...query,start:'2020-10-14',end:'2020-10-14'},g=G.forPlan(A.describe(id),A.prepare(id,dates),'windows');assert.match(g.scriptResult,/mrms_mesh_file-links\.html/);assert.match(g.scriptResult,/--execute only lists files/);assert.ok(g.commands.some(c=>/--execute$/.test(c.text)));assert.match(g.commands.at(-1).text,/--download --file 1$/);
  assert.match(g.transferNote,/no large batch starts by default/);assert.match(g.confirmationCommand.text,/--file 1 --confirm-transfer$/);
 });
 test('Portal routes have provider actions, remaining selections and no fabricated execution command',()=>{

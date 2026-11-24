@@ -97,10 +97,20 @@ test('station evidence distinguishes variables, buffers, incomplete listings and
 test('file lists, valid zeroes, QC failures and multi-day amounts carry different evidence',()=>{
   const q=point(38.9,-77.04),data={station:{id:'A'},window:q,series:[{key:'PRCP',points:[{time:q.start,value:0,flags:{}}]}]};
   assert.equal(S.previewEvidence('ghcn_daily','precipitation',data).level,3);
+  assert.deepEqual(S.previewEvidence('ghcn_daily','precipitation',data).observationDays,[q.start]);
   assert.equal(S.previewEvidence('ghcn_daily','temperature',data),null);
   data.series[0].points[0].flags.qualityFlag='X';assert.equal(S.previewEvidence('ghcn_daily','precipitation',data),null);
   data.series[0].points=[{time:q.start,value:null,multiDay:{value:7.4,days:7}}];assert.equal(S.previewEvidence('ghcn_daily','precipitation',data).level,2);
   assert.equal(S.fileEvidence({spatialMode:'global'},{files:[{}]},q).label,'Files listed · global files');
   assert.equal(S.fileEvidence({},{files:[],complete:false},q).level,0);
   assert.equal(S.fileEvidence({},{files:[],complete:true},q).level,-1);
+});
+
+test('GHCN candidate hints use relevant element coverage and the overlap with the requested dates',()=>{
+  const q=point(38.9,-77.04,'2020-07-01','2020-07-31');
+  const station={variables:[{key:'PRCP',start:'2019-01-01',end:'2020-07-02',providerRecordCoveragePercent:100},
+    {key:'TMIN',start:'2019-01-01',end:'2021-01-01',providerRecordCoveragePercent:98}]};
+  assert.ok(S.ghcnHint(station,'precipitation',q).score<7);
+  assert.equal(S.ghcnHint(station,'temperature',q).score,98);
+  assert.equal(S.ghcnHint({variables:[{key:'PRCP',start:q.start,providerRecordCoveragePercent:null}]},'precipitation',q),null);
 });

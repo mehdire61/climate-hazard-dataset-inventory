@@ -13,6 +13,19 @@
   }
   function key(id,hazard) {return id==='ghcn_daily'?id+'/'+hazard:id;}
   function elements(hazard) {return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMIN','TMAX']:null;}
+  function ghcnHint(station,hazard,query) {
+    const wanted=elements(hazard), span=Date.parse(query.end)-Date.parse(query.start)+86400000;
+    let best=null;
+    for(const v of station.variables||[]) {
+      if(v.key==='MDPR' || (wanted&&!wanted.includes(v.key)) || !v.start) continue;
+      const overlap=Math.max(0,Math.min(Date.parse(v.end||query.end),Date.parse(query.end))-Math.max(Date.parse(v.start),Date.parse(query.start))+86400000);
+      const percent=v.providerRecordCoveragePercent;
+      if(!overlap || !Number.isFinite(percent) || percent<0 || percent>100) continue;
+      const score=overlap/span*percent;
+      if(!best||score>best.score) best={key:v.key,percent,score};
+    }
+    return best;
+  }
   function stationEvidence(id,hazard,result,query) {
     const keys=id==='ghcn_daily' && elements(hazard);
     const matches=result.stations.filter(s=>!s.locationConflict && (!keys || s.variables?.some(v=>keys.includes(v.key) &&
@@ -45,7 +58,8 @@
       }
     }
     const detail=result.station.id+' · '+result.window.start+' to '+result.window.end;
-    if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days'),detail};
+    if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days'),detail,
+      stationId:result.station.id,observationDays:[...days].sort(),window:{start:result.window.start,end:result.window.end}};
     if (id==='ghcn_daily' && hazard==='precipitation' && result.series.some(s=>s.key==='PRCP' && s.points.some(p=>Number.isFinite(p.multiDay?.value))))
       return {level:2,label:'Multi-day precipitation reported',detail};
     return null;
@@ -67,7 +81,8 @@
     const state=r=>evidence.get(key(r.productId,hazard))?.level ?? 0;
     const kind=r=>rules[r.productId].support_type==='grid' && rules[r.productId].domain.kind==='regional'?'regional grid':rules[r.productId].support_type;
     const nationalRiver=r=>['flood','drought'].includes(hazard) && !offshore && r.productId==='usgs_streamflow' && r.networkInScope;
-    const regionalConcern=r=>state(r)<=0 && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r)&&!droughtMonitor(r));
+    const regionalConcern=r=>(r.landCheck?.withinLake && !r.landCheck.lakeShore && state(r)<3) ||
+        state(r)<=0 && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r)&&!droughtMonitor(r));
     const regionalStorm=r=>regionalRain && r.status==='possible' ? (r.productId==='stage_iv'?2:r.productId==='gpm_imerg_final_v07b'?1:0) : 0;
     const fit=r=>r.status==='possible'?2:/^Find /.test(r.label)?1:0;
     const documented=r=>r.temporalSegments?.some(s=>s.kind==='documented');
@@ -119,7 +134,7 @@
     }
     return new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId));
   }
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,rank};
+  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,rank};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

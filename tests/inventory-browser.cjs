@@ -439,6 +439,10 @@ async function checkHydrologicUnit(context) {
     await page.locator('.sc-project-tools summary').click();
     await page.getByRole('button',{name:'Create project link'}).click();
     await page.locator('.sc-project-message').filter({hasText:/project file/i}).waitFor();
+    const sharedHuc=new URL(page.url()).hash;
+    assert.ok(sharedHuc.includes('climate-inventory-huc-link') && sharedHuc.length<1200);
+    await page.reload();
+    await page.getByText('Shared USGS boundary retrieved and verified.',{exact:true}).waitFor();
     const projectBytes = await downloadBytes(page,page.getByRole('button',{name:'Download project file'}));
     const project = JSON.parse(projectBytes);
     assert.equal(project.query.areaSource.id,attrs.huc12);

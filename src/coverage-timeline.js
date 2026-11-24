@@ -4,6 +4,16 @@
   const DAY=86400000, MIN=Date.parse('0001-01-01T00:00:00Z'), MAX=Date.parse('9999-12-31T00:00:00Z')+DAY;
   const day=ms=>new Date(ms).toISOString().slice(0,10);
   const validDay=value=>typeof value==='string'&&/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&day(Date.parse(value+'T00:00:00Z'))===value;
+  const nextDay=date=>day(Date.parse(date+'T00:00:00Z')+DAY);
+  function recordHorizon(time,index,today) {
+    if (!time) return null;
+    const checked=index?.last_file_end || time.index_snapshot?.last_file_end || time.known_through;
+    if(validDay(checked)) return {date:checked,label:index||time.index_snapshot?'Last listed file':'Documented through'};
+    if(validDay(time.access_route_end)) return {date:time.access_route_end,label:'Selected archive route ends'};
+    const screening=root.SiteScreening || (typeof require==='function' && require('./screening.js'));
+    const date=screening?.publicationHorizon?.(time.publication_policy,today);
+    return validDay(date)?{date,label:'Publication-policy estimate through',policy:true}:null;
+  }
   function boundary(value,end,precise){
     if(value==null||value==='')return {unknown:true};
     if(validDay(value))return {ms:Date.parse(value+'T00:00:00Z')+(end?DAY:0),text:value};
@@ -18,12 +28,13 @@
     if(!query||!validDay(query.start)||!validDay(query.end)||query.start>query.end){output.state='invalid';output.notes.push('Valid inclusive project dates are required to draw this timeline.');return output;}
     const startMs=Date.parse(query.start+'T00:00:00Z'),endMs=Date.parse(query.end+'T00:00:00Z')+DAY;
     let low=startMs,high=endMs;
+    const horizon=recordHorizon(rule?.time,options.index,options.today||new Date().toISOString().slice(0,10));
     if(options.fullRecord){
       const periods=[...(rule?.time?.kind==='scenario'?[]:rule?.time?.intervals||[]),...(rule?.time?.uncertain_windows||[])];
       if(station?.coopsAvailability){const c=station.coopsAvailability;if(c.stationId===station.id&&c.inventoryStatus==='ok')periods.push(...(c.periods||[]),...(c.hourlyPeriods||[]));}
       else if(station)periods.push(station,...(station.variables||[]),...(station.seriesMetadata||[]));
       for(const period of periods){const a=boundary(period.first??period.start,false,false),b=boundary(period.last??period.end,true,false);if(a.invalid||b.invalid||(!a.unknown&&!b.unknown&&a.ms>=b.ms))continue;if(Number.isFinite(a.ms))low=Math.min(low,a.ms);if(Number.isFinite(b.ms))high=Math.max(high,b.ms);}
-      for(const date of [rule?.time?.known_through,rule?.time?.index_snapshot?.last_file_end,rule?.time?.access_route_end])if(validDay(date))high=Math.max(high,Date.parse(date+'T00:00:00Z')+DAY);
+      for(const date of [rule?.time?.known_through,rule?.time?.index_snapshot?.last_file_end,rule?.time?.access_route_end,horizon?.date])if(validDay(date))high=Math.max(high,Date.parse(date+'T00:00:00Z')+DAY);
       output.title='Full metadata record and project window';
     }
     const padding=Math.max(7,Math.ceil((high-low)/DAY*(options.fullRecord?0.025:0.1)))*DAY;
@@ -56,7 +67,7 @@
         displayStart:precise?new Date(visibleStart).toISOString():day(visibleStart),displayEnd:precise?new Date(visibleEnd-1).toISOString():day(visibleEnd-1),point:precise&&!a.unknown&&!b.unknown&&b.ms-a.ms===1};
     }
     function row(id,label,note,periods,kind,precise=false){
-      const segments=(Array.isArray(periods)?periods:[]).map(p=>p&&typeof p==='object'?segment(p.first??p.start,p.last??p.end,kind,precise,p.reason||''):segment('invalid','invalid',kind));
+      const segments=(Array.isArray(periods)?periods:[]).map(p=>p&&typeof p==='object'?segment(p.first??p.start,p.last??p.end,p.kind||kind,precise,p.reason||''):segment('invalid','invalid',kind));
       output.rows.push({id,label,note,segments});
       if(id!=='project'&&segments.some(s=>!s.invalid&&!s.unknown))output.state='ready';
       if(segments.some(s=>s.invalid))output.notes.push(label+': malformed boundaries were not drawn.');
@@ -68,21 +79,27 @@
       const scenario=time.kind==='scenario',event=time.kind==='event',track=rule.support_type==='track',acquisition=rule.support_type==='acquisition';
       const label=time.solution_calendar?'Nominal monthly solution periods':time.frequency_estimate?'Precipitation-frequency estimates':scenario?'Scenario / climate-state information':track?'Documented track period':event?'Documented event period':acquisition?'Documented acquisition period':time.kind==='station'?'Archive date limits':'Documented period';
       const note=time.solution_calendar?'Each interval groups nominal monthly solutions. JPL sampling bounds may cross month boundaries.':scenario?'Calendar-date overlap is not an observation-availability test for this information.':track?'A track archive does not imply continuous observations or a hazard occurrence at the project.':event?'An archive/event envelope is not a continuous time series or evidence that an event occurred at the project.':acquisition?'Dates do not establish an acquisition or valid pixels at the project.':time.kind==='station'?'Any limits shown are for the archive. Check the selected station and variable for local dates.':'Nominal metadata only; internal gaps, valid pixels and scientific suitability are untested.';
-      const periods=time.solution_calendar?time.intervals.map(r=>({...r,end:r.end||time.known_through})):time.intervals;
+      const periods=(time.intervals||[]).flatMap(interval=>{
+        if(interval.end || !validDay(interval.start) || !horizon || interval.start>horizon.date) return [interval];
+        const nominal={...interval,end:horizon.date,reason:horizon.label+' '+horizon.date};
+        return horizon.date==='9999-12-31'?[nominal]:[nominal,{start:nextDay(horizon.date),end:null,kind:'uncertain',reason:'Later dates require a current provider check.'}];
+      });
       row('catalog',time.return_period_years ? time.return_period_years+'-year flood scenario' : label,
         time.return_period_years ? time.note : note,scenario?[]:periods,'nominal');
       if(typeof rule.time_step==='string')output.notes.push('Catalog time support: '+rule.time_step.replaceAll('_',' ')+'. The timeline does not convert it into daily observations.');
       if(typeof time.note==='string'&&time.note)output.notes.push(time.note);
       if(Array.isArray(time.uncertain_windows)&&time.uncertain_windows.length)row('uncertainty','Uncertain start or end','Retained uncertain periods; not an additional record of observations.',time.uncertain_windows,'uncertain');
-      const through=time.index_snapshot?.last_file_end||time.known_through;
+      const snapshot=options.index||time.index_snapshot;
+      const through=snapshot?.last_file_end||time.known_through;
       function marker(date,kind,label){
         if(!validDay(date)){output.notes.push(label+': date unavailable or malformed.');return;}
         const ms=Date.parse(date+'T00:00:00Z')+DAY-1,offscreen=ms<axis.startMs?'before':ms>=axis.endMs?'after':null;
         output.markers.push({date,kind,label,positionFraction:offscreen?null:fraction(ms),offscreen});
       }
       if(!scenario&&through)marker(through,'known-through','Known through '+through+' in retained metadata; soft horizon, not a dataset end date');
+      if(!scenario&&horizon?.policy)marker(horizon.date,'policy',horizon.label+' '+horizon.date+'. Check provider files for actual availability.');
       if(!scenario&&time.access_route_end)marker(time.access_route_end,'route-end','Selected archive route ends '+time.access_route_end+'; not necessarily the product-family endpoint');
-      if(time.index_snapshot?.checked_on)output.notes.push('File-listing snapshot checked '+time.index_snapshot.checked_on+'. Listed files do not establish valid-data coverage.');
+      if(snapshot?.checked_on)output.notes.push('File-listing snapshot checked '+snapshot.checked_on+'. Listed files do not establish valid-data coverage.');
       else if(time.index_reference&&!through)output.notes.push('The retained file-index horizon was not supplied to this timeline; no endpoint is inferred.');
       if(time.access_route_note)output.notes.push(time.access_route_note);
       const policy=time.publication_policy;
@@ -127,11 +144,9 @@
         caption = time.return_period_years ? time.return_period_years+'-year flood scenario' : time.frequency_estimate ? 'Precipitation frequency by duration and probability' : 'Climate-state and return-period scenarios';
         return {id,name,caption:caption+' · calendar dates do not apply',bands,periods};
       }
-      const checked = index?.last_file_end || time.known_through || time.access_route_end;
-      if (validDay(checked)) {
-        const label = index ? 'Last listed file' : time.known_through ? 'Documented through' : 'Selected archive route ends';
-        horizon = {date:checked,label}; dates.push(checked);
-      }
+      horizon=recordHorizon(time,index,snapshotDate);
+      const checked=horizon?.date;
+      if(horizon) dates.push(checked);
       for (const [intervals,uncertain] of [[time.intervals,false],[time.uncertain_windows,true]]) {
         for (const {start,end,reason} of intervals || []) {
           if ((!start && !end) || (start && !validDay(start)) || (end && !validDay(end)) || (start && end && start>end)) continue;
@@ -140,11 +155,15 @@
           const label = (start || 'Start unknown')+' → '+(end || 'End open');
           periods.push((uncertain?'Uncertain · ':'')+label+(reason?' · '+reason:''));
           const endpoint = end || (validDay(checked) && (!start || checked>=start) ? checked : null);
-          const style = uncertain ? 'uncertain' : start && !endpoint && time.publication_policy ? 'policy' :
+          const style = uncertain ? 'uncertain' : start && !end && endpoint && horizon?.policy ? 'policy' :
             (!start || !endpoint || time.kind==='unknown') ? 'open' : 'nominal';
           const displayEnd = endpoint || (validDay(snapshotDate) && snapshotDate>=start ? snapshotDate : null);
           if (displayEnd) dates.push(displayEnd);
           bands.push({start,end:displayEnd,style,label});
+          if(!uncertain && !end && start && endpoint && validDay(snapshotDate) && endpoint<snapshotDate) {
+            dates.push(snapshotDate);
+            bands.push({start:nextDay(endpoint),end:snapshotDate,style:'open',label:'Later dates require a provider file check'});
+          }
         }
       }
       const nominal = (time.intervals||[]).filter(p=>validDay(p.start)||validDay(p.end));
@@ -174,7 +193,8 @@
       if (row.horizon) row.horizon.position = fraction(boundary(row.horizon.date,true,false).ms);
     }
     let shared = null;
-    if (entries.length>1 && entries.every(({rule},i)=>rule?.time?.kind==='range' && rows[i].bands.some(b=>b.style==='nominal'))) {
+    const supported=style=>style==='nominal'||style==='policy';
+    if (entries.length>1 && entries.every(({rule},i)=>rule?.time?.kind==='range' && rows[i].bands.some(b=>supported(b.style)))) {
       // Between consecutive boundaries membership is constant, including on one-day gaps.
       const windows = rows.map(row=>row.bands.map(b=>({style:b.style,
         start:b.start?boundary(b.start,false,false).ms:-Infinity, end:b.end?boundary(b.end,true,false).ms:Infinity})));
@@ -184,7 +204,7 @@
         const start=edges[i], end=edges[i+1];
         if (!windows.every(periods=>{
           const active=periods.filter(b=>b.start<=start && start<b.end);
-          return active.length && active.every(b=>b.style==='nominal');
+          return active.length && active.every(b=>supported(b.style));
         })) continue;
         const last=shared.at(-1);
         if (last?.endMs===start) last.endMs=end;

@@ -21,7 +21,8 @@ const prefixes = {
 };
 const profile = id => structuredClone(require('../data/access.json').profiles[id]);
 const q = {mode:'point',lat:38.9,lon:-77.04,radiusKm:100,start:'2020-07-01',end:'2020-07-03'};
-const plan = (id='era5_t2m', query=q, options={}) => R.prepare(profile(id),query,options);
+const mrmsDates={...q,start:'2021-07-01',end:'2021-07-03'};
+const plan = (id='era5_t2m', query=prefixes[id]?mrmsDates:q, options={}) => R.prepare(profile(id),query,options);
 const config = result => JSON.parse(result.artifacts.find(a=>a.name.endsWith('-config.json')).text);
 const script = result => result.artifacts.find(a=>a.name.endsWith('.py'));
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(),'inventory-request-tests-'));
@@ -94,7 +95,7 @@ test('invalid project dates/geography, pre-1940 ERA5 and wrong scientific profil
 
 test('MRMS choices expose both multisensor passes and use the verified MESH 00.50 prefix',()=>{
   const options=R.describeOptions('mrms_multisensor_qpe'); assert.equal(options[0].key,'mrmsField'); assert.equal(options[0].choices.length,2); assert.equal(options[0].value,prefixes.mrms_multisensor_qpe[0]);
-  const pass2=plan('mrms_multisensor_qpe',q,{mrmsField:options[0].choices[1].value}); assert.deepEqual(pass2.errors,[]); assert.equal(config(pass2).prefix,prefixes.mrms_multisensor_qpe[1]);
+  const pass2=plan('mrms_multisensor_qpe',mrmsDates,{mrmsField:options[0].choices[1].value}); assert.deepEqual(pass2.errors,[]); assert.equal(config(pass2).prefix,prefixes.mrms_multisensor_qpe[1]);
   assert.equal(config(plan('mrms_mesh')).prefix,'CONUS/MESH_00.50/');
   assert.ok(plan('mrms_mesh',q,{mrmsField:'CONUS/MESH_00.00/'}).errors.length); assert.deepEqual(R.describeOptions('era5_t2m'),[]);
 });
@@ -102,7 +103,7 @@ test('MRMS choices expose both multisensor passes and use the verified MESH 00.5
 test('MRMS uses intersecting domains and requires an explicit choice for overlapping domains',()=>{
   for (const [domain,lat,lon] of [['HAWAII',21.31,-157.86],['ALASKA',61.22,-149.9],['CARIB',18.47,-66.1],['GUAM',13.44,144.79]]) {
     for (const id of Object.keys(prefixes)) {
-      const site={...q,lat,lon},selected=plan(id,site);
+      const site={...mrmsDates,lat,lon},selected=plan(id,site);
       assert.deepEqual(selected.errors,[]);
       assert.equal(config(selected).prefix.split('/')[0],domain);
       assert.ok(plan(id,site,{mrmsField:prefixes[id][0]}).errors.length);
@@ -113,8 +114,8 @@ test('MRMS uses intersecting domains and requires an explicit choice for overlap
 });
 test('MRMS long periods use lazy date-listing generation and never invent object filenames',()=>{
   const p=plan('mrms_mesh',{...q,start:'1900-01-01',end:'2020-12-31'}); assert.equal(p.requests.length,1);
-  assert.equal(p.requests[0].initialDateListings,44195); assert.equal(p.requests[0].payloadDownload,false); assert.equal(new URL(p.requests[0].url).searchParams.get('prefix'),'CONUS/MESH_00.50/19000101/');
-  const dry=runDry(p); assert.equal(dry.initialDateListings,44195); assert.match(dry.actionOnExecute,/no GRIB2/); assert.ok(script(p).text.length<script(plan('mrms_mesh')).text.length+2000);
+  assert.equal(p.requests[0].initialDateListings,79); assert.equal(p.requests[0].payloadDownload,false); assert.equal(new URL(p.requests[0].url).searchParams.get('prefix'),'CONUS/MESH_00.50/20201014/');
+  const dry=runDry(p); assert.equal(dry.initialDateListings,79); assert.match(dry.actionOnExecute,/no GRIB2/); assert.ok(script(p).text.length<script(plan('mrms_mesh')).text.length+2000);
 });
 
 test('water balance prepares accumulation and SWE requests at their native hour and CDS grid',()=>{
@@ -288,9 +289,13 @@ test('MRMS payload errors retain partials and do not prevent later valid files',
   assert.equal(fs.existsSync(path.join(first.dir,'mrms_mesh_provider_files','bad.grib2.gz.part')),true);assert.equal(fs.existsSync(path.join(first.dir,'mrms_mesh_provider_files','bad.grib2.gz')),false);
 });
 
-test('MRMS archive warnings are tied to dated field-specific provider listings without trimming dates',()=>{
-  const p=plan('mrms_mesh',q),c=config(p),dry=runDry(p);
-  assert.equal(c.start,q.start);assert.equal(c.end,q.end);assert.equal(c.archiveReview.firstObservedDate,'2020-10-14');assert.match(c.archiveReview.listingUrl,/noaa-mrms-pds/);assert.equal(new URL(c.archiveReview.listingUrl).searchParams.get('prefix'),prefixes.mrms_mesh[0]);assert.equal(c.archiveReview.checkedAt,require('../docs/evidence/access/mrms-regional-prefixes.json').checkedAt.slice(0,10));assert.ok(dry.warnings.length);assert.match(p.notes.join(' '),/does not establish absence/);
+test('MRMS mixed projects retain their original dates and only prepare listings within the selected archive',()=>{
+  const mixed={...q,end:'2020-10-15'},p=plan('mrms_mesh',mixed),c=config(p),dry=runDry(p);
+  assert.deepEqual(c.originalQuery,mixed);assert.equal(c.start,'2020-10-14');assert.equal(c.end,mixed.end);assert.equal(c.archiveReview.firstObservedDate,'2020-10-14');assert.match(c.archiveReview.listingUrl,/noaa-mrms-pds/);assert.equal(new URL(c.archiveReview.listingUrl).searchParams.get('prefix'),prefixes.mrms_mesh[0]);assert.equal(c.archiveReview.checkedAt,require('../docs/evidence/access/mrms-regional-prefixes.json').checkedAt.slice(0,10));assert.ok(dry.warnings.length);assert.match(p.notes.join(' '),/does not establish absence/);
+  for(const id of Object.keys(prefixes))for(const year of ['1700','1965','2016','2019']){
+    const before=plan(id,{...q,start:year+'-06-01',end:year+'-06-30'});
+    assert.match(before.errors.join(' '),/another archive/);assert.deepEqual(before.requests,[]);assert.deepEqual(before.artifacts,[]);
+  }
 });
 
 test('CDS unknown-size execution requires confirmation before client import or network access',()=>{

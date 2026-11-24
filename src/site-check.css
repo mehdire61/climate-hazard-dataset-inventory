@@ -371,6 +371,7 @@
 .sc-matrix-arrow{font-size:18px;color:#526e5c}
 .sc-matrix-track{position:relative;width:100%;background:#e8ede7;box-shadow:inset 0 0 0 1px #c0cbbf;height:7px;overflow:hidden;border-radius:2px}
 .sc-matrix-bar{position:absolute;inset-block:0;background:#536e5d}
+.sc-observed-day{position:absolute;inset-block:0;background:#155d79;min-width:1px}
 .sc-matrix-bar.open,.sc-matrix-track.unknown,.sc-matrix-unchecked{background:repeating-linear-gradient(120deg,#d5ddd3 0 3px,#657767 3px 5px)}
 .sc-matrix-unchecked{position:absolute;inset-block:0}.sc-matrix-track.spatially-excluded>span{visibility:hidden}.sc-matrix-track.spatially-excluded:after{content:"";position:absolute;inset:45% 0;border-top:2px solid #68736c;z-index:1}.sc-matrix-row.fit{--status:#226546}.sc-matrix-row.find{--status:#24589a}.sc-matrix-row.check{--status:#79500c}.sc-matrix-row.outside{--status:#505d55}
 .sc-overview .sc-reading-guide{background:transparent;border:0;border-radius:0;padding:0;margin:12px 0 0}
@@ -474,3 +475,11 @@
 .sc-grdc-list small{display:block;color:var(--muted)}
 .sc-grdc-station{padding:2px 0;color:var(--teal);text-align:left;font-weight:650;background:transparent}
 .sc-grdc-station[aria-pressed=true]{text-decoration:underline}
+@media (max-width:768px),(pointer:coarse){
+  #site-check-view details>summary{
+    min-height:44px;padding-block:10px;box-sizing:border-box;line-height:1.5;font-size:14px;
+  }
+  #site-check-view :is(.sc-status-line,.sc-area-help,.sc-matrix-date-text,.sc-matrix-name,.sc-matrix-name small,.sc-matrix-status,.sc-availability-note,.sc-label,.sc-field label,.sc-badge,.sc-provider-label,.sc-timeline-note,.sc-timeline-legend,.sc-facts,.sc-facts dt,.sc-facts dd,.sc-access-facts,.sc-access-summary,.sc-access-scope,.sc-access-verification,.sc-access-output-note,.sc-station-row small,.sc-chart-qualification,.sc-chart-axis-note,.sc-chart-scroll-hint,.sc-area-selection small,.sc-hazard-tile small,.sc-hazard-tile b,.sc-example,.sc-examples>span,.sc-query-foot>span,.sc-matrix-legend-box h3){font-size:14px;line-height:1.5}
+  #site-check-view .sc-example{min-height:44px}
+  #site-check-view :is(.btn,.sc-select,.sc-search,.sc-map-button){min-height:44px;font-size:14px}
+}

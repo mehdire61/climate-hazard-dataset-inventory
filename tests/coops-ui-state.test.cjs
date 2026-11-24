@@ -27,6 +27,7 @@ function context(overrides = {}) {
     function renderPanel(){renders++;} function reveal(){} function renderOverview(){} function rememberEvidence(){} function recordStations(){}
     function clearProviderState(){cancelPending(); discovery=null; sample=null; selectedStationId=''; networkError='';}
     const previewWindow=(candidate,allowUnverified=false)=>SiteProviders.previewWindow(selectedId,query,candidate,{allowUnverified});
+    ${chunk('function recordPreview(', 'function recordStations(')}
     ${chunk('function preferredSeries(', '  function renderChart(')}
     ${chunk('function userError(', '  const button =')}
     ${chunk('function cancelPending()', 'function clearProviderState()')}

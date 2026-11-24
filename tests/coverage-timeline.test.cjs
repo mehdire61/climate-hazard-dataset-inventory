@@ -22,7 +22,9 @@ test('separate product intervals retain gaps, exact source dates and offscreen l
 test('soft known-through and route-end markers never shorten the catalog record',()=>{
   const r=rule([{start:'1950-01-01',end:null}],{known_through:'2020-01-15',access_route_end:'2016-12-31',access_route_note:'Route only; producer may have later extensions.',index_snapshot:{last_file_end:'2020-01-15',checked_on:'2020-02-01'}});
   const before=JSON.stringify(r),m=T.model(q,r),s=row(m,'catalog').segments[0];
-  assert.equal(s.end,null);assert.equal(s.openEnd,true);assert.equal(s.clippedStart,true);assert.equal(s.startFraction,0);assert.equal(s.endFraction,1);assert.match(s.label,/End unknown \/ open/);
+  const tail=row(m,'catalog').segments[1];
+  assert.equal(s.end,'2020-01-15');assert.equal(s.openEnd,false);assert.equal(s.clippedStart,true);assert.equal(s.startFraction,0);
+  assert.equal(tail.start,'2020-01-16');assert.equal(tail.openEnd,true);assert.equal(s.endFraction,tail.startFraction);assert.equal(tail.endFraction,1);
   assert.equal(m.markers[0].date,'2020-01-15');assert.match(m.markers[0].label,/soft horizon/);assert.equal(m.markers[1].offscreen,'before');assert.equal(JSON.stringify(r),before);
 });
 test('unknown ends and malformed boundaries never become invented exact dates',()=>{
@@ -40,13 +42,25 @@ test('scenario, event, track and acquisition timelines do not promise daily site
 test('monthly publication guidance retains a soft horizon without obsolete start uncertainty',()=>{
   const m=T.model({start:'2026-11-11',end:'2026-11-13'},rules.mcd64a1);
   assert.match(m.notes.join(' '),/calendar-month product/);assert.match(m.notes.join(' '),/Catalog time support: monthly/);assert.equal(m.markers.length,1);assert.equal(m.markers[0].date,'2026-09-30');assert.equal(m.markers[0].kind,'known-through');assert.equal(m.markers[0].offscreen,'before');assert.match(m.notes.join(' '),/checked 2026-11-14/);assert.equal(row(m,'uncertainty'),undefined);
-  assert.equal(row(m,'catalog').segments[0].end,null);
+  assert.equal(row(m,'catalog').segments[0].end,'2026-09-30');
+  assert.equal(row(m,'catalog').segments[1].kind,'uncertain');
 });
 test('station elements retain individual intervals and never reuse full-record coverage as requested-period completeness',()=>{
   const station={id:'EXAMPLE',start:'1900-01-01',end:'2025-01-01',variables:[{key:'TMAX',start:'2020-01-01',end:'2020-01-03',providerRecordCoveragePercent:99},{key:'TMAX',start:'2020-01-10',end:'2020-01-12',providerRecordCoveragePercent:99},{key:'PRCP',start:null,end:null,providerRecordCoveragePercent:80}]};
   const m=T.model(q,rules.ghcn_daily,station);
   assert.equal(row(m,'element-TMAX').segments.length,2);assert.ok(row(m,'element-TMAX').segments[0].endFraction<row(m,'element-TMAX').segments[1].startFraction);assert.equal(row(m,'element-PRCP').segments[0].unknown,true);
   assert.doesNotMatch(JSON.stringify(m),/providerRecordCoveragePercent|"completeness"|"coveragePercent"/);
+});
+
+test('project detail draws historical PRISM and ERA5 solid up to the same horizon shown in Compare',()=>{
+  for (const [id,date] of [['prism_conus_daily_ppt','2026-11-23'],['era5_t2m','2026-07-31']]){
+    const rule=rules[id],today='2026-11-24',history=T.model(q,rule,null,{today});
+    const visible=row(history,'catalog').segments.filter(s=>s.startFraction!==null);
+    assert.equal(visible.length,1);assert.equal(visible[0].kind,'nominal');assert.equal(visible[0].openEnd,false);
+    const [nominal,tail]=row(T.model({start:date,end:today},rule,null,{today}),'catalog').segments;
+    assert.equal(nominal.end,date);assert.equal(tail.kind,'uncertain');assert.equal(nominal.endFraction,tail.startFraction);
+    assert.equal(T.comparison([{id,rule}],today).rows[0].horizon.date,date);
+  }
 });
 test('CO-OPS repeated intervals preserve the actual gap and precise UTC boundaries',()=>{
   const station={id:'9752621',start:'1900-01-01',coopsAvailability:{stationId:'9752621',inventoryStatus:'ok',periods:[{product:'Preliminary 6-Minute Water Level',first:'2023-05-10 19:30',last:'2024-06-25 20:42'},{product:'Preliminary 6-Minute Water Level',first:'2024-09-26 17:00',last:'2026-11-14 16:54'}]}};
@@ -71,7 +85,7 @@ test('invalid inputs and extreme valid Gregorian dates do not leak NaN or overfl
   for(const query of [{start:'0001-01-01',end:'0001-01-01'},{start:'9999-12-31',end:'9999-12-31'}]){const m=T.model(query,rule([{start:query.start,end:query.end}]));assert.ok(Number.isFinite(m.axis.startMs)&&Number.isFinite(m.axis.endMs));assert.ok(m.axis.endMs>m.axis.startMs);for(const r of m.rows)for(const s of r.segments){assert.ok(s.startFraction>=0&&s.startFraction<=1);assert.ok(s.endFraction>=0&&s.endFraction<=1);}}
 });
 test('all catalog rules produce deterministic input-preserving browser and Node models',()=>{
-  const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/coverage-timeline.js'),'utf8'),context);
+  const context={SiteScreening:require('../src/screening.js')};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/coverage-timeline.js'),'utf8'),context);
   const before=JSON.stringify(rules);
   for(const [id,r]of Object.entries(rules)){const result=T.model(q,r);assert.deepEqual(T.model(q,r),result,id);assert.deepEqual(JSON.parse(JSON.stringify(context.SiteCoverageTimeline.model(q,r))),result,id);assert.equal(result.rows[0].id,'project');}
   assert.equal(JSON.stringify(rules),before);
@@ -90,7 +104,8 @@ test('comparison aligns matching dates and keeps open ends, uncertainty and file
   assert.equal(imerg.bands[0].end,'2025-09-30');
   assert.equal(imerg.horizon,null);
   assert.equal(era.bands[0].style,'policy');
-  assert.equal(era.bands[0].end,'2026-11-23');
+  assert.equal(era.bands[0].end,'2026-07-31');
+  assert.equal(era.bands[1].style,'open');assert.equal(era.bands[1].start,'2026-08-01');
   assert.equal(spei.bands.filter(b=>b.style==='uncertain').length,2);
   assert.match(spei.periods.join(' '),/file time coordinates/);
   for(const row of rows) for(const b of row.bands) {
@@ -119,7 +134,7 @@ test('shared dates exclude uncertain edges, internal gap days and unverified ope
   assert.deepEqual(compare(spei,split).map(({start,end})=>[start,end]),[
     ['1983-01-01','2001-05-02'],['2001-05-04','2020-12-31']]);
   assert.deepEqual(compare(spei,rule([{start:'1940-01-01',end:'1970-12-31'}])),[]);
-  assert.equal(compare(spei,rules.era5_t2m),null);
+  assert.deepEqual(compare(spei,rules.era5_t2m).map(({start,end})=>[start,end]),[['1983-01-01','2020-12-31']]);
 });
 
 test('forcing comparisons show dated precipitation endpoints, shared dates and the early Daymet region',()=>{

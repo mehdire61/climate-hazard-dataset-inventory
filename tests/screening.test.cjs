@@ -14,6 +14,44 @@ const products = Object.fromEntries(catalog.products.map((product) => [product.p
 const base = {lat: 38.9, lon: -77.04, start: '2020-07-01', end: '2020-07-03'};
 const evaluate = (id, query = {}, rule = rules[id]) => screen.evaluate(products[id], rule, {...base, ...query});
 
+test('operational MRMS excludes historical projects and keeps the transition year separate from AWS access',()=>{
+  for (const id of ['mrms_radaronly_qpe','mrms_multisensor_qpe','mrms_mesh']) {
+    for(const year of ['1700','1965']) assert.equal(evaluate(id,{start:year+'-06-01',end:year+'-06-30'}).status,'excluded');
+    assert.equal(evaluate(id,{start:'2014-06-01',end:'2014-06-30'}).status,'unresolved');
+    assert.equal(evaluate(id,{start:'2017-06-01',end:'2017-06-30'}).label,'Use another archive');
+  }
+});
+test('masked SNODAS checks the country edge while NLDAS retains its cross-border grid',()=>{
+  for(const [lat,lon] of [[43.65,-79.38],[25.69,-100.32],[32.5149,-117.0382]]){
+    assert.equal(evaluate('nohrsc_snodas_daily_swe',{lat,lon}).label,'Check extent edge');
+    assert.equal(evaluate('nldas2_hourly_forcing_precip',{lat,lon}).status,'possible');
+  }
+});
+test('SMAP L3 preserves both 2022 gaps and the September 20 granule while L4 retains modeled estimates',()=>{
+  const l3='smap_l3_enhanced_surface_moisture',l4='smap_l4_surface_rootzone_moisture';
+  for(const day of ['2022-08-06','2022-09-20','2022-09-22'])assert.equal(evaluate(l3,{start:day,end:day}).status,'possible');
+  for(const day of ['2022-08-07','2022-09-19','2022-09-21'])assert.equal(evaluate(l3,{start:day,end:day}).status,'excluded');
+  assert.equal(evaluate(l3,{start:'2022-08-10',end:'2022-08-20'}).temporal,'Outside documented dates');
+  const modeled=evaluate(l4,{start:'2022-08-10',end:'2022-08-20'});assert.equal(modeled.status,'possible');assert.match(modeled.reasons.join(' '),/October 3, 2022/);
+});
+test('MOD10A1 excludes days without any global granule and preserves partial tile days',()=>{
+  const id='modis_snow_mod10a1';
+  for(const day of ['2000-08-06','2001-06-16','2002-03-20','2002-04-15','2003-12-17','2008-12-21','2016-02-19','2022-10-11'])
+    assert.equal(evaluate(id,{start:day,end:day}).status,'excluded',day);
+  for(const day of ['2001-06-15','2002-03-19','2003-12-24','2016-02-18','2022-10-23'])
+    assert.equal(evaluate(id,{start:day,end:day}).status,'possible',day);
+});
+test('mapped lakes qualify terrestrial products while nearby land, open-water and atmospheric products keep their own scope',()=>{
+  for(const id of ['prism_conus_daily_ppt','nohrsc_snodas_daily_swe','smap_l4_surface_rootzone_moisture','gleam_v4_2a_actual_evaporation'])
+    assert.equal(evaluate(id,{lat:43,lon:-87}).label,'Check lake mask');
+  assert.equal(evaluate('smap_l4_surface_rootzone_moisture',{lat:-1,lon:33}).label,'Check lake mask');
+  assert.equal(evaluate('era5_t2m',{lat:43,lon:-87}).status,'possible');
+  assert.equal(evaluate('c3s_lake_water_level',{lat:43,lon:-87}).label,'Choose a monitored lake');
+  assert.equal(evaluate('prism_conus_daily_ppt',{lat:43,lon:-89.4}).status,'possible');
+  const crossing=evaluate('smap_l4_surface_rootzone_moisture',{mode:'area',geometry:geometry.rectangle(-88,42.9,-87,43.1),bufferKm:0});
+  assert.ok(crossing.partial);assert.ok(crossing.landCheck.lakeNames.includes('Lake Michigan'));assert.equal(crossing.landCheck.withinLake,false);
+});
+
 test('all catalog records have explicit rules and existing source evidence', () => {
   assert.equal(Object.keys(rules).length, catalog.products.length);
   assert.deepEqual(Object.keys(rules).sort(), Object.keys(products).sort());
@@ -254,9 +292,12 @@ test('ERA5 publication delay and provisional status use reproducible UTC dates w
 
 test('MERRA-2 monthly release guidance handles month/year transitions and remains soft',()=>{
   const id='merra2_wind10';
+  const noListing={...rules[id],time:{...rules[id].time,known_through:null}};
   for(const[today,start,end,expected]of[['2026-11-14','2026-10-01','2026-10-31','unresolved'],['2026-11-22','2026-10-01','2026-10-31','possible'],['2026-11-22','2026-11-01','2026-11-02','unresolved'],['2026-01-15','2025-12-01','2025-12-31','unresolved'],['2024-03-14','2024-02-01','2024-02-29','unresolved']]){
-    const r=screen.evaluate(products[id],rules[id],{...base,start,end},today);assert.equal(r.status,expected,today);if(expected==='unresolved'){assert.equal(r.label,'Check recent files');assert.match(r.reasons[0],/three weeks after month end/);}
+    const r=screen.evaluate(products[id],noListing,{...base,start,end},today);assert.equal(r.status,expected,today);if(expected==='unresolved'){assert.equal(r.label,'Check recent files');assert.match(r.reasons[0],/three weeks after month end/);}
   }
+  const actual=screen.evaluate(products[id],rules[id],{...base,start:'2026-10-10',end:'2026-10-15'},'2026-11-24');
+  assert.equal(actual.confirmedThrough,'2026-10-01');assert.equal(actual.label,'Check recent files');
 });
 
 test('MCD64A1 current calendar month needs access verification without a fabricated release deadline',()=>{

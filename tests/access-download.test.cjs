@@ -123,6 +123,7 @@ test('all merged public snapshot/grid/ERDDAP/CDS/MRMS script artifacts compile a
     if(!strategies.has(profile.strategy))continue;
     const options={};for(const choice of access.describe(id).options||[])if(choice.required)options[choice.key]=choice.choices.find(x=>x.value)?.value;
     const q={mode:'point',lat:38.9,lon:-77.04,radiusKm:100,start:id==='gfd_modis_v1'?'2000-01-01':id==='hadex3'?'2000-07-01':'2020-07-01',end:id==='gfd_modis_v1'?'2018-12-31':id==='hadex3'?'2000-07-03':'2020-07-03'};
+    if(profile.strategy==='mrms'){q.start='2020-10-14';q.end='2020-10-16';}
     const prepared=access.prepare(id,q,options);assert.deepEqual(prepared.errors,[],id+' preparation errors');products++;
     for(const artifact of prepared.artifacts.filter(a=>a.name.endsWith('.py'))) {
       const dir=temp(),script=path.join(dir,artifact.name),wrapper=path.join(dir,'dry-run.py');fs.writeFileSync(script,artifact.text);

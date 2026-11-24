@@ -147,7 +147,7 @@
     if (!polygonCache.has(normalized)) polygonCache.set(normalized,normalized.type==='Polygon'?[normalized]:normalized.coordinates.map(coordinates=>geometry.normalize({type:'Polygon',coordinates})));
     return polygonCache.get(normalized);
   }
-  let landParts;
+  let landParts, lakeParts;
   function landCheck(query) {
     if (landCache.has(query)) return landCache.get(query);
     const turf = root.turf || (typeof require === 'function' ? require('../vendor/turf.min.js') : null);
@@ -158,6 +158,11 @@
     const area = query.mode === 'area', shape = area ? turf.feature(query.geometry) : turf.point([query.lon,query.lat]);
     const areaParts=area?preparedPolygons(query).map(part=>{const shape=turf.feature(part);return {shape,box:turf.bbox(shape)};}):[];
     const boxesOverlap=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
+    const lakes=root.InventoryApp?.data?.lakeBoundaries || (typeof require==='function' ? require('../data/lake-boundaries.json') : null);
+    if (!lakeParts && lakes) lakeParts=lakes.features.map(lake=>({shape:lake,box:turf.bbox(lake)}));
+    const footprintBoxes=area?areaParts.map(part=>part.box):[[query.lon,query.lat,query.lon,query.lat]];
+    const water=(lakeParts||[]).filter(lake=>footprintBoxes.some(box=>boxesOverlap(box,lake.box)) &&
+      (area?areaParts.some(part=>boxesOverlap(part.box,lake.box)&&turf.booleanIntersects(part.shape,lake.shape)):turf.booleanPointInPolygon(shape,lake.shape)));
     // A generalized coastline cannot resolve a coastal point. Include its search radius
     // and a 25 km minimum margin, using split search boxes across the date line.
     const marginKm=area?0:Math.max(25,query.radiusKm||0);
@@ -196,6 +201,15 @@
       }
     }
     const result={land:polar||hits.length>0,iceRegion:polar||hits.some(p=>p.iceRegion),nearCoast:!exact.length&&hits.length>0,marginKm,countryIds:[...new Set(exact.map(p=>p.countryId))],nearCountryIds:[...new Set(hits.map(p=>p.countryId))],areaLandCoverage,majorityLand,touchesMappedBoundary};
+    if(water.length) {
+      result.lakeNames=[...new Set(water.map(lake=>lake.shape.properties.name))];
+      result.withinLake=!area||areaParts.every(part=>water.some(lake=>boxesOverlap(part.box,lake.box)&&turf.booleanWithin(part.shape,lake.shape)));
+      // Five km is 0.1 mm at the reference map scale. Close shorelines need the native grid.
+      result.lakeShore=!area && water.some(lake=>{
+        const rings=lake.shape.geometry.type==='MultiPolygon'?lake.shape.geometry.coordinates.flat():lake.shape.geometry.coordinates;
+        return rings.some(ring=>turf.pointToLineDistance(shape,turf.lineString(ring),{units:'kilometers'})<=5);
+      });
+    }
     landCache.set(query,result);return result;
   }
   function regionRelation(query, domain) {
@@ -342,6 +356,14 @@
     }
     return segments;
   }
+  function publicationHorizon(policy,today) {
+    if (!policy || !validDate(today)) return null;
+    const month=new Date(today.slice(0,7)+'-01T00:00:00Z');
+    if(policy.kind==='era5_cds') month.setUTCMonth(month.getUTCMonth()-3);
+    else if(policy.kind==='merra2_monthly' && Number(today.slice(8))<=21) month.setUTCMonth(month.getUTCMonth()-1);
+    else if(!['merra2_monthly','mcd64a1_monthly'].includes(policy.kind)) return null;
+    return new Date(+month-86400000).toISOString().slice(0,10);
+  }
   function evaluate(product, rule, query, today = new Date().toISOString().slice(0, 10)) {
     const errors = validate(query, today);
     if (errors.length) return {status:'unresolved',label:'Check inputs',reasons:errors,spatial:'Not evaluated',spatialRelation:'unknown',temporal:'Not evaluated'};
@@ -431,6 +453,16 @@
         uncertain=true;checkLabel='Check land coverage';spatialRelation='unknown';spatial='Land intersects; valid area unchecked';
         decisions.push('The project intersects the generalized land footprint, but full containment could not be established. Inspect the provider mask.');
       } else if(!areaPartial) reasons.push(land.nearCoast ? `Land is within the ${land.marginKm} km coastal screening margin. Check whether the product masks the exact location.` : 'Land intersects the generalized country layer. Product masks and valid cells still need checking.');
+      if(land.lakeNames?.length) {
+        const names=land.lakeNames.slice(0,3).join(', ');
+        if(land.lakeShore) reasons.push('Near the generalized shoreline of '+names+'. Check the native land/water mask to resolve the project cell.');
+        else {
+          if(land.withinLake){uncertain=true;checkLabel=checkLabel||'Check lake mask';if(spatialRelation==='within')spatialRelation='near';}
+          else {partial=true;areaPartial=true;if(spatialRelation==='within')spatialRelation='partial';}
+          spatial=query.mode==='area'?'Area intersects mapped inland water':'Point on mapped inland water';
+          decisions.push(spatial+' ('+names+'). Check the native land/water mask and valid cells before using this terrestrial product. The generalized lake outline may omit islands or shoreline detail.');
+        }
+      }
     }
     if (domain.note) reasons.push(domain.note);
     if (period.kind==='scenario') temporal=period.return_period_years ? period.return_period_years+'-year scenario independent of project dates' : period.frequency_estimate ? 'Choose a duration and annual exceedance probability; project dates do not select an estimate' : 'Choose a scenario instead of calendar dates';
@@ -463,13 +495,14 @@
         decisions.unshift('Regional date support differs within the intersecting screening boxes. '+periods.join('; ')+'. Check the selected archive for each part of the project; overlapping boxes do not establish which regional record applies.');
       }
     }
-    const markRecent=(boundary,message)=>{
+    const markRecent=(boundary,message,estimated=false)=>{
       if (query.end<=boundary || timeExcluded) return;
       recent=true;confirmedThrough=confirmedThrough&&confirmedThrough<boundary?confirmedThrough:boundary;
       temporal=query.start<=confirmedThrough?'Dates partly fit':'Recent dates need checking';
       const firstUnchecked=query.start>boundary?query.start:new Date(Date.parse(boundary+'T00:00:00Z')+86400000).toISOString().slice(0,10);
       const days=Math.round((Date.parse(query.end)-Date.parse(firstUnchecked))/86400000)+1;
-      decisions.push((query.start<=boundary ? `The documented date fit extends through ${boundary}; the last ${days} requested days need checking. ` : `All ${days} requested days are after the checked date ${boundary} and need a current-file check. `)+message);
+      const basis=estimated?'publication-policy estimate':'checked date';
+      decisions.push((query.start<=boundary ? `The ${basis} is ${boundary}. The last ${days} requested days need checking. ` : `All ${days} requested days are after the ${basis} ${boundary} and need a current-file check. `)+message);
     };
     const knownThrough=snapshot?.last_file_end || period.known_through;
     if (knownThrough) markRecent(knownThrough,snapshot?`Files were listed on ${snapshot.checked_on}. Newer files may exist.`:'This is the last checked date, not a permanent archive end.');
@@ -482,16 +515,14 @@
     if (period.access_route_start && query.start<period.access_route_start && !timeExcluded) {uncertain=true;checkLabel=checkLabel||'Use another archive';decisions.push(`This download archive begins ${period.access_route_start}. Earlier data require another provider archive.`);}
     if (period.access_route_end) markRecent(period.access_route_end,period.access_route_note);
     const policy=period.publication_policy;
-    if (policy && !timeExcluded) {
-      const now=new Date(today+'T00:00:00Z'), monthStart=new Date(today.slice(0,7)+'-01T00:00:00Z');
+    if (policy && (!knownThrough || policy.kind!=='merra2_monthly') && !timeExcluded) {
+      const boundary=publicationHorizon(policy,today);
       if (policy.kind==='era5_cds') {
-        monthStart.setUTCMonth(monthStart.getUTCMonth()-3);
         const stream=product.product_id==='era5_land_water_balance'?'ERA5-Land-T':'ERA5T';
-        markRecent(new Date(+monthStart-86400000).toISOString().slice(0,10),'Recent '+stream+' can be preliminary and is normally replaced after two to three months. The newest data are typically about five days behind real time.');
+        markRecent(boundary,'Recent '+stream+' can be preliminary and is normally replaced after two to three months. The newest data are typically about five days behind real time.',true);
       } else if (policy.kind==='merra2_monthly') {
-        if(now.getUTCDate()<=21)monthStart.setUTCMonth(monthStart.getUTCMonth()-1);
-        markRecent(new Date(+monthStart-86400000).toISOString().slice(0,10),'MERRA-2 is normally released by month about three weeks after month end.');
-      } else if (policy.kind==='mcd64a1_monthly') markRecent(new Date(+monthStart-86400000).toISOString().slice(0,10),'The current monthly burned-area product needs a published-file check.');
+        markRecent(boundary,'MERRA-2 is normally released by month about three weeks after month end.',true);
+      } else if (policy.kind==='mcd64a1_monthly') markRecent(boundary,'The current monthly burned-area product needs a published-file check.',true);
     }
     if (!timeExcluded && period.intervals.some(i=>!i.end) && !knownThrough && !policy && !period.access_route_end && !period.index_reference) {
       const days=period.recent_window_days;
@@ -558,7 +589,7 @@
     }
     return products.map((product) => ({...evaluate(product, rules && rules[product.product_id], normalized, today), productId: product.product_id}));
   }
-  const api = Object.freeze({validate, evaluate, evaluateAll, deriveIndexSnapshot});
+  const api = Object.freeze({validate, evaluate, evaluateAll, deriveIndexSnapshot, publicationHorizon});
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SiteScreening = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

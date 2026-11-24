@@ -15,6 +15,16 @@ const item = {kind:'huc12', id:'020700100103'};
 const json = body => new Response(JSON.stringify(body));
 const noNetwork = () => assert.fail('Invalid input must be rejected before requesting data');
 
+test('a state narrows HUC name searches at the provider while preserving interstate units and exact codes',async()=>{
+  const options={data:require('../data/geography.json'),fetchImpl:async target=>{
+    assert.equal(new URL(target).searchParams.get('where'),"UPPER(name) LIKE '%ROCK%CREEK%' AND states LIKE '%MD%'");
+    return json({features:[{attributes:{huc12:'020700100102',name:'Lower Rock Creek',states:'DC,MD'}}]});
+  }};
+  const result=await areas.search({kind:'huc12',text:'Rock Creek',state:'Maryland'},options);
+  assert.equal(result.items[0].states,'DC,MD');
+  await assert.rejects(areas.search({kind:'huc12',text:'Rock Creek',state:'no such state'},{...options,fetchImpl:noNetwork}),/state/);
+});
+
 test('All six HUC levels query the correct WBD layer and preserve leading zeros', async () => {
   for (const [kind, id, layer] of [['huc12',item.id,6], ['huc10','0207001001',5], ['huc8','02070010',4], ['huc6','020700',3], ['huc4','0207',2], ['huc2','02',1]]) {
     const result = await areas.search({kind, text:id}, {fetchImpl:async target => {
@@ -102,7 +112,18 @@ test('the provider screening geometry, precision, reported area and digest trave
   assert.equal(new URL(source.fullGeometryUrl).searchParams.has('maxAllowableOffset'),false);
   const project = {schema:'climate-inventory-project/1',selectedId:'usgs_streamflow',hazard:'flood',
     query:{mode:'area',geometry:shape,areaName:area.name,areaSource:source,bufferKm:0,start:'2020-01-01',end:'2020-01-02'}};
-  assert.throws(()=>projects.fragment(project),/project file/);
+  const fragment=projects.fragment(project);
+  assert.ok(fragment.length<1200);
+  const text=decodeURIComponent(fragment.split('?project=')[1]);
+  const ref=JSON.parse(text);
+  assert.equal(ref.query.geometry,undefined);assert.equal(ref.huc.id,item.id);
+  const live=await projects.openLink(text,['usgs_streamflow'],['flood'],{fetchImpl:async target=>{
+    assert.equal(new URL(target).hostname,'hydro.nationalmap.gov');
+    assert.equal(new URL(target).searchParams.get('maxAllowableOffset'),'0.00001');return new Response(raw);
+  }});
+  assert.deepEqual(live.query.geometry,shape);assert.equal(live.query.areaSource.geometrySha256,source.geometrySha256);
+  ref.huc.sha256='0'.repeat(64);
+  await assert.rejects(projects.openLink(JSON.stringify(ref),['usgs_streamflow'],['flood'],{fetchImpl:async()=>new Response(raw)}),/boundary has changed/);
   const reopen = p => projects.parse(JSON.stringify(p),['usgs_streamflow'],['flood']);
   const restored = reopen(project);
   assert.deepEqual(restored.query.geometry,shape);

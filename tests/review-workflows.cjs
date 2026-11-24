@@ -12,6 +12,12 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
     await page.setViewportSize({width:1180,height:900});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto(new URL('#inventory',address).href);
+    for(const [term,id] of [['IDF','noaa_atlas14_precip_frequency'],['heat','era5_t2m'],['reservoir','c3s_lake_water_level'],['ET','gleam_v4_2a_actual_evaporation']]) {
+      await page.locator('#search').fill(term);
+      const matches=await page.locator('#results .product-card').evaluateAll(cards=>cards.map(card=>card.dataset.id));
+      assert.ok(matches.includes(id),term);
+      if(term==='ET')assert.deepEqual(matches.sort(),['gleam_v4_2a_actual_evaporation','modis_mod16a2gf_actual_et','openet_ensemble_monthly_v2']);
+    }
     for(const search of ['NetCDF','NAVD88','NAVD 88','usgs_groundwater_discrete_levels']) {
       await page.locator('#search').fill(search);
       assert.ok(await page.locator('#results .product-card').count(),search);
@@ -32,6 +38,7 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
     await page.goto(new URL('#inventory?compare=era5_single_level_water_balance,era5_land_water_balance',address).href);
     assert.deepEqual(await page.getByRole('row',{name:/Terms ID/}).locator('td').allTextContents(),['CC-BY-4.0','CC-BY-4.0']);
     assert.equal(await page.locator('#compare-periods .period-line.policy').count(),2);
+    assert.ok(await page.locator('#compare-periods .period-shared .period-line').count()>0);
     await page.goto(new URL('#inventory?compare=prism_conus_daily_ppt,daymet_v4r1_daily_prcp,gridmet_daily_precipitation,nldas2_hourly_forcing_precip',address).href);
     assert.match(await page.locator('#compare-periods [data-product="daymet_v4r1_daily_prcp"] > p').innerText(),/1950–1979 covers Puerto Rico only/);
     assert.ok(await page.locator('#compare-periods .period-shared .period-line').count()>0);

@@ -1493,7 +1493,11 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "heat",
+        "heatwave"
+      ]
     },
     {
       "product_id": "era5_t2m_interval_extrema",
@@ -1547,7 +1551,11 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "heat",
+        "heatwave"
+      ]
     },
     {
       "product_id": "era5_wind10",
@@ -1706,7 +1714,11 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-03",
+      "search_aliases": [
+        "heat",
+        "temperature"
+      ]
     },
     {
       "product_id": "isd_global_hourly",
@@ -1761,7 +1773,10 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-17"
+      "last_checked_date": "2026-11-17",
+      "search_aliases": [
+        "heat"
+      ]
     },
     {
       "product_id": "hadex3",
@@ -1809,7 +1824,11 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-01"
+      "last_checked_date": "2026-11-01",
+      "search_aliases": [
+        "heat",
+        "heatwave"
+      ]
     },
     {
       "product_id": "ibtracs_v04r01",
@@ -1896,13 +1915,14 @@
         "A19",
         "A18",
         "ATLAS_ATM_S35",
-        "R26_HURDAT"
+        "R26_HURDAT",
+        "V03_NWS_TERMS"
       ],
       "documentation_url": "https://www.nhc.noaa.gov/data/",
       "access_url": "https://www.nhc.noaa.gov/data/",
       "access_method": "Provider download or API",
       "license_id": "NOAA_PROVIDER_TERMS",
-      "license_notes": "Provider open-data terms; acknowledge source and retain version/record notices. Review any third-party restrictions.",
+      "license_notes": "NWS permits lawful reuse of its own data. Credit the source, identify changes and avoid implying NOAA endorsement. Separate notices govern third-party material. Preserve the HURDAT2 basin, release and revision information.",
       "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
       "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
@@ -1911,7 +1931,9 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-01"
+      "last_checked_date": "2026-11-24",
+      "license_url": "https://www.weather.gov/disclaimer",
+      "license_url_label": "NWS use of data and products"
     },
     {
       "product_id": "merra2_wind10",
@@ -1926,7 +1948,7 @@
       "data_nature": "reanalysis",
       "spatial_support": "Global 0.625 degree longitude x 0.5 degree latitude",
       "temporal_support": "Hourly instantaneous",
-      "temporal_coverage": "1980 onward",
+      "temporal_coverage": "1980 onward. Latest listed M2I1NXASM timestamp checked November 24, 2026 was October 1 at 23:00 UTC.",
       "geographic_coverage": "Global gridded reanalysis",
       "supported_use_cases": [
         "Synoptic wind context and reanalysis intercomparison"
@@ -1943,7 +1965,8 @@
       "evidence_ids": [
         "A20",
         "A05",
-        "ATLAS_ATM_S13"
+        "ATLAS_ATM_S13",
+        "V03_MERRA_LISTING"
       ],
       "documentation_url": "https://doi.org/10.5067/3Z173KIE2TPD",
       "access_url": "https://doi.org/10.5067/3Z173KIE2TPD",
@@ -1957,9 +1980,9 @@
         "NetCDF4"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The collection listing was checked. File contents, quality flags and local validity require inspection. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "gfed4_1s_legacy",
@@ -2021,7 +2044,7 @@
       "data_nature": "optical satellite retrieval",
       "spatial_support": "Global nominal 500 m sinusoidal grid",
       "temporal_support": "Daily product subject to observation and quality availability",
-      "temporal_coverage": "MOD10A1 Collection 61 metadata begin 2000-02-24; query the selected granules and current archive endpoint.",
+      "temporal_coverage": "MOD10A1 Collection 61 metadata begin 2000-02-24; query the selected granules and current archive endpoint. The global listing has eight gaps through November 22, 2026. Tile-specific gaps may be longer.",
       "geographic_coverage": "Global 500 m grid; cloud and polar darkness limit observations",
       "supported_use_cases": [
         "Snow-cover comparison at supported observation times and spatial scale"
@@ -2040,7 +2063,8 @@
         "CRYO01",
         "A05",
         "R26_MOD10A1",
-        "REV2_MOD10_LATEST"
+        "REV2_MOD10_LATEST",
+        "V03_MOD10_DAYS"
       ],
       "documentation_url": "https://nsidc.org/data/mod10a1/versions/61",
       "access_url": "https://nsidc.org/data/mod10a1/versions/61",
@@ -2054,9 +2078,9 @@
         "HDF-EOS2/HDF4"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The collection listing was checked. File contents, quality flags and local validity require inspection. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-16"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "ims_snow_ice",
@@ -2378,6 +2402,10 @@
       "vertical_reference": "For Raster D wse, pixel water-surface elevation is in metres relative to the supplied EGM2008 geoid in the mean-tide system. Solid Earth, ocean-load and pole tide corrections are applied. Verify the file’s wse and geoid attributes.",
       "vertical_reference_sources": [
         "SWOT_RASTER_D_WSE_PDD"
+      ],
+      "search_aliases": [
+        "reservoir",
+        "reservoir water surface elevation"
       ]
     },
     {
@@ -2456,7 +2484,7 @@
       "data_nature": "Radar-derived quantitative precipitation estimate",
       "spatial_support": "Nominal 1 km grid, effective support determined by radar retrieval and mosaic",
       "temporal_support": "Specify accumulation and refresh separately. In the v12.2 table, RadarOnly_QPE_01H refreshes every 2 minutes, the 15M field every 15 minutes, and 03H to 72H and Since12Z fields every 60 minutes",
-      "temporal_coverage": "Selected archive, asset and acquisition dependent; actual file contents dates not inspected",
+      "temporal_coverage": "Operational transition in 2014. Earlier research products require separate review. Selected AWS field listings begin October 14, 2020.",
       "geographic_coverage": "Selected operational/archival MRMS domain; verify grid, radar coverage and dates",
       "supported_use_cases": [
         "Matched-duration gridded precipitation evaluation and spatial-support sensitivity in the documented domain"
@@ -2478,7 +2506,8 @@
         "OBS24",
         "R26_MRMS",
         "R2_MRMS_NOAA",
-        "SCS_MRMS_04"
+        "SCS_MRMS_04",
+        "V03_MRMS_OPERATIONS"
       ],
       "documentation_url": "https://www.nssl.noaa.gov/projects/mrms/operational/tables.php",
       "access_url": "https://www.nssl.noaa.gov/projects/mrms/MRMS_data.php",
@@ -2495,7 +2524,7 @@
         "For model evaluation, independence from shared observations or training data has not been assessed.",
         "The reviewed v12.2 field table does not establish the currently deployed algorithm version."
       ],
-      "last_checked_date": "2026-11-02"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "mrms_multisensor_qpe",
@@ -2510,7 +2539,7 @@
       "data_nature": "Multisensor analysis including radar, gauges and possible NWP/climatology-assisted gapfill",
       "spatial_support": "Nominal 1 km grid",
       "temporal_support": "Pass- and field-specific accumulation, refresh and latency; do not borrow radar-only cadence",
-      "temporal_coverage": "Selected archive, asset and acquisition dependent; actual file contents dates not inspected",
+      "temporal_coverage": "Operational transition in 2014. Earlier research products require separate review. Selected AWS field listings begin October 14, 2020.",
       "geographic_coverage": "Selected operational/archival MRMS domain; verify grid, radar coverage and dates",
       "supported_use_cases": [
         "Matched-duration gridded precipitation evaluation and spatial-support sensitivity in the documented domain"
@@ -2533,7 +2562,8 @@
         "OBS23",
         "R26_MRMS",
         "R2_MRMS_NOAA",
-        "SCS_MRMS_04"
+        "SCS_MRMS_04",
+        "V03_MRMS_OPERATIONS"
       ],
       "documentation_url": "https://vlab.noaa.gov/web/wdtd/-/multi-sensor-qpe",
       "access_url": "https://www.nssl.noaa.gov/projects/mrms/MRMS_data.php",
@@ -2550,7 +2580,7 @@
         "For model evaluation, independence from shared observations or training data has not been assessed.",
         "The reviewed v12.2 field table does not establish the currently deployed algorithm version."
       ],
-      "last_checked_date": "2026-11-02"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "stage_iv",
@@ -2658,7 +2688,10 @@
       "unresolved_questions": [
         "Check the selected station’s reporting history, continuity, exposure and reuse rights."
       ],
-      "last_checked_date": "2026-11-04"
+      "last_checked_date": "2026-11-04",
+      "search_aliases": [
+        "heat"
+      ]
     },
     {
       "product_id": "ncei_storm_events_hail",
@@ -2700,15 +2733,16 @@
         "NWS_ZONES",
         "NWS_MARINE",
         "STORM_FSM",
-        "STORM_MHL"
+        "STORM_MHL",
+        "V03_NWS_TERMS"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/access/storm-events-database/",
       "access_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "access_method": "Provider web search or annual compressed CSV tables. This inventory links to metadata and access methods; no event data are embedded.",
       "license_id": "NOAA_PROVIDER_TERMS",
-      "license_notes": "Public NOAA archive. Preserve attribution and source metadata; selected redistribution terms were not separately audited in this metadata review.",
-      "commercial_use_status": "UNKNOWN",
-      "redistribution_status": "UNKNOWN",
+      "license_notes": "NWS permits lawful reuse of its own data. Credit the source, identify changes and avoid implying NOAA endorsement. Separate notices govern third-party material. Storm Events includes reports from outside contributors. Check rights before reproducing attributed narratives, photographs or other contributed material.",
+      "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
+      "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
         "CSV (gzip)"
       ],
@@ -2717,7 +2751,9 @@
         "Historical event-type naming and reporting changes must be checked for the intended period.",
         "For model evaluation, overlap with reports used for training or calibration has not been assessed."
       ],
-      "last_checked_date": "2026-11-04"
+      "last_checked_date": "2026-11-24",
+      "license_url": "https://www.weather.gov/disclaimer",
+      "license_url_label": "NWS use of data and products"
     },
     {
       "product_id": "ncei_storm_events_tornado",
@@ -2761,15 +2797,16 @@
         "NWS_ZONES",
         "NWS_MARINE",
         "STORM_FSM",
-        "STORM_MHL"
+        "STORM_MHL",
+        "V03_NWS_TERMS"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/access/storm-events-database/",
       "access_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "access_method": "Provider web search or annual compressed CSV tables. This inventory links to metadata and access methods; no event data are embedded.",
       "license_id": "NOAA_PROVIDER_TERMS",
-      "license_notes": "Public NOAA archive. Preserve attribution and source metadata; selected redistribution terms were not separately audited in this metadata review.",
-      "commercial_use_status": "UNKNOWN",
-      "redistribution_status": "UNKNOWN",
+      "license_notes": "NWS permits lawful reuse of its own data. Credit the source, identify changes and avoid implying NOAA endorsement. Separate notices govern third-party material. Storm Events includes reports from outside contributors. Check rights before reproducing attributed narratives, photographs or other contributed material.",
+      "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
+      "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
         "CSV (gzip)"
       ],
@@ -2778,7 +2815,9 @@
         "Do not copy the inconsistent EF wind ranges in the bulk-format PDF; retain the reported category and refer to NWS EF guidance.",
         "For model evaluation, overlap with training or calibration records has not been assessed."
       ],
-      "last_checked_date": "2026-11-04"
+      "last_checked_date": "2026-11-24",
+      "license_url": "https://www.weather.gov/disclaimer",
+      "license_url_label": "NWS use of data and products"
     },
     {
       "product_id": "ncei_storm_events_thunderstorm_wind",
@@ -2821,15 +2860,16 @@
         "NWS_ZONES",
         "NWS_MARINE",
         "STORM_FSM",
-        "STORM_MHL"
+        "STORM_MHL",
+        "V03_NWS_TERMS"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/access/storm-events-database/",
       "access_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "access_method": "Provider web search or annual compressed CSV tables. This inventory links to metadata and access methods; no event data are embedded.",
       "license_id": "NOAA_PROVIDER_TERMS",
-      "license_notes": "Public NOAA archive. Preserve attribution and source metadata; selected redistribution terms were not separately audited in this metadata review.",
-      "commercial_use_status": "UNKNOWN",
-      "redistribution_status": "UNKNOWN",
+      "license_notes": "NWS permits lawful reuse of its own data. Credit the source, identify changes and avoid implying NOAA endorsement. Separate notices govern third-party material. Storm Events includes reports from outside contributors. Check rights before reproducing attributed narratives, photographs or other contributed material.",
+      "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
+      "redistribution_status": "PERMITTED_WITH_CONDITIONS",
       "formats": [
         "CSV (gzip)"
       ],
@@ -2838,7 +2878,9 @@
         "Instrument siting, observing height and averaging period may be absent.",
         "For model evaluation, overlap with training or calibration reports has not been assessed."
       ],
-      "last_checked_date": "2026-11-04"
+      "last_checked_date": "2026-11-24",
+      "license_url": "https://www.weather.gov/disclaimer",
+      "license_url_label": "NWS use of data and products"
     },
     {
       "product_id": "mrms_mesh",
@@ -2853,7 +2895,7 @@
       "data_nature": "Radar-derived hail-size retrieval using model temperature information",
       "spatial_support": "Documented 0.01-degree latitude by 0.01-degree longitude grid; effective support varies with radar geometry and processing.",
       "temporal_support": "Nominal two-minute updates for MESH. MESHMax window-maximum products are distinct fields with separate temporal support.",
-      "temporal_coverage": "Operational snapshots and selected archives; the October 2020 onward cloud access method is documented, but actual MESH completeness was not tested.",
+      "temporal_coverage": "Operational transition in 2014. Earlier research products require separate review. Selected AWS field listings begin October 14, 2020.",
       "geographic_coverage": "NOAA MRMS CONUS, Alaska, Hawaii, Caribbean and Guam domains. Radar coverage, usable cells and archive holdings vary.",
       "supported_use_cases": [
         "Find a spatial radar-based hail-size estimate for a documented storm.",
@@ -2878,7 +2920,8 @@
         "SCS_MRMS_05",
         "SCS_IEM_01",
         "R26_MRMS",
-        "R2_MRMS_NOAA"
+        "R2_MRMS_NOAA",
+        "V03_MRMS_OPERATIONS"
       ],
       "documentation_url": "https://www.nssl.noaa.gov/projects/mrms/operational/tables.php",
       "access_url": "https://mrms.ncep.noaa.gov/2D/MESH/",
@@ -2896,7 +2939,7 @@
         "The older WDTD technical note and v12.2 field table do not establish current deployment status.",
         "For model evaluation, input and calibration overlap has not been assessed."
       ],
-      "last_checked_date": "2026-11-04"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "c3s_lake_water_level",
@@ -2946,6 +2989,10 @@
       "vertical_reference": "Metres above the product geoid. Confirm the geoid realization and any reference offsets for the selected lake and version before pairing it with a gauge.",
       "vertical_reference_sources": [
         "C3S_LAKE_ALTIMETRY"
+      ],
+      "search_aliases": [
+        "reservoir",
+        "reservoir water level"
       ]
     },
     {
@@ -3059,7 +3106,12 @@
         "Which reuse terms govern the intended use of this archived release?",
         "How much of the project area has valid grid-cell coverage in the selected period?"
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-23",
+      "search_aliases": [
+        "ET",
+        "evapotranspiration",
+        "actual evaporation"
+      ]
     },
     {
       "product_id": "jrc_glofas_rp100_depth",
@@ -3182,7 +3234,7 @@
         "SNODAS_SAMPLE",
         "SNODAS_NWS_TERMS"
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "noaa_atlas14_precip_frequency",
@@ -3234,7 +3286,11 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "IDF",
+        "intensity duration frequency"
+      ]
     },
     {
       "product_id": "noaa_atlas15_montana_v1_pilot",
@@ -3285,7 +3341,11 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-23",
+      "search_aliases": [
+        "IDF",
+        "intensity duration frequency"
+      ]
     },
     {
       "product_id": "era5_single_level_water_balance",
@@ -3672,7 +3732,7 @@
       "data_nature": "Enhanced passive L-band satellite soil-moisture retrieval",
       "spatial_support": "9 km EASE-Grid posting. The microwave footprint is coarser than the posting. Select the global or relevant polar grid.",
       "temporal_support": "Daily granules contain separate AM/PM swath retrievals; dates can lack a valid pass.",
-      "temporal_coverage": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026.",
+      "temporal_coverage": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. The file index includes the 2019 and 2022 outages and isolated missing days.",
       "geographic_coverage": "Global/polar land grids within collection coverage; retrieval eligibility varies with orbit, frozen soils and surface type.",
       "supported_use_cases": [
         "Assess shallow wetness anomalies and antecedent surface conditions using quality-screened retrievals."
@@ -3682,7 +3742,8 @@
       ],
       "limitations": [
         "Apply retrieval-quality, surface, frozen-ground and radio-frequency-interference flags before spatial averaging.",
-        "The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22."
+        "The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22.",
+        "No enhanced L3 daily granules were listed August 7–September 19 or September 21, 2022. Some locations may be missing on days with a listed granule."
       ],
       "dependence_notes": "L3 and L4 use the SMAP radiometer. Shared sensor information limits their independence.",
       "evidence_ids": [
@@ -3691,7 +3752,8 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_TERMS",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
-        "SMAP_2019_RECOVERY"
+        "SMAP_2019_RECOVERY",
+        "V03_SMAP_L3_DAYS"
       ],
       "documentation_url": "https://nsidc.org/data/spl3smp_e/versions/6",
       "access_url": "https://doi.org/10.5067/M20OXIZHY3RJ",
@@ -3735,7 +3797,8 @@
       ],
       "limitations": [
         "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks.",
-        "During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation."
+        "During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation.",
+        "During the 2022 outage, L4 continued as a model estimate without contemporaneous SMAP brightness temperatures. NSIDC reports that assimilation resumed with observations dated October 3, 2022."
       ],
       "dependence_notes": "L4 uses SMAP brightness temperatures and meteorological forcing. L3 and L4 are scientifically dependent.",
       "evidence_ids": [
@@ -3744,7 +3807,8 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_TERMS",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
-        "SMAP_2019_RECOVERY"
+        "SMAP_2019_RECOVERY",
+        "V03_SMAP_ASSIMILATION"
       ],
       "documentation_url": "https://nsidc.org/data/spl4smgp/versions/8",
       "access_url": "https://doi.org/10.5067/T5RUATAQREF8",
@@ -3809,7 +3873,12 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "ET",
+        "evapotranspiration",
+        "actual evaporation"
+      ]
     },
     {
       "product_id": "modis_mod16a2gf_actual_et",
@@ -3859,7 +3928,12 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-11-23",
+      "search_aliases": [
+        "ET",
+        "evapotranspiration",
+        "actual evaporation"
+      ]
     },
     {
       "product_id": "usgs_groundwater_discrete_levels",

@@ -1,0 +1,269 @@
+{
+  "checkedOn": "2026-11-24",
+  "records": {
+    "SPL3SMP_E.006": {
+      "collection": "C2938664763-NSIDC_CPRD",
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2938664763-NSIDC_CPRD&start_date=2015-03-31T00%3A00%3A00Z&end_date=2026-11-24T00%3A00%3A00Z&interval=day",
+      "sha256": "d62d9f5ed88aeeaaa8a53c3cae372263b132c7bcc6f5190fce6b216dbb07289c",
+      "intervals": [
+        {
+          "firstDay": "2015-03-31",
+          "lastDay": "2015-05-12",
+          "granules": 43
+        },
+        {
+          "firstDay": "2015-05-14",
+          "lastDay": "2015-12-15",
+          "granules": 216
+        },
+        {
+          "firstDay": "2015-12-17",
+          "lastDay": "2016-04-30",
+          "granules": 136
+        },
+        {
+          "firstDay": "2016-05-02",
+          "lastDay": "2016-09-26",
+          "granules": 148
+        },
+        {
+          "firstDay": "2016-09-28",
+          "lastDay": "2019-06-19",
+          "granules": 995
+        },
+        {
+          "firstDay": "2019-07-23",
+          "lastDay": "2022-08-06",
+          "granules": 1111
+        },
+        {
+          "firstDay": "2022-09-20",
+          "lastDay": "2022-09-20",
+          "granules": 1
+        },
+        {
+          "firstDay": "2022-09-22",
+          "lastDay": "2022-11-16",
+          "granules": 56
+        },
+        {
+          "firstDay": "2022-11-18",
+          "lastDay": "2025-03-17",
+          "granules": 851
+        },
+        {
+          "firstDay": "2025-03-19",
+          "lastDay": "2026-10-17",
+          "granules": 578
+        },
+        {
+          "firstDay": "2026-10-19",
+          "lastDay": "2026-11-18",
+          "granules": 35
+        },
+        {
+          "firstDay": "2026-11-20",
+          "lastDay": "2026-11-22",
+          "granules": 3
+        }
+      ]
+    },
+    "MOD10A1.061": {
+      "collection": "C2565093311-NSIDC_CPRD",
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2000-02-24T00%3A00%3A00Z&end_date=2026-11-24T00%3A00%3A00Z&interval=day",
+      "sha256": "5bdb2619748f9a75f2be8bc39e1bfdb30e503d8d41e2e28ebe00fdd4e30cda54",
+      "intervals": [
+        {
+          "firstDay": "2000-02-24",
+          "lastDay": "2000-08-05",
+          "granules": 48552
+        },
+        {
+          "firstDay": "2000-08-18",
+          "lastDay": "2001-06-15",
+          "granules": 91831
+        },
+        {
+          "firstDay": "2001-07-03",
+          "lastDay": "2002-03-19",
+          "granules": 79308
+        },
+        {
+          "firstDay": "2002-03-28",
+          "lastDay": "2002-04-14",
+          "granules": 5369
+        },
+        {
+          "firstDay": "2002-04-16",
+          "lastDay": "2003-12-16",
+          "granules": 185030
+        },
+        {
+          "firstDay": "2003-12-24",
+          "lastDay": "2008-12-20",
+          "granules": 554772
+        },
+        {
+          "firstDay": "2008-12-23",
+          "lastDay": "2016-02-18",
+          "granules": 796298
+        },
+        {
+          "firstDay": "2016-02-28",
+          "lastDay": "2022-10-10",
+          "granules": 735813
+        },
+        {
+          "firstDay": "2022-10-23",
+          "lastDay": "2026-11-22",
+          "granules": 449854
+        }
+      ],
+      "tileChecks": [
+        {
+          "firstReportedMissing": "2000-08-06",
+          "lastReportedMissing": "2000-08-17",
+          "listedDaysInReportedWindow": {
+            "h10v04": [],
+            "h18v04": [],
+            "h28v05": []
+          },
+          "globalTimeline": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2000-08-03T00%3A00%3A00Z&end_date=2000-08-21T00%3A00%3A00Z&interval=day"
+        },
+        {
+          "firstReportedMissing": "2001-06-15",
+          "lastReportedMissing": "2001-07-02",
+          "listedDaysInReportedWindow": {
+            "h10v04": [],
+            "h18v04": [],
+            "h28v05": [
+              "2001-06-15"
+            ]
+          },
+          "globalTimeline": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2001-06-12T00%3A00%3A00Z&end_date=2001-07-06T00%3A00%3A00Z&interval=day"
+        },
+        {
+          "firstReportedMissing": "2002-03-19",
+          "lastReportedMissing": "2002-03-27",
+          "listedDaysInReportedWindow": {
+            "h10v04": [],
+            "h18v04": [
+              "2002-03-19"
+            ],
+            "h28v05": [
+              "2002-03-19"
+            ]
+          },
+          "globalTimeline": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2002-03-16T00%3A00%3A00Z&end_date=2002-03-31T00%3A00%3A00Z&interval=day"
+        },
+        {
+          "firstReportedMissing": "2003-12-16",
+          "lastReportedMissing": "2003-12-24",
+          "listedDaysInReportedWindow": {
+            "h10v04": [],
+            "h18v04": [
+              "2003-12-16"
+            ],
+            "h28v05": [
+              "2003-12-16"
+            ]
+          },
+          "globalTimeline": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2003-12-13T00%3A00%3A00Z&end_date=2003-12-28T00%3A00%3A00Z&interval=day"
+        },
+        {
+          "firstReportedMissing": "2016-02-18",
+          "lastReportedMissing": "2016-02-27",
+          "listedDaysInReportedWindow": {
+            "h10v04": [],
+            "h18v04": [
+              "2016-02-18"
+            ],
+            "h28v05": [
+              "2016-02-18"
+            ]
+          },
+          "globalTimeline": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2016-02-15T00%3A00%3A00Z&end_date=2016-03-02T00%3A00%3A00Z&interval=day"
+        },
+        {
+          "firstReportedMissing": "2022-10-10",
+          "lastReportedMissing": "2022-10-23",
+          "listedDaysInReportedWindow": {
+            "h10v04": [],
+            "h18v04": [
+              "2022-10-10"
+            ],
+            "h28v05": [
+              "2022-10-10"
+            ]
+          },
+          "globalTimeline": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2565093311-NSIDC_CPRD&start_date=2022-10-07T00%3A00%3A00Z&end_date=2022-10-27T00%3A00%3A00Z&interval=day"
+        }
+      ]
+    },
+    "M2I1NXASM.5.12.4": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1276812820-GES_DISC&sort_key=-start_date&page_size=1",
+      "latestGranule": {
+        "title": "M2I1NXASM.5.12.4:MERRA2_400.inst1_2d_asm_Nx.20261001.nc4",
+        "time_start": "2026-10-01T00:00:00.000Z",
+        "time_end": "2026-10-01T23:00:00.000Z"
+      }
+    },
+    "SPL4SMGP.008": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3480440870-NSIDC_CPRD&temporal=2022-08-10T00:00:00Z,2022-08-20T23:59:59Z&page_size=1",
+      "exampleDuringOutage": {
+        "title": "SMAP_L4_SM_gph_20220809T223000_Vv8010_001.h5",
+        "time_start": "2022-08-09T21:00:00.000Z",
+        "time_end": "2022-08-10T00:00:00.000Z"
+      },
+      "assimilationNotice": "https://nsidc.org/data/user-resources/data-announcements/user-notice-smap-returns-operational-mode"
+    },
+    "SNODAS SWE 11034": {
+      "inputReceipt": "../snodas/receipt.json",
+      "validUTC": "2024-04-01T06:00:00Z",
+      "missingCode": -9999,
+      "storage": "big-endian int16, zero-based row and column",
+      "cells": [
+        {
+          "name": "Toronto",
+          "lat": 43.65,
+          "lon": -79.38,
+          "row": 1106,
+          "column": 5442,
+          "rawValue": -9999
+        },
+        {
+          "name": "Monterrey",
+          "lat": 25.69,
+          "lon": -100.32,
+          "row": 3262,
+          "column": 2929,
+          "rawValue": -9999
+        },
+        {
+          "name": "Tijuana",
+          "lat": 32.5149,
+          "lon": -117.0382,
+          "row": 2443,
+          "column": 923,
+          "rawValue": -9999
+        },
+        {
+          "name": "Lake Michigan",
+          "lat": 43,
+          "lon": -87,
+          "row": 1184,
+          "column": 4527,
+          "rawValue": -9999
+        },
+        {
+          "name": "Brundage Reservoir site",
+          "lat": 45.04315,
+          "lon": -116.13253,
+          "row": 939,
+          "column": 1032,
+          "rawValue": 609
+        }
+      ]
+    }
+  }
+}

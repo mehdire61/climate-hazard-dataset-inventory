@@ -27,14 +27,14 @@ PRODUCT_FIELDS = [
     "documentation_url", "access_url", "access_example_url", "access_method", "license_id",
     "license_url", "license_url_label", "license_notes", "commercial_use_status",
     "redistribution_status", "formats", "unresolved_questions", "last_checked_date",
-    "vertical_reference", "vertical_reference_sources",
+    "vertical_reference", "vertical_reference_sources", "search_aliases",
 ]
 SOURCE_FIELDS = [
     "evidence_id", "title", "url", "doi", "claims", "checked_date", "verification",
     "link_status", "alternate_url", "alternate_label", "link_history",
 ]
-LIST_FIELDS = {"hazard_family", "supported_use_cases", "non_uses", "limitations", "evidence_ids", "formats", "unresolved_questions", "vertical_reference_sources"}
-OPTIONAL_PRODUCT_FIELDS = {"access_example_url", "license_url", "license_url_label", "vertical_reference", "vertical_reference_sources"}
+LIST_FIELDS = {"hazard_family", "supported_use_cases", "non_uses", "limitations", "evidence_ids", "formats", "unresolved_questions", "vertical_reference_sources", "search_aliases"}
+OPTIONAL_PRODUCT_FIELDS = {"access_example_url", "license_url", "license_url_label", "vertical_reference", "vertical_reference_sources", "search_aliases"}
 RIGHTS_VALUES = {
     "commercial_use_status": {
         "PERMITTED_WITH_CONDITIONS", "PROHIBITED_WITHOUT_PERMISSION", "LICENSE_REQUIRED",
@@ -540,6 +540,7 @@ def main():
     examples = load("examples.json")
     geography = load("geography.json")
     country_boundaries = load("country-boundaries.json")
+    lake_boundaries = load("lake-boundaries.json")
     station_reference = load("station-reference.json")
     access = load("access.json")
     discovery = load("discovery.json")
@@ -576,7 +577,7 @@ def main():
         problems += source_problems(source, evidence_id)
     problems += screening_problems(screening, examples, products, public_sources)
     problems += geography_problems(geography)
-    for name, reference in (("country-boundaries", country_boundaries), ("station-reference", station_reference)):
+    for name, reference in (("country-boundaries", country_boundaries), ("lake-boundaries", lake_boundaries), ("station-reference", station_reference)):
         if reference.get("schema_version") != 1 or not re.fullmatch(r"[a-f0-9]{64}", reference.get("source", {}).get("sha256", "")):
             problems.append(name + ": missing reference schema or source hash")
     if not country_boundaries.get("features") or not station_reference.get("elevationsM") or not station_reference.get("locationChecks"):
@@ -608,6 +609,7 @@ def main():
         "examples": examples,
         "geography": {k: v for k, v in geography.items() if k not in {"context", "contextSource"}},
         "countryBoundaries": country_boundaries,
+        "lakeBoundaries": lake_boundaries,
         "stationReference": station_reference,
         "access": access,
         "gridAccess": grid_access,
