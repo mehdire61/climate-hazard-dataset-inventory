@@ -1,0 +1,151 @@
+{
+  "checkedAt": "2026-11-24T21:10:18Z",
+  "providerGuide": "https://nsidc.org/sites/default/files/g02156-v001-userguide_1_1.pdf",
+  "method": "First files were read to the end of each gzip stream. Raster rows were counted at the stated width using ASCII classes 0 through 4. Boundary probes requested the first three bytes and checked the gzip signature or HTTP 404.",
+  "urlTemplate": "https://noaadata.apps.nsidc.org/NOAA/G02156/{grid}/{YYYY}/ims{YYYY}{DDD}_00UTC_{grid}_v{minorVersion}.asc.gz",
+  "firstFiles": [
+    {
+      "grid": "24km",
+      "minorVersion": "1.1",
+      "validDate": "1997-02-05",
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/1997/ims1997036_00UTC_24km_v1.1.asc.gz",
+      "httpStatus": 200,
+      "compressedBytes": 28603,
+      "compressedSHA256": "61c62b7ee84cebd33249eeda58dcbbcc065bcd5ef26654ea4561f317084b8ca6",
+      "uncompressedBytes": 1051177,
+      "gridHeader": "Map Label: Northern Hemisphere 1024x1024 snow and ice coverage",
+      "rasterRows": 1024,
+      "columnsPerRow": 1024
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.2",
+      "validDate": "2004-02-25",
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2004/ims2004056_00UTC_4km_v1.2.asc.gz",
+      "httpStatus": 200,
+      "compressedBytes": 429709,
+      "compressedSHA256": "c0c2f80b1de8b4d772a34d42ab79bdf1b0fcff98e2d5f82c1400aa5dcafdbea1",
+      "uncompressedBytes": 37756426,
+      "gridHeader": "Map Label: Northern Hemisphere 6144x6144 snow and ice coverage",
+      "rasterRows": 6144,
+      "columnsPerRow": 6144
+    },
+    {
+      "grid": "1km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-03",
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2014/ims2014337_00UTC_1km_v1.3.asc.gz",
+      "httpStatus": 200,
+      "compressedBytes": 2866571,
+      "compressedSHA256": "88a242d3ffb285efe20db0aab93c1c28c6b29cc9c3b573714177df1a233db633",
+      "uncompressedBytes": 604005847,
+      "gridHeader": "Map Label: Northern Hemisphere 24576x24576 snow and ice coverage",
+      "rasterRows": 24576,
+      "columnsPerRow": 24576
+    }
+  ],
+  "boundaryProbes": [
+    {
+      "grid": "24km",
+      "minorVersion": "1.1",
+      "validDate": "1997-02-04",
+      "httpStatus": 404
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.1",
+      "validDate": "2004-02-23",
+      "httpStatus": 206
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.2",
+      "validDate": "2004-02-23",
+      "httpStatus": 404
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.1",
+      "validDate": "2004-02-24",
+      "httpStatus": 404
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.2",
+      "validDate": "2004-02-24",
+      "httpStatus": 206
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.2",
+      "validDate": "2004-01-15",
+      "httpStatus": 404
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.2",
+      "validDate": "2004-02-24",
+      "httpStatus": 404
+    },
+    {
+      "grid": "1km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-01",
+      "httpStatus": 404
+    },
+    {
+      "grid": "1km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-02",
+      "httpStatus": 404
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.2",
+      "validDate": "2014-12-02",
+      "httpStatus": 206
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-02",
+      "httpStatus": 404
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-03",
+      "httpStatus": 206
+    },
+    {
+      "grid": "4km",
+      "minorVersion": "1.2",
+      "validDate": "2014-12-03",
+      "httpStatus": 404
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.2",
+      "validDate": "2014-12-02",
+      "httpStatus": 206
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-02",
+      "httpStatus": 404
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.3",
+      "validDate": "2014-12-03",
+      "httpStatus": 206
+    },
+    {
+      "grid": "24km",
+      "minorVersion": "1.2",
+      "validDate": "2014-12-03",
+      "httpStatus": 404
+    }
+  ]
+}

@@ -57,8 +57,20 @@
         if (Number.isFinite(p.value) && !p.flags?.qualityFlag) days.add(p.time.slice(0,10));
       }
     }
-    const detail=result.station.id+' · '+result.window.start+' to '+result.window.end;
-    if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days'),detail,
+    let scope='';
+    let waterLevelScope;
+    if (id==='noaa_coops_water_level') {
+      const availability=result.provenance?.coopsAvailability;
+      const product=result.window.product || availability?.product || result.series?.[0]?.key;
+      const datum=result.provenance?.datumCode || result.provenance?.datum || availability?.selectedDatum;
+      const coops=root.SiteCoopsAvailability || require('./coops-availability.js');
+      const productLabel=['water_level','hourly_height'].includes(product) ? coops.productSpec({coopsProduct:product}).label : 'Sampling interval unrecorded';
+      scope=productLabel+' · '+(datum?'datum '+datum:'datum unrecorded');
+      waterLevelScope={product,datum};
+    }
+    const detail=[result.station.id,result.window.start+' to '+result.window.end,scope].filter(Boolean).join(' · ');
+    if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days')+(scope?' · '+result.station.id+' · '+scope:''),detail,
+      ...(waterLevelScope?{waterLevelScope}:{}),
       stationId:result.station.id,observationDays:[...days].sort(),window:{start:result.window.start,end:result.window.end}};
     if (id==='ghcn_daily' && hazard==='precipitation' && result.series.some(s=>s.key==='PRCP' && s.points.some(p=>Number.isFinite(p.multiDay?.value))))
       return {level:2,label:'Multi-day precipitation reported',detail};

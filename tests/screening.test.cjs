@@ -41,6 +41,27 @@ test('MOD10A1 excludes days without any global granule and preserves partial til
   for(const day of ['2001-06-15','2002-03-19','2003-12-24','2016-02-18','2022-10-23'])
     assert.equal(evaluate(id,{start:day,end:day}).status,'possible',day);
 });
+test('SMAP L4 qualifies only overlapping instrument or recovery windows without removing model estimates',()=>{
+  const id='smap_l4_surface_rootzone_moisture';
+  const checked=(start,end=start)=>evaluate(id,{start,end});
+  for(const day of ['2019-06-19','2019-07-01','2019-07-23','2022-08-06','2022-08-15','2022-09-20']){
+    const r=checked(day);assert.equal(r.status,'possible',day);
+    assert.match(r.temporalQualifications.join(' '),/land-model estimates without contemporaneous SMAP/);
+  }
+  for(const day of ['2019-06-18','2019-07-24','2022-08-05','2022-10-03'])assert.deepEqual(checked(day).temporalQualifications,[],day);
+  for(const day of ['2022-09-21','2022-10-02'])assert.match(checked(day).temporalQualifications.join(' '),/reprocessed Version 8/);
+  assert.equal(checked('2019-07-22','2022-08-07').temporalQualifications.length,2);
+});
+test('combined MODIS active-fire coverage excludes only gaps common to both platform archives',()=>{
+  const id='modis_active_fire_standard', check=(start,end=start)=>evaluate(id,{lat:46.87,lon:-113.99,start,end});
+  for(const [start,end] of [['2000-08-06','2000-08-17'],['2001-06-16','2001-07-02'],['2002-03-20','2002-03-27'],['2002-04-15','2002-04-15']]){
+    const r=check(start,end);assert.equal(r.status,'excluded');assert.equal(r.temporalSegments[0].kind,'outside');
+  }
+  for(const day of ['2000-08-05','2000-08-18','2001-06-15','2001-07-03','2022-10-15'])assert.equal(check(day).temporalSegments[0].kind,'documented',day);
+  const cross=check('2001-06-15','2001-07-03');
+  assert.equal(cross.partial,true);
+  assert.deepEqual(cross.temporalSegments.map(s=>s.kind),['documented','outside','documented']);
+});
 test('mapped lakes qualify terrestrial products while nearby land, open-water and atmospheric products keep their own scope',()=>{
   for(const id of ['prism_conus_daily_ppt','nohrsc_snodas_daily_swe','smap_l4_surface_rootzone_moisture','gleam_v4_2a_actual_evaporation'])
     assert.equal(evaluate(id,{lat:43,lon:-87}).label,'Check lake mask');

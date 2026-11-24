@@ -72,6 +72,10 @@ class BuildChecks(unittest.TestCase):
         self.edit_json("screening.json", lambda data: data["rules"].pop("ghcn_daily"))
         self.assert_rejected_unchanged()
 
+    def test_dated_qualification_requires_a_reason(self):
+        self.edit_json("screening.json", lambda data: data["rules"]["smap_l4_surface_rootzone_moisture"]["time"]["qualifications"][0].pop("reason"))
+        self.assert_rejected_unchanged()
+
     def test_vertical_reference_requires_record_evidence(self):
         def change(catalog):
             p = next(p for p in catalog["products"] if p["product_id"] == "psmsl_rlr")

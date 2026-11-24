@@ -114,3 +114,21 @@ test('GHCN candidate hints use relevant element coverage and the overlap with th
   assert.equal(S.ghcnHint(station,'temperature',q).score,98);
   assert.equal(S.ghcnHint({variables:[{key:'PRCP',start:q.start,providerRecordCoveragePercent:null}]},'precipitation',q),null);
 });
+test('tide-gauge evidence retains the returned station, sampling product, datum and days',()=>{
+  const saved=require('../data/examples.json').examples.find(e=>e.id==='battery-sandy').result;
+  const evidence=S.previewEvidence('noaa_coops_water_level','',saved);
+  assert.deepEqual(evidence.waterLevelScope,{product:'water_level',datum:'MSL'});
+  assert.match(evidence.label,/2 days.*8518750.*Six-minute.*datum MSL/);
+  assert.match(evidence.detail,/2012-10-29 to 2012-10-30/);
+  const hourly={...saved,window:{...saved.window,product:'hourly_height'},provenance:{datumCode:'MLLW'},
+    series:[{key:'hourly_height',points:[{time:'2012-10-29T00:00:00Z',value:0}]}]};
+  const next=S.previewEvidence('noaa_coops_water_level','',hourly);
+  assert.deepEqual(next.waterLevelScope,{product:'hourly_height',datum:'MLLW'});
+  assert.match(next.detail,/Verified hourly heights.*datum MLLW/);
+});
+test('initial Missoula fire shortlist uses combined Terra and Aqua dates before a file search',()=>{
+  const modis='modis_active_fire_standard';
+  for(const [start,end,expected] of [
+    ['2000-08-06','2000-08-17',false],['2001-06-16','2001-07-02',false],['2022-10-12','2022-10-20',true]
+  ])assert.equal(ids('fire',point(46.87,-113.99,start,end)).includes(modis),expected,start);
+});

@@ -1225,8 +1225,8 @@
     "evidence_id": "REV021_SUPPORT_IMS",
     "title": "NSIDC IMS Version 1 User Guide",
     "url": "https://nsidc.org/sites/default/files/g02156-v001-userguide_1_1.pdf",
-    "claims": "IMS 24 km daily analysis begins in 1997; 4 km began February 2004; 1 km began December 2014. The finest grid and earliest archive year do not describe one consistent product.",
-    "checked_date": "2026-11-03",
+    "claims": "Table 8 dates the first ASCII files by valid date. The 24 km grid begins February 5, 1997, the 4 km grid February 25, 2004, and the 1 km grid December 3, 2014. The processing date in the header may be a day earlier.",
+    "checked_date": "2026-11-24",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -2549,6 +2549,30 @@
     "title": "National Weather Service data use and third-party notices",
     "url": "https://www.weather.gov/disclaimer",
     "claims": "NWS-produced information may be reused for lawful purposes subject to identification, modification and endorsement conditions. Third-party material can carry separate rights.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "SMAP_L4_V8_GUIDE",
+    "title": "NSIDC SMAP L4 Version 8 user guide, satellite and processing events",
+    "url": "https://nsidc.org/sites/default/files/documents/user-guide/multi_spl4smau-v008-userguide.pdf",
+    "claims": "Section 1.5.2 gives the 2019 and 2022 instrument outages and distinguishes continuing model output from contemporaneous radiometer input.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_MOD14_DAYS",
+    "title": "NASA CMR global daily granule timeline for Terra MOD14 Collection 6.1",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2271754179-LPCLOUD&start_date=2000-02-24T00%3A00%3A00Z&end_date=2026-11-24T00%3A00%3A00Z&interval=day",
+    "claims": "Worldwide days with listed Terra fire swaths through November 23, 2026. The combined product has a gap only on days absent from both platform timelines. The counts measure listed swath files.",
+    "checked_date": "2026-11-24",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "V03_MYD14_DAYS",
+    "title": "NASA CMR global daily granule timeline for Aqua MYD14 Collection 6.1",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2278858993-LPCLOUD&start_date=2000-02-24T00%3A00%3A00Z&end_date=2026-11-24T00%3A00%3A00Z&interval=day",
+    "claims": "Worldwide days with listed Aqua fire swaths through November 23, 2026. The combined product has a gap only on days absent from both platform timelines. The counts measure listed swath files.",
     "checked_date": "2026-11-24",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   }

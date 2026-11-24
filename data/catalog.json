@@ -806,7 +806,10 @@
         "undercatch adjustment applied or not",
         "exact file license metadata"
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-03",
+      "search_aliases": [
+        "rain gauge analysis"
+      ]
     },
     {
       "product_id": "grace_jpl_mascon_cri_rl063_v04",
@@ -885,7 +888,7 @@
       "data_nature": "satellite retrieval",
       "spatial_support": "nominal 1 km at nadir, actual scan/track footprint varies",
       "temporal_support": "Native 5-minute swath granules; detections at satellite overpass. FIRMS table cadence and NRT/standard stream depend on selection.",
-      "temporal_coverage": "Global; Terra MOD14 Collection 061 metadata begin 2000-02-24; Aqua is a separate stream beginning in 2002. Query actual granules and platform-specific coverage.",
+      "temporal_coverage": "Terra MOD14 Collection 6.1 starts February 24, 2000. Aqua MYD14 starts July 4, 2002. Four early gaps in the combined global file record appear in the coverage timeline. Local overpass coverage varies.",
       "geographic_coverage": "Global satellite detections during MODIS overpasses; observation conditions vary",
       "supported_use_cases": [
         "active-fire detection comparison at matched overpass and footprint",
@@ -913,7 +916,9 @@
         "ATLAS_FIRE_LAADS_MOD14",
         "ATLAS_FIRE_LAADS_FIRE_DOMAIN",
         "ATLAS_FIRE_FIRMS_ARCHIVE",
-        "R26_MOD14"
+        "R26_MOD14",
+        "V03_MOD14_DAYS",
+        "V03_MYD14_DAYS"
       ],
       "documentation_url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/MOD14",
       "access_url": "https://firms.modaps.eosdis.nasa.gov/download/",
@@ -930,7 +935,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-16"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "viirs_375_active_fire",
@@ -1717,7 +1722,9 @@
       "last_checked_date": "2026-11-03",
       "search_aliases": [
         "heat",
-        "temperature"
+        "temperature",
+        "precipitation",
+        "rain gauge"
       ]
     },
     {
@@ -1775,7 +1782,8 @@
       ],
       "last_checked_date": "2026-11-17",
       "search_aliases": [
-        "heat"
+        "heat",
+        "rain gauge"
       ]
     },
     {
@@ -2096,7 +2104,7 @@
       "data_nature": "multisensor and in situ analyst analysis",
       "spatial_support": "Northern Hemisphere; 24 km, 4 km or 1 km products with different start dates",
       "temporal_support": "Daily analysis",
-      "temporal_coverage": "Archive begins February 1997; finer grids start later, verify chosen grid",
+      "temporal_coverage": "The 24 km ASCII grid begins February 5, 1997. The finer grids start later, with 4 km on February 25, 2004 and 1 km on December 3, 2014.",
       "geographic_coverage": "Northern Hemisphere",
       "supported_use_cases": [
         "Broad snow/ice cover validation and contextual comparison"
@@ -2130,7 +2138,7 @@
       "unresolved_questions": [
         "Check the selected grid, version, dates and local classification accuracy."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-11-24"
     },
     {
       "product_id": "nasa_coolr",
@@ -2524,7 +2532,10 @@
         "For model evaluation, independence from shared observations or training data has not been assessed.",
         "The reviewed v12.2 field table does not establish the currently deployed algorithm version."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "weather radar"
+      ]
     },
     {
       "product_id": "mrms_multisensor_qpe",
@@ -2580,7 +2591,10 @@
         "For model evaluation, independence from shared observations or training data has not been assessed.",
         "The reviewed v12.2 field table does not establish the currently deployed algorithm version."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "weather radar"
+      ]
     },
     {
       "product_id": "stage_iv",
@@ -2635,7 +2649,10 @@
         "Actual source files, dates, flags and units not inspected",
         "For model evaluation, independence from shared observations or training data has not been assessed."
       ],
-      "last_checked_date": "2026-11-16"
+      "last_checked_date": "2026-11-16",
+      "search_aliases": [
+        "weather radar"
+      ]
     },
     {
       "product_id": "ghcnh_hourly",
@@ -2690,7 +2707,8 @@
       ],
       "last_checked_date": "2026-11-04",
       "search_aliases": [
-        "heat"
+        "heat",
+        "rain gauge"
       ]
     },
     {
@@ -2939,7 +2957,10 @@
         "The older WDTD technical note and v12.2 field table do not establish current deployment status.",
         "For model evaluation, input and calibration overlap has not been assessed."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "weather radar"
+      ]
     },
     {
       "product_id": "c3s_lake_water_level",
@@ -3798,7 +3819,7 @@
       "limitations": [
         "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks.",
         "During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation.",
-        "During the 2022 outage, L4 continued as a model estimate without contemporaneous SMAP brightness temperatures. NSIDC reports that assimilation resumed with observations dated October 3, 2022."
+        "The August 6–September 20, 2022 instrument outage interrupted SMAP input to the land model. NSIDC reported that operational L4 assimilation restarted with October 3 observations. For reprocessed Version 8, check the analysis-update fields during recovery."
       ],
       "dependence_notes": "L4 uses SMAP brightness temperatures and meteorological forcing. L3 and L4 are scientifically dependent.",
       "evidence_ids": [
@@ -3808,7 +3829,8 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
         "SMAP_2019_RECOVERY",
-        "V03_SMAP_ASSIMILATION"
+        "V03_SMAP_ASSIMILATION",
+        "SMAP_L4_V8_GUIDE"
       ],
       "documentation_url": "https://nsidc.org/data/spl4smgp/versions/8",
       "access_url": "https://doi.org/10.5067/T5RUATAQREF8",
@@ -3989,6 +4011,9 @@
       "vertical_reference_sources": [
         "USGS_GROUNDWATER_DISCRETE_LEVELS_DOC",
         "USGS_GROUNDWATER_DISCRETE_LEVELS_ACCESS"
+      ],
+      "search_aliases": [
+        "water table"
       ]
     }
   ]

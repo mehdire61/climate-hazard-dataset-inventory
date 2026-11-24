@@ -23188,12 +23188,13 @@
       "temporalDelivery": "Current filename is valid-at-00UTC date. Header date is processing time, often the preceding day.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "Full 4 km v1.3 2020-07-01 gzip downloaded; 6144x6144 categorical analysis header checked. Other grids/minor versions are not file contents-tested.",
-        "checkedAt": "2026-11-14T04:02:58.537Z",
+        "label": "The first 24 km v1.1, 4 km v1.2 and 1 km v1.3 ASCII files were decompressed and their raster dimensions checked. A separate 4 km v1.3 file from July 1, 2020 was also checked.",
+        "checkedAt": "2026-11-24T21:10:18Z",
         "evidenceFiles": [
           "docs/evidence/access/science/ims-index.json",
           "docs/evidence/access/science/ims2020183_00UTC_4km_v1.3.asc.gz-receipt.json",
-          "docs/evidence/access/science/public-payload-inspection.json"
+          "docs/evidence/access/science/public-payload-inspection.json",
+          "docs/evidence/access/science/ims-ascii-boundaries.json"
         ]
       },
       "catalogEvidenceIds": [
@@ -23204,7 +23205,7 @@
       "preserveCatalogCaveats": true,
       "notes": [
         "Historical ASCII files were renamed in April 2022. Do not add another day to current 00UTC filenames.",
-        "4 km starts in 2004; 1 km starts December 2014. Historical minor-version transitions require directory verification.",
+        "ASCII valid dates depend on both grid and minor version. The 24 km v1.2 archive starts February 24, 2004, one day before the first 4 km file. Version 1.3 begins December 3, 2014.",
         "Year-directory requests returned HTTP500, while direct documented sample succeeded. Failed listing is not missing-data evidence."
       ],
       "steps": [
@@ -23221,15 +23222,15 @@
           "choices": [
             {
               "value": "24km",
-              "label": "24km"
+              "label": "24 km · from 1997-02-05"
             },
             {
               "value": "4km",
-              "label": "4km"
+              "label": "4 km · from 2004-02-25"
             },
             {
               "value": "1km",
-              "label": "1km"
+              "label": "1 km · from 2014-12-03"
             }
           ]
         },
@@ -23244,15 +23245,15 @@
             },
             {
               "value": "1.1",
-              "label": "1.1: original 24 km release"
+              "label": "1.1 · 24 km through 2004-02-23"
             },
             {
               "value": "1.2",
-              "label": "1.2: introduced February 2004"
+              "label": "1.2 · 24 km and 4 km through 2014-12-02"
             },
             {
               "value": "1.3",
-              "label": "1.3: introduced December 2014"
+              "label": "1.3 · all three grids from 2014-12-03"
             }
           ],
           "required": true

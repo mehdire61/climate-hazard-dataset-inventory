@@ -1696,7 +1696,7 @@
       if(selectedId==='ghcn_daily'){
         const checked=station.checkedReporting?.[hazardFilter],hint=SiteShortlist.ghcnHint(station,hazardFilter,query);
         if(checked) rows.lastChild.firstElementChild.append(node('small',{},checked.count+' reporting days · '+checked.start+' to '+checked.end));
-        else if(hint) rows.lastChild.firstElementChild.append(node('small',{},hint.key+' · '+hint.percent+'% across NOAA’s element record. Project days unchecked.'));
+        else if(hint) rows.lastChild.firstElementChild.append(node('small',{},hint.key+' · '+hint.percent.toFixed(1)+'% across NOAA’s element record. Project days unchecked.'));
       }
       if (station.elevationNote) rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-note'},'Elevation conflicts with local terrain · check station metadata'));
       if (station.locationConflict) rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-note'},'Possible coordinate sign conflict · review location'));
@@ -2081,7 +2081,10 @@
     selectedId = example.productId; explicitSelection=true; includeProduct(selectedId); clearFilters(); setQuery(example.query);
     sample = example.result; savedLabel = example.label; candidateDrawerOpen = false;
     recordPreview(selectedId,sample,true);
-    if (selectedId === 'noaa_coops_water_level') coopsFilter = 'all';
+    if (selectedId === 'noaa_coops_water_level') {
+      coopsFilter = 'all';
+      coopsProduct = sample.window.product || sample.series[0].key;
+    }
     selectedStationId = example.station.id;
     discovery = {stations: [{...example.station, ...window.SiteGeometry.classify(query, example.station)}], requests: example.discovery?.requests || [], notes: ['Saved example station only. This is not a census for the current radius; start a live lookup to discover candidate records.'], complete: false, paginationComplete: false, continuation: null, savedExample: true};
     activeSeries = preferredSeries(sample.series); renderList(); renderPanel();renderOverview();
@@ -2479,7 +2482,7 @@
     for (const r of scopedResults()) {
       const v = byId.get(r.productId);
       const scale = dimension=>(r.resolutionChecks||[]).filter(c=>c.dimension===dimension).map(c=>c.label+'. '+c.detail).join(' ');
-      rows.push([siteLabel(query),footprint,query.start,query.end,group,r.productId,v.product_name,v.provider,r.label,r.spatialRelation,r.temporal,scale('time'),scale('space'),
+      rows.push([siteLabel(query),footprint,query.start,query.end,group,r.productId,v.product_name,v.provider,r.label,r.spatialRelation,[r.temporal,...(r.temporalQualifications||[])].join(' · '),scale('time'),scale('space'),
         v.variable,v.units,v.spatial_support,v.temporal_support,r.reasons?.[0],v.limitations?.[0],v.documentation_url,v.access_url,buildIdentity.id,
         ranked.indexOf(r.productId)+1||'',evidenceFor(r.productId)?.label||'Catalog screening',evidenceFor(r.productId)?.detail||'',evidenceFor(r.productId)?.checkedAt||'',evidenceFor(r.productId)?.source||'']);
       if (isHuc) rows.at(-1).push(boundary.level,boundary.id,boundary.featureLoadDate,boundary.maxAllowableOffsetDegrees,
@@ -2494,7 +2497,19 @@
     const location=query.mode==='area' && station.relation==='inside'?'Inside project area':
       Number.isFinite(station.distanceKm)?station.distanceKm.toFixed(2)+' km from the project '+(query.mode==='area'?'boundary':'point'):'';
     const block=node('section',{},node('h2',{},'Selected station'),p([station.name,station.id,location].filter(Boolean).join(' · ')));
-    if (!sample || sample.station.id!==station.id) {block.append(p('No observation preview retrieved for this station.'));return block;}
+    const coops=selectedId==='noaa_coops_water_level';
+    if (coops) {
+      const availability=coopsStatus(station);
+      block.append(p('Current selection · '+SiteCoopsAvailability.productSpec({coopsProduct}).label+' · '+(availability.selectedDatum?'datum '+availability.selectedDatum:'datum unselected')));
+    }
+    if (!sample || sample.station.id!==station.id) {
+      block.append(p(coops?'No observation preview is displayed for this selection.':'No observation preview retrieved for this station.'));
+      const earlier=coops && evidenceFor(selectedId);
+      if (earlier?.stationId===station.id) {
+        block.append(p((earlier.savedPreview?'Earlier saved preview':'Earlier provider preview')+' · '+earlier.detail),link(earlier.source,'Earlier NOAA observation request'));
+      }
+      return block;
+    }
     const series=sample.series?.[activeSeries], stamp=sample.requests?.at(-1)?.retrievedAt || sample.provenance?.retrievedAt;
     block.append(p([savedLabel?'Saved provider preview':'Provider preview',previewPeriod(sample.window),stamp?'retrieved '+stamp:''].filter(Boolean).join(' · ')));
     if (!series) {block.append(p('No series returned.'));return block;}
@@ -2552,10 +2567,11 @@
       node('table',{},node('thead',{},node('tr',{},node('th',{},'Dataset and provider documentation'),node('th',{},'Catalog finding'))),
         node('tbody',{},!ids.length ? node('tr',{},node('td',{colspan:'2'},'No starting-point datasets identified for '+group+' at this location and period. See the full screening CSV for individual findings.')) : ids.map(id=>{
           const v=byId.get(id), r=resultFor(id);
-          const findings=[r.label,...(r.resolutionChecks||[]).map(c=>c.label).filter(label=>label!==r.label),evidenceFor(id)?.label].filter(Boolean);
+          const findings=[r.label,...(r.resolutionChecks||[]).map(c=>c.label).filter(label=>label!==r.label),...(r.temporalQualifications||[]),evidenceFor(id)?.label].filter(Boolean);
           return node('tr',{},node('td',{},link(v.documentation_url,v.product_name),node('br'),v.provider),node('td',{},findings.join(' · ')));
         }))),
       node('h2',{},'Selected dataset'),node('p',{},link(product.documentation_url,product.product_name)),...(!observation?[node('p',{},selected.reasons?.[0]||selected.label)]:[]),
+      ...(!ids.includes(selectedId) ? selected.temporalQualifications||[] : []).map(text=>node('p',{},text)),
       node('p',{},node('b',{},'Spatial support. '),product.spatial_support),node('p',{},node('b',{},'Time support. '),product.temporal_support),
       ...(selected.resolutionChecks||[]).filter(c=>c.detail!==selected.reasons?.[0]).map(c=>node('p',{},node('b',{},c.label+'. '),c.detail)),
       node('p',{},node('b',{},'Interpretation. '),product.limitations?.[0]||product.non_uses?.[0]||product.dependence_notes),

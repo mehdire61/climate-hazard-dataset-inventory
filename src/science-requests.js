@@ -228,15 +228,21 @@ if __name__ == "__main__": raise SystemExit(main())
       if(gaps.length===(Date.parse(query.end)-Date.parse(query.start))/DAY+1)result.errors.push('NSIDC lists no usable masked SWE for the selected dates.');
     }else if(id==='ims_snow_ice'){
       config.grid=options.grid??'4km';config.minorVersion=options.minorVersion;
-      if(!['24km','4km','1km'].includes(config.grid))result.errors.push('Choose an IMS grid: 24km, 4km or 1km.');
+      // Current valid-date ASCII filenames. The 24 km v1.2 series starts one day before 4 km.
+      const periods={
+        '24km':{'1.1':['1997-02-05','2004-02-23'],'1.2':['2004-02-24','2014-12-02'],'1.3':['2014-12-03',null]},
+        '4km':{'1.2':['2004-02-25','2014-12-02'],'1.3':['2014-12-03',null]},
+        '1km':{'1.3':['2014-12-03',null]}
+      };
+      if(!Object.hasOwn(periods,config.grid))result.errors.push('Choose an IMS grid: 24km, 4km or 1km.');
       if(!['1.1','1.2','1.3'].includes(config.minorVersion))result.errors.push('Choose the historical IMS file minor version explicitly.');
       if(!result.errors.length){
-        const starts={'24km':'1997-02-01','4km':'2004-01-01','1km':'2014-12-01'};
-        if(query.start<starts[config.grid])result.errors.push('The requested period begins before the documented '+config.grid+' grid era. No dates were trimmed.');
-        if(config.minorVersion==='1.1'&&(config.grid!=='24km'||query.end>='2004-03-01'))result.errors.push('IMS 1.1 is the original 24km era; the requested grid or period requires another minor version. Split transition periods explicitly.');
-        if(config.minorVersion==='1.2'&&(config.grid==='1km'||query.start<'2004-01-01'||query.end>='2015-01-01'))result.errors.push('IMS 1.2 predates the 1km grid and belongs to the 2004–2014 era. Split transition periods explicitly.');
-        if(config.minorVersion==='1.3'&&query.start<'2014-12-01')result.errors.push('IMS 1.3 was introduced in December 2014. The requested period includes earlier dates.');
-        result.notes.push('Transition-month filenames still require provider-directory verification. These broad version-era checks do not assert exact first/last file dates.','Current YYYYDDD_00UTC filename is the valid date; do not shift it using the processing-date header.');
+        const period=periods[config.grid][config.minorVersion];
+        const selection='IMS '+config.grid+' v'+config.minorVersion;
+        if(!period)result.errors.push(selection+' has no ASCII files. Choose a minor version available for this grid.');
+        else if(query.start<period[0] || (period[1] && query.end>period[1]))
+          result.errors.push(selection+' ASCII files '+(period[1]?'span '+period[0]+' to '+period[1]:'start on '+period[0])+'. Choose dates within this interval or split the request at the version change.');
+        result.notes.push('The YYYYDDD_00UTC filename gives the valid date. The header gives the processing date.');
       }
     }else{
       const layer=options.layer??'Reports_Points';if(!['Reports_Points','Reports_Polygons','Events_Points','Events_Polygons'].includes(layer))result.errors.push('Choose one reviewed COOLR report/event geometry layer.');

@@ -5043,14 +5043,28 @@
         "intervals": [
           {
             "start": "2000-02-24",
+            "end": "2000-08-05"
+          },
+          {
+            "start": "2000-08-18",
+            "end": "2001-06-15"
+          },
+          {
+            "start": "2001-07-03",
+            "end": "2002-03-19"
+          },
+          {
+            "start": "2002-03-28",
+            "end": "2002-04-14"
+          },
+          {
+            "start": "2002-04-16",
             "end": null
           }
         ],
         "uncertain_windows": [],
-        "known_through": null,
-        "note": "Terra MOD14 Collection 061 metadata checked 2026-11-16 begin 2000-02-24. Aqua is a separate stream beginning in 2002; selected platform granules and usable observations require lookup. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "known_through": "2026-11-23",
+        "note": "Global daily file coverage combines Terra MOD14 and Aqua MYD14 Collection 6.1. Dates between the listed intervals have zero granules on both platforms. A listed day can have a partial swath or a single platform. Check the local overpass and fire mask."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download; authentication depends on distribution",
@@ -5063,10 +5077,12 @@
         "ATLAS_FIRE_LAADS_MOD14",
         "ATLAS_FIRE_LAADS_FIRE_DOMAIN",
         "ATLAS_FIRE_FIRMS_ARCHIVE",
-        "R26_MOD14"
+        "R26_MOD14",
+        "V03_MOD14_DAYS",
+        "V03_MYD14_DAYS"
       ],
-      "curation_reviewed_on": "2026-11-16",
-      "catalog_documentation_checked_on": "2026-11-16",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "No detection can reflect cloud, overpass timing or detection limits; choose standard science versus NRT deliberately."
     },
@@ -12346,7 +12362,7 @@
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "24 km archive begins 1997-02-05; finer grids start later. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "The 24 km ASCII grid begins February 5, 1997. The finer grids start later, with 4 km on February 25, 2004 and 1 km on December 3, 2014. Check the chosen grid and minor version for individual files. A current archive lookup is needed to establish the latest available date.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12357,8 +12373,8 @@
         "ATLAS_SITE_SRC03",
         "REV021_SUPPORT_IMS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Select the spatial grid explicitly; archive dates for 24 km do not prove 4 km or 1 km availability.",
       "web_recheck": {
@@ -14344,7 +14360,24 @@
         ],
         "uncertain_windows": [],
         "known_through": "2026-11-21",
-        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. During the June 19–July 23, 2019 safe-mode outage, L4 estimates continued from the land model and meteorological forcing without contemporaneous SMAP brightness-temperature assimilation. During the 2022 outage, L4 continued as a model estimate without contemporaneous SMAP brightness temperatures. NSIDC reports that assimilation resumed with observations dated October 3, 2022."
+        "note": "L4 estimates begin March 31, 2015. During SMAP outages the land model continues to produce estimates. The dated qualifications describe changes in observation input.",
+        "qualifications": [
+          {
+            "start": "2019-06-19",
+            "end": "2019-07-23",
+            "reason": "SMAP science collection stopped on the evening of June 19, 2019 and resumed July 23 at 22:28 UTC. During the interruption, L4 produced land-model estimates without contemporaneous SMAP brightness-temperature observations."
+          },
+          {
+            "start": "2022-08-06",
+            "end": "2022-09-20",
+            "reason": "During the August 6–September 20, 2022 instrument outage, L4 produced land-model estimates without contemporaneous SMAP brightness-temperature observations. NSIDC reported that operational L4 assimilation restarted with observations dated October 3, 2022."
+          },
+          {
+            "start": "2022-09-21",
+            "end": "2022-10-02",
+            "reason": "After SMAP collection resumed on September 20, NSIDC reported an October 3, 2022 restart for operational L4 assimilation. For reprocessed Version 8, check the analysis-update fields to establish which observations informed these estimates."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find exact-version granules, then choose surface or root-zone soil moisture and the corresponding quality information.",
@@ -14355,7 +14388,8 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
         "SMAP_2019_RECOVERY",
-        "V03_SMAP_ASSIMILATION"
+        "V03_SMAP_ASSIMILATION",
+        "SMAP_L4_V8_GUIDE"
       ],
       "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-24",

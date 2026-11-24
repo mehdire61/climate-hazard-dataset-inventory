@@ -164,13 +164,16 @@ def rule_is_valid(rule):
         return False
     if "return_period_years" in period and (period["kind"] != "scenario" or type(period["return_period_years"]) is not int or period["return_period_years"] <= 0):
         return False
-    for key in ("intervals", "uncertain_windows"):
-        if not isinstance(period.get(key), list):
+    for key in ("intervals", "uncertain_windows", "qualifications"):
+        intervals = period.get(key, [] if key == "qualifications" else None)
+        if not isinstance(intervals, list):
             return False
-        for interval in period[key]:
+        for interval in intervals:
             if not isinstance(interval, dict) or any(interval.get(k) is not None and not is_iso_date(interval[k]) for k in ("start", "end")):
                 return False
             if interval.get("start") and interval.get("end") and interval["start"] > interval["end"]:
+                return False
+            if key == "qualifications" and not (interval.get("start") and interval.get("end") and isinstance(interval.get("reason"), str) and interval["reason"].strip()):
                 return False
     if "solution_calendar" in period:
         rows = period["solution_calendar"]

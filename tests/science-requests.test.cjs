@@ -26,7 +26,25 @@ test('IMS requires explicit version, leap/day-of-year and year rollover are corr
 test('known impossible grid/version eras are rejected without silent date trimming',()=>{
   const cases=[['4km','1.1','2000-01-01','2000-01-02'],['1km','1.2','2010-01-01','2010-01-02'],['24km','1.3','2010-01-01','2010-01-02'],['4km','1.2','2020-01-01','2020-01-02'],['24km','1.1','2004-01-01','2004-03-02'],['1km','1.3','2014-11-30','2014-12-02']];
   for(const [grid,minorVersion,start,end]of cases){const r=S.prepare(ims,{...q,start,end},{grid,minorVersion});assert.ok(r.errors.length,[grid,minorVersion,start].join());assert.equal(r.requests.length,0);assert.equal(r.artifacts.length,0);}
-  const transition=S.prepare(ims,{...q,start:'2014-12-01',end:'2014-12-02'},{grid:'1km',minorVersion:'1.3'});assert.equal(transition.errors.length,0);assert.match(transition.notes.join(' '),/Transition-month/);
+});
+test('IMS ASCII requests respect inclusive grid and minor-version boundaries',()=>{
+  const periods=[
+    ['24km','1.1','1997-02-05','2004-02-23'],['24km','1.2','2004-02-24','2014-12-02'],
+    ['4km','1.2','2004-02-25','2014-12-02'],...['24km','4km','1km'].map(grid=>[grid,'1.3','2014-12-03',null])
+  ];
+  const shift=(date,days)=>new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10);
+  for(const [grid,minorVersion,first,last] of periods){
+    const prepare=(start,end)=>S.prepare(ims,{...q,start,end},{grid,minorVersion});
+    for(const day of [first,last].filter(Boolean)){
+      const valid=prepare(day,day);
+      assert.deepEqual(valid.errors,[]);assert.equal(valid.requests[0].date,day);
+      assert.ok(valid.requests[0].url.endsWith('_'+grid+'_v'+minorVersion+'.asc.gz'));
+    }
+    for(const [start,end] of [[shift(first,-1),first],...(last?[[last,shift(last,1)]]:[])]){
+      const invalid=prepare(start,end);
+      assert.ok(invalid.errors.join(' ').includes(first));assert.deepEqual(invalid.requests,[]);assert.deepEqual(invalid.artifacts,[]);
+    }
+  }
 });
 test('daily prepared requests have no hidden file cap and dates remain exact',()=>{
   const r=S.prepare(esa,{...q,start:'1978-11-01',end:'2024-12-31'});assert.equal(r.errors.length,0);assert.ok(r.requests.length>16000);assert.equal(r.requests.at(-1).date,'2024-12-31');assert.match(r.requests[0].url,/19781101000000/);

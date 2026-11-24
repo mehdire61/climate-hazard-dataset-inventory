@@ -87,6 +87,8 @@
     const policy = rule.time.publication_policy;
     if (rule.time.latest_availability !== undefined && rule.time.latest_availability !== 'unchecked') return false;
     if (policy !== undefined && (!policy || !['era5_cds', 'merra2_monthly', 'mcd64a1_monthly'].includes(policy.kind) || !validDate(policy.checked_on) || !validSources(policy.source_urls))) return false;
+    if (rule.time.qualifications !== undefined && (!Array.isArray(rule.time.qualifications) ||
+      !rule.time.qualifications.every(i=>validInterval(i) && i.start && i.end && typeof i.reason==='string' && i.reason.trim()))) return false;
     return Array.isArray(rule.time.intervals) && rule.time.intervals.every(validInterval) &&
       Array.isArray(rule.time.uncertain_windows) && rule.time.uncertain_windows.every(validInterval) &&
       (rule.time.known_through == null || validDate(rule.time.known_through));
@@ -379,6 +381,7 @@
     let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check';
     let spatialExcluded=false,timeExcluded=false,uncertain=false,uncertainOnly=false,partial=false,areaPartial=false,datesPartial=false,recent=false,confirmedThrough=null,uncheckedFrom=null,checkLabel='',landResult=null;
     const uncertainPeriods=period.uncertain_windows.filter(interval=>overlaps(query,interval));
+    const temporalQualifications=(period.qualifications || []).filter(interval=>overlaps(query,interval)).map(i=>i.reason);
     const usgs=product.product_id==='usgs_streamflow',coops=product.product_id==='noaa_coops_water_level';
     const indexedStation=coops?indexedCoastalStation(query):null;
     let networkInScope;
@@ -579,7 +582,7 @@
       if(query.mode!=='area')eventStudyMatch=geometry.classify({mode:'area',geometry:event.studyFootprint,bufferKm:0},query).included;
       else if(turf)eventStudyMatch=preparedPolygons(query).every(part=>turf.booleanWithin(turf.feature(part),turf.feature(event.studyFootprint)));
     }
-    return {status,label,reasons:[...decisions,...reasons],spatial,spatialRelation,temporal,partial,confirmedThrough,uncheckedFrom,notices,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
+    return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,temporal,partial,confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
     let normalized=query;
