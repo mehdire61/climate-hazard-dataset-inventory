@@ -77,3 +77,71 @@ test('whole Rhine and Mackenzie distinguish CHIRPS latitude envelopes and IMERG 
     assert.match(rules.gpm_imerg_final_v07b.domain.note,/high latitudes/);
   }
 });
+
+test('mapped lakes preserve latitude, cross-border and date qualifications on real basins',async()=>{
+  const science=require('../src/screening.js'),{rules}=require('../data/screening.json'),{products}=require('../data/catalog.json');
+  const evaluate=async(id)=>{
+    const query=state(await basin.load('mrb',id)).query;
+    query.start='2022-08-10';query.end='2022-08-20';
+    return Object.fromEntries(science.evaluateAll(products,rules,query,'2026-11-24').map(r=>[r.productId,r]));
+  };
+  const rhine=await evaluate('6242'),mississippi=await evaluate('4219'),mackenzie=await evaluate('4123');
+  const v2=rhine.chirps_v2_daily,v3=rhine.chirps_v3_daily_rnl;
+  assert.equal(v2.partial,true);assert.match(v2.spatial,/outside.*50°S–50°N/);
+  assert.equal(v3.partial,false);assert.match(v3.spatial,/Inside.*60°S–60°N/);
+  for(const r of [v2,v3])assert.match(r.maskQualification,/0.35%.*Bodensee/i);
+  assert.match(rhine.smap_l4_surface_rootzone_moisture.temporalQualifications.join(' '),/without contemporaneous SMAP brightness-temperature observations/);
+  for(const id of ['prism_conus_daily_ppt','usdm_weekly_drought']){
+    assert.equal(mississippi[id].spatialRelation,'near');assert.match(mississippi[id].spatial,/extent.*CAN/);
+    assert.match(mississippi[id].maskQualification,/0.26%/);
+  }
+  assert.match(mackenzie.chirps_v3_daily_rnl.spatial,/outside.*60°S–60°N/);
+  assert.match(mackenzie.chirps_v3_daily_rnl.maskQualification,/4.5%/);
+  assert.equal(mackenzie.era5_land_water_balance.partial,true);
+});
+
+test('alias searches return the published whole basin and same-country names retain distinct areas',async()=>{
+  for(const [term,id,note] of [['Euphrates','2320',true],['Tigris','2320',true],['Murray–Darling','5309',true],['Darling','5309',true],['St. Lawrence','4238',false]]){
+    const hits=await basin.search({layer:'mrb',text:term});
+    assert.equal(hits.total,1,term);assert.equal(hits.items[0].id,id);assert.equal(!!hits.items[0].matchNote,note);
+  }
+  for(const [name,country,ids] of [['Churchill','CAN',['4109','4207']],['Hayes','CAN',['4117','4118']],['Fitzroy','AUS',['5305','5411']]]){
+    const {items}=await basin.search({layer:'mrb',country,text:name});
+    assert.deepEqual(items.map(row=>row.id).sort(),ids);assert.equal(new Set(items.map(row=>row.areaKm2)).size,2);
+  }
+});
+
+test('country coverage follows each index and point lookup searches untagged and cross-border units',async()=>{
+  const countries=require('../data/country-boundaries.json').features.map(f=>f.properties.id);
+  for(const [layer,empty] of [['mrb',86],['l5',21],['l6',21]]){
+    const {countryCounts,total}=await basin.search({layer,country:'MDV'});
+    assert.equal(total,0);assert.equal(countries.filter(iso=>!countryCounts[iso]).length,empty);
+    assert.equal((await basin.search({layer,point:{lat:20.8,lon:-156.3}})).total,0);
+  }
+  const {items}=await basin.search({layer:'l6',point:{lat:17.9757,lon:102.6331},country:'CHE',text:'wrong'});
+  assert.deepEqual(items.map(item=>item.id),['4061075640']);
+  for(const [layer,id] of [['l5','1050040030'],['l6','1060040030']]){
+    const island=await basin.search({layer,country:'CHE',point:{lat:-22.366387261263043,lon:40.35113056235974}});
+    assert.deepEqual(island.items.map(item=>item.id),[id]);assert.deepEqual(island.items[0].countries,[]);
+  }
+});
+
+test('visible area qualifications use local provider area and preserve source precision in project files',async()=>{
+  const science=require('../src/screening.js'),idGrace='grace_jpl_mascon_cri_rl063_v04';
+  const grace=require('../data/catalog.json').products.find(p=>p.product_id===idGrace);
+  for(const [layer,id] of [['l5','5050081550'],['l6','5060081550']]){
+    const area=await basin.load(layer,id),{source}=area,facts=Object.fromEntries(basin.facts(source));
+    assert.equal(source.providerAreaKm2,175335.2);assert.match(basin.areaDifference(source),/19,007.7 km²/);
+    assert.match(facts['Boundary qualifications'],/more than 10%/);
+    const result=science.evaluate(grace,require('../data/screening.json').rules[idGrace],state(area).query,'2026-11-24');
+    const scale=result.resolutionChecks.find(check=>check.dimension==='space');
+    assert.equal(scale.label,'Area smaller than one mascon');assert.equal(scale.projectAreaKm2,source.screeningAreaKm2);
+  }
+  for(const id of ['1060040190','4061075640'])assert.equal(basin.areaDifference((await basin.load('l6',id)).source),'');
+  assert.match(basin.areaDifference((await basin.load('l6','8060155550')).source),/0.087 km².*agrees.*0.1 km²/);
+  const {source}=await basin.load('mrb','6242');
+  assert.equal(Object.fromEntries(basin.facts(source))['Provider basin area (km²)'],163122.3);
+  assert.equal(source.providerAreaKm2,163122.30000000002);
+  assert.equal(basin.areaDifference({providerAreaKm2:100,screeningAreaKm2:90}),'');
+  assert.equal(basin.areaDifference({providerAreaKm2:null,screeningAreaKm2:300}),'');
+});

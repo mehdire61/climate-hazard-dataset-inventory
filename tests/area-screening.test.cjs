@@ -106,3 +106,31 @@ test('editing a raw area between checks cannot reuse stale validated polygons', 
   query.geometry.coordinates[0][1][1] = 95;
   assert.equal(screen.evaluateAll(products,rules,query,'2026-11-15')[0].label,'Check inputs');
 });
+
+test('coarse mask fractions count lakes and coastal gaps once and reserve partial fit for at least 1%', () => {
+  const product=require('../data/catalog.json').products.find(p=>p.product_id==='chirps_v3_daily_rnl');
+  const rule=require('../data/screening.json').rules[product.product_id];
+  const rectangle=(w,e)=>geometry.rectangle(w,0,e,1);
+  const feature=(g,properties)=>({type:'Feature',geometry:g,properties});
+  const check=(landEnd,lake,footprint=rectangle(0,10))=>{
+    const data={countryBoundaries:{features:[feature(rectangle(-1,landEnd),{id:'TST'})]},
+      lakeBoundaries:{features:lake?[feature(lake,{name:'Test Lake'})]:[]}};
+    const context={SiteGeometry:geometry,turf:require('../vendor/turf.min.js'),URL,Date,InventoryApp:{data}};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/screening.js'),'utf8'),context);
+    return context.SiteScreening.evaluate(product,rule,{mode:'area',geometry:footprint,bufferKm:0,start:'2020-07-01',end:'2020-07-31'},'2026-11-24');
+  };
+  const overlap=check(9.96,rectangle(9.93,10));
+  assert(Math.abs(overlap.landCheck.maskFraction-0.007)<1e-10);
+  assert.equal(overlap.partial,false);assert.match(overlap.maskQualification,/0.7%.*Test Lake/);
+  for(const [coast,partial] of [[9.9001,false],[9.9,true],[9.8999,true],[4,true]]){
+    const result=check(coast,null);
+    assert.equal(result.partial,partial,String(coast));assert.match(result.maskQualification,/native land\/water mask/);
+    assert.equal(result.spatialRelation,partial?'partial':'within');
+  }
+  const split={type:'MultiPolygon',coordinates:[rectangle(0,1).coordinates,rectangle(2,3).coordinates,rectangle(8,9).coordinates]};
+  assert(Math.abs(check(2.5,null,split).landCheck.maskFraction-0.5)<1e-10);
+  const inLake=check(11,rectangle(-1,11));
+  assert.equal(inLake.landCheck.withinLake,true);assert.match(inLake.label,/lake mask/i);
+  const holed=geometry.normalize({type:'Polygon',coordinates:[rectangle(0,10).coordinates[0],geometry.rectangle(2,.2,3,.8).coordinates[0]]});
+  assert.equal(check(11,geometry.rectangle(2.1,.3,2.9,.7),holed).landCheck.maskFraction,0);
+});

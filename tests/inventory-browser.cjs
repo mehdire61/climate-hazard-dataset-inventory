@@ -467,6 +467,8 @@ async function checkHydrologicUnit(context) {
     await page.getByRole('button',{name:'Find boundaries',exact:true}).click();
     await page.getByRole('button',{name:/Pimmit Run-Potomac River.*020700100103.*DC, MD, VA/}).click();
     await page.getByText('Boundary accepted. Check site to apply it.',{exact:true}).waitFor();
+    const sourceLink=page.locator('.sc-area-selection').getByRole('link',{name:'Boundary source ↗'});
+    assert(await sourceLink.evaluate(el=>el.previousElementSibling?.tagName==='A' && parseFloat(getComputedStyle(el).marginInlineStart)>0));
     await page.locator('#sc-run').click();
     await page.getByText('Boundary applied to this site check.',{exact:true}).waitFor();
     const detail = page.getByLabel('WBD boundary detail');

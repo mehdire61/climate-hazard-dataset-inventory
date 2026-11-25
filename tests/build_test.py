@@ -52,6 +52,9 @@ class BuildChecks(unittest.TestCase):
         self.assertEqual([p["product_id"] for p in payload["products"]], [p["product_id"] for p in catalog["products"]])
         source_records = json.loads((self.folder / "data/sources.json").read_text(encoding="utf-8"))
         self.assertEqual(set(payload["sources"]), {source["evidence_id"] for source in source_records})
+        linked = {key for product in payload["products"] for key in product["evidence_ids"]}
+        self.assertEqual(linked, set(payload["sources"]))
+        self.assertIn(f"{len(linked)} linked evidence entries", (ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertEqual(payload["hazard_groups"], json.loads((self.folder / "data/hazard_groups.json").read_text(encoding="utf-8")))
         availability_block = re.search(r'<script id="coops-availability-code">(.*?)</script>', page, re.S)
         self.assertIsNotNone(availability_block)

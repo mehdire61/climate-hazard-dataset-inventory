@@ -1,8 +1,8 @@
 {
-  "inventoryBuild": "v0.3-5c20143dbea893e4",
-  "screeningPageSha256": "72f51ee2b27221125ee9872fb36ae824d3c37a4d86497a86398c76e1f5924886",
+  "inventoryBuild": "v0.3-7650a671a712ff62",
+  "screeningPageSha256": "f0406534d447524b1e9c89f3bddbf2b3deb2d8d0353a79bc14d5073f97ed7bf0",
   "reviewDate": "2026-11-24",
-  "baseCommit": "83fa5fa",
+  "baseCommit": "40b101ec698910c7507ef69123f8673d43adf8d0",
   "environment": {
     "python": "3.12.10",
     "node": "24.15.0",
@@ -94,7 +94,7 @@
       "sharedLinearDivides": 108
     }
   },
-  "unitTestsPassed": 510,
+  "unitTestsPassed": 515,
   "buildTestsPassed": 21,
   "browsers": {
     "chrome": {
@@ -104,7 +104,9 @@
       "viewportWidthsPx": [
         320,
         375,
+        390,
         768,
+        1015,
         1280
       ],
       "largeBasins": [
@@ -112,8 +114,8 @@
           "layer": "mrb",
           "id": "3203",
           "name": "AMAZON (also AMAZONAS) · GRDC major basin",
-          "loadMs": 328,
-          "screenMs": 828,
+          "loadMs": 268,
+          "screenMs": 768,
           "records": 71,
           "inputErrors": 0
         },
@@ -121,8 +123,8 @@
           "layer": "mrb",
           "id": "1229",
           "name": "NILE · GRDC major basin",
-          "loadMs": 211,
-          "screenMs": 952,
+          "loadMs": 203,
+          "screenMs": 1453,
           "records": 71,
           "inputErrors": 0
         },
@@ -130,8 +132,8 @@
           "layer": "mrb",
           "id": "2106",
           "name": "LENA · GRDC major basin",
-          "loadMs": 227,
-          "screenMs": 600,
+          "loadMs": 178,
+          "screenMs": 1015,
           "records": 71,
           "inputErrors": 0
         },
@@ -139,8 +141,8 @@
           "layer": "mrb",
           "id": "2108",
           "name": "OB · GRDC major basin",
-          "loadMs": 173,
-          "screenMs": 617,
+          "loadMs": 141,
+          "screenMs": 943,
           "records": 71,
           "inputErrors": 0
         },
@@ -148,8 +150,8 @@
           "layer": "mrb",
           "id": "4123",
           "name": "MACKENZIE · GRDC major basin",
-          "loadMs": 134,
-          "screenMs": 935,
+          "loadMs": 122,
+          "screenMs": 1299,
           "records": 71,
           "inputErrors": 0
         },
@@ -157,8 +159,8 @@
           "layer": "mrb",
           "id": "2117",
           "name": "YENISEY · GRDC major basin",
-          "loadMs": 178,
-          "screenMs": 930,
+          "loadMs": 202,
+          "screenMs": 1227,
           "records": 71,
           "inputErrors": 0
         },
@@ -166,8 +168,8 @@
           "layer": "l5",
           "id": "6050021870",
           "name": "Local sub-basin · Pfafstetter 66110 · 6050021870",
-          "loadMs": 975,
-          "screenMs": 835,
+          "loadMs": 854,
+          "screenMs": 1859,
           "records": 71,
           "inputErrors": 0
         },
@@ -175,8 +177,8 @@
           "layer": "l6",
           "id": "2060033900",
           "name": "Local sub-basin · Pfafstetter 251075 · 2060033900",
-          "loadMs": 637,
-          "screenMs": 301,
+          "loadMs": 724,
+          "screenMs": 1084,
           "records": 71,
           "inputErrors": 0
         }
@@ -189,7 +191,9 @@
       "viewportWidthsPx": [
         320,
         375,
+        390,
         768,
+        1015,
         1280
       ],
       "largeBasins": [
@@ -197,8 +201,8 @@
           "layer": "mrb",
           "id": "3203",
           "name": "AMAZON (also AMAZONAS) · GRDC major basin",
-          "loadMs": 275,
-          "screenMs": 874,
+          "loadMs": 292,
+          "screenMs": 762,
           "records": 71,
           "inputErrors": 0
         },
@@ -206,8 +210,8 @@
           "layer": "mrb",
           "id": "1229",
           "name": "NILE · GRDC major basin",
-          "loadMs": 216,
-          "screenMs": 1041,
+          "loadMs": 203,
+          "screenMs": 1542,
           "records": 71,
           "inputErrors": 0
         },
@@ -215,8 +219,8 @@
           "layer": "mrb",
           "id": "2106",
           "name": "LENA · GRDC major basin",
-          "loadMs": 210,
-          "screenMs": 609,
+          "loadMs": 217,
+          "screenMs": 1125,
           "records": 71,
           "inputErrors": 0
         },
@@ -224,8 +228,8 @@
           "layer": "mrb",
           "id": "2108",
           "name": "OB · GRDC major basin",
-          "loadMs": 154,
-          "screenMs": 680,
+          "loadMs": 152,
+          "screenMs": 1058,
           "records": 71,
           "inputErrors": 0
         },
@@ -233,8 +237,8 @@
           "layer": "mrb",
           "id": "4123",
           "name": "MACKENZIE · GRDC major basin",
-          "loadMs": 142,
-          "screenMs": 923,
+          "loadMs": 129,
+          "screenMs": 1204,
           "records": 71,
           "inputErrors": 0
         },
@@ -242,8 +246,8 @@
           "layer": "mrb",
           "id": "2117",
           "name": "YENISEY · GRDC major basin",
-          "loadMs": 171,
-          "screenMs": 875,
+          "loadMs": 234,
+          "screenMs": 1263,
           "records": 71,
           "inputErrors": 0
         },
@@ -251,8 +255,8 @@
           "layer": "l5",
           "id": "6050021870",
           "name": "Local sub-basin · Pfafstetter 66110 · 6050021870",
-          "loadMs": 1033,
-          "screenMs": 840,
+          "loadMs": 959,
+          "screenMs": 1907,
           "records": 71,
           "inputErrors": 0
         },
@@ -260,8 +264,8 @@
           "layer": "l6",
           "id": "2060033900",
           "name": "Local sub-basin · Pfafstetter 251075 · 2060033900",
-          "loadMs": 668,
-          "screenMs": 308,
+          "loadMs": 598,
+          "screenMs": 955,
           "records": 71,
           "inputErrors": 0
         }
@@ -274,7 +278,9 @@
       "viewportWidthsPx": [
         320,
         375,
+        390,
         768,
+        1015,
         1280
       ],
       "largeBasins": [
@@ -282,8 +288,8 @@
           "layer": "mrb",
           "id": "3203",
           "name": "AMAZON (also AMAZONAS) · GRDC major basin",
-          "loadMs": 257,
-          "screenMs": 1143,
+          "loadMs": 301,
+          "screenMs": 1117,
           "records": 71,
           "inputErrors": 0
         },
@@ -291,8 +297,8 @@
           "layer": "mrb",
           "id": "1229",
           "name": "NILE · GRDC major basin",
-          "loadMs": 277,
-          "screenMs": 1371,
+          "loadMs": 251,
+          "screenMs": 2150,
           "records": 71,
           "inputErrors": 0
         },
@@ -300,8 +306,8 @@
           "layer": "mrb",
           "id": "2106",
           "name": "LENA · GRDC major basin",
-          "loadMs": 246,
-          "screenMs": 801,
+          "loadMs": 264,
+          "screenMs": 1454,
           "records": 71,
           "inputErrors": 0
         },
@@ -309,8 +315,8 @@
           "layer": "mrb",
           "id": "2108",
           "name": "OB · GRDC major basin",
-          "loadMs": 183,
-          "screenMs": 921,
+          "loadMs": 205,
+          "screenMs": 1457,
           "records": 71,
           "inputErrors": 0
         },
@@ -318,8 +324,8 @@
           "layer": "mrb",
           "id": "4123",
           "name": "MACKENZIE · GRDC major basin",
-          "loadMs": 189,
-          "screenMs": 1530,
+          "loadMs": 175,
+          "screenMs": 2117,
           "records": 71,
           "inputErrors": 0
         },
@@ -327,8 +333,8 @@
           "layer": "mrb",
           "id": "2117",
           "name": "YENISEY · GRDC major basin",
-          "loadMs": 231,
-          "screenMs": 1161,
+          "loadMs": 219,
+          "screenMs": 1593,
           "records": 71,
           "inputErrors": 0
         },
@@ -336,8 +342,8 @@
           "layer": "l5",
           "id": "6050021870",
           "name": "Local sub-basin · Pfafstetter 66110 · 6050021870",
-          "loadMs": 1595,
-          "screenMs": 1554,
+          "loadMs": 1705,
+          "screenMs": 2982,
           "records": 71,
           "inputErrors": 0
         },
@@ -345,8 +351,8 @@
           "layer": "l6",
           "id": "2060033900",
           "name": "Local sub-basin · Pfafstetter 251075 · 2060033900",
-          "loadMs": 772,
-          "screenMs": 415,
+          "loadMs": 865,
+          "screenMs": 1294,
           "records": 71,
           "inputErrors": 0
         }
@@ -370,9 +376,22 @@
     ],
     "variants": 36,
     "applied": 34,
-    "details": "us-huc.json"
+    "details": "us-huc.json",
+    "refusedAtDocumentedLimit": 2
   },
-  "indexedPredicateComparison": {
+  "coverageLimits": [
+    "GRDC covers selected major basins. The BasinATLAS land hydrography excludes Antarctica.",
+    "The project screens the local unit polygon. Its upstream area is the provider attribute at the unit outlet.",
+    "Country matching uses generalized boundaries. HydroSHEDS boundary precision is lower north of 60 degrees north.",
+    "Desktop timings reflect this machine. Safari, assistive-technology use and authenticated provider payload transfers were outside this release test."
+  ],
+  "geometryQualificationOrigin": {
+    "commit": "40b101ec698910c7507ef69123f8673d43adf8d0",
+    "packSha256": "02f367d01f4fafff25c29752680220628ad3563c4312263c7f311e6da9530e1e",
+    "note": "The geometry pack from the reviewed release was rehashed and independently compared with the provider geometries in this run."
+  },
+  "baselineIndexedPredicateComparison": {
+    "build": "v0.3-5c20143dbea893e4",
     "legacyAndIndexedAgreements": 583,
     "datasetResultsWithIdenticalJSON": 639,
     "screeningPeriod": [
@@ -427,10 +446,5 @@
       }
     ]
   },
-  "coverageLimits": [
-    "GRDC covers selected major basins. The BasinATLAS land hydrography excludes Antarctica.",
-    "The project screens the local unit polygon. Its upstream area is the provider attribute at the unit outlet.",
-    "Country matching uses generalized boundaries. HydroSHEDS boundary precision is lower north of 60 degrees north.",
-    "Desktop timings reflect this machine. Safari, assistive-technology use and authenticated provider payload transfers were outside this release test."
-  ]
+  "hydrologyReview": "hydrology-review.json"
 }

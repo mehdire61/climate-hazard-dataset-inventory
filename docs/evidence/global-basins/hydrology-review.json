@@ -1,0 +1,365 @@
+{
+  "reviewedCommit": "40b101ec698910c7507ef69123f8673d43adf8d0",
+  "currentBuild": "v0.3-7650a671a712ff62",
+  "currentPageSha256": "f0406534d447524b1e9c89f3bddbf2b3deb2d8d0353a79bc14d5073f97ed7bf0",
+  "findings": [
+    {
+      "priority": "P1",
+      "comment": "Coast and lake slivers",
+      "resolution": "Applied a combined spherical-area share for generalized land and lake masks. Positive overlaps below 1% are advisories. Overlaps of at least 1% retain a partial fit. Whole lakes, uncertain land, ice and shoreline points retain their native mask checks."
+    },
+    {
+      "priority": "P1",
+      "comment": "Documented extent and export precedence",
+      "resolution": "The Rhine CHIRPS v2 row retains its 50°N cutoff and v3 retains its 60°N band alongside the 0.35% mask note. Mississippi PRISM and USDM retain the approximate cross-border extent with Canada. Verified the detail, brief, CSV and underlying result."
+    },
+    {
+      "priority": "P1",
+      "comment": "Drought shortlist",
+      "resolution": "Replayed all 520 GRDC projects before and after for July 2020. See basin-mask-audit.json for each before/after trio and both independent and application mask fractions."
+    },
+    {
+      "priority": "P2",
+      "comment": "Provider labels and responsive layout",
+      "resolution": "Names wrap inside their cards with the catalog expanded. Measured both the page and the card edge in three browsers at six viewport widths."
+    },
+    {
+      "priority": "P3",
+      "comment": "Point and source carryover",
+      "resolution": "A chosen point transfers through U.S. HUC, GRDC, BasinATLAS and level changes. Changing to name or country browsing clears the prior global location search."
+    },
+    {
+      "priority": "P3",
+      "comment": "Country filter during point lookup",
+      "resolution": "Map clicks and coordinate searches use all countries, clear the visible filter and identify the searched coordinates. A deliberate country selection returns to country browsing."
+    },
+    {
+      "priority": "P3",
+      "comment": "Fiji scale and area provenance",
+      "resolution": "Both Fiji units show 175,335.2 km² provider local and 19,007.7 km² spherical screening area. GRACE uses the polygon. Eight tiny units with raw differences over 10% agree at the 0.1 km² provider precision. Full-project provider values are preserved."
+    },
+    {
+      "priority": "P3",
+      "comment": "GRDC precision in metadata and exports",
+      "resolution": "The raw area has a floating-point tail in 426 of 520 GRDC records. Human-readable facts, briefs and CSVs use up to three decimal places. The recorded project value is retained."
+    },
+    {
+      "priority": "P4",
+      "comment": "Provider coverage and untagged islands",
+      "resolution": "Country options identify missing layer entries. Spatial searches can reach untagged units. Empty spatial results explain the layer coverage and other project area choices. Hawaii has a U.S. HUC route."
+    },
+    {
+      "priority": "P4",
+      "comment": "GRDC alternative river names",
+      "resolution": "St. Lawrence resolves to GRDC 4238. Tigris and Euphrates lead to the full Shatt al Arab basin 2320. Darling leads to the full GRDC Murray basin 5309. Tributary matches explain the selected extent."
+    },
+    {
+      "priority": "P4",
+      "comment": "Same-country homonyms",
+      "resolution": "Rows show the provider area and ID. Confirmed distinct results for the Churchill and Hayes pairs in Canada and the Fitzroy pair in Australia."
+    },
+    {
+      "priority": "P4",
+      "comment": "Adjacent U.S. HUC links",
+      "resolution": "The two source links have visible spacing. The U.S. workflow checks both link placement and the existing geometry detail controls."
+    },
+    {
+      "priority": "P4",
+      "comment": "Readable source descriptions",
+      "resolution": "Entered and drawn rectangles, uploads, shared boundaries and saved global basins use readable labels. The unavailable-asset project case retains its unverified attribution."
+    },
+    {
+      "priority": "P4",
+      "comment": "BasinATLAS search field",
+      "resolution": "The shorter visible prompt fits its desktop field. The accessible label and help retain the full HydroBASINS and Pfafstetter terminology."
+    },
+    {
+      "priority": "P4",
+      "comment": "README evidence count",
+      "resolution": "All 311 evidence entries are linked by the catalog and match the README count. The build suite enforces their agreement."
+    }
+  ],
+  "droughtAudit": {
+    "dates": [
+      "2020-07-01",
+      "2020-07-31"
+    ],
+    "catalogAsOf": "2026-11-24",
+    "bufferKm": 0,
+    "liveEvidence": false,
+    "grdcBasins": 520,
+    "generalizedCoastOverlaps": 229,
+    "mappedLakeIntersections": 110,
+    "union": 292,
+    "belowOnePercent": 225,
+    "atLeastOnePercent": 67,
+    "topThreeMembershipChanged": 229,
+    "topThreeOrderOrMembershipChanged": 229,
+    "maxGeosTurfAbsoluteDifferenceInPercentagePoints": 5.03571184543028e-06,
+    "detail": "basin-mask-audit.json"
+  },
+  "countryAndAreaAudit": {
+    "mrb": {
+      "features": 520,
+      "unassigned": 0,
+      "zeroCountryOptions": 86,
+      "providerAreaMoreThan10Percent": [],
+      "sourceFloatTails": 426
+    },
+    "l5": {
+      "features": 4734,
+      "unassigned": 28,
+      "zeroCountryOptions": 21,
+      "providerAreaMoreThan10Percent": [
+        {
+          "id": "5050081550",
+          "providerAreaKm2": 175335.2,
+          "screeningAreaKm2": 19007.69703159901,
+          "agreesAtProviderPrecision": false
+        },
+        {
+          "id": "5050491500",
+          "providerAreaKm2": 0.2,
+          "screeningAreaKm2": 0.15023354141826395,
+          "agreesAtProviderPrecision": true
+        },
+        {
+          "id": "8050155550",
+          "providerAreaKm2": 0.1,
+          "screeningAreaKm2": 0.08724542632998164,
+          "agreesAtProviderPrecision": true
+        }
+      ],
+      "sourceFloatTails": 0
+    },
+    "l6": {
+      "features": 16397,
+      "unassigned": 58,
+      "zeroCountryOptions": 21,
+      "providerAreaMoreThan10Percent": [
+        {
+          "id": "2060250010",
+          "providerAreaKm2": 0.1,
+          "screeningAreaKm2": 0.1108984803327693,
+          "agreesAtProviderPrecision": true
+        },
+        {
+          "id": "4060039440",
+          "providerAreaKm2": 0.1,
+          "screeningAreaKm2": 0.08849503984276641,
+          "agreesAtProviderPrecision": true
+        },
+        {
+          "id": "5060081550",
+          "providerAreaKm2": 175335.2,
+          "screeningAreaKm2": 19007.69703159905,
+          "agreesAtProviderPrecision": false
+        },
+        {
+          "id": "5060491500",
+          "providerAreaKm2": 0.2,
+          "screeningAreaKm2": 0.15023354141826395,
+          "agreesAtProviderPrecision": true
+        },
+        {
+          "id": "8060002150",
+          "providerAreaKm2": 0.2,
+          "screeningAreaKm2": 0.17757622176894736,
+          "agreesAtProviderPrecision": true
+        },
+        {
+          "id": "8060155550",
+          "providerAreaKm2": 0.1,
+          "screeningAreaKm2": 0.08724542632998164,
+          "agreesAtProviderPrecision": true
+        },
+        {
+          "id": "9060005360",
+          "providerAreaKm2": 0.1,
+          "screeningAreaKm2": 0.06849297608551445,
+          "agreesAtProviderPrecision": true
+        }
+      ],
+      "sourceFloatTails": 0
+    }
+  },
+  "responsivePixels": {
+    "reviewedChrome": [
+      {
+        "width": 320,
+        "overflow": 281,
+        "providerOverhang": 315.703125
+      },
+      {
+        "width": 375,
+        "overflow": 226,
+        "providerOverhang": 260.703125
+      },
+      {
+        "width": 390,
+        "overflow": 211,
+        "providerOverhang": 245.703125
+      },
+      {
+        "width": 768,
+        "overflow": 186,
+        "providerOverhang": 230.203125
+      },
+      {
+        "width": 1015,
+        "overflow": 0,
+        "providerOverhang": 149.453125
+      },
+      {
+        "width": 1280,
+        "overflow": 0,
+        "providerOverhang": 38.171875
+      }
+    ],
+    "current": {
+      "chrome": [
+        {
+          "width": 320,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 375,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 768,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 1015,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 1280,
+          "overflow": 0,
+          "providerOverhang": 0
+        }
+      ],
+      "msedge": [
+        {
+          "width": 320,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 375,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 768,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 1015,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 1280,
+          "overflow": 0,
+          "providerOverhang": 0
+        }
+      ],
+      "firefox": [
+        {
+          "width": 320,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 375,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 768,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 1015,
+          "overflow": 0,
+          "providerOverhang": 0
+        },
+        {
+          "width": 1280,
+          "overflow": 0,
+          "providerOverhang": 0
+        }
+      ]
+    }
+  },
+  "primarySources": {
+    "chirpsV2": "https://www.chc.ucsb.edu/data/chirps",
+    "chirpsV3": "https://www.chc.ucsb.edu/data/chirps3",
+    "tigrisAndEuphrates": "https://www.fao.org/4/i0936e/i0936e02.pdf#page=63",
+    "lowerDarlingBaaka": "https://www.dcceew.gov.au/cewh/manage-water/planning/water-management-plan-26-27/river-murray-valley",
+    "publishedNames": "https://mrb.grdc.bafg.de/"
+  },
+  "previousReviewRegressions": {
+    "checks": [
+      "SMAP L4 outage qualifications in brief and CSV for July 2019 and August 2022",
+      "IMS first valid 4 km and 1 km requests",
+      "Two complete early MODIS fire gaps plus an Aqua-supported 2022 window",
+      "CO-OPS six-minute/hourly and datum-specific evidence",
+      "Hydrology search terms and existing searches"
+    ],
+    "liveBattery": [
+      {
+        "product": "water_level",
+        "datum": "MSL",
+        "rows": 480,
+        "peak": 3.501
+      },
+      {
+        "product": "hourly_height",
+        "datum": "MLLW",
+        "rows": 48,
+        "peak": 4.263
+      }
+    ],
+    "parisCoverageLabel": "62.4%",
+    "parisProviderCoveragePercent": 62.39228952575478
+  },
+  "preservedProviderBehavior": [
+    "Screening Fiji L6 found a NOAA CO-OPS location. The bundled NOAA index includes Suva at 178.425, -18.1333. Exactly 0 of 271 indexed JRC RP100 depth tiles intersect the Fiji footprint.",
+    "The GRDC station matcher included control points on both sides of the dateline in Fiji. It included a control inside Alsek 4401 and excluded a control inside its largest polygon hole.",
+    "The largest BasinATLAS project, L5 unit 6050021870, reopened from both a complete file and a compact link with the exact original polygon verified."
+  ],
+  "largestProjectRoundTrip": {
+    "id": "6050021870",
+    "compactProjectUtf8Bytes": 1376679,
+    "formattedProjectUtf8Bytes": 3343712,
+    "compactLinkFragmentCharacters": 496,
+    "verifiedGeometrySha256": "0371fddb92c31b09c810390a0cbc87997c6dff329cca08dc6a10c51be717cade"
+  },
+  "releaseRebuild": [
+    "Two isolated builds reproduced the screening page SHA-256 recorded above."
+  ]
+}

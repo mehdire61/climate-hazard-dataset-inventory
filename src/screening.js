@@ -174,35 +174,35 @@
     const exact=candidates.filter(p=>area?areaParts.some(a=>boxesOverlap(a.box,p.box)&&geometry.intersects(a.shape,p.shape)):turf.booleanPointInPolygon(shape,p.shape));
     const hits=area?exact:candidates.filter(p=>exact.includes(p)||p.shape.geometry.coordinates.some(ring=>turf.pointToLineDistance(shape,turf.lineString(ring),{units:'kilometers'})<=marginKm));
     const polar=!area&&query.lat<=-85;
-    let areaLandCoverage=null,majorityLand=false;
+    let areaLandCoverage=null,majorityLand=false,maskFraction=null;
     let touchesMappedBoundary=!area&&exact.some(p=>!turf.booleanPointInPolygon(shape,p.shape,{ignoreBoundary:true}));
     if(area&&exact.length){
       // Compare project polygons against the union of the intersecting generalized
       // land polygons. Administrative borders and polygon holes are retained.
       try {
-        let knownLandM2=0;
-        const mixed=areaParts.some(part=>{
-          const neighbors=exact.filter(p=>boxesOverlap(part.box,p.box));
-          if(!neighbors.length)return true;
-          if(neighbors.some(p=>p.box.every((v,i)=>v===part.box[i])&&
-            JSON.stringify(p.shape.geometry.coordinates)===JSON.stringify(part.shape.geometry.coordinates))){
-            knownLandM2+=turf.area(part.shape);touchesMappedBoundary=true;return false;
-          }
-          const water=turf.difference(turf.featureCollection([part.shape,...neighbors.map(p=>p.shape)]));
-          knownLandM2+=Math.max(0,turf.area(part.shape)-(water?turf.area(water):0));
-          if(water)return true;
-          if(!touchesMappedBoundary)touchesMappedBoundary=neighbors.some(p=>geometry.intersects(part.shape,turf.polygonToLine(p.shape)));
-          return false;
-        });
-        areaLandCoverage=mixed?'partial':'within';
-        // On mixed multipart projects the short-circuit above only counts land
-        // already inspected. This lower bound can qualify a mostly land area.
-        majorityLand=!mixed||knownLandM2>turf.area(shape)/2;
+        const totalM2=turf.area(shape);
+        // Country projects often use these very same polygon parts. Clip the others
+        // together so an archipelago only sweeps the relevant coastlines once.
+        const unmatched=areaParts.filter(part=>!exact.some(p=>p.box.every((v,i)=>v===part.box[i])&&
+          JSON.stringify(p.shape.geometry.coordinates)===JSON.stringify(part.shape.geometry.coordinates)));
+        const clipShape=unmatched.length===areaParts.length?shape:unmatched.length?turf.multiPolygon(unmatched.map(p=>p.shape.geometry.coordinates)):null;
+        const outside=clipShape?turf.difference(turf.featureCollection([clipShape,...exact.map(p=>p.shape)])):null;
+        const outsideM2=outside?turf.area(outside):0;
+        let maskedM2=outsideM2;
+        if(water.length){
+          // Subtract the union so a lake outside the land outline counts once.
+          const remaining=turf.difference(turf.featureCollection([shape,...water.map(lake=>lake.shape),...(outside?[outside]:[])]));
+          maskedM2=totalM2-(remaining?turf.area(remaining):0);
+        }
+        areaLandCoverage=outside?'partial':'within';
+        if(!outside)touchesMappedBoundary=unmatched.length<areaParts.length || exact.some(p=>geometry.intersects(shape,turf.polygonToLine(p.shape)));
+        majorityLand=outsideM2<totalM2/2;
+        if(totalM2>0)maskFraction=Math.max(0,Math.min(1,maskedM2/totalM2));
       } catch {
         areaLandCoverage='unknown';
       }
     }
-    const result={land:polar||hits.length>0,iceRegion:polar||hits.some(p=>p.iceRegion),nearCoast:!exact.length&&hits.length>0,marginKm,countryIds:[...new Set(exact.map(p=>p.countryId))],nearCountryIds:[...new Set(hits.map(p=>p.countryId))],areaLandCoverage,majorityLand,touchesMappedBoundary};
+    const result={land:polar||hits.length>0,iceRegion:polar||hits.some(p=>p.iceRegion),nearCoast:!exact.length&&hits.length>0,marginKm,countryIds:[...new Set(exact.map(p=>p.countryId))],nearCountryIds:[...new Set(hits.map(p=>p.countryId))],areaLandCoverage,majorityLand,touchesMappedBoundary,maskFraction};
     if(water.length) {
       result.lakeNames=[...new Set(water.map(lake=>lake.shape.properties.name))];
       result.withinLake=!area||areaParts.every(part=>water.some(lake=>boxesOverlap(part.box,lake.box)&&turf.booleanWithin(part.shape,lake.shape)));
@@ -378,7 +378,7 @@
     }
     const localRegions=domain.regions?.filter(r=>geometry.domainRelation(query,r.bounds,true)!=='outside' &&
       (!r.country_ids || !regionCountries?.length || regionCountries.some(id=>r.country_ids.includes(id))));
-    let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check';
+    let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check',maskQualification='';
     let spatialExcluded=false,timeExcluded=false,uncertain=false,uncertainOnly=false,partial=false,areaPartial=false,datesPartial=false,recent=false,confirmedThrough=null,uncheckedFrom=null,checkLabel='',landResult=null;
     const uncertainPeriods=period.uncertain_windows.filter(interval=>overlaps(query,interval));
     const temporalQualifications=(period.qualifications || []).filter(interval=>overlaps(query,interval)).map(i=>i.reason);
@@ -395,6 +395,12 @@
       else if (spatialRelation==='within') spatial='Inside documented extent';
       else if (domain.kind==='station') decisions.push('Outside the usual network area. Search the provider for stations, including historical records.');
       else {uncertain=true;checkLabel='Check extent edge';spatial='Approximate extent; check coverage';decisions.push('The documented boundary is approximate; check the selected files or observations.');}
+      if(query.mode==='area' && domain.kind==='envelope' && domain.hard_bounds && domain.bounds?.[0]===-180 && domain.bounds[2]===180 && !domain.orbit_margin_degrees &&
+        (spatialRelation==='within'||spatialRelation==='partial')){
+        const latitude=v=>Math.abs(v)+'°'+(v<0?'S':'N');
+        const band=latitude(domain.bounds[1])+'–'+latitude(domain.bounds[3]);
+        spatial=spatialRelation==='within'?'Inside the documented '+band+' latitude range':'Part of the project is outside the documented '+band+' latitude range';
+      }
     } else if (['regional','unknown'].includes(domain.kind)) {uncertain=true;spatial='Detailed extent not documented';}
     if (domain.approximate_bounds && !indexedStation && !spatialExcluded && !(domain.kind==='station' && spatialRelation==='unknown')) {
       const land=landCheck(query), countries=land.countryIds||[];
@@ -420,6 +426,10 @@
         reasons.push('The project intersects U.S. land and water inside the nominal CONUS grid. Check coastal cells and valid precipitation values in the selected files.');
       }else if (!mappedInterior) {
         uncertain=true;checkLabel='Check extent edge';spatialRelation='near';spatial='Near documented extent';
+        if(query.mode==='area' && countries.some(id=>domain.country_ids?.includes(id))){
+          const outsideCountries=countries.filter(id=>!domain.country_ids.includes(id));
+          if(outsideCountries.length)spatial+=' · check the mapped boundary with '+outsideCountries.join(', ');
+        }
         decisions.push('Broad screening boxes overlap this project, but its footprint crosses or touches a mapped boundary, or lies outside the mapped interior of the provider region. Check the actual grid, station or event locations.');
       } else {
         spatial='Inside mapped provider region';
@@ -445,26 +455,37 @@
     if (domain.mask && !spatialExcluded) {
       const land=landCheck(query);
       landResult=land;
-      if(land.areaLandCoverage==='partial'){
-        partial=true;areaPartial=true;spatialRelation='partial';spatial='Partial overlap with mapped land';
-        decisions.push('Part of the project lies outside the generalized land footprint. Check the selected file and variable for valid cells before calculating regional coverage or statistics.');
-      }
       if (land.land===false || land.iceRegion || land.land===null) {
-        uncertain=true;checkLabel='Check land mask';
+        uncertain=true;checkLabel=checkLabel||'Check land mask';
         decisions.push(land.iceRegion ? 'The project is in or near Antarctica or Greenland. Check the product ice/land mask and valid cells.' : land.land===false ? 'Land was not resolved within the coarse screening margin. This may be ocean or an omitted small island; check the provider land mask. This is not a no-land or no-data finding.' : 'The coarse land check is unavailable. Check the product mask.');
       } else if(land.areaLandCoverage==='unknown'){
-        uncertain=true;checkLabel='Check land coverage';spatialRelation='unknown';spatial='Land intersects; valid area unchecked';
-        decisions.push('The project intersects the generalized land footprint, but full containment could not be established. Inspect the provider mask.');
+        uncertain=true;checkLabel=checkLabel||'Check land coverage';
+        if(spatialRelation==='within'){spatialRelation='unknown';spatial='Land intersects; valid area unchecked';}
+        maskQualification='The project intersects the generalized land footprint, but the masked share could not be established. Inspect the provider mask.';
+        decisions.push(maskQualification);
       } else if(!areaPartial) reasons.push(land.nearCoast ? `Land is within the ${land.marginKm} km coastal screening margin. Check whether the product masks the exact location.` : 'Land intersects the generalized country layer. Product masks and valid cells still need checking.');
-      if(land.lakeNames?.length) {
-        const names=land.lakeNames.slice(0,3).join(', ');
-        if(land.lakeShore) reasons.push('Near the generalized shoreline of '+names+'. Check the native land/water mask to resolve the project cell.');
-        else {
-          if(land.withinLake){uncertain=true;checkLabel=checkLabel||'Check lake mask';if(spatialRelation==='within')spatialRelation='near';}
-          else {partial=true;areaPartial=true;if(spatialRelation==='within')spatialRelation='partial';}
-          spatial=query.mode==='area'?'Area intersects mapped inland water':'Point on mapped inland water';
-          decisions.push(spatial+' ('+names+'). Check the native land/water mask and valid cells before using this terrestrial product. The generalized lake outline may omit islands or shoreline detail.');
+      const lakes=land.lakeNames?.slice(0,3).join(', ');
+      if(lakes || land.areaLandCoverage==='partial'){
+        if(land.lakeShore){
+          maskQualification='Near the generalized shoreline of '+lakes+'. Check the native land/water mask to resolve the project cell.';
+        }else if(land.withinLake){
+          uncertain=true;checkLabel=checkLabel||'Check lake mask';
+          const description=query.mode==='area'?'Area within mapped inland water':'Point on mapped inland water';
+          if(spatialRelation==='within'){spatialRelation='near';spatial=description;}
+          maskQualification=description+' ('+lakes+'). Check the native land/water mask and valid cells.';
+        }else if(Number.isFinite(land.maskFraction)){
+          const pct=Number((land.maskFraction*100).toFixed(10));
+          const amount=pct>0&&pct<0.01?'<0.01%':pct<1&&pct>=0.995?'<1%':Number(pct.toFixed(2))+'%';
+          maskQualification='Mapped inland water and area outside the generalized land outline cover '+amount+' of the project'+(lakes?' (mapped lakes include '+lakes+')':'')+'. Check the native land/water mask and valid cells.';
+          // Screening convention for coarse map masks only. Provider domain and date limits still apply.
+          if(pct>=1){
+            partial=true;areaPartial=true;
+            if(spatialRelation==='within'){spatialRelation='partial';spatial='Partial overlap with mapped land';}
+          }
+        }else if(lakes){
+          maskQualification='Area intersects mapped inland water ('+lakes+'). The overlap area is unresolved. Check the native mask and valid cells.';
         }
+        if(maskQualification)decisions.push(maskQualification);
       }
     }
     if (domain.note) reasons.push(domain.note);
@@ -582,7 +603,7 @@
       if(query.mode!=='area')eventStudyMatch=geometry.classify({mode:'area',geometry:event.studyFootprint,bufferKm:0},query).included;
       else if(turf)eventStudyMatch=preparedPolygons(query).every(part=>turf.booleanWithin(turf.feature(part),turf.feature(event.studyFootprint)));
     }
-    return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,temporal,partial,confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
+    return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
     let normalized=query;

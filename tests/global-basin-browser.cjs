@@ -30,6 +30,65 @@ async function apply(page,id) {
   assert.equal(digest(q.geometry),q.areaSource.geometrySha256);
   return {q,bytes};
 }
+async function checkReviewCases(browser) {
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  if(url.startsWith('file:'))await page.context().setOffline(true);
+  try {
+    await page.goto(url);
+    const method=page.locator('#sc-area-method'), country=page.locator('#sc-basin-country');
+    const lat=page.locator('#sc-huc-lat'),lon=page.locator('#sc-huc-lon'),term=page.locator('#sc-area-text');
+    const row=id=>page.locator('[data-basin="'+id+'"]');
+    await page.locator('#sc-lat').fill('17.9757');await page.locator('#sc-lon').fill('102.6331');
+    await page.locator('#sc-mode').selectOption('area');
+    assert.equal(await method.inputValue(),'huc');assert.equal(await lat.inputValue(),'17.9757');
+    await method.selectOption('mrb');await row('2421').waitFor();
+    assert.equal(await lon.inputValue(),'102.6331');
+    await method.selectOption('atlas');await row('4061075640').waitFor();
+    assert.equal(await term.getAttribute('placeholder'),'ID or Pfafstetter code');
+    assert(await term.evaluate(el=>{
+      const style=getComputedStyle(el),canvas=document.createElement('canvas').getContext('2d');
+      canvas.font=style.font;
+      return canvas.measureText(el.placeholder).width <= el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+    }));
+    await page.locator('#sc-basin-level').selectOption('l5');await row('4051073830').waitFor();
+    await country.selectOption('MDV');await page.getByText(/No basins indexed under Maldives/).waitFor();
+    assert.match(await country.locator('option:checked').innerText(),/no indexed basins/);
+    assert.equal(await lat.inputValue(),'');
+    await lat.fill('20.8');await lon.fill('-156.3');await lon.press('Enter');
+    await page.getByText(/No packaged basin at this location.*Hawaii/).waitFor();
+    assert.equal(await country.inputValue(),'');
+    await country.selectOption('CHE');await lat.fill('17.9757');await lon.fill('102.6331');await lon.press('Enter');
+    await row('4051073830').waitFor();assert.equal(await country.inputValue(),'');
+    await page.getByText(/Searched all countries at 17.9757, 102.6331/).waitFor();
+    await term.fill('5050081550');await term.press('Enter');const fiji=await apply(page,'5050081550');
+    assert.equal(fiji.q.areaSource.fields.SUB_AREA,175335.2);
+    await page.locator('.sc-area-selection > p').filter({hasText:/19,007.7 km²/}).waitFor();
+    await page.locator('[data-hazard-group="drought"]').click();
+    assert((await readDownload(page,'Download screening brief (HTML)')).toString().includes('19,007.7 km²'));
+    assert((await readDownload(page,'Download screening results (CSV)')).toString().includes('more than 10%'));
+    await method.selectOption('mrb');await term.fill('Churchill');await term.press('Enter');
+    for(const id of ['4109','4207'])assert.match(await row(id).innerText(),/km².*Canada/);
+    await term.fill('Euphrates');await term.press('Enter');assert.match(await row('2320').innerText(),/whole Shatt al Arab basin/);
+    await term.fill('Rhine');await term.press('Enter');await apply(page,'6242');
+    await page.locator('[data-hazard-group="precipitation"]').click();
+    const catalog=page.locator('.sc-catalog');
+    if(!await catalog.evaluate(el=>el.open))await catalog.locator('summary').click();
+    await page.locator('.sc-record[data-product="chirps_v2_daily"]').click();
+    const html=(await readDownload(page,'Download screening brief (HTML)')).toString();
+    assert.match(html,/outside the documented 50°S–50°N/);assert.match(html,/0.35%/);
+    assert(html.includes('163122.3')&&!html.includes('163122.30000000002'));
+    const csv=await readDownload(page,'Download screening results (CSV)');
+    const rows=JSON.parse(execFileSync('python',['-c','import csv,io,json,sys; print(json.dumps(list(csv.DictReader(io.TextIOWrapper(sys.stdin.buffer,encoding="utf-8-sig",newline="")))))'],{input:csv,encoding:'utf8'}));
+    for(const [id,latitude] of [['chirps_v2_daily',/outside the documented 50°S–50°N/],['chirps_v3_daily_rnl',/Inside the documented 60°S–60°N/]]){
+      const r=rows.find(r=>r['Product ID']===id);
+      assert.match(r['First screening reason'],latitude);assert.match(r['First screening reason'],/0.35%/);
+      assert.equal(r['Provider basin area (km²)'],'163122.3');
+    }
+    await method.selectOption('rectangle');await page.getByRole('button',{name:'Use rectangle'}).click();
+    assert.match(await page.locator('.sc-area-selection').innerText(),/Rectangle entered by coordinates/);
+    await method.selectOption('atlas');assert.equal(await lat.inputValue(),'');
+  }finally{await page.close();}
+}
 async function check(browser) {
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   if(url.startsWith('file:'))await page.context().setOffline(true);
@@ -73,12 +132,14 @@ async function check(browser) {
     const pin=el.getBoundingClientRect(),box=el.closest('#sc-project-map').getBoundingClientRect();
     return {x:Math.round(pin.left+pin.width/2-box.left),y:Math.round(pin.top+pin.height/2-box.top)};
   });
+  await page.locator('#sc-basin-country').selectOption('CHE');
   await page.locator('#sc-huc-pick').click();
   assert.equal(await page.locator('#sc-huc-pick').getAttribute('aria-pressed'),'true');
   await map.click({position:marker});
   const picked={lat:Number(await page.locator('#sc-huc-lat').inputValue()),lon:Number(await page.locator('#sc-huc-lon').inputValue())};
   assert(Math.abs(picked.lat-18.020091)<0.12 && Math.abs(picked.lon-101.956387)<0.12,JSON.stringify({picked,marker}));
   await page.locator('[data-basin="4061075640"]').waitFor();
+  assert.equal(await page.locator('#sc-basin-country').inputValue(),'');
   assert.equal(await page.locator('#sc-huc-pick').getAttribute('aria-pressed'),'false');
   assert.equal(local.q.areaSource.fields.SUB_AREA,16107.5);
   assert.equal(local.q.areaSource.fields.UP_AREA,307488.1);
@@ -108,15 +169,21 @@ async function check(browser) {
   await page.locator('#sc-basin-level').selectOption('l5');
   await page.locator('[data-basin="4051073830"]').waitFor();
   assert.equal(await page.locator('[data-basin]').count(),1);
-  for(const width of [320,375,768,1280]){
+  const catalog=page.locator('.sc-catalog');
+  if(!await catalog.evaluate(el=>el.open))await catalog.locator('summary').click();
+  await page.locator('.sc-record .sc-provider-label').first().waitFor();
+  for(const width of [320,375,390,768,1015,1280]){
     await page.setViewportSize({width,height:850});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflow at '+width);
+    assert(await page.locator('.sc-record .sc-provider-label').evaluateAll(labels=>labels.every(el=>
+      el.getBoundingClientRect().right<=el.closest('button').getBoundingClientRect().right+1 && el.scrollWidth<=el.clientWidth+1)),'Provider overflows card at '+width);
   }
   await page.locator('#sc-area-method').selectOption('huc');
   assert(await page.getByLabel('WBD boundary detail').isVisible());
   assert.equal(await page.locator('#sc-basin-level').isVisible(),false);
   assert.deepEqual(errors,[]);
   await page.close();
+  await checkReviewCases(browser);
   const large=await browser.newPage();
   if(url.startsWith('file:'))await large.context().setOffline(true);
   await large.goto(url);
@@ -139,6 +206,7 @@ async function check(browser) {
     await openTools(unavailable);
     await unavailable.locator('#sc-project-file').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:local.bytes});
     await unavailable.getByText(/Project opened\. Screening refreshed/).waitFor();
+    assert.match(await unavailable.locator('.sc-area-selection').textContent(),/BasinATLAS local sub-basin reported by the project/);
     const fallback=JSON.parse(await readDownload(unavailable,'Download project file'));
     assert.equal(fallback.query.areaSource.verified,false);
     assert.equal(digest(fallback.query.geometry),digest(local.q.geometry));
