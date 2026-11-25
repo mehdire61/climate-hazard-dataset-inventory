@@ -124,23 +124,27 @@
     const documented=r=>r.temporalSegments?.some(s=>s.kind==='documented');
     const snowWater=r=>hazard==='snow' && ((r.productId==='nrcs_snotel_daily_swe' && r.networkInScope) ||
       (r.productId==='nohrsc_snodas_daily_swe' && r.status==='possible' && r.spatialRelation==='within'));
+    const recentIndicator=r=>['Check recent files','Latest dates unchecked'].includes(r.label) && r.spatialRelation==='within' &&
+      !r.partial && !r.temporalQualifications?.length && !r.landCheck?.withinLake && !r.landCheck?.iceRegion;
     const droughtMonitor=r=>hazard==='drought' && r.productId==='usdm_weekly_drought' &&
-      (r.domesticLandAssessment || r.status==='possible' && (r.spatialRelation==='within' || r.partialFromLimitedLakes) || r.label==='Check extent edge' &&
+      (r.domesticLandAssessment || recentIndicator(r) || r.status==='possible' && (r.spatialRelation==='within' || r.partialFromLimitedLakes) || r.label==='Check extent edge' &&
         r.landCheck?.nearCoast && r.landCheck.nearCountryIds?.length>0 && r.landCheck.nearCountryIds.every(id=>rules[r.productId].domain.country_ids.includes(id)));
-    const droughtIndicator=r=>hazard==='drought' && r.status==='possible' && ['spei_gd_v1','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture','esa_cci_sm_combined_v09_2'].includes(r.productId);
-    const localOperator=r=>snowWater(r) || droughtMonitor(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope) ||
+    const droughtIndicator=r=>hazard==='drought' && (r.status==='possible' || r.productId.startsWith('smap_')&&recentIndicator(r)) && ['spei_gd_v1','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture','esa_cci_sm_combined_v09_2'].includes(r.productId);
+    const countryFlood=hazard==='flood'&&query?.mode==='area'&&scoped.some(r=>r.landCheck?.mappedCountry);
+    const localOperator=r=>snowWater(r) || droughtMonitor(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope && !countryFlood) ||
       (r.status==='possible' && r.spatialRelation==='within' && rules[r.productId].domain.kind==='regional' && /^NOAA/.test(byId.get(r.productId).provider));
     const catalogue=byId, authority=r=>publisher(catalogue.get(r.productId).provider).publicService;
     const contextual=r=>rules[r.productId].context_for?.includes(hazard) || false;
     // The weekly drought classification remains a starting point for short drought queries.
     // Its cadence warning still appears on the result and in exports.
-    const scaleConcern=r=>!!r.resolutionChecks?.length && !droughtMonitor(r);
+    const scaleConcern=r=>!!r.resolutionChecks?.length && !droughtMonitor(r) ||
+      rules[r.productId].time?.release_cadence==='annual' && r.confirmedThrough && query?.start>r.confirmedThrough && state(r)<=0;
     const droughtContext=r=>hazard==='drought' && contextual(r) && state(r)<=0;
     const partialPenalty=r=>!!r.partial && !(hazard==='drought' && (r.partialFromLimitedLakes||droughtMonitor(r)));
     const fullMonths=query && query.start.endsWith('-01') && new Date(Date.parse(query.end)+86400000).getUTCDate()===1;
     const rainScope=query && (hazard==='precipitation'||measurementId==='daily-rain');
     const geo=root.SiteGeometry || (typeof require==='function'&&require('./geometry.js'));
-    const highLatitude=rainScope && (query.mode==='area'?geo.searchBoxes({...query,bufferKm:0}).every(box=>box[1]>=60||box[3]<=-60):Math.abs(query.lat)>=60);
+    const highLatitude=rainScope && (query.mode==='area'?geo.searchBoxes({...query,bufferKm:0}).some(box=>box[3]>60||box[1]<-60):Math.abs(query.lat)>=60);
     const groups=root.InventoryApp?.data?.hazard_groups || (typeof require==='function'&&require('../data/hazard_groups.json')) || [];
     const sequence=choice?.[2]||groups.find(g=>g.id===hazard)?.products||[];
     const catalogueOrder=id=>sequence.includes(id)?sequence.indexOf(id):Number.MAX_SAFE_INTEGER;
@@ -149,7 +153,12 @@
       const id=r.productId;
       if(id==='stage_iv' && r.status==='possible' && r.spatialRelation==='within')return 6;
       if(id==='gpcc_monthly_v2025')return fullMonths?4:0;
-      if(measurementId==='daily-rain'&&rules[id].time_step==='daily')return 5;
+      if(measurementId==='daily-rain'){
+        if(['prism_conus_daily_ppt','gridmet_daily_precipitation','daymet_v4r1_daily_prcp'].includes(id)&&r.spatialRelation==='within')return 7;
+        if(id.startsWith('chirps_v3_'))return 5;
+        if(id==='chirps_v2_daily')return 4;
+        if(rules[id].time_step==='daily')return 5;
+      }
       if(id==='gpm_imerg_final_v07b')return highLatitude?0:3;
       if(['prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation'].includes(id)&&r.status==='possible'&&r.spatialRelation==='within')return 5;
       if(id==='ghcn_daily')return 3;

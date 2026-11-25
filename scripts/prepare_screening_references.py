@@ -15,7 +15,7 @@ from pathlib import Path
 
 import shapefile
 from shapely import make_valid, set_precision
-from shapely.geometry import Point, mapping, shape
+from shapely.geometry import Point, box, mapping, shape
 from shapely.ops import unary_union
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -47,14 +47,32 @@ def dump(name, value):
 def jurisdictions():
     features = []
     usa = {}
+    states, operation, neighbors = {}, [], []
     for feature in reader("cb").iterShapeRecords():
-        code = {"60":"ASM","66":"GUM","69":"MNP","72":"PRI","78":"VIR"}.get(feature.record["STATEFP"], "USA")
-        usa.setdefault(code, []).append(shape(feature.shape.__geo_interface__))
+        fips = feature.record["STATEFP"]
+        code = {"60":"ASM","66":"GUM","69":"MNP","72":"PRI","78":"VIR"}.get(fips, "USA")
+        state = shape(feature.shape.__geo_interface__)
+        usa.setdefault(code, []).append(state)
+        if feature.record["STUSPS"] in ("MT", "WA", "OR"):
+            states[feature.record["STUSPS"]] = mapping(compact(state, 0.001))
+        if code == "USA" and fips != "15":
+            operation.extend(poly for poly in polygons(state) if fips != "02" or poly.contains(Point(-150, 64)))
     outlines = {code:unary_union(parts) for code, parts in usa.items()}
+    extent = box(-172.54, 23.81, -47.74, 86.46)
     for feature in reader("ne10").iterShapeRecords():
         code = feature.record["ADM0_A3"]
-        if code in ("CAN","MEX"):
+        if code in ("CAN","MEX","UMI"):
             outlines[code] = shape(feature.shape.__geo_interface__)
+        if code == "CAN":
+            operation.append(outlines[code])
+        elif code != "USA" and extent.intersects(box(*feature.shape.bbox)):
+            foreign = make_valid(shape(feature.shape.__geo_interface__)).intersection(extent)
+            neighbors.extend(polygons(foreign))
+    # EPSG:1188 also covers offshore waters. Accept a conservative nearshore strip
+    # around the eligible land, keeping other national territories outside the mask.
+    onshore = unary_union([compact(make_valid(s), 0.004) for s in operation])
+    nearshore = onshore.buffer(0.015, quad_segs=2).intersection(extent).difference(unary_union(neighbors))
+    nad83 = [mapping(poly) for poly in polygons(compact(make_valid(nearshore), 0.0005))]
     for country, outline in outlines.items():
         for poly in polygons(compact(make_valid(outline), 0.001)):
             rings = []
@@ -69,8 +87,10 @@ def jurisdictions():
             features.append([country, list(poly.bounds), rings])
     dump("north-america-point-boundaries.json", {
         "sources":{k:SOURCES[k] for k in ["cb","ne10"]},
-        "processing":"2024 Census shoreline-clipped 1:500,000 cartographic boundaries dissolved by jurisdiction. Natural Earth 1:10m for Canada and Mexico. Simplified at 0.001 degree and rounded to 0.0001 degree. Census NAD83 longitude/latitude treated as coincident at this cartographic precision. Used for point screening and qualified domestic hydrologic-unit checks near coarse shorelines. Verify native coverage and water cells.",
+        "processing":"2024 Census shoreline-clipped 1:500,000 cartographic boundaries dissolved by jurisdiction, with Montana, Washington and Oregon also retained for precipitation-frequency screening. Natural Earth 1:10m supplies Canada, Mexico and U.S. Minor Outlying Islands. These outlines are simplified at 0.001 degree and rounded to 0.0001 degree. Census NAD83 longitude/latitude are treated as coincident at this cartographic precision. Verify native coverage and water cells.",
         "parts":features,
+        "states":states,
+        "nad83Area":{"operation":"EPSG:1188","accuracyMetres":4,"areaOfUse":"Canada, CONUS and mainland Alaska, onshore and offshore. Screening includes adjacent islands in eligible states and Canadian provinces, and a conservative 0.015-degree nearshore margin; other countries are removed. Farther offshore requires an independent operation check.","parts":nad83},
     })
 
 def folded(value):

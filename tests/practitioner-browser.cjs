@@ -37,6 +37,15 @@ async function download(page,label){
     const options=page.locator('#sc-access-option-lakeTarget option');
     assert((await options.allTextContents()).some(s=>s.includes('Leman')));
     assert(await options.count()<20);
+    const toggle=page.locator('#sc-all-lakes'),size=await toggle.boundingBox();
+    assert(size.width>=16&&size.width<=24&&size.height<=24);
+    assert.match(await page.locator('.sc-access-options').innerText(),/1 project match using/);
+    const selector=page.locator('#sc-access-option-lakeTarget'),search=page.locator('#sc-lake-search');
+    await selector.selectOption('southern_europe/leman');
+    await search.pressSequentially('Leman');
+    assert.equal(await search.inputValue(),'Leman');assert.equal(await search.evaluate(el=>el.selectionStart),5);
+    assert.equal(await selector.inputValue(),'southern_europe/leman');
+    await search.fill('');
     await page.locator('#sc-all-lakes').check();assert.equal(await options.count(),312);
     await page.locator('#sc-lake-search').fill('Geneva');assert((await options.allTextContents()).some(s=>s.includes('Leman')));
     await point(42,50,'drought','c3s_lake_water_level');
@@ -58,13 +67,18 @@ async function download(page,label){
     const kml='<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>6,46 7,46 7,47 6,47 6,46</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>6.2,46.2 6.2,46.4 6.4,46.4 6.4,46.2 6.2,46.2</coordinates></LinearRing></innerBoundaryIs></Polygon></Placemark></kml>';
     await page.locator('#sc-area-file').setInputFiles({name:'Swiss project.kml',mimeType:'application/vnd.google-earth.kml+xml',buffer:Buffer.from(kml)});
     await page.locator('.sc-area-selection p.sc-area-help').filter({hasText:'KML 2.2 polygon coordinates and interior rings imported in WGS84.'}).waitFor();
+    await page.evaluate(()=>{const btn=document.querySelector('#sc-run');new MutationObserver((_,observer)=>{
+      if(btn.getAttribute('aria-busy')==='true'){requestAnimationFrame(()=>{window.sawBusy=btn.textContent==='Screening footprint…';});observer.disconnect();}
+    }).observe(btn,{attributes:true,attributeFilter:['aria-busy']});});
     await page.locator('#sc-run').click();
+    await page.waitForFunction(()=>window.sawBusy&&!document.querySelector('#sc-run').hasAttribute('aria-busy'));
     const areaFile=JSON.parse(await download(page,'Download full JSON'));
     assert.equal(areaFile.query.geometry.coordinates.length,2);
     assert.equal(areaFile.query.areaSource.kind,'user-upload');
     assert.match(await download(page,'Download screening results (CSV)'),/KML 2.2 polygon/);
     await page.locator('#sc-area-file').setInputFiles({name:'survey.shp',mimeType:'application/octet-stream',buffer:Buffer.from('x')});
     await page.getByRole('alert').filter({hasText:'keep its .shp, .shx, .dbf and .prj together'}).waitFor();
+    assert.equal(await page.locator('#sc-area-file').inputValue(),'');assert.match(await page.locator('#sc-upload-error').innerText(),/Swiss project.kml/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);console.log(engine+' passed hazard searches, coastal U.S. screening, daily precipitation in Helsinki, lake selection in Geneva and the Caspian, kept-result reload protection and file export.');
   } finally {await browser.close();}

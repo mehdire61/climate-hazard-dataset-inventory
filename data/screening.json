@@ -12871,7 +12871,7 @@
         "bounds": null,
         "hard_bounds": true,
         "mask": null,
-        "note": "CONUS, Alaska and Puerto Rico are documented archive regions. These component boxes are approximate; the NCAR union bounding box does not establish valid grid cells between regions or across borders. Inspect the selected regional grid and mask. The broad component boxes overlap; differing regional dates require a source check rather than inheriting the earliest intersecting start.",
+        "note": "CONUS, Alaska and Puerto Rico are documented archive regions. These component boxes are approximate; the NCAR union bounding box does not establish valid grid cells between regions or across borders. Inspect the selected regional grid and mask. The broad component boxes overlap; differing regional dates require a source check rather than inheriting the earliest intersecting start. The Puerto Rico envelope encloses the NWS Stage IV regional grid inspected for 2 February 2024. Native cells, valid times and the selected NCAR archive listing require separate checks.",
         "regions": [
           {
             "name": "CONUS grid",
@@ -12880,6 +12880,9 @@
               17.853,
               -65.544,
               55
+            ],
+            "country_ids": [
+              "USA"
             ]
           },
           {
@@ -12890,23 +12893,31 @@
               -126,
               71.413
             ],
-            "start": "2017-04-01"
+            "start": "2017-04-01",
+            "country_ids": [
+              "USA"
+            ]
           },
           {
             "name": "Puerto Rico grid",
             "bounds": [
-              -70,
-              17.853,
-              -65.544,
-              23
+              -70.582,
+              13.732,
+              -61.496,
+              22.395
             ],
-            "start": "2017-04-01"
+            "start": "2017-04-01",
+            "country_ids": [
+              "PRI",
+              "VIR"
+            ]
           }
         ],
         "approximate_bounds": true,
         "country_ids": [
           "USA",
-          "PRI"
+          "PRI",
+          "VIR"
         ],
         "conus_grid": {
           "firstLon": -119.023,
@@ -12940,8 +12951,8 @@
         "PRO26_STAGE4_PROCESSING",
         "NOAA_STAGE4_SOURCE"
       ],
-      "curation_reviewed_on": "2026-11-16",
-      "catalog_documentation_checked_on": "2026-11-16",
+      "curation_reviewed_on": "2026-11-25",
+      "catalog_documentation_checked_on": "2026-11-25",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Match RFC mosaic, accumulation and mask. Alaska and Puerto Rico cannot inherit the earlier CONUS start."
     },
@@ -13662,7 +13673,11 @@
               -116.4,
               49.1
             ],
-            "volume_note": "This screening box covers Washington, Oregon and nearby state borders. NOAA lists Atlas 2 for Washington and Oregon. Use PFDS to identify the applicable reference at the project location."
+            "volume_note": "This screening box covers Washington, Oregon and nearby state borders. NOAA lists Atlas 2 for Washington and Oregon. Use PFDS to identify the applicable reference at the project location.",
+            "state_outlines": [
+              "WA",
+              "OR"
+            ]
           },
           {
             "name": "Alaska",
@@ -13753,7 +13768,12 @@
         ],
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "Montana pilot study only. The bounding box includes neighboring land outside the study. See the report for study limits."
+        "note": "Montana pilot only. The Census Montana state outline screens the outer envelope. Confirm the native pilot cell and scenario in the NOAA report.",
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA"
+        ],
+        "state_outline": "MT"
       },
       "time": {
         "kind": "scenario",
@@ -14065,6 +14085,7 @@
         ],
         "uncertain_windows": [],
         "known_through": "2025-12-31",
+        "release_cadence": "annual",
         "note": "Continental North America and Hawaii begin 1980. Puerto Rico begins 1950. Annual file releases; the checked catalog includes 2025.",
         "regional_qualification": "1950–1979 covers Puerto Rico only. Continental North America and Hawaii begin in 1980."
       },
@@ -14182,7 +14203,7 @@
         "bounds": null,
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments.",
+        "note": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments. Guam, the Northern Mariana Islands, American Samoa, Palau, the Marshall Islands and the Federated States of Micronesia have separate Pacific island assessments.",
         "approximate_bounds": true,
         "country_ids": [
           "USA",
@@ -14246,7 +14267,8 @@
         "USDM_WEEKLY_DROUGHT_ACCESS",
         "USDM_WEEKLY_DROUGHT_REF1",
         "USDM_WEEKLY_DROUGHT_TERMS",
-        "USDM_ISLAND_ASSESSMENTS"
+        "USDM_ISLAND_ASSESSMENTS",
+        "USDM_PACIFIC_ASSESSMENTS"
       ],
       "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-24",
@@ -14539,6 +14561,19 @@
               23
             ]
           }
+        ],
+        "approximate_bounds": true,
+        "country_ids": [
+          "USA",
+          "PRI",
+          "VIR",
+          "GUM",
+          "ASM",
+          "MNP",
+          "FSM",
+          "PLW",
+          "MHL",
+          "UMI"
         ]
       },
       "time": {

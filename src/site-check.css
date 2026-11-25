@@ -342,6 +342,8 @@
 .sc-project-actions input[type=file]{max-width:100%}.sc-project-actions label{font-weight:650}
 .sc-measurement{max-width:34rem;margin:12px 0}.sc-measurement select,#sc-keep-note{max-width:100%;min-width:0}
 #sc-keep-note{padding:.48rem .6rem;border:1px solid var(--line);border-radius:5px}
+#site-check-view .sc-lake-toggle{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#site-check-view .sc-lake-toggle input{flex:none;width:20px;height:20px;min-height:20px;margin:0;padding:0}
 #sc-kept-results{overflow-wrap:anywhere}#sc-kept-results .sc-disclosure{margin:.5rem 0}
 .sc-remember{display:flex;align-items:center;gap:10px}.sc-remember input{width:20px;height:20px}
 .sc-share-url{width:100%;padding:10px}.sc-project-message{color:#5d401b;font-weight:600;overflow-wrap:anywhere}

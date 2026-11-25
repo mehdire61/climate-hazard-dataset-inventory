@@ -91,6 +91,7 @@ test('land bounding boxes never replace exact holes, part gaps, touching edges o
   for (const [name, shape, expected] of cases) {
     const result = context.SiteScreening.evaluate(product, rule, {mode:'area',geometry:shape,bufferKm:0,start:'2020-07-01',end:'2020-07-03'}, '2026-11-15');
     assert.deepEqual(Array.from(result.landCheck.countryIds), expected, name);
+    assert.deepEqual(Array.from(result.landCheck.interiorCountryIds), name==='touching edge'?[]:expected, name+' positive area');
     assert.equal(result.landCheck.land, expected.length > 0, name);
   }
 });

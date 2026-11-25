@@ -2610,7 +2610,7 @@
       "data_nature": "Mosaic of regional multisensor precipitation analyses with varying manual QC",
       "spatial_support": "Nominal 4 km HRAP polar-stereographic grid",
       "temporal_support": "Hourly, 6-hourly and 24-hourly accumulations. The 24-hour construction varies by RFC and processing era; inspect the selected archive documentation and file lineage before assuming it equals four 6-hour values.",
-      "temporal_coverage": "Selected NCAR metadata checked 2026-11-16 lists 31 December 2001 through 30 September 2026. This is a metadata snapshot, not a permanent archive endpoint; actual per-file coverage and valid cells remain uninspected.",
+      "temporal_coverage": "Selected NCAR metadata checked 2026-11-16 lists 31 December 2001 through 30 September 2026. Individual file availability in the selected archive requires a date-specific check.",
       "geographic_coverage": "Historically CONUS RFC mosaic; selected archive adds Alaska and Puerto Rico from April 2017; inspect actual grids/masks and dates",
       "supported_use_cases": [
         "Matched-duration gridded precipitation evaluation and spatial-support sensitivity in the documented domain"
@@ -2647,10 +2647,10 @@
         "historical GRIB1"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
+        "The 2 February 2024 NOAA Puerto Rico 24-hour source GRIB2 had valid precipitation at San Juan, Vieques, Culebra and St. Thomas. Check the requested file, accumulation, flags and cell in the selected archive.",
         "For model evaluation, independence from shared observations or training data has not been assessed."
       ],
-      "last_checked_date": "2026-11-16",
+      "last_checked_date": "2026-11-25",
       "search_aliases": [
         "weather radar"
       ]
@@ -3704,7 +3704,7 @@
       "spatial_support": "Regional drought-class polygons. A polygon can cross many watersheds and contains no within-class intensity measurement.",
       "temporal_support": "Weekly map valid Tuesday and normally released Thursday. Compare editions by their valid date.",
       "temporal_coverage": "The weekly GIS archive begins January 4, 2000. The November 17, 2026 merged shapefile was checked on November 24. D0–D4 polygons occur only where a class is mapped that week.",
-      "geographic_coverage": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments.",
+      "geographic_coverage": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments. Separate USAPI drought assessments cover the U.S.-affiliated Pacific islands.",
       "supported_use_cases": [
         "Report the fraction of a project area in each mutually exclusive weekly drought class."
       ],
@@ -3720,7 +3720,8 @@
         "USDM_WEEKLY_DROUGHT_ACCESS",
         "USDM_WEEKLY_DROUGHT_REF1",
         "USDM_WEEKLY_DROUGHT_TERMS",
-        "USDM_ISLAND_ASSESSMENTS"
+        "USDM_ISLAND_ASSESSMENTS",
+        "USDM_PACIFIC_ASSESSMENTS"
       ],
       "documentation_url": "https://droughtmonitor.unl.edu/About/WhatistheUSDM.aspx",
       "access_url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/",

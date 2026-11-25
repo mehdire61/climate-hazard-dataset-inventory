@@ -1,0 +1,1406 @@
+{
+  "inventoryBuild": "v0.3-99e6d4bdd1b40461",
+  "screeningPageSha256": "4580c8d11cc555aff2371321ede2ccee4956fed4d20136ee89341ad94743a4a3",
+  "reviewedParentCommit": "4bd49c5c7be652869796a278992b1d87bb6f6f08",
+  "reviewedBuild": "v0.3-2d0d8202c15f92a5",
+  "validationDate": "2026-11-25",
+  "priorPackage": {
+    "files": 1119,
+    "indexSha256": "0e17806b0cc0f32c3cbe252c8d806cc6124592466f30054faee7a5f1762b80f3",
+    "matchesReviewedZip": true
+  },
+  "checks": {
+    "nodeTestsPassed": 544,
+    "pythonBuildTestsPassed": 21,
+    "verifiedBasinAssets": 533,
+    "basinAssetDigest": "02f367d01f4fafff25c29752680220628ad3563c4312263c7f311e6da9530e1e",
+    "deterministicRebuild": {
+      "reproducedPageByteForByte": true,
+      "bytes": 17752657,
+      "sha256": "4580c8d11cc555aff2371321ede2ccee4956fed4d20136ee89341ad94743a4a3"
+    },
+    "browserChecks": {
+      "Edge inventory and archived station charts": "msedge 158.0.4370.33 passed inventory and Site check workflows, v0.2 searches and projects, snow maps, comparison timelines, offline use, and 26 archived chart and export checks.",
+      "Edge global basin selection": "msedge 158.0.4370.33 passed global basin selection, handoff, restoration and responsive layout",
+      "Firefox measurement choices and inventory search": "Snow-cover aliases · ims_snow_ice, modis_snow_mod10a1",
+      "Chrome practitioner workflows": "chrome passed hazard searches, coastal U.S. screening, daily precipitation in Helsinki, lake selection in Geneva and the Caspian, kept-result reload protection and file export.",
+      "Firefox practitioner workflows": "firefox passed hazard searches, coastal U.S. screening, daily precipitation in Helsinki, lake selection in Geneva and the Caspian, kept-result reload protection and file export.",
+      "Chrome live NOAA datum retrieval and offline exports": "Checked both NOAA datums, offline summaries, all three handoffs and two Rhine products."
+    },
+    "offlineBrowser": {
+      "areas": [
+        {
+          "id": "15003",
+          "source": "county",
+          "shortlist": [
+            "usdm_weekly_drought",
+            "usgs_streamflow",
+            "era5_single_level_water_balance"
+          ],
+          "verified": true,
+          "brief": true,
+          "csv": true
+        },
+        {
+          "id": "1245025",
+          "source": "place",
+          "shortlist": [
+            "usdm_weekly_drought",
+            "usgs_streamflow",
+            "era5_single_level_water_balance"
+          ],
+          "verified": true,
+          "brief": true,
+          "csv": true
+        },
+        {
+          "id": "200600000304",
+          "source": "huc12",
+          "shortlist": [
+            "usdm_weekly_drought",
+            "usgs_streamflow",
+            "era5_single_level_water_balance"
+          ],
+          "verified": true,
+          "brief": true,
+          "csv": true
+        },
+        {
+          "id": "020700100103",
+          "source": "huc12",
+          "shortlist": [
+            "usdm_weekly_drought",
+            "usgs_streamflow",
+            "era5_single_level_water_balance"
+          ],
+          "verified": true,
+          "brief": true,
+          "csv": true
+        }
+      ],
+      "points": [
+        {
+          "city": "Seattle",
+          "status": "unresolved",
+          "label": "Check published PFDS volume",
+          "shortlist": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ]
+        },
+        {
+          "city": "Toronto",
+          "status": "unresolved",
+          "label": "Check USGS well coverage",
+          "shortlist": []
+        },
+        {
+          "city": "Guam",
+          "status": "unresolved",
+          "label": "Find a station",
+          "shortlist": [
+            "usgs_groundwater_discrete_levels"
+          ]
+        },
+        {
+          "city": "Nairobi",
+          "status": "possible",
+          "label": "Dates and area fit",
+          "shortlist": [
+            "chirps_v3_daily_rnl",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ]
+        }
+      ],
+      "global": [
+        [
+          "mrb",
+          "4123",
+          true,
+          "3b8f8d440def819ddecc994ee4c3d68de9418b8604da4a7c9a2a11a0c6a774df",
+          "MACKENZIE · GRDC major basin"
+        ],
+        [
+          "l5",
+          "4051073830",
+          true,
+          "a94fb2b1e2ed6cf265d11bef134677758b52a10d86e003b1033c59283fd02ea4",
+          "Local sub-basin · Pfafstetter 44279 · 4051073830"
+        ],
+        [
+          "l6",
+          "2060619050",
+          true,
+          "1b55cd7b33b7b434ee6ee4267a9df1f51238ac7eab9bc7922399a5727f23344d",
+          "Local sub-basin · Pfafstetter 281807 · 2060619050"
+        ]
+      ],
+      "inventoryBuild": "v0.3-99e6d4bdd1b40461",
+      "datumNote": "Checked default. NOAA station datum table. The provider returns values relative to the chosen datum. This tool performs no local datum conversion; suitability requires separate review.",
+      "pageErrors": [],
+      "widths": [
+        320,
+        390,
+        1280
+      ]
+    }
+  },
+  "geographicSweep": {
+    "countries": 248,
+    "foreignCountryWellCandidates": [],
+    "majorBasins": 520,
+    "foreignBasinWellCandidates": [],
+    "untagged": {
+      "l5": {
+        "tested": 28,
+        "flaggedOffshore": []
+      },
+      "l6": {
+        "tested": 58,
+        "flaggedOffshore": []
+      }
+    },
+    "arctic": {
+      "KOLYMA": [
+        "era5_single_level_water_balance",
+        "gpm_imerg_final_v07b",
+        "ghcn_daily"
+      ],
+      "LENA": [
+        "era5_single_level_water_balance",
+        "gpm_imerg_final_v07b",
+        "ghcn_daily"
+      ],
+      "MACKENZIE": [
+        "era5_single_level_water_balance",
+        "ghcn_daily",
+        "daymet_v4r1_daily_prcp"
+      ],
+      "MEKONG": [
+        "gpm_imerg_final_v07b",
+        "era5_single_level_water_balance",
+        "ghcn_daily"
+      ],
+      "OB": [
+        "era5_single_level_water_balance",
+        "gpm_imerg_final_v07b",
+        "ghcn_daily"
+      ]
+    },
+    "countryShortlists": {
+      "PRI": {
+        "flood": [
+          "usgs_streamflow",
+          "cems_rapid_mapping",
+          "cems_gfm"
+        ],
+        "drought": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "esa_cci_sm_combined_v09_2"
+        ]
+      },
+      "USA": {
+        "flood": [
+          "usgs_streamflow",
+          "cems_rapid_mapping",
+          "cems_gfm"
+        ],
+        "drought": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "esa_cci_sm_combined_v09_2"
+        ]
+      },
+      "MEX": {
+        "flood": [
+          "cems_rapid_mapping",
+          "cems_gfm",
+          "grdc_discharge"
+        ],
+        "drought": [
+          "esa_cci_sm_combined_v09_2",
+          "grdc_discharge",
+          "c3s_lake_water_level"
+        ]
+      },
+      "CAN": {
+        "flood": [
+          "cems_rapid_mapping",
+          "cems_gfm",
+          "grdc_discharge"
+        ],
+        "drought": [
+          "esa_cci_sm_combined_v09_2",
+          "grdc_discharge",
+          "c3s_lake_water_level"
+        ]
+      }
+    }
+  },
+  "usAndInternationalExamples": {
+    "pointRowFields": [
+      "status",
+      "primary label",
+      "spatial relation",
+      "network in scope (null if inapplicable)"
+    ],
+    "points": {
+      "DC": {
+        "atlas14": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "prism_conus_daily_ppt",
+          "daymet_v4r1_daily_prcp",
+          "ghcn_daily"
+        ]
+      },
+      "Seattle": {
+        "atlas14": [
+          "unresolved",
+          "Check published PFDS volume",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "prism_conus_daily_ppt",
+          "daymet_v4r1_daily_prcp",
+          "ghcn_daily"
+        ]
+      },
+      "Portland": {
+        "atlas14": [
+          "unresolved",
+          "Check published PFDS volume",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "prism_conus_daily_ppt",
+          "daymet_v4r1_daily_prcp",
+          "ghcn_daily"
+        ]
+      },
+      "Toronto": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Vancouver": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Tijuana": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Juarez": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Nassau": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "chirps_v3_daily_rnl",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      "Tarawa": {
+        "atlas14": [
+          "unresolved",
+          "Check published PFDS volume",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "chirps_v3_daily_rnl",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      "Dateline": {
+        "atlas14": [
+          "unresolved",
+          "Check land mask",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "gpm_imerg_final_v07b",
+          "era5_single_level_water_balance"
+        ]
+      },
+      "Yellowstone": {
+        "atlas14": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "prism_conus_daily_ppt",
+          "daymet_v4r1_daily_prcp",
+          "ghcn_daily"
+        ]
+      },
+      "Lethbridge": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Billings": {
+        "atlas14": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "mt": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "prism_conus_daily_ppt",
+          "daymet_v4r1_daily_prcp",
+          "ghcn_daily"
+        ]
+      },
+      "Nairobi": {
+        "atlas14": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          false
+        ],
+        "stage": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "chirps_v3_daily_rnl",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      "Guam": {
+        "atlas14": [
+          "unresolved",
+          "Check published PFDS volume",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "chirps_v3_daily_rnl",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      "San Juan": {
+        "atlas14": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Vieques": {
+        "atlas14": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Culebra": {
+        "atlas14": [
+          "special",
+          "Choose duration and probability",
+          "within",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [
+          "usgs_groundwater_discrete_levels"
+        ],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      },
+      "Wake": {
+        "atlas14": [
+          "unresolved",
+          "Check published PFDS volume",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "chirps_v3_daily_rnl",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      "Midway": {
+        "atlas14": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          false
+        ],
+        "stage": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "chirps_v3_daily_rnl",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      "Battery": {
+        "atlas14": [
+          "unresolved",
+          "Check extent edge",
+          "near",
+          null
+        ],
+        "mt": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          null
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ],
+        "stage": [
+          "possible",
+          "Dates and area fit",
+          "within",
+          null
+        ],
+        "wellChoices": [],
+        "rain": [
+          "daymet_v4r1_daily_prcp",
+          "chirps_v3_daily_rnl",
+          "ghcn_daily"
+        ]
+      }
+    },
+    "countries": {
+      "CAN": {
+        "rain": [
+          "era5_single_level_water_balance",
+          "ghcn_daily",
+          "mrms_radaronly_qpe"
+        ],
+        "drought": [
+          "esa_cci_sm_combined_v09_2",
+          "grdc_discharge",
+          "c3s_lake_water_level"
+        ],
+        "flood": [
+          "cems_rapid_mapping",
+          "cems_gfm",
+          "grdc_discharge"
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ]
+      },
+      "MEX": {
+        "rain": [
+          "gpm_imerg_final_v07b",
+          "ghcn_daily",
+          "mrms_radaronly_qpe"
+        ],
+        "drought": [
+          "esa_cci_sm_combined_v09_2",
+          "grdc_discharge",
+          "c3s_lake_water_level"
+        ],
+        "flood": [
+          "cems_rapid_mapping",
+          "cems_gfm",
+          "grdc_discharge"
+        ],
+        "well": [
+          "unresolved",
+          "Check USGS well coverage",
+          "near",
+          false
+        ]
+      },
+      "USA": {
+        "rain": [
+          "era5_single_level_water_balance",
+          "ghcn_daily",
+          "stage_iv"
+        ],
+        "drought": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "esa_cci_sm_combined_v09_2"
+        ],
+        "flood": [
+          "usgs_streamflow",
+          "cems_rapid_mapping",
+          "cems_gfm"
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "partial",
+          true
+        ]
+      },
+      "PRI": {
+        "rain": [
+          "stage_iv",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ],
+        "drought": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "esa_cci_sm_combined_v09_2"
+        ],
+        "flood": [
+          "usgs_streamflow",
+          "cems_rapid_mapping",
+          "cems_gfm"
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ]
+      }
+    },
+    "basins": {
+      "4110": {
+        "name": "COLVILLE · GRDC major basin",
+        "precipitation": [
+          "stage_iv",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ],
+        "soil": [
+          "smap_l3_enhanced_surface_moisture",
+          "esa_cci_sm_combined_v09_2"
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "within",
+          true
+        ]
+      },
+      "4219": {
+        "name": "MISSISSIPPI · GRDC major basin",
+        "precipitation": [
+          "gpm_imerg_final_v07b",
+          "era5_single_level_water_balance",
+          "ghcn_daily"
+        ],
+        "soil": [
+          "smap_l3_enhanced_surface_moisture",
+          "esa_cci_sm_combined_v09_2"
+        ],
+        "well": [
+          "unresolved",
+          "Find a station",
+          "near",
+          true
+        ]
+      },
+      "2060618760": {
+        "name": "Local sub-basin · Pfafstetter 281805 · 2060618760",
+        "precipitation": [
+          "gpm_imerg_final_v07b",
+          "era5_single_level_water_balance",
+          "ghcn_daily"
+        ],
+        "soil": [
+          "smap_l3_enhanced_surface_moisture",
+          "esa_cci_sm_combined_v09_2"
+        ],
+        "well": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          false
+        ]
+      },
+      "2060619050": {
+        "name": "Local sub-basin · Pfafstetter 281807 · 2060619050",
+        "precipitation": [
+          "gpm_imerg_final_v07b",
+          "era5_single_level_water_balance",
+          "ghcn_daily"
+        ],
+        "soil": [
+          "smap_l3_enhanced_surface_moisture",
+          "esa_cci_sm_combined_v09_2"
+        ],
+        "well": [
+          "excluded",
+          "Outside documented area",
+          "outside",
+          false
+        ]
+      }
+    },
+    "locationsPeriod": "2020-07-01/2020-07-07",
+    "recentDroughtWashingtonDC": {
+      "dates": "2026-11-20/2026-11-24",
+      "shortlist": [
+        "usdm_weekly_drought",
+        "usgs_streamflow",
+        "smap_l3_enhanced_surface_moisture"
+      ],
+      "interpretation": "The most recent provider files and station observations require a local check."
+    }
+  },
+  "coastalBoundaryRoundTrips": [
+    {
+      "id": "15003",
+      "name": "Honolulu County",
+      "kind": "county",
+      "providerRequest": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/82/query?f=geojson&where=GEOID%3D%2715003%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+      "retrievedAt": "2026-11-25T22:56:21.472Z",
+      "providerResponseSha256": "c62373af58006451e42f9cfd851c738dc09ac05eb84e0765f50a2bfb9e79cb2e",
+      "geometrySha256": "4879065b5e3737e65bd134d40165e730e82897bb3570bf097c4aa42163530b98",
+      "reviewedBuildReopened": {
+        "shortlist": [
+          "usgs_streamflow",
+          "era5_single_level_water_balance",
+          "grdc_discharge"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "originalSelection": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Part of area fits",
+        "relation": "partial"
+      },
+      "freshOfflineReopen": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Part of area fits",
+        "relation": "partial"
+      }
+    },
+    {
+      "id": "1245025",
+      "name": "Miami Beach city",
+      "kind": "place",
+      "providerRequest": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271245025%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+      "retrievedAt": "2026-11-25T22:56:21.625Z",
+      "providerResponseSha256": "d4f14518b96bd5cbb330f6802617bb1c722a58bf7220c62f08e8a243f395a79b",
+      "geometrySha256": "a9ed711b42ad073c82495a5e50e0f526ba27dbbf3f110701263e868658cf92b6",
+      "reviewedBuildReopened": {
+        "shortlist": [
+          "usgs_streamflow",
+          "era5_single_level_water_balance",
+          "grdc_discharge"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "originalSelection": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "freshOfflineReopen": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      }
+    },
+    {
+      "id": "200600000304",
+      "name": "HUC12 200600000304 · Waolani Stream-Frontal Pacific Ocean (HI)",
+      "kind": "huc12",
+      "providerRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27200600000304%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+      "retrievedAt": "2026-11-25T22:56:22.167Z",
+      "providerResponseSha256": "9fafc4a0db5c3c2000a4010dc0ec18358e53ff2cb347d3f039957b8238bf707b",
+      "geometrySha256": "e6ca05f152c4c65d8069200643c31fad908a5dbddd5424bb0cb2f9a0b98170dd",
+      "reviewedBuildReopened": {
+        "shortlist": [
+          "usgs_streamflow",
+          "era5_single_level_water_balance",
+          "grdc_discharge"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "originalSelection": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "freshOfflineReopen": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      }
+    },
+    {
+      "id": "020700100103",
+      "name": "HUC12 020700100103 · Pimmit Run-Potomac River (DC,MD,VA)",
+      "kind": "huc12",
+      "providerRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27020700100103%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+      "retrievedAt": "2026-11-25T22:56:23.122Z",
+      "providerResponseSha256": "460a5af87a62dcb9728a9de07e9d4f2cbdabd92b73f2d3ed4779a08f9b0303dc",
+      "geometrySha256": "d89ae751e9fc3217683798450e312328edfd8e1140569ecec53684f672376527",
+      "reviewedBuildReopened": {
+        "shortlist": [
+          "usgs_streamflow",
+          "era5_single_level_water_balance",
+          "grdc_discharge"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "originalSelection": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      },
+      "freshOfflineReopen": {
+        "shortlist": [
+          "usdm_weekly_drought",
+          "usgs_streamflow",
+          "era5_single_level_water_balance"
+        ],
+        "usdm": "Check extent edge",
+        "relation": "near"
+      }
+    }
+  ],
+  "stageIVPuertoRico": {
+    "window": "24 hours ending 2024-02-02 12:00 UTC",
+    "comparison": "Native precipitation in kg/m² equals liquid-water depth in mm. Derived raster values are inches. Native and derived cell values agree at the four sampled coordinates after conversion.",
+    "valid": "2024-02-02T12:00:00Z",
+    "source": "https://water.noaa.gov/resources/downloads/precip/stageIV/2024/02/02/ncep_stage_iv_source_files_20240202.tar",
+    "derived": "https://water.noaa.gov/resources/downloads/precip/stageIV/2024/02/02/nws_precip_1day_20240202_pr.tif",
+    "files": {
+      "ncep_stage_iv_source_files_20240202/pr_20240202_24h.grb2": {
+        "sha256": "d757355be7707d45224172eb93375f4e7bee2b82cf0b5f6016eaa842bf5a8089",
+        "dimensions": [
+          205,
+          205
+        ],
+        "units": "[kg/(m^2)]",
+        "boundsWGS84": [
+          -70.58117502446063,
+          13.734670216831804,
+          -61.50147233754037,
+          22.39198087142069
+        ],
+        "samples": {
+          "San Juan": {
+            "lat": 18.46,
+            "lon": -66.1,
+            "row": 89,
+            "column": 91,
+            "value": 0.7999999523162842
+          },
+          "Vieques": {
+            "lat": 18.127,
+            "lon": -65.44,
+            "row": 85,
+            "column": 114,
+            "value": 8.300000190734863
+          },
+          "Culebra": {
+            "lat": 18.31,
+            "lon": -65.3,
+            "row": 77,
+            "column": 113,
+            "value": 3.0999999046325684
+          },
+          "St Thomas": {
+            "lat": 18.34,
+            "lon": -64.96,
+            "row": 69,
+            "column": 121,
+            "value": 0.0
+          }
+        }
+      },
+      "NWS derived GeoTIFF": {
+        "sha256": "49234a36761f895cbdfe0993ed9a7867e929083a0e4db83f6104ecbfe90a2396",
+        "dimensions": [
+          205,
+          205
+        ],
+        "units": "Inches",
+        "boundsWGS84": [
+          -70.5810772982073,
+          13.732124042536576,
+          -61.496054256433375,
+          22.394537976041686
+        ],
+        "samples": {
+          "San Juan": {
+            "lat": 18.46,
+            "lon": -66.1,
+            "row": 89,
+            "column": 91,
+            "value": 0.031496062874794006
+          },
+          "Vieques": {
+            "lat": 18.127,
+            "lon": -65.44,
+            "row": 85,
+            "column": 114,
+            "value": 0.32677164673805237
+          },
+          "Culebra": {
+            "lat": 18.31,
+            "lon": -65.3,
+            "row": 77,
+            "column": 113,
+            "value": 0.12204723805189133
+          },
+          "St Thomas": {
+            "lat": 18.34,
+            "lon": -64.96,
+            "row": 70,
+            "column": 121,
+            "value": 0.0
+          }
+        }
+      }
+    }
+  },
+  "lakeSearchAtProviderCenter": {
+    "targets": 311,
+    "missingInReviewedBuild": [
+      "south_america/argentino",
+      "northern_north_america/baker",
+      "northern_north_america/black",
+      "northern_north_america/gods",
+      "northern_africa/kossou",
+      "southern_north_america/sakakawea",
+      "northern_africa/tchad",
+      "northern_africa/turkana",
+      "southeastern_asia/yamzho_yumco"
+    ],
+    "missingAfterChanges": [],
+    "interpretation": "A provider center is a discovery location. A file, track, observation date or water polygon at the point still requires verification."
+  },
+  "nad83ImportExamples": {
+    "Long Island": "EPSG:1188",
+    "Manhattan": "EPSG:1188",
+    "Miami": "EPSG:1188",
+    "Anchorage": "EPSG:1188",
+    "Vancouver Island": "EPSG:1188",
+    "Newfoundland": "EPSG:1188",
+    "Kansas": "EPSG:1188",
+    "Hawaii": false,
+    "Mexico": false,
+    "Bermuda": false,
+    "Aleutian": false
+  },
+  "policyDecisions": [
+    "A country touching the outline remains a mapped neighbor. A U.S. stream or groundwater network requires an interior jurisdictional overlap for area screening.",
+    "The Battery is a pier. The regional precipitation grid remains a candidate and the land-assessed U.S. Drought Monitor keeps its shoreline and native-cell warning.",
+    "The U.S.-Affiliated Pacific Islands drought assessments have a separate provider link. They are not assigned to the merged national GIS archive.",
+    "A verified watershed absent from generalized country polygons keeps terrestrial candidates with a native-mask check. Open water and ice checks still apply.",
+    "The high-latitude ranking changes when the footprint extends across 60 degrees. IMERG V07B remains an eligible global product with retrieval caveats."
+  ],
+  "validationLimits": [
+    "An unfamiliar Census or WBD footprint opened offline on a fresh device requires a connection to verify its provider provenance. The saved geometry opens with a visible qualification.",
+    "The NAD83 screening footprint is conservative. Near-edge and out-of-scope transforms still require GIS conversion. A lake center or regional raster envelope does not establish a valid observation for every cell or date.",
+    "The status indicator appears before expensive polygon screening. Largest-basin processing still runs on the browser main thread.",
+    "Browser evidence covers Chrome, Edge and Firefox on Windows. Safari, assistive-technology sessions, and authenticated CDS/Earthdata transfers were outside this pass.",
+    "Proposed catalogue additions, additional shared-input relationships, transboundary explanatory copy and quantitative radar range guidance remain future curation work."
+  ]
+}

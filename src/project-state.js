@@ -14,6 +14,13 @@
     const known=(countries && (areas?.countryFeatures(countries)||countries.features)||[]).find(f=>f.properties.id===query.areaSource?.id&&same(f.geometry));
     if(known)return {areaName:known.properties.name+' (generalized country boundary)',areaSource:{...countries.source,id:known.properties.id,kind:'country',generalized:true,processing:'Geometry matches this build’s bundled country boundary; source attribution restored from the bundle.'}};
     const source = query.areaSource || {};
+    const census=source.censusKind||source.kind;
+    if(['county','place'].includes(census)&&typeof source.id==='string'&&/^\d{5}(?:\d{2})?$/.test(source.id)){
+      const hash=source.geometrySha256||source.reportedGeometrySha256;
+      return {areaName:query.areaName,areaSource:{kind:'project-link',censusKind:census,id:source.id,layer:source.layer,
+        reportedGeometrySha256:/^[a-f0-9]{64}$/.test(hash)?hash:null,
+        note:'The saved project reports a Census boundary. Source attribution requires independent verification.'}};
+    }
     if((source.kind==='user-upload'||source.kind==='project-link') && source.operation==='EPSG:1188'){
       const hash=source.geometrySha256||source.reportedGeometrySha256;
       return {areaName:query.areaName,areaSource:{kind:'project-link',operation:'EPSG:1188',
@@ -125,7 +132,7 @@
       const result=validate({...value,schema:'climate-inventory-project/1',query:{...q,geometry:area.geometry,areaName:area.name,areaSource:area.source}},products,hazards);
       result.query.areaSource=area.source;return result;
     }
-    if(value?.schema!=='climate-inventory-huc-link/1') return openFile(text,products,hazards,false);
+    if(value?.schema!=='climate-inventory-huc-link/1') return openFile(text,products,hazards,false,options);
     const ref=value.huc, q=value.query;
     if(!ref || !/^huc(2|4|6|8|10|12)$/.test(ref.kind) || typeof ref.id!=='string' || !/^\d+$/.test(ref.id) ||
         ref.id.length!==Number(ref.kind.slice(3)) || !['full','screening'].includes(ref.detail) ||
@@ -138,12 +145,15 @@
     project.query.areaSource=area.source;
     return project;
   }
-  async function openFile(text,products,hazards,includeEvidence=true){
+  async function openFile(text,products,hazards,includeEvidence=true,options={}){
     const value=readFileValue(text),s=value?.query?.areaSource;
     const withEvidence=async result=>{
       if(result.query.mode==='area' && s?.kind==='state'){
         const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
         await areas.restoreState(result.query,s.id);
+      }else if(result.query.mode==='area' && (result.query.areaSource?.censusKind||result.query.areaSource?.hucKind)){
+        const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
+        await areas.restoreNamed(result.query,result.query.areaSource,options);
       }
       if(includeEvidence&&value.keptResults!==undefined){
         const kept=root.SiteKeptResults||(typeof require==='function'&&require('./kept-results.js'));

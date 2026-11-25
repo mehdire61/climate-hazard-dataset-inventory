@@ -2575,5 +2575,13 @@
     "claims": "Worldwide days with listed Aqua fire swaths through November 23, 2026. The combined product has a gap only on days absent from both platform timelines. The counts measure listed swath files.",
     "checked_date": "2026-11-24",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "USDM_PACIFIC_ASSESSMENTS",
+    "title": "U.S.-Affiliated Pacific Islands drought assessments",
+    "url": "https://www.drought.gov/states/us-affiliated-pacific-islands",
+    "claims": "Provides the separate USAPI Drought Monitor and identifies the three territories and three freely associated states.",
+    "checked_date": "2026-11-25",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   }
 ]

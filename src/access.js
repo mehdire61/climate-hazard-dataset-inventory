@@ -65,7 +65,11 @@
         if(geo.includesStation(query,choice))matches.push({choice,basis:'provider lake center'});
         continue;
       }
-      if(!boxes.some(([w,s,e,n])=>w<=bounds[2]&&e>=bounds[0]&&s<=bounds[3]&&n>=bounds[1]))continue;
+      const center=boxes.some(([w,s,e,n])=>choice.lon>=w&&choice.lon<=e&&choice.lat>=s&&choice.lat<=n)&&geo.includesStation(query,choice);
+      if(!boxes.some(([w,s,e,n])=>w<=bounds[2]&&e>=bounds[0]&&s<=bounds[3]&&n>=bounds[1])){
+        if(center)matches.push({choice,basis:'provider lake center'});
+        continue;
+      }
       if(!lakeShapes.has(choice))lakeShapes.set(choice,outline?geo.normalize(outline.geometry):geo.rectangle(...bounds));
       const lake=lakeShapes.get(choice), lakeQuery={mode:'area',geometry:lake,bufferKm:buffer||0};
       let hit=area?geo.intersects(turf.feature(query.geometry),turf.feature(lake)):geo.includesStation(lakeQuery,query);
@@ -74,6 +78,7 @@
         hit=reaches(lake,query)||reaches(query.geometry,lakeQuery);
       }
       if(hit)matches.push({choice,basis:outline?'mapped lake outline':'provider bounding box'});
+      else if(center)matches.push({choice,basis:'provider lake center'});
     }
     lakeCache.set(query,{key,geometry:query.geometry,matches});
     return matches;

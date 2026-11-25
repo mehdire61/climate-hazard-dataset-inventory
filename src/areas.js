@@ -127,17 +127,16 @@
     if(![...names].some(nad83))return {shape:geometry().normalize(input),notes:geometry().normalizationNotes(input)};
     if(![...names].every(nad83))throw Error('The file declares mixed coordinate systems. Transform all polygons to one WGS84 GeoJSON layer in GIS.');
     const shape=geometry().normalize(stripped),turf=root.turf || require('../vendor/turf.min.js');
-    // EPSG:1188 has zero translations and four-metre accuracy. Restrict its use
-    // to verified mainland polygons inside the official area of use.
+    // Verify the whole polygon, including the space between vertices, against
+    // the conservatively mapped portion of the operation's area of use.
     const [w,s,e,n]=turf.bbox(shape);
-    const outside=()=>Error('This NAD83 footprint is outside the verified mainland area for EPSG:1188. Transform it in GIS to WGS84 using the appropriate local datum operation.');
+    const outside=()=>Error('This NAD83 footprint is outside the verified mainland, island and nearshore screening area for EPSG:1188. Transform it in GIS to WGS84 using the appropriate local datum operation.');
     if(w< -172.54||s<23.81||e> -47.74||n>86.46)throw outside();
-    const points={USA:[[-100,40],[-150,64]],CAN:[[-100,56]]};
-    const mainland=countryData({}).features.filter(f=>points[f.properties.id]).flatMap(f=>{
-      const polygons=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
-      return polygons.map(rings=>turf.polygon(rings)).filter(poly=>points[f.properties.id].some(pt=>turf.booleanPointInPolygon(pt,poly)));
-    });
-    if(!mainland.length||turf.difference(turf.featureCollection([turf.feature(shape),...mainland])))throw outside();
+    const reference=root.InventoryApp?.data?.northAmericaPoints || (typeof require==='function'&&require('../data/north-america-point-boundaries.json'));
+    const pieces=(reference?.nad83Area?.parts||[]).filter(part=>{
+      const [west,south,east,north]=turf.bbox(part);return w<east&&e>west&&s<north&&n>south;
+    }).map(part=>turf.feature(part));
+    if(!pieces.length||turf.difference(turf.featureCollection([turf.feature(shape),...pieces])))throw outside();
     return {shape,operation:'EPSG:1188',notes:['NAD83 (EPSG:4269) to WGS84 using EPSG:1188, published accuracy 4 m. This operation retains horizontal longitude/latitude at screening precision.',...geometry().normalizationNotes(stripped)]};
   }
   // TIGER and WBD sometimes encode two simple rings as one walk through a shared vertex.
@@ -197,6 +196,50 @@
   }
   const jurisdictions=new WeakMap();
   const wbdShapes=new WeakSet();
+  const verifiedNamed=new Map();
+  function namedKey(kind,id,detail){return [kind,id,detail].join('/');}
+  const receiptStore='climate-inventory-boundary-fingerprints/1';
+  function storedReceipts(){
+    try{const saved=JSON.parse(root.localStorage?.getItem(receiptStore)||'[]');return Array.isArray(saved)?saved.slice(-256):[];}
+    catch{return [];}
+  }
+  async function rememberNamed(key,hash){
+    if(!hash)return;
+    verifiedNamed.set(key,hash);
+    if(verifiedNamed.size>256)verifiedNamed.delete(verifiedNamed.keys().next().value);
+    try{
+      if(!root.localStorage)return;
+      const fingerprint=await sha256(key+'/'+hash);
+      const receipts=storedReceipts().filter(entry=>entry!==fingerprint);
+      root.localStorage.setItem(receiptStore,JSON.stringify([...receipts.slice(-255),fingerprint]));
+    }catch{/* Restricted storage still permits in-session verification. */}
+  }
+  async function restoreNamed(query,source,options={}){
+    const kind=source.censusKind||source.hucKind||source.kind,id=source.id;
+    const wbd=Object.hasOwn(HUC_LAYERS,kind);
+    const layer=source.layer, detail=wbd?(source.maxAllowableOffsetDegrees===0?'full':'screening'):layer;
+    if(wbd ? !new RegExp('^\\d{'+kind.slice(3)+'}$').test(id)||![0,screeningOffset(kind)].includes(source.maxAllowableOffsetDegrees) :
+        !['county','place'].includes(kind)||!LAYERS[kind].includes(layer)||!new RegExp('^\\d{'+(kind==='county'?5:7)+'}$').test(id))return;
+    const hash=await sha256(JSON.stringify(query.geometry)),key=namedKey(kind,id,detail);
+    if(!hash||hash!==(source.geometrySha256||source.reportedGeometrySha256)){
+      query.areaSource.note+=' The saved geometry does not match its recorded checksum. Screening uses the supplied footprint without named-boundary verification.';
+      return;
+    }
+    const reference=root.InventoryApp?.data?.censusStates || (typeof require==='function'&&require('../data/census-state-signatures.json'));
+    let verified=verifiedNamed.get(key)===hash||reference?.namedBoundaries?.[key]===hash||
+      storedReceipts().includes(await sha256(key+'/'+hash));
+    if(!verified && root.navigator?.onLine!==false){
+      try{
+        // Construct the provider request from a validated layer and ID. The file's URL and checksum cannot establish provenance.
+        const authoritative=await load({kind,id,layer},{...options,wbdDetail:wbd?detail:undefined,timeoutMs:options.timeoutMs||7000});
+        verified=authoritative.source.geometrySha256===hash;
+      }catch{/* Keep the embedded polygon and disclose unavailable corroboration. */}
+    }
+    if(!verified){query.areaSource.note+=' The provider geometry could not be confirmed. The national shortlist can differ until the boundary is verified.';return;}
+    if(wbd)wbdShapes.add(query.geometry);else jurisdictions.set(query.geometry,countryOfCensusId(id));
+    query.areaSource.footprintVerified=true;
+    query.areaSource.note='The saved polygon and boundary identifier match an independently verified '+(wbd?'USGS WBD':'Census')+' geometry. Other saved attributes are reported by the project.';
+  }
   function countryOfCensusId(id){return ({60:'ASM',66:'GUM',69:'MNP',72:'PRI',78:'VIR'})[id.slice(0,2)]||'USA';}
   function censusJurisdiction(shape,id){
     if(!jurisdictions.has(shape) && id){
@@ -315,6 +358,7 @@
       terms:'https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits',
       request:answer.receipt, retrievedAt:answer.receipt.retrievedAt, geometrySha256:await sha256(JSON.stringify(shape))};
     wbdShapes.add(shape);
+    await rememberNamed(namedKey(kind,id,detail),source.geometrySha256);
     return {name:metadata.name, geometry:shape, source};
   }
   async function search(input, options = {}) {
@@ -400,9 +444,11 @@
       jurisdictions.set(shape,countryOfCensusId(item.id));
     }
     catch (error) {error.sourceGeometryUrl = target; throw error;}
-    return {name, geometry:shape, source:{...source,...answer.receipt,geometrySha256:await sha256(JSON.stringify(shape)),featureIds:answer.data.features.map(feature => feature.properties?.GEOID || feature.properties?.shapeID || null),request:answer.receipt}};
+    const hash=await sha256(JSON.stringify(shape));
+    if(item.kind!=='state')await rememberNamed(namedKey(item.kind,item.id,item.layer),hash);
+    return {name, geometry:shape, source:{...source,...answer.receipt,geometrySha256:hash,featureIds:answer.data.features.map(feature => feature.properties?.GEOID || feature.properties?.shapeID || null),request:answer.receipt}};
   }
-  const api = {search,load,configure,screeningOffset,sha256,countryFeatures,restoreState,uploadedShape,kmlPolygons,censusJurisdiction,isWbd:shape=>wbdShapes.has(shape)};
+  const api = {search,load,configure,screeningOffset,sha256,countryFeatures,restoreState,restoreNamed,uploadedShape,kmlPolygons,censusJurisdiction,isWbd:shape=>wbdShapes.has(shape)};
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.SiteAreas = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

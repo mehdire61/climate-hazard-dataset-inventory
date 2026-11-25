@@ -46,8 +46,10 @@ test('cross-border river outlines and hard grid-edge contacts are never promoted
   for(const id of ['nldas2_hourly_forcing_precip','noaa_atlas15_montana_v1_pilot']){
     const [w,s,e,n]=rules[id].domain.bounds, mid=(s+n)/2;
     assert.equal(run(id,area(geo.rectangle(e,mid,e+0.1,mid+.1))).spatialRelation,'outside');
-    assert.equal(run(id,area(geo.rectangle(e-.01,mid,e+.1,mid+.1))).spatialRelation,'partial');
-    assert.equal(run(id,area(geo.rectangle(w+.01,mid,w+.1,mid+.1))).spatialRelation,'within');
+    const montana=id==='noaa_atlas15_montana_v1_pilot';
+    // The catalog envelope extends into North Dakota and Idaho. Test Montana's actual eastern boundary.
+    assert.equal(run(id,area(geo.rectangle(montana?-104.1:e-.01,mid,e+.1,mid+.1))).spatialRelation,'partial');
+    assert.equal(run(id,area(geo.rectangle(montana?-109:w+.01,mid,montana?-108.9:w+.1,mid+.1))).spatialRelation,'within');
   }
 });
 test('station, daily rainfall and altimetry shortlists respect measurement, location, dates and units',()=>{
@@ -118,4 +120,74 @@ test('a crossing introduced by WBD generalization falls back to a separately val
   assert.equal(result.source.generalized,false);assert.equal(result.source.maxAllowableOffsetDegrees,0);
   assert.notEqual(result.source.request.rawSha256,result.source.screeningRequest.rawSha256);
   assert.match(result.source.processing,/validated the full USGS geometry/);
+});
+test('design rainfall decisions respect the published volume and the Montana pilot footprint',()=>{
+  const id='noaa_atlas14_precip_frequency',pilot='noaa_atlas15_montana_v1_pilot';
+  for(const [lat,lon] of [[47.61,-122.33],[45.52,-122.68],[43.65,-79.38],[32.52,-117.04],[25.04,-77.36],[1.45,173],[0,180]]){
+    const r=run(id,point(lat,lon));assert.notEqual(r.status,'special');assert.match(r.temporal,/duration and annual exceedance/);
+  }
+  assert.equal(run(id,point(47.61,-122.33)).label,'Check published PFDS volume');
+  assert.equal(run(id,point(46.41,-117.01)).status,'special'); // Lewiston, Idaho, Atlas 14 Volume 12
+  assert.equal(run(pilot,point(45.78,-108.5)).status,'special');
+  for(const [lat,lon] of [[44.62,-110.55],[49.69,-112.83],[46.41,-117.01],[46.64,-104.02]])assert.equal(run(pilot,point(lat,lon)).status,'excluded');
+});
+test('domestic and foreign country selections use positive-area station jurisdiction',async()=>{
+  for(const id of ['USA','PRI','CAN','MEX']){
+    const b=await areas.load({kind:'country',id}),q={...area(b.geometry),areaSource:b.source};
+    const domestic=['USA','PRI'].includes(id);
+    assert.equal(shortlist('drought',q).includes('usdm_weekly_drought'),domestic,id);
+    assert.equal(run('usgs_streamflow',q).networkInScope,domestic,id);
+    if(!domestic){assert(shortlist('flood',q).includes('grdc_discharge'),id);assert.deepEqual(shortlist('drought',q,'groundwater'),[]);}
+  }
+  for(const [lat,lon] of [[43.65,-79.38],[49.28,-123.12],[32.52,-117.04],[25.04,-77.36],[1.45,173]])assert.deepEqual(shortlist('drought',point(lat,lon),'groundwater'),[]);
+  assert.deepEqual(shortlist('drought',point(13.46,144.78),'groundwater'),['usgs_groundwater_discrete_levels']);
+});
+test('daily and recent drought choices respect rainfall method, checked dates, and high-latitude retrievals',async()=>{
+  for(const [lat,lon] of [[38.89,-77.03],[45.04,-116.13],[29.76,-95.37]])assert.equal(shortlist('drought',point(lat,lon),'daily-rain')[0],'prism_conus_daily_ppt');
+  assert.match(shortlist('drought',point(-1.28,36.82),'daily-rain')[0],/^chirps_v3_/);
+  const recent={...point(38.89,-77.03),start:'2026-11-20',end:'2026-11-24'};
+  const ranked=shortlist('drought',recent);assert(ranked.includes('usdm_weekly_drought'));assert(ranked.some(id=>id.startsWith('smap_')));
+  assert(!ranked.includes('daymet_v4r1_daily_prcp'));assert.equal(run('usdm_weekly_drought',recent).status,'unresolved');
+  const recentRain=shortlist('drought',recent,'daily-rain');
+  assert(recentRain.some(id=>['prism_conus_daily_ppt','gridmet_daily_precipitation'].includes(id)));assert(!recentRain.includes('daymet_v4r1_daily_prcp'));
+  const mackenzie=await basins.load('mrb','4123');assert(shortlist('precipitation',area(mackenzie.geometry)).includes('era5_single_level_water_balance'));
+});
+test('a mapped watershed or small island retains terrestrial candidates and an open-ocean point retains its mask',async()=>{
+  const id='smap_l3_enhanced_surface_moisture',b=await basins.load('l6','2060619050'),q={...area(b.geometry),areaSource:b.source};
+  assert.equal(run(id,q).landCheck.unmappedBasin,true);assert(shortlist('drought',q,'soil-moisture').includes(id));
+  for(const [lat,lon] of [[19.28,166.65],[28.21,-177.37]])assert.notEqual(run(id,point(lat,lon,0)).landCheck.land,false);
+  assert.equal(run(id,point(0,180,0)).landCheck.land,false);
+  for(const [lat,lon] of [[18.127,-65.44],[18.31,-65.30]]){assert.equal(run('stage_iv',point(lat,lon)).spatialRelation,'within');assert.equal(run('stage_iv',{...point(lat,lon),start:'2010-05-01',end:'2010-05-01'}).status,'excluded');}
+});
+test('all 311 provider lake centers are discoverable with a zero radius, including Lake Chad outside its mapped water',()=>{
+  const choices=require('../data/access.json').profiles.c3s_lake_water_level.options[0].choices.filter(c=>c.value);
+  for(const lake of choices){
+    const match=access.projectLakes(point(lake.lat,lake.lon,0)).find(r=>r.choice.value===lake.value);
+    assert(match,lake.value);
+    if(lake.value==='northern_africa/tchad')assert.equal(match.basis,'provider lake center');
+  }
+});
+test('NAD83 accepts eligible islands and coasts while protecting foreign land, the Aleutians and open ocean',()=>{
+  const crs={type:'name',properties:{name:'EPSG:4269'}};
+  for(const [lon,lat,ok] of [[-73.36,40.78,true],[-73.98,40.76,true],[-80.19,25.77,true],[-149.9,61.22,true],[-123.37,48.43,true],[-52.71,47.56,true],[-166.52,53.89,false],[-64.78,32.3,false],[-104,25,false],[-69,35,false]]){
+    const p={...geo.rectangle(lon-.008,lat-.008,lon+.008,lat+.008),crs};
+    if(ok)assert.equal(areas.uploadedShape(p).operation,'EPSG:1188');else assert.throws(()=>areas.uploadedShape(p),/EPSG:1188/);
+  }
+});
+test('reopened projects bind provider, ID and detail to the verified footprint; an edited polygon cannot grant itself jurisdiction',async()=>{
+  const projects=require('../src/project-state.js'),ids=['usdm_weekly_drought'],hazards=['drought'];
+  const raw=require('node:zlib').gunzipSync(require('node:fs').readFileSync(require('node:path').join(__dirname,'fixtures/wbd/pimmit-huc12-screening.geojson.gz')));
+  const from=await areas.load({kind:'huc12',id:'020700100103'},{fetchImpl:async()=>new Response(raw)});
+  const saved={schema:'climate-inventory-project/1',hazard:'drought',selectedId:ids[0],query:{...area(from.geometry),areaName:from.name,areaSource:from.source}};
+  const offline=async()=>{throw Error('Offline');};
+  const reopened=await projects.openFile(JSON.stringify(saved),ids,hazards,true,{fetchImpl:offline});
+  assert.equal(reopened.query.areaSource.footprintVerified,true);assert(areas.isWbd(reopened.query.geometry));
+  assert.deepEqual(shortlist('drought',reopened.query),shortlist('drought',saved.query));
+  const edited=geo.rectangle(-79.4,43.6,-79.3,43.7);
+  const claimed={kind:'place',layer:28,id:'1245025',geometrySha256:await areas.sha256(JSON.stringify(edited)),url:'https://example.invalid/test'};
+  const changed={...saved,query:{...saved.query,geometry:edited,areaSource:claimed}};
+  let canonicalURL;
+  const denied=await projects.openFile(JSON.stringify(changed),ids,hazards,true,{fetchImpl:async url=>{canonicalURL=new URL(url);return offline();}});
+  assert.equal(canonicalURL.hostname,'tigerweb.geo.census.gov');assert(!denied.query.areaSource.footprintVerified);
+  assert.equal(areas.censusJurisdiction(denied.query.geometry),undefined);assert.match(denied.query.areaSource.note,/could not be confirmed/);
 });
