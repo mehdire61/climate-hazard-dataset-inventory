@@ -89,7 +89,7 @@ test('mapped lakes preserve latitude, cross-border and date qualifications on re
   const v2=rhine.chirps_v2_daily,v3=rhine.chirps_v3_daily_rnl;
   assert.equal(v2.partial,true);assert.match(v2.spatial,/outside.*50°S–50°N/);
   assert.equal(v3.partial,false);assert.match(v3.spatial,/Inside.*60°S–60°N/);
-  for(const r of [v2,v3])assert.match(r.maskQualification,/0.35%.*Bodensee/i);
+  for(const r of [v2,v3])assert.match(r.maskQualification,/^Mapped inland water covers 0.35%.*Bodensee/i);
   assert.match(rhine.smap_l4_surface_rootzone_moisture.temporalQualifications.join(' '),/without contemporaneous SMAP brightness-temperature observations/);
   for(const id of ['prism_conus_daily_ppt','usdm_weekly_drought']){
     assert.equal(mississippi[id].spatialRelation,'near');assert.match(mississippi[id].spatial,/extent.*CAN/);
@@ -97,7 +97,26 @@ test('mapped lakes preserve latitude, cross-border and date qualifications on re
   }
   assert.match(mackenzie.chirps_v3_daily_rnl.spatial,/outside.*60°S–60°N/);
   assert.match(mackenzie.chirps_v3_daily_rnl.maskQualification,/4.5%/);
+  assert(!mackenzie.chirps_v3_daily_rnl.partialFromLimitedLakes);
+  assert(!mackenzie.smap_l4_surface_rootzone_moisture.partialFromLimitedLakes,'2022 observation outage');
   assert.equal(mackenzie.era5_land_water_balance.partial,true);
+});
+
+test('U.S. coastal basins respect CONUS, Alaska, border and Chesapeake Bay limits',async()=>{
+  const science=require('../src/screening.js'),{rules}=require('../data/screening.json');
+  const ids=['usdm_weekly_drought','prism_conus_daily_ppt','nohrsc_snodas_daily_swe','gridmet_daily_precipitation','openet_ensemble_monthly_v2'];
+  const records=require('../data/catalog.json').products.filter(p=>ids.includes(p.product_id));
+  const maryland=require('../data/geography.json').examples.find(e=>e.id==='maryland');
+  for(const [id,expected] of [['4230','within'],['4421','within'],['4110','alaska'],['4121','alaska'],['4219','near'],['4406','near'],['4238','near'],['maryland','near']]){
+    const query=state(id==='maryland'?maryland:await basin.load('mrb',id)).query;
+    for(const r of science.evaluateAll(records,rules,query,'2026-11-24')){
+      const relation=expected==='alaska'?(r.productId===ids[0]?'within':'outside'):expected;
+      assert.equal(r.spatialRelation,relation,id+' '+r.productId);
+      if(id==='4230')assert.match(r.maskQualification,/^Area outside.*<0.01%/);
+      if(id==='4421')assert.match(r.maskQualification,/^Mapped inland water and area outside.*0.84%/);
+      if(id==='maryland')assert.match(r.maskQualification,/21.08%/);
+    }
+  }
 });
 
 test('alias searches return the published whole basin and same-country names retain distinct areas',async()=>{
@@ -108,6 +127,17 @@ test('alias searches return the published whole basin and same-country names ret
   for(const [name,country,ids] of [['Churchill','CAN',['4109','4207']],['Hayes','CAN',['4117','4118']],['Fitzroy','AUS',['5305','5411']]]){
     const {items}=await basin.search({layer:'mrb',country,text:name});
     assert.deepEqual(items.map(row=>row.id).sort(),ids);assert.equal(new Set(items.map(row=>row.areaKm2)).size,2);
+  }
+  for(const [text,id] of [['tig','2320'],['eup','2320'],['dar','5309'],['baa','5309'],['Baaka','5309'],['murray d','5309'],['st.','4238']]){
+    assert((await basin.search({layer:'mrb',text})).items.some(row=>row.id===id),text);
+  }
+  for(const text of ['river','gr','igr','ver']){
+    let seen=0,total;
+    for(let page=0;page===0||seen<total;page++){
+      const result=await basin.search({layer:'mrb',text,page});total=result.total;seen+=result.items.length;
+      assert(result.items.every(row=>!row.matchNote),text);
+    }
+    if(text==='river'||text==='gr')assert(total>0,'published names remain searchable');
   }
 });
 

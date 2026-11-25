@@ -1,0 +1,188 @@
+{
+  "reviewedCommit": "b69c7c0d48dd92bc914b7f5907854a20d306b5f5",
+  "reviewedBuild": "v0.3-7650a671a712ff62",
+  "currentBuild": "v0.3-3aa1c898d371f5a1",
+  "currentPageSha256": "9ff2daea5994672b1fef8e2a7ccb065babdaa0eff1669627d010fbc272d2c170",
+  "findings": [
+    {
+      "item": "1",
+      "priority": "P1",
+      "decision": "Corrected approximate regional coverage for land products.",
+      "evidence": "Of 36 U.S.-only basins, 21 have a positive coastline mismatch below 1%. Nineteen have a combined mask below 1%. Sacramento has 0.054% outside the land outline and 0.84% combined. The other two basins have a partial lake mask.",
+      "controls": "Maryland, cross-border Mississippi, Columbia and Saint Lawrence retain the U.S. extent caution. All four Alaska examples with a combined mask below 1% remain outside CONUS-only products. A foreign edge contact or a detached offshore component still requires an extent check. The 0.60 km² secondary Kobuk polygon touches the primary polygon at a vertex.",
+      "scope": "The comparison uses each product’s own country list and regional envelope. Daymet covers continental Canada, Mexico and the United States, so it can qualify on transboundary basins where U.S.-only products cannot."
+    },
+    {
+      "item": "2",
+      "priority": "P2",
+      "decision": "Related-river matches require an alias prefix at least three characters long. The published-name and numeric-ID searches retain their existing behavior.",
+      "examples": {
+        "tig": "2320",
+        "euphrates": "2320",
+        "darling": "5309",
+        "Baaka": "5309",
+        "murray darling": "5309",
+        "st.": "4238"
+      },
+      "controls": "Checked every page of river, gr, igr and ver for a spurious alias qualification."
+    },
+    {
+      "item": "3",
+      "priority": "P2",
+      "decision": "The qualification names each positive-area mask component. A shoreline touch alone is identified separately.",
+      "examples": {
+        "coast only": "Amazon, Potomac, Delaware",
+        "lake only": "Rhine, Mississippi",
+        "combined": "Sacramento, Nile"
+      },
+      "controls": "Added coast-only, lake-only, overlapping masks, zero-area contact, exact-threshold, hole and multipart tests. GEOS independently measured the areas on all 520 GRDC footprints."
+    },
+    {
+      "item": "4",
+      "priority": "P3",
+      "decision": "Reuse a valid coordinate draft across hydrologic sources and BasinATLAS levels. A country selection or name/code search starts its own lookup.",
+      "browserExamples": {
+        "sourceSwitch": {
+          "before": [
+            "",
+            "",
+            [
+              "1060000010",
+              "1060000100",
+              "1060000110",
+              "1060000150",
+              "1060000160",
+              "1060000790",
+              "1060000800",
+              "1060001080",
+              "1060001090",
+              "1060001370",
+              "1060001380",
+              "1060001510"
+            ]
+          ],
+          "after": [
+            "47.5",
+            "8.5",
+            [
+              "2060491760"
+            ]
+          ]
+        },
+        "levelSwitch": {
+          "before": [
+            "",
+            "",
+            [
+              "1050000010",
+              "1050001370",
+              "1050001380",
+              "1050001510",
+              "1050001520",
+              "1050002290",
+              "1050002300",
+              "1050002760",
+              "1050002770",
+              "1050003990",
+              "1050005720",
+              "1050005730"
+            ]
+          ],
+          "after": [
+            "17.9757",
+            "102.6331",
+            [
+              "4051073830"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "item": "5a",
+      "priority": "P3",
+      "decision": "Excluded CSV rows give the first exclusion reason. Spatial relation remains a dedicated CSV field and full JSON keeps the detailed spatial assessment.",
+      "rhineJuly1970SMAPL4": {
+        "before": [
+          "Outside documented dates",
+          "The selected dates do not overlap the documented periods for this dataset. · Inside the documented 85.044°S–85.044°N latitude range · Mapped inland water and area outside the generalized land outline cover 0.35% of the project (mapped lakes include Bodensee, mapped water body). Check the native land/water mask and valid cells.",
+          "within"
+        ],
+        "after": [
+          "Outside documented dates",
+          "The selected dates do not overlap the documented periods for this dataset.",
+          "within"
+        ]
+      }
+    },
+    {
+      "item": "5b",
+      "priority": "P4 / policy",
+      "decision": "Maintain the 1% partial-coverage threshold. In drought ranking alone, waive the mask penalty for otherwise eligible records with a combined mask of 1% to under 5%, less than 1% outside the land outline, and more than half of the combined mask from lakes on mapped land.",
+      "evidence": "ESA CCI soil moisture enters the July 2020 drought top three in all 40 qualifying basins. Great Salt Lake and Savannah already included the U.S. Drought Monitor before this change. Bia and Skjern Å have a coast-only mask in this band.",
+      "controls": "The Nile brief and ranked CSV row retain the 2.55% partial-coverage warning. Date cutoffs, outage qualifications, cross-border and latitude limits, scale checks and live evidence retain their own screening or ranking effects.",
+      "interpretation": "The 1% and 5% thresholds govern inventory presentation and ranking. They estimate neither provider data availability nor the precision of a basin mean. Inspect the provider’s native cells and quality flags for the analysis."
+    }
+  ],
+  "droughtAudit": {
+    "period": [
+      "2020-07-01",
+      "2020-07-31"
+    ],
+    "catalogAsOf": "2026-11-24",
+    "bufferKm": 0,
+    "liveEvidence": false,
+    "detail": "round2-basin-audit.json",
+    "grdcBasins": 520,
+    "usOnlyCountryTags": 36,
+    "usCoastalBelowOnePercent": 21,
+    "usCombinedBelowOnePercent": 19,
+    "conusProductChecks": {
+      "prism_conus_daily_ppt": {
+        "CONUSAccepted": 15,
+        "AlaskaOutsideBothBuilds": 4
+      },
+      "nohrsc_snodas_daily_swe": {
+        "CONUSAccepted": 15,
+        "AlaskaOutsideBothBuilds": 4
+      },
+      "gridmet_daily_precipitation": {
+        "CONUSAccepted": 15,
+        "AlaskaOutsideBothBuilds": 4
+      },
+      "openet_ensemble_monthly_v2": {
+        "CONUSAccepted": 15,
+        "AlaskaOutsideBothBuilds": 4
+      }
+    },
+    "usdmRanksFirstAfter": 19,
+    "usdmRanksFirstBefore": 0,
+    "usCoastalWithPartialLakeCoverage": [
+      "MERRIMACK",
+      "NUSHAGAK"
+    ],
+    "combinedMaskAtLeastOnePercent": 67,
+    "combinedMaskOneToUnderFivePercent": 42,
+    "lakeDominatedDroughtException": 40,
+    "coastOnlyInThatBand": [
+      "BIA",
+      "SKJERN A"
+    ],
+    "esaSoilMoistureTopThreeBefore": 0,
+    "esaSoilMoistureTopThreeAfter": 40,
+    "usdmInLakeDominatedTopThreeBefore": 2,
+    "additionalBasinsWithDaymetEnteringTopThree": 32,
+    "topThreeMembershipChanged": 91,
+    "topThreeMembershipOrOrderChanged": 91,
+    "maxIndependentDifferencePercentagePoints": {
+      "maskFraction": 5.035716094808906e-06,
+      "lakeFraction": 5.035716098972243e-06,
+      "outsideFraction": 5.559788740505667e-13
+    }
+  },
+  "scientificContext": {
+    "daymetGeography": "https://daymet.ornl.gov/overview",
+    "usDroughtMonitor": "https://www.droughtmonitor.unl.edu/About/WhatistheUSDM.aspx",
+    "nativeSmapFlags": "https://nsidc.org/data/user-resources/help-center/how-do-i-interpret-surface-and-quality-flag-information-level-2-and-3-passive-soil-moisture-products"
+  }
+}

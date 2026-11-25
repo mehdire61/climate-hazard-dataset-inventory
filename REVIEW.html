@@ -4,17 +4,26 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#173331;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .75rem}h2{font-size:1.35rem;margin:2rem 0 .6rem}header{border-bottom:2px solid #71938b;padding-bottom:1.4rem}p{margin:.5rem 0 1rem}a{color:#086456;text-underline-offset:.15em;overflow-wrap:anywhere}.open{display:inline-block;background:#145e52;color:white;padding:.65rem 1rem;border-radius:.35rem;text-decoration:none;font-weight:700}a:focus-visible,summary:focus-visible{outline:3px solid #b96320;outline-offset:3px}th,td{padding:.55rem .55rem .55rem 0;border-bottom:1px solid #c8d6d0;text-align:left;vertical-align:top}table{width:100%;border-collapse:collapse}td:last-child,th:last-child{text-align:right}li{margin:.7rem 0}ol,ul{padding-left:1.4rem}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eff2ed}summary{cursor:pointer;font-weight:650}footer{margin-top:2rem;color:#465c57} @media print{.open{color:#145e52;background:none;padding:0}main{max-width:none;padding:0}}
 </style></head><body><main>
-<header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review the hydrology updates</h1>
+<header><p>Climate-Hazard Dataset Inventory · v0.3 · Round 2</p><h1>Review the hydrology updates</h1>
 <p>Open <strong>Site check</strong> and choose <strong>Project area</strong>. U.S. hydrologic units are the default. The complete folder also supports offline selection of global basins.</p>
 <a class="open" href="index.html#site-check">Open Site check</a></header>
-<h2>Findings from the independent review</h2>
+<h2>Round 2 checks</h2>
+<p>Compare these cases with the reviewed commit <code>b69c7c0d</code>. Use July 1–31, 2020 with a zero buffer for the shortlist comparisons. The two audits cover all 520 GRDC basins. <a href="docs/evidence/global-basins/round2-review.json">Finding-by-finding results</a> · <a href="docs/evidence/global-basins/round2-basin-audit.json">Before and after for every basin</a></p>
+<ul>
+<li><strong>U.S. coastal basins.</strong> Select the Potomac (4230) and choose Drought. The U.S. Drought Monitor ranks first and the coastal mask note reports less than 0.01% of the area. Check Sacramento (4421) for a combined lake and coast note. Compare Maryland with its Chesapeake Bay overlap and the cross-border Mississippi, Columbia and St. Lawrence for the U.S. extent caution. Alaska’s Kobuk (4121) fits the U.S. Drought Monitor. CONUS-only products retain their geographic limits.</li>
+<li><strong>Which surface triggered the warning.</strong> Read the Amazon record for an example with only a coastline mismatch and the Rhine record for one with only mapped inland water. On the Nile (1229), ESA CCI soil moisture appears in the drought shortlist. The result, brief and CSV retain the partial-coverage warning for 2.55% of the basin. The 1% partial-coverage threshold still applies to all hazards. The drought ranking gives usual priority to otherwise eligible indicators with a combined mask below 5% when lakes on mapped land account for most of the overlap and less than 1% lies outside the land outline.</li>
+<li><strong>Search by river name.</strong> Try <em>tig</em> for the whole Shatt al Arab, <em>Baaka</em> for the whole Murray, and <em>st.</em> for Saint Lawrence. <em>river</em> and <em>gr</em> still find published names. Neither triggers a tributary match.</li>
+<li><strong>Carry a coordinate draft.</strong> In U.S. HUC, enter 47.5, 8.5 and switch directly to BasinATLAS level 6. The Swiss location finds unit 2060491760. Enter 17.9757, 102.6331 and change to level 5 before submitting. Vientiane finds 4051073830. Starting a country or name search clears the coordinate lookup.</li>
+<li><strong>Date exclusions in CSV.</strong> Apply the Rhine for July 1970, choose Drought, and export results. The SMAP L4 row gives the date exclusion as its first reason. The spatial relation stays in its own column and full JSON retains the Bodensee mask qualification.</li>
+</ul>
+<details><summary>Round 1 findings verified on b69c7c0d</summary>
 <ul>
 <li><strong>Land and lake masks.</strong> A mapped lake or coastline mismatch affected 292 of 520 GRDC basins. In 225, their combined share was below 1% and now produces a cell-mask advisory. The other 67 retain a partial land-coverage finding. The 1% threshold is an inventory convention for generalized map layers. Actual cell coverage depends on the provider grid. Dataset latitude, regional and date limits remain visible in the site check, brief and CSV.</li>
 <li><strong>Drought shortlists.</strong> For July 2020, using catalog evidence and a zero buffer, the top-three membership changed in 229 of 520 basins. ESA CCI soil moisture now appears on the Rhine, Amazon and Mississippi shortlists. The audit records both ordered lists and independently measured mask shares for every basin. <a href="docs/evidence/global-basins/basin-mask-audit.json">Per-basin comparisons</a></li>
 <li><strong>Boundary discovery.</strong> Choose a point and switch from U.S. HUC to GRDC or BasinATLAS to reuse its coordinates. A map click or coordinate lookup searches all countries. Country browsing identifies entries with no indexed basins in that layer. Point lookup also reaches units without a country tag. Try <em>St. Lawrence</em>, <em>Tigris</em>, <em>Euphrates</em> or <em>Darling</em>. Related-river matches identify the full GRDC footprint. Same-named basins such as Churchill show their provider areas alongside their IDs.</li>
 <li><strong>Scientific handoff.</strong> Open BasinATLAS <strong>5050081550</strong> or <strong>5060081550</strong> in Fiji. The provider reports 175,335.2 km² for the local unit. The outline used for scale screening measures 19,007.7 km². The summary, brief and CSV explain the difference. Eight other tiny units agree once rounded to the provider’s 0.1 km² precision. Human-readable GRDC tables and exports round floating-point tails while project files retain the recorded values.</li>
 <li><strong>Layout and labels.</strong> Open <strong>Browse or filter</strong> under Flood and inspect the provider names at phone and desktop widths. Names wrap inside the cards. HUC source links have visible spacing, rectangle and saved-project sources have readable labels, and the local-unit search field fits its desktop column. The README count matches all 311 linked sources.</li>
-</ul>
+</ul></details>
 <h2>Try three selections</h2>
 <ol>
 <li><strong>Whole Rhine basin.</strong> Choose <strong>Global major river basin (GRDC)</strong>, filter to Switzerland and search for <strong>Rhine</strong>. Select GRDC <strong>6242</strong> and click <strong>Check site</strong>. The outline extends downstream to the Netherlands, reaching 52.15°N. The basin crosses the CHIRPS v2 northern limit and fits within the CHIRPS v3 latitude band.</li>
@@ -36,7 +45,7 @@
 <li>The live USGS matrix covered Alabama, Maryland and Hawaii, HUC2 through HUC12, and both detail settings. In Maryland, the full Mid Atlantic Region and Anacostia River exceeded the existing 100,000-vertex limit. Both retained the accepted screening boundary and explained the limit.</li>
 <li>Chrome, Edge and Firefox exercised map and coordinate lookup, cross-border selection, downloads, compact links, unavailable assets, checksum mismatch and retry. The expanded catalog was checked at 320, 375, 390, 768, 1015 and 1280 pixels. The large-basin tests included the largest polygon in each layer. Browser timings are specific to the review machine. Dataset screening describes documented fit. A station record or grid cell still requires provider verification.</li>
 </ul>
-<p><a href="docs/evidence/global-basins/validation.json">Validation results, browser versions and timings</a> · <a href="docs/evidence/global-basins/hydrology-review.json">Finding-by-finding evidence</a> · <a href="docs/evidence/global-basins/us-huc.json">Live USGS requests and outcomes</a></p>
+<p><a href="docs/evidence/global-basins/validation.json">Validation results, browser versions and timings</a> · <a href="docs/evidence/global-basins/hydrology-review.json">Round 1 evidence</a> · <a href="docs/evidence/global-basins/us-huc.json">Live USGS requests and outcomes</a></p>
 <details><summary>Reproduce the checks</summary>
 <p>In the extracted folder, Python 3.11 or newer can verify the index and geometry files and rebuild the page. Node 24 runs the unit suite.</p>
 <pre>python scripts/check_basin_assets.py
@@ -46,12 +55,12 @@ python -B -m unittest discover -s tests -p build_test.py</pre>
 <p>For the browser workflows, install <code>playwright-core</code>, start <code>python preview.py</code> and use the displayed local address. The test accepts Chrome, Edge (<code>msedge</code>) or Playwright Firefox.</p>
 <pre>node tests/global-basin-browser.cjs &lt;local URL&gt; chrome
 node tests/inventory-browser.cjs &lt;local URL&gt; chrome</pre>
-<p>Reproduce the drought ranking comparison against the reviewed release <code>40b101ec</code>. The independent mask audit uses Shapely, NumPy and pyshp.</p>
+<p>Reproduce the Round 2 drought ranking comparison against the reviewed release <code>b69c7c0d</code>. Run these commands in the new release folder. The independent mask audit uses Shapely, NumPy and pyshp.</p>
 <pre>node scripts/audit_basin_shortlists.cjs &lt;reviewed release folder&gt; before.json
 node scripts/audit_basin_shortlists.cjs . after.json
-python scripts/verify_basin_masks.py --before before.json --after after.json --output basin-mask-audit.json</pre>
+python scripts/verify_basin_masks.py --before before.json --after after.json --output round2-check.json</pre>
 <p>The pinned publisher files and preparation dependencies are listed in the evidence. Use the GRDC GeoJSON and the BasinATLAS level 5 and 6 shapefile components. The preparation step writes a new empty directory.</p>
 <pre>python scripts/prepare_global_basins.py --grdc &lt;mrb_basins.json&gt; --atlas &lt;shapefile directory&gt; --out &lt;new directory&gt;
 python scripts/verify_basin_coverage.py --assets basins/v1 --grdc &lt;mrb_basins.json&gt; --atlas &lt;shapefile directory&gt; --report &lt;results.json&gt;</pre>
-</details><footer>Local review build · November 24, 2026</footer>
+</details><footer>Local review build · November 25, 2026</footer>
 </main></body></html>

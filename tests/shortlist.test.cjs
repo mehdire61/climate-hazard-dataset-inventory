@@ -35,6 +35,26 @@ test('a monitored lake center can fall in a point radius or polygon and outside 
   assert.ok(!listed({...area,geometry:{type:'Polygon',coordinates:[outer.coordinates[0],hole.coordinates[0]]}}));
   assert.ok(!listed({...q,lon:88.48,radiusKm:1}));
 });
+test('the Nile drought shortlist retains a qualified soil-moisture record and its partial mask warning',async()=>{
+  const basin=require('../src/global-basins.js'),area=await basin.load('mrb','1229');
+  const query={mode:'area',geometry:area.geometry,bufferKm:0,start:'2020-07-01',end:'2020-07-31'};
+  const soil='esa_cci_sm_combined_v09_2',atmosphere='era5_single_level_water_balance';
+  const evaluate=(id,q)=>screen.evaluate(byId.get(id),rules[id],q,'2026-11-24');
+  const record=evaluate(soil,query);
+  assert.equal(record.label,'Part of area fits');assert.equal(record.spatialRelation,'partial');
+  assert.match(record.maskQualification,/2.55%/);assert.equal(record.partialFromLimitedLakes,true);
+  assert(ids('drought',query).includes(soil));
+  const pair=[{...record,productId:soil},{...evaluate(atmosphere,query),productId:atmosphere}];
+  const rank=(hazard,evidence=new Map(),records=pair)=>[...S.rank(records,{byId,rules,query,hazard,evidence,limit:2})];
+  const withoutException=pair.map(r=>({...r,partialFromLimitedLakes:false}));
+  assert.equal(rank('drought')[0],soil);assert.equal(rank('drought',new Map(),withoutException)[0],atmosphere);
+  assert.deepEqual(rank('flood'),rank('flood',new Map(),withoutException));
+  assert.equal(rank('drought',new Map([[atmosphere,{level:2}]]))[0],atmosphere);
+  for(const [start,end] of [['2015-03-01','2015-04-30'],['2022-08-10','2022-08-20'],['1970-07-01','1970-07-31']]){
+    const smap=evaluate('smap_l4_surface_rootzone_moisture',{...query,start,end});
+    assert(!smap.partialFromLimitedLakes,start);assert.match(smap.maskQualification,/2.55%/);
+  }
+});
 test('land flood archives stay off open-ocean shortlists even with a global file listing',()=>{
   const land=['dfo_event_archive','fathom_gfm3','gfd_modis_v1'],q=point(35,-50,'2010-07-01','2010-07-03');
   const ev=new Map([['gfd_modis_v1',S.fileEvidence({spatialMode:'global'},{files:[{}]},q)]]);

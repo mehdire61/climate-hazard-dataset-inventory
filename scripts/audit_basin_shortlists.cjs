@@ -24,8 +24,11 @@ async function main(release, output) {
       const picks = shortlist.rank(scoped, {query, rules, byId, hazard: 'drought', limit: 3, evidence: new Map(),
         offshore: all.some(r => r.landCheck?.land === false), regionalRain: false});
       const land = all.find(r => r.productId === 'era5_land_water_balance');
+      const monitor = all.find(r => r.productId === 'usdm_weekly_drought');
       rows.push({id: item.id, name: item.name, top3: [...picks], landPartial: land.partial,
         landRelation: land.spatialRelation, landFlag: land.landCheck.areaLandCoverage === 'partial' || !!land.landCheck.lakeNames?.length,
+        usDroughtMonitor: monitor.label, limitedLakeRanking: !!land.partialFromLimitedLakes,
+        outsideFraction: land.landCheck.outsideFraction ?? null, lakeFraction: land.landCheck.lakeFraction ?? null,
         maskFraction: land.landCheck.maskFraction ?? null});
     }
     if (rows.length >= found.total) break;

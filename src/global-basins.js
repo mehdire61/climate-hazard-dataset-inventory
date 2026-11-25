@@ -95,7 +95,7 @@
     },8);
   }
   const fold=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-    .replace(/\bst\.?(?=[\s-])/g,'saint').replace(/[-–—/]+/g,' ').replace(/\s+/g,' ').trim();
+    .replace(/\bst(?:\.(?=$|[\s-])|(?=[\s-]))/g,'saint').replace(/[-–—/]+/g,' ').replace(/\s+/g,' ').trim();
   // These terms discover the published whole basin through its contributing rivers.
   const riverNames={
     '2320':{terms:['tigris','euphrates','tigris euphrates','euphrates tigris'],note:'Includes the Tigris and Euphrates. Selection covers the whole Shatt al Arab basin.'},
@@ -117,7 +117,7 @@
       let matchNote='';
       if(!point && term && !row.id.startsWith(term) && !(layer==='mrb'?fold(row.name).includes(term):String(row.fields.PFAF_ID).startsWith(term))){
         const alternative=layer==='mrb'&&riverNames[row.id];
-        if(!alternative || !alternative.terms.some(name=>name.includes(term)))continue;
+        if(!alternative || term.length<3 || !alternative.terms.some(name=>name.startsWith(term)))continue;
         matchNote=alternative.note;
       }
       found.push({row,matchNote});

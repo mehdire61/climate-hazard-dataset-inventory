@@ -108,7 +108,7 @@ test('editing a raw area between checks cannot reuse stale validated polygons', 
 });
 
 test('coarse mask fractions count lakes and coastal gaps once and reserve partial fit for at least 1%', () => {
-  const product=require('../data/catalog.json').products.find(p=>p.product_id==='chirps_v3_daily_rnl');
+  const product=require('../data/catalog.json').products.find(p=>p.product_id==='esa_cci_sm_combined_v09_2');
   const rule=require('../data/screening.json').rules[product.product_id];
   const rectangle=(w,e)=>geometry.rectangle(w,0,e,1);
   const feature=(g,properties)=>({type:'Feature',geometry:g,properties});
@@ -121,16 +121,51 @@ test('coarse mask fractions count lakes and coastal gaps once and reserve partia
   };
   const overlap=check(9.96,rectangle(9.93,10));
   assert(Math.abs(overlap.landCheck.maskFraction-0.007)<1e-10);
-  assert.equal(overlap.partial,false);assert.match(overlap.maskQualification,/0.7%.*Test Lake/);
+  assert(Math.abs(overlap.landCheck.outsideFraction-0.004)<1e-10);
+  assert(Math.abs(overlap.landCheck.lakeFraction-0.007)<1e-10);
+  assert.equal(overlap.partial,false);assert.match(overlap.maskQualification,/^Mapped inland water and area outside.*0.7%.*Test Lake/);
   for(const [coast,partial] of [[9.9001,false],[9.9,true],[9.8999,true],[4,true]]){
     const result=check(coast,null);
-    assert.equal(result.partial,partial,String(coast));assert.match(result.maskQualification,/native land\/water mask/);
+    assert.equal(result.partial,partial,String(coast));assert.match(result.maskQualification,/^Area outside.*native land\/water mask/);
     assert.equal(result.spatialRelation,partial?'partial':'within');
+    assert.equal(!!result.partialFromLimitedLakes,false);
   }
+  for(const [lakeEnd,partial,eligible] of [[2.0999,false,false],[2.1,true,true],[2.49999,true,true],[2.5,true,false],[2.51,true,false]]){
+    const result=check(11,rectangle(2,lakeEnd));
+    assert.equal(result.partial,partial,String(lakeEnd));assert.equal(!!result.partialFromLimitedLakes,eligible,String(lakeEnd));
+    assert.match(result.maskQualification,/^Mapped inland water covers/);
+    if(lakeEnd===2.49999)assert.match(result.maskQualification,/<5%/);
+  }
+  assert.equal(!!check(9.91,rectangle(2,2.03)).partialFromLimitedLakes,false,'coast dominates');
+  assert.equal(!!check(9.94,rectangle(2,2.06)).partialFromLimitedLakes,false,'equal contributions');
+  assert.equal(!!check(9.9,rectangle(2,2.2)).partialFromLimitedLakes,false,'outside reaches 1%');
+  const tangency=check(11,rectangle(10,11));
+  assert.equal(tangency.landCheck.lakeFraction,0);assert.equal(tangency.partial,false);
+  assert.match(tangency.maskQualification,/touches the mapped shoreline/);assert.doesNotMatch(tangency.maskQualification,/covers/);
   const split={type:'MultiPolygon',coordinates:[rectangle(0,1).coordinates,rectangle(2,3).coordinates,rectangle(8,9).coordinates]};
   assert(Math.abs(check(2.5,null,split).landCheck.maskFraction-0.5)<1e-10);
   const inLake=check(11,rectangle(-1,11));
   assert.equal(inLake.landCheck.withinLake,true);assert.match(inLake.label,/lake mask/i);
   const holed=geometry.normalize({type:'Polygon',coordinates:[rectangle(0,10).coordinates[0],geometry.rectangle(2,.2,3,.8).coordinates[0]]});
   assert.equal(check(11,geometry.rectangle(2.1,.3,2.9,.7),holed).landCheck.maskFraction,0);
+});
+
+test('a small coastal mismatch cannot establish jurisdiction across a foreign edge or a detached offshore part',()=>{
+  const {products}=require('../data/catalog.json'),{rules}=require('../data/screening.json');
+  const prism=products.find(p=>p.product_id==='prism_conus_daily_ppt');
+  const rect=(w,e)=>geometry.rectangle(w,30,e,31),land=(id,w,e)=>({type:'Feature',properties:{id},geometry:rect(w,e)});
+  const evaluate=(end,extra=[],footprint=rect(-100,-90))=>{
+    const data={countryBoundaries:{features:[land('USA',-101,end),...extra]},lakeBoundaries:{features:[]}};
+    const context={SiteGeometry:geometry,turf:require('../vendor/turf.min.js'),URL,Date,InventoryApp:{data}};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/screening.js'),'utf8'),context);
+    return context.SiteScreening.evaluate(prism,rules[prism.product_id],{mode:'area',geometry:footprint,bufferKm:0,start:'2020-07-01',end:'2020-07-31'},'2026-11-24');
+  };
+  assert.equal(evaluate(-90.04).spatialRelation,'within');
+  assert.equal(evaluate(-90.1).label,'Check extent edge');
+  for(const west of [-90,-90.01]){
+    const result=evaluate(-90.04,[land('CAN',west,-89)]);
+    assert.equal(result.label,'Check extent edge');assert.match(result.spatial,/CAN/);
+  }
+  const split={type:'MultiPolygon',coordinates:[rect(-100,-91).coordinates,rect(-90,-89.99).coordinates]};
+  assert.equal(evaluate(-90.5,[],split).label,'Check extent edge');
 });

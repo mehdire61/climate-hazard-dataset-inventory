@@ -240,6 +240,7 @@
   const guideGroups=node('dl',{class:'sc-guide-groups'});
   const guide=node('details',{class:'sc-reading-guide',id:'sc-reading-guide'},node('summary',{},'Screening definitions and limits'),guideGroups,
     p('The shortlist uses location, dates, scale and provider checks. Established public agencies and data centres take priority among comparable sources. A listed file or station still needs an observation check.'),
+    p('A drought indicator can rank highly with partial land coverage. When the generalized mask covers 1% to under 5% of a basin, mapped lakes account for most of that share, and under 1% lies outside the land outline, the shortlist keeps the indicator eligible at its usual priority. Check the native grid for valid cells.'),
     p('Stripes cover uncertain, unresolved or unchecked dates. A crossed bar means the location is outside the mapped footprint.'),
     p('Before using a dataset, review its resolution, quality flags, gaps and licensing. Check whether the station, catchment or coastal setting represents your site. For validation, also check whether the observations are independent of the product.'));
   const projectMessage=p('','sc-project-message');projectMessage.setAttribute('role','status');
@@ -363,7 +364,7 @@
   let previousMethod=areaMethod.value;
   areaMethod.addEventListener('change', () => {
     const fromSite=!hucFromSite.hidden;
-    const point=lastLookupPoint || (fromSite ? lookupCoordinates() : null);
+    const point=['huc','mrb','atlas'].includes(previousMethod) ? lastLookupPoint || lookupCoordinates() : null;
     if(globalMode() || ['mrb','atlas'].includes(previousMethod))areaText.value='';
     previousMethod=areaMethod.value;clearAreaSearch();showAreaMethod();
     if(point && (globalMode() || areaMethod.value==='huc')){
@@ -372,7 +373,7 @@
     if(globalMode()){hucLocation.open=!!point||areaMethod.value==='atlas';searchAreas(point);}
   });
   basinCountry.addEventListener('change',()=>searchAreas());
-  basinLevel.addEventListener('change',()=>searchAreas(lastLookupPoint));
+  basinLevel.addEventListener('change',()=>searchAreas(lastLookupPoint || lookupCoordinates()));
   showAreaMethod();
   savedArea.addEventListener('change', () => {const area = geography.examples.find(a => a.id === savedArea.value); if (area) acceptArea(area);});
   areaKind.addEventListener('change', () => {resetAreaSearch(); showAreaMethod();});
@@ -387,7 +388,7 @@
   hucDetail.addEventListener('change', () => {
     if (hucDetailTarget) loadNamedArea(hucDetailTarget);
   });
-  areaText.addEventListener('input',()=>{lastLookupPoint=null;hucFromSite.hidden=true;if(globalMode())clearLookupCoordinates();resetAreaSearch();});
+  areaText.addEventListener('input',()=>{clearLookupCoordinates();resetAreaSearch();});
   areaState.addEventListener('change', () => {
     if (areaMethod.value === 'huc' && isExactHuc(areaText.value.trim())) areaText.value = '';
     resetAreaSearch();
@@ -915,7 +916,7 @@
   async function searchAreas(point, page) {
     if(globalMode())return searchGlobalAreas(point,page);
     const huc = areaMethod.value === 'huc', text = areaText.value.trim();
-    if(huc){lastLookupPoint=point||null;if(!point)hucFromSite.hidden=true;}
+    if(huc){if(point)lastLookupPoint=point;else clearLookupCoordinates();}
     if (page === undefined) resetAreaSearch();
     else {cancelAreaLookup(); hucDetailTarget = null;}
     if (!huc && !text) {areaStatus.textContent = 'Enter a boundary name.'; return;}
@@ -2679,7 +2680,7 @@
       const v = byId.get(r.productId);
       const scale = dimension=>(r.resolutionChecks||[]).filter(c=>c.dimension===dimension).map(c=>c.label+'. '+c.detail).join(' ');
       rows.push([siteLabel(query),footprint,query.start,query.end,group,r.productId,v.product_name,v.provider,r.label,r.spatialRelation,[r.temporal,...(r.temporalQualifications||[])].join(' · '),scale('time'),scale('space'),
-        v.variable,v.units,v.spatial_support,v.temporal_support,[...new Set([r.reasons?.[0],...spatialFindings(r)].filter(Boolean))].join(' · '),v.limitations?.[0],v.documentation_url,v.access_url,buildIdentity.id,
+        v.variable,v.units,v.spatial_support,v.temporal_support,[...new Set([r.reasons?.[0],...(r.status==='excluded'?[]:spatialFindings(r))].filter(Boolean))].join(' · '),v.limitations?.[0],v.documentation_url,v.access_url,buildIdentity.id,
         ranked.indexOf(r.productId)+1||'',evidenceFor(r.productId)?.label||'Catalog screening',evidenceFor(r.productId)?.detail||'',evidenceFor(r.productId)?.checkedAt||'',evidenceFor(r.productId)?.source||'']);
       if (isHuc) rows.at(-1).push(boundary.level,boundary.id,boundary.featureLoadDate,boundary.maxAllowableOffsetDegrees,
         boundary.geometrySha256 || boundary.reportedGeometrySha256,(boundary.kind === 'project-link' ? 'User-supplied; attribution unverified' : 'Retrieved from USGS WBD')+(boundary.touchingRingsDissolved?' · touching rings dissolved':''));

@@ -27,7 +27,9 @@ def spherical_area(geometry):
 def verify(root, before_file, after_file):
     assets = root / 'basins/v1'
     countries = json.loads((root / 'data/country-boundaries.json').read_bytes())['features']
-    land = shapely.union_all([shape(f['geometry']) for f in countries])
+    country_shapes = [shape(f['geometry']) for f in countries]
+    land = shapely.union_all(country_shapes)
+    country_tree = shapely.STRtree(country_shapes)
     lakes = [shape(f['geometry']) for f in json.loads((root / 'data/lake-boundaries.json').read_bytes())['features']]
     tree = shapely.STRtree(lakes)
     before, after = ({r['id']: r for r in json.loads(file.read_bytes())} for file in (before_file, after_file))
@@ -63,9 +65,18 @@ def verify(root, before_file, after_file):
             candidate = after[key]
             assert abs(share - candidate['maskFraction']) < 1e-6, key
             assert (share >= 0.01) == candidate['landPartial'], key
-            details.append(dict(id=key, name=row['name'], generalizedCoastOverlap=outside.area > 0,
+            detail = dict(id=key, name=row['name'], generalizedCoastOverlap=outside.area > 0,
                 intersectsMappedLake=bool(len(hits)), geosMaskFraction=share,
-                applicationMaskFraction=candidate['maskFraction'], previousTop3=before[key]['top3'], currentTop3=candidate['top3']))
+                applicationMaskFraction=candidate['maskFraction'], previousTop3=before[key]['top3'], currentTop3=candidate['top3'])
+            if candidate.get('outsideFraction') is not None:
+                coast, wet = spherical_area(outside) / polygon_km2, spherical_area(lake_overlap) / polygon_km2
+                assert abs(coast - candidate['outsideFraction']) < 1e-6 and abs(wet - candidate['lakeFraction']) < 1e-6, key
+                assert candidate['limitedLakeRanking'] == (0.01 <= share < 0.05 and coast < 0.01 and share - coast > coast), key
+                contacts = sorted(countries[i]['properties']['id'] for i in country_tree.query(geometry, predicate='intersects'))
+                detail.update(geosOutsideFraction=coast, geosLakeFraction=wet, countryTags=row['countries'],
+                    mappedCountryContacts=contacts, limitedLakeRanking=candidate['limitedLakeRanking'],
+                    previousUSDM=before[key].get('usDroughtMonitor'), currentUSDM=candidate['usDroughtMonitor'])
+            details.append(detail)
         coverage[layer] = info
     return dict(layers=coverage, basins=details)
 

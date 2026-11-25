@@ -14,6 +14,10 @@ async function readDownload(page,label) {
   for await(const chunk of await (await ready).createReadStream())chunks.push(chunk);
   return Buffer.concat(chunks);
 }
+async function exportRows(page) {
+  const csv=await readDownload(page,'Download screening results (CSV)');
+  return JSON.parse(execFileSync('python',['-c','import csv,io,json,sys; print(json.dumps(list(csv.DictReader(io.TextIOWrapper(sys.stdin.buffer,encoding="utf-8-sig",newline="")))))'],{input:csv,encoding:'utf8'}));
+}
 async function openTools(page) {
   const menu=page.locator('.sc-project-tools');
   if(!await menu.evaluate(el=>el.open))await menu.locator('summary').click();
@@ -77,16 +81,40 @@ async function checkReviewCases(browser) {
     const html=(await readDownload(page,'Download screening brief (HTML)')).toString();
     assert.match(html,/outside the documented 50°S–50°N/);assert.match(html,/0.35%/);
     assert(html.includes('163122.3')&&!html.includes('163122.30000000002'));
-    const csv=await readDownload(page,'Download screening results (CSV)');
-    const rows=JSON.parse(execFileSync('python',['-c','import csv,io,json,sys; print(json.dumps(list(csv.DictReader(io.TextIOWrapper(sys.stdin.buffer,encoding="utf-8-sig",newline="")))))'],{input:csv,encoding:'utf8'}));
+    const rows=await exportRows(page);
     for(const [id,latitude] of [['chirps_v2_daily',/outside the documented 50°S–50°N/],['chirps_v3_daily_rnl',/Inside the documented 60°S–60°N/]]){
       const r=rows.find(r=>r['Product ID']===id);
       assert.match(r['First screening reason'],latitude);assert.match(r['First screening reason'],/0.35%/);
       assert.equal(r['Provider basin area (km²)'],'163122.3');
     }
+    await page.locator('#sc-start').fill('1970-07-01');await page.locator('#sc-end').fill('1970-07-31');
+    await page.locator('#sc-run').click();await page.locator('[data-hazard-group="drought"]').click();
+    const smapId='smap_l4_surface_rootzone_moisture';
+    const smap=(await exportRows(page)).find(r=>r['Product ID']===smapId);
+    assert.equal(smap['Screening outcome'],'Outside documented dates');assert.equal(smap['Spatial relation'],'within');
+    assert.equal(smap['First screening reason'],'The selected dates do not overlap the documented periods for this dataset.');
+    const full=JSON.parse(await readDownload(page,'Download full JSON'));
+    assert.match(full.records.find(r=>r.productId===smapId).maskQualification,/^Mapped inland water covers 0.35%/);
+    await page.locator('#sc-start').fill('2020-07-01');await page.locator('#sc-end').fill('2020-07-31');
+    await term.fill('Nile');await term.press('Enter');await apply(page,'1229');
+    assert.equal(await page.locator('[data-hazard-group="drought"]').getAttribute('aria-pressed'),'true');
+    const soil=(await exportRows(page)).find(r=>r['Product ID']==='esa_cci_sm_combined_v09_2');
+    assert(['1','2','3'].includes(soil['Shortlist rank']));assert.equal(soil['Screening outcome'],'Part of area fits');
+    assert.equal(soil['Spatial relation'],'partial');assert.match(soil['First screening reason'],/2.55%/);
+    assert.match((await readDownload(page,'Download screening brief (HTML)')).toString(),/2.55%/);
     await method.selectOption('rectangle');await page.getByRole('button',{name:'Use rectangle'}).click();
     assert.match(await page.locator('.sc-area-selection').innerText(),/Rectangle entered by coordinates/);
     await method.selectOption('atlas');assert.equal(await lat.inputValue(),'');
+    const level=page.locator('#sc-basin-level');
+    await level.selectOption('l6');await method.selectOption('huc');
+    const location=page.locator('#sc-huc-location');
+    if(!await location.evaluate(el=>el.open))await location.locator('summary').click();
+    await lat.fill('47.5');await lon.fill('8.5');await method.selectOption('atlas');await row('2060491760').waitFor();
+    assert.equal(await lat.inputValue(),'47.5');assert.equal(await lon.inputValue(),'8.5');
+    await lat.fill('17.9757');await lon.fill('102.6331');await level.selectOption('l5');await row('4051073830').waitFor();
+    assert.equal(await page.locator('[data-basin]').count(),1);assert.equal(await lon.inputValue(),'102.6331');
+    await method.selectOption('huc');await term.fill('Potomac');await method.selectOption('mrb');
+    assert.equal(await lat.inputValue(),'');assert.equal(await lon.inputValue(),'');
   }finally{await page.close();}
 }
 async function check(browser) {

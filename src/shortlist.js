@@ -101,7 +101,7 @@
     const snowWater=r=>hazard==='snow' && ((r.productId==='nrcs_snotel_daily_swe' && r.networkInScope) ||
       (r.productId==='nohrsc_snodas_daily_swe' && r.status==='possible' && r.spatialRelation==='within'));
     const droughtMonitor=r=>hazard==='drought' && r.productId==='usdm_weekly_drought' &&
-      (r.status==='possible' && r.spatialRelation==='within' || r.label==='Check extent edge' &&
+      (r.status==='possible' && (r.spatialRelation==='within' || r.partialFromLimitedLakes) || r.label==='Check extent edge' &&
         r.landCheck?.nearCoast && r.landCheck.nearCountryIds?.length>0 && r.landCheck.nearCountryIds.every(id=>rules[r.productId].domain.country_ids.includes(id)));
     const droughtIndicator=r=>hazard==='drought' && r.status==='possible' && ['spei_gd_v1','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture','esa_cci_sm_combined_v09_2'].includes(r.productId);
     const localOperator=r=>snowWater(r) || droughtMonitor(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope) ||
@@ -112,6 +112,7 @@
     // Its cadence warning still appears on the result and in exports.
     const scaleConcern=r=>!!r.resolutionChecks?.length && !droughtMonitor(r);
     const droughtContext=r=>hazard==='drought' && contextual(r) && state(r)<=0;
+    const partialPenalty=r=>!!r.partial && !(hazard==='drought' && r.partialFromLimitedLakes);
     const candidates=scoped.filter(r=>r.status!=='excluded' && state(r)>=0 && !(offshore && landFloodLayers.includes(r.productId)) &&
       (state(r)>0 || (r.networkInScope!==false && !(offshore&&(landNetworks.includes(r.productId)||terrestrial.includes(r.productId)||rules[r.productId].domain.mask)) &&
         !(query && rules[r.productId].time?.access_route_end && query.start>rules[r.productId].time.access_route_end) &&
@@ -119,7 +120,7 @@
       .sort((a,b)=>Number(droughtContext(a))-Number(droughtContext(b)) ||
         Number(regionalConcern(a))-Number(regionalConcern(b)) || Number(scaleConcern(a))-Number(scaleConcern(b)) ||
         Number(!!b.eventStudyMatch)-Number(!!a.eventStudyMatch) || state(b)-state(a) ||
-        Number(contextual(a))-Number(contextual(b)) || regionalStorm(b)-regionalStorm(a) || Number(!!a.partial)-Number(!!b.partial) || Number(!!localOperator(b))-Number(!!localOperator(a)) ||
+        Number(contextual(a))-Number(contextual(b)) || regionalStorm(b)-regionalStorm(a) || Number(partialPenalty(a))-Number(partialPenalty(b)) || Number(!!localOperator(b))-Number(!!localOperator(a)) ||
         Number(droughtMonitor(b))-Number(droughtMonitor(a)) || Number(droughtIndicator(b))-Number(droughtIndicator(a)) ||
         fit(b)-fit(a) || Number(!!documented(b))-Number(!!documented(a)) ||
         Number(authority(b))-Number(authority(a)) ||
