@@ -59,6 +59,7 @@ PAGE_ASSETS = {
     "leaflet-styles": ("style", "vendor/leaflet.css"),
     "site-check-styles": ("style", "src/site-check.css"),
     "turf-code": ("script", "vendor/turf.min.js"),
+    "jsts-code": ("script", "vendor/jsts.min.js"),
     "leaflet-code": ("script", "vendor/leaflet.js"),
     "geometry-code": ("script", "src/geometry.js"),
     "screening-code": ("script", "src/screening.js"),
@@ -74,6 +75,8 @@ PAGE_ASSETS = {
     "coverage-timeline-code": ("script", "src/coverage-timeline.js"),
     "snow-map-code": ("script", "src/snow-map.js"),
     "areas-code": ("script", "src/areas.js"),
+    "global-basin-edition": ("script", "data/global-basin-edition.json"),
+    "global-basins-code": ("script", "src/global-basins.js"),
     "reference-renderer-code": ("script", "vendor/protomaps-leaflet.js"),
     "reference-map-code": ("script", "src/reference-map.js"),
     "project-map-code": ("script", "src/project-map.js"),
@@ -648,6 +651,9 @@ def main():
         page = page.replace('<script id="screening-code">', '<script id="shortlist-code"></script>\n<script id="screening-code">')
     for asset_id, (tag, filename) in PAGE_ASSETS.items():
         content = (ROOT / filename).read_text(encoding="utf-8")
+        if asset_id == "global-basin-edition":
+            edition = {**json.loads(content), "credits": load("global-basin-credits.json")}
+            content = "globalThis.GlobalBasinEdition=" + json.dumps(edition, separators=(",", ":")) + ";"
         if re.search(fr"</{tag}", content, re.I):
             sys.exit(f"index.html was not changed: unsafe closing tag in {filename}")
         pattern = re.compile(fr'(<{tag} id="{asset_id}">).*?(</{tag}>)', re.S)

@@ -1,0 +1,12 @@
+{
+  "qualified": 520,
+  "failures": [],
+  "shards": 42,
+  "sha256": "efa336852877e6d0702a97f1877841ba269910a80365cdc8d72364c70ca90466",
+  "largestVertices": 24404,
+  "largestId": "2117",
+  "operations": {
+    "GEOS linework repair preserved the polygonal footprint.": 55
+  },
+  "maxRelativeAreaDelta": 2.1982703895649327e-16
+}

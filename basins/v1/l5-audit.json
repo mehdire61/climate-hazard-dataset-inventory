@@ -1,0 +1,16 @@
+{
+  "qualified": 4734,
+  "failures": [],
+  "shards": 185,
+  "sha256": "9cee61918d396632d47016e78f0c184e7fd2e7ad21ded40312f1032401094ffe",
+  "largestVertices": 34200,
+  "largestId": "6050021870",
+  "operations": {
+    "Consecutive duplicate vertices removed.": 49,
+    "GEOS linework repair preserved the polygonal footprint.": 742,
+    "Zero-area line or point remnants excluded from the screening area.": 39,
+    "Aligned vertices within 0.0000000002\u00b0 of the antimeridian to the meridian (under 0.023 mm).": 3,
+    "Split at the antimeridian and wrapped the exterior fragment to WGS84.": 1
+  },
+  "maxRelativeAreaDelta": 1.8834758131571713e-09
+}

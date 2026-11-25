@@ -2,9 +2,26 @@
 (function (root) {
   'use strict';
   const turf = root.turf || (typeof require === 'function' ? require('../vendor/turf.min.js') : null);
+  const jsts = root.jsts || (typeof require === 'function' ? require('../vendor/jsts.min.js') : null);
   const EARTH_KM = 6371.0088, RAD = Math.PI / 180, EPS = 1e-10;
   const MAX_VERTICES = 100000, MAX_PARTS = 5000, MAX_PAIRS = 10000000;
   const cache = new WeakMap();
+  const indexedShapes = new WeakMap();
+  const reader = jsts && new jsts.io.GeoJSONReader();
+  function indexedShape(feature) {
+    const shape=feature.geometry || feature;
+    let entry=indexedShapes.get(shape.coordinates);
+    if(!entry || entry.type!==shape.type) {
+      entry={type:shape.type,geometry:reader.read(shape)};
+      indexedShapes.set(shape.coordinates,entry);
+    }
+    return entry.geometry;
+  }
+  // Fixed reference layers and normalized project coordinates are read-only.
+  // JTS's indexed predicate includes contacts at an edge or a single vertex.
+  function intersects(a,b) {
+    return reader ? jsts.operation.relate.RelateOp.intersects(indexedShape(a),indexedShape(b)) : turf.booleanIntersects(a,b);
+  }
   function fail(message) { const error = new Error(message); error.code = 'GEOMETRY'; throw error; }
   function position(c) { return Array.isArray(c) && (c.length === 2 || c.length === 3) && c.every(Number.isFinite) && Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90; }
   function same(a,b) { return a[0] === b[0] && a[1] === b[1]; }
@@ -65,13 +82,18 @@
   }
   function topology(parts, segments, boxes) {
     // X sweep limits comparisons to intersecting segment envelopes; never run all-pairs Turf kinks.
-    const ordered=[...segments].sort((a,b)=>a.box[0]-b.box[0]), touchingParts=new Set(); let active=[], work=0;
+    const ordered=[...segments].sort((a,b)=>a.box[0]-b.box[0]), touchingParts=new Set(), ringContacts=new Set(); let active=[], work=0;
     const started=Date.now(), sizes=parts.map(polygon=>polygon.reduce((n,ring)=>n+ring.length,0));
     function charge(amount=1) {
       work+=amount;
       if(work>MAX_PAIRS || Date.now()-started>1500) fail('Boundary validation reached its complexity limit (10 million work units or 1.5 seconds). Choose a smaller area or an explicitly prepared coarser boundary; no simplification was applied.');
     }
     const contains=(point,polygon,size,options)=>{charge(size);return turf.booleanPointInPolygon(point,polygon,options);};
+    function topologyError(type,coordinates) {
+      if (!jsts) fail('The polygon topology library is unavailable.');
+      const shape=reader.read({type,coordinates});
+      return new jsts.operation.valid.IsValidOp(shape).getValidationError();
+    }
     const partPair=(a,b)=>a<b?`${a},${b}`:`${b},${a}`;
     for (const segment of ordered) {
       active=active.filter(other=>{charge();return other.box[2] >= segment.box[0]-EPS;});
@@ -82,13 +104,33 @@
           (Math.abs(segment.index-other.index) === 1 || Math.abs(segment.index-other.index) === segment.last)) continue;
         const hit=segmentHit(segment.a,segment.b,other.a,other.b);
         if (!hit) continue;
-        if (segment.part === other.part) fail('The footprint has a self-intersection, overlapping edge, or touching/intersecting hole. Repair its topology before use; no repair was applied.');
+        if (segment.part === other.part) {
+          if (hit==='cross') fail('The footprint has a self-intersection or crossing rings.');
+          ringContacts.add(segment.part);
+          continue;
+        }
         if (hit === 'cross') fail('MultiPolygon parts overlap or cross. Provide nonoverlapping polygon parts.');
         touchingParts.add(partPair(segment.part,other.part));
       }
       active.push(segment);
     }
+    if (touchingParts.size) {
+      // Test the entire multipart with JTS's indexed topology predicates.
+      // Adjacent components can share a seam in existing rectangle projects;
+      // those continue through the positive-area overlap checks below.
+      const error=topologyError('MultiPolygon',parts);
+      charge(segments.length);
+      if (!error) return;
+    }
     for (let p=0;p<parts.length;p++) {
+      // A vertex hit can be a tangency, crossing or shared edge. JTS checks
+      // incident edges, ring nesting and connected interiors for the whole part.
+      if (ringContacts.has(p)) {
+        const error=topologyError('Polygon',parts[p]);
+        if (error) fail('Invalid polygon topology: '+error.getMessage()+'.');
+        charge(sizes[p]);
+        continue;
+      }
       const polygon=parts[p], outer=turf.polygon([polygon[0]]), holes=polygon.slice(1).map(ring=>({shape:turf.polygon([ring]),box:turf.bbox(turf.polygon([ring]))}));
       for (let h=1;h<polygon.length;h++) {
         if (!contains(polygon[h][0],outer,polygon[0].length,{ignoreBoundary:true})) fail('Every hole must lie strictly inside its outer ring.');
@@ -331,7 +373,7 @@
     if(prepared.boxes.every(p=>boxes.some(b=>p[0]>=b[0]&&p[2]<=b[2]&&p[1]>=b[1]&&p[3]<=b[3])))return 'within';
     for(let i=0;i<prepared.parts.length;i++)for(const box of boxes) {
       if(!intersectsBox(prepared.boxes[i],box))continue;
-      if(turf.booleanIntersects(turf.polygon(prepared.parts[i]),turf.bboxPolygon(box)))return 'partial';
+      if(intersects(turf.polygon(prepared.parts[i]),turf.bboxPolygon(box)))return 'partial';
     }
     return 'outside';
   }
@@ -358,7 +400,7 @@
     }
     return normalize(parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts});
   }
-  const api=Object.freeze({validate,normalize,normalizationNotes,searchBoxes,classify,includesStation,domainRelation,mapGeometry,areaKm2,center,rectangle,
+  const api=Object.freeze({validate,normalize,normalizationNotes,searchBoxes,classify,includesStation,domainRelation,intersects,mapGeometry,areaKm2,center,rectangle,
     limits:Object.freeze({maxVertices:MAX_VERTICES,maxParts:MAX_PARTS,maxRadiusKm:Math.PI*EARTH_KM}),
     distanceMethod:'Spherical great-circle distance, mean Earth radius 6371.0088 km, minimized to original coordinate-linear GeoJSON edges; not an ellipsoidal survey distance.'});
   root.SiteGeometry=api;

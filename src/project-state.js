@@ -13,6 +13,8 @@
     const countries=data.countryBoundaries,known=(countries?.features||[]).find(f=>f.properties.id===query.areaSource?.id&&same(f.geometry));
     if(known)return {areaName:known.properties.name+' (generalized country boundary)',areaSource:{...countries.source,id:known.properties.id,kind:'country',generalized:true,processing:'Geometry matches this build’s bundled country boundary; source attribution restored from the bundle.'}};
     const source = query.areaSource || {};
+    const global=root.SiteGlobalBasins?.reported(source,query.geometry);
+    if(global)return {areaName:query.areaName,areaSource:global};
     const hucKind = source.kind === 'project-link' ? source.hucKind : source.kind;
     if (['huc12','huc10','huc8','huc6','huc4','huc2'].includes(hucKind) && typeof source.id === 'string' &&
         /^\d+$/.test(source.id) && source.id.length === Number(hucKind.slice(3))) {
@@ -76,6 +78,11 @@
   }
   function fragment(value) {
     const q=value.query, ref=q.mode==='area' && hucReference(q);
+    const basin=q.mode==='area' && q.areaSource?.kind==='global-basin' && root.SiteGlobalBasins?.verifiedReference(q.geometry);
+    if(basin && basin.id===q.areaSource.id && basin.layer===q.areaSource.layer){
+      const {start,end,bufferKm}=q;
+      return linkPrefix+encodeURIComponent(JSON.stringify({...value,schema:'climate-inventory-basin-link/1',query:{mode:'area',start,end,bufferKm},basin}));
+    }
     const json=JSON.stringify(value);
     if(json.length+linkPrefix.length<=MAX_LINK) {
       const inline=linkPrefix+encodeURIComponent(json);
@@ -97,7 +104,16 @@
   }
   async function openLink(text,products,hazards,options={}) {
     const value=JSON.parse(text);
-    if(value?.schema!=='climate-inventory-huc-link/1') return parse(text,products,hazards);
+    if(value?.schema==='climate-inventory-basin-link/1'){
+      const ref=value.basin,q=value.query,basins=root.SiteGlobalBasins;
+      if(!basins||!basins.reference({...ref,geometrySha256:ref?.sha256})||q?.mode!=='area'||!products.includes(value.selectedId))
+        throw Error('Invalid global basin reference or unavailable edition.');
+      const area=await basins.load(ref.layer,ref.id,options);
+      if(area.source.geometrySha256!==ref.sha256)throw Error('Global basin checksum mismatch. Use the saved project for the original polygon.');
+      const result=validate({...value,schema:'climate-inventory-project/1',query:{...q,geometry:area.geometry,areaName:area.name,areaSource:area.source}},products,hazards);
+      result.query.areaSource=area.source;return result;
+    }
+    if(value?.schema!=='climate-inventory-huc-link/1') return openFile(text,products,hazards);
     const ref=value.huc, q=value.query;
     if(!ref || !/^huc(2|4|6|8|10|12)$/.test(ref.kind) || typeof ref.id!=='string' || !/^\d+$/.test(ref.id) ||
         ref.id.length!==Number(ref.kind.slice(3)) || !['full','screening'].includes(ref.detail) ||
@@ -110,5 +126,18 @@
     project.query.areaSource=area.source;
     return project;
   }
-  const api={validate,parse,serialize,fragment,shareFragment,openLink,key,MAX_BYTES,MAX_FORMATTED_BYTES,fileSizeError};root.SiteProjectState=api;if(typeof module==='object'&&module.exports)module.exports=api;
+  async function openFile(text,products,hazards){
+    const result=parse(text,products,hazards),q=result.query,s=q.areaSource;
+    if(s?.kind!=='global-basin')return result;
+    try{
+      if(!root.SiteGlobalBasins.reference(s))throw Error('This source edition is unavailable in this release.');
+      const area=await root.SiteGlobalBasins.load(s.layer,s.id);
+      const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
+      if(s.geometrySha256!==area.source.geometrySha256||await areas.sha256(JSON.stringify(q.geometry))!==s.geometrySha256)
+        throw Error('The embedded polygon or its claimed checksum differs from the packaged edition.');
+      Object.assign(q,{geometry:area.geometry,areaName:area.name,areaSource:area.source});
+    }catch(error){s.note+=' '+error.message;}
+    return result;
+  }
+  const api={validate,parse,openFile,serialize,fragment,shareFragment,openLink,key,MAX_BYTES,MAX_FORMATTED_BYTES,fileSizeError};root.SiteProjectState=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

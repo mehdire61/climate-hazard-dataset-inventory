@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review the global basin picker · Climate Inventory v0.3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#173331;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .75rem}h2{font-size:1.35rem;margin:2rem 0 .6rem}header{border-bottom:2px solid #71938b;padding-bottom:1.4rem}p{margin:.5rem 0 1rem}a{color:#086456;text-underline-offset:.15em;overflow-wrap:anywhere}.open{display:inline-block;background:#145e52;color:white;padding:.65rem 1rem;border-radius:.35rem;text-decoration:none;font-weight:700}a:focus-visible,summary:focus-visible{outline:3px solid #b96320;outline-offset:3px}th,td{padding:.55rem .55rem .55rem 0;border-bottom:1px solid #c8d6d0;text-align:left;vertical-align:top}table{width:100%;border-collapse:collapse}td:last-child,th:last-child{text-align:right}li{margin:.7rem 0}ol,ul{padding-left:1.4rem}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eff2ed}summary{cursor:pointer;font-weight:650}footer{margin-top:2rem;color:#465c57} @media print{.open{color:#145e52;background:none;padding:0}main{max-width:none;padding:0}}
+</style></head><body><main>
+<header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review the global basin picker</h1>
+<p>Open <strong>Site check</strong>, choose <strong>Area</strong>, then choose a boundary source. U.S. hydrologic units are the default. The complete release folder supports worldwide basin selection offline.</p>
+<a class="open" href="index.html#site-check">Open Site check</a></header>
+<h2>Try three selections</h2>
+<ol>
+<li><strong>Whole Rhine basin.</strong> Choose <strong>Global major river basin (GRDC)</strong>, filter to Switzerland and search for <strong>Rhine</strong>. Select GRDC <strong>6242</strong> and click <strong>Check site</strong>. The outline extends downstream to the Netherlands, reaching 52.15°N. The basin crosses the CHIRPS v2 northern limit and fits within the CHIRPS v3 latitude band.</li>
+<li><strong>Local unit at Vientiane.</strong> Choose <strong>Global local sub-basin (BasinATLAS)</strong> and <strong>All countries and territories</strong>. At level 6, enter <strong>17.9757, 102.6331</strong> as latitude and longitude. Select <strong>4061075640</strong>. The provider gives <strong>16,107.5 km²</strong> for the selected polygon and <strong>307,488.1 km²</strong> upstream of its outlet. Change to level 5 at the same location to find <strong>4051073830</strong>. A location lookup identifies its containing unit. Delineating drainage to a particular river cross-section requires a separate outlet workflow.</li>
+<li><strong>U.S. HUC12.</strong> Choose <strong>U.S. hydrologic unit (HUC)</strong>, Maryland and HUC12. Search for <strong>020700090501</strong>, select it and check the site. Try both <strong>USGS screening</strong> and <strong>Full USGS geometry</strong>. This workflow retrieves the selected geometry from USGS and requires internet access.</li>
+</ol>
+<p>After applying a basin, choose a hazard and download the screening brief and CSV. Compare the basin ID, areas, qualifications, and geometry checksum. Under the project controls, create a compact link or download the complete project. Reopening the link verifies the selected edition and polygon. The project file retains the polygon if the basin assets are unavailable.</p>
+<h2>Boundary coverage</h2>
+<table><thead><tr><th scope="col">Source edition</th><th scope="col">Verified boundaries</th></tr></thead><tbody>
+<tr><td>GRDC Major River Basins of the World, 2020</td><td>520</td></tr>
+<tr><td>BasinATLAS v1.0 standard sub-basins, Pfafstetter level 5</td><td>4,734</td></tr>
+<tr><td>BasinATLAS v1.0 standard sub-basins, Pfafstetter level 6</td><td>16,397</td></tr>
+</tbody></table>
+<p>The GRDC list covers selected named basins. BasinATLAS coverage follows its land hydrography and excludes Antarctica. Country filters use generalized boundaries for discovery. Every selection uses its mapped cross-border footprint. Coastal groups can have several outlets. Internal drainage flags and the coarser elevation source north of 60°N appear with the affected boundaries. <a href="basins/v1/NOTICE.txt">Provider acknowledgments and terms</a> · <a href="basins/v1/sources.json">Provider file hashes</a></p>
+<h2>What was verified</h2>
+<ul>
+<li>Every packaged polygon passed the application's topology validator and decoded to the prepared coordinates. An independent GEOS comparison found 21,644 equal polygonal footprints. Seven features needed a meridian alignment, with measured outline deviations below 1.01 × 10<sup>−10</sup> degrees. The two Fiji units also preserve the portions across the dateline.</li>
+<li>All 16,397 level‑6 interior-point checks agreed with the source parent units. All 111 sampled downstream pairs retained their original boundary intersections, including 108 shared linear divides. A station inside a Mekong polygon hole remained excluded and a station at its boundary contact had zero distance.</li>
+<li>The live USGS matrix covered Alabama, Maryland and Hawaii, HUC2 through HUC12, and both detail settings. In Maryland, the full Mid Atlantic Region and Anacostia River exceeded the existing 100,000-vertex limit. Both retained the accepted screening boundary and explained the limit.</li>
+<li>Chrome, Edge and Firefox exercised map and coordinate lookup, cross-border selection, downloads, compact links, unavailable assets, checksum mismatch and retry. The checks included 320, 375, 768 and 1280-pixel layouts and the three largest polygons by layer. Browser timings are specific to the review machine. Dataset screening describes documented fit. A station record or grid cell still requires provider verification.</li>
+</ul>
+<p><a href="docs/evidence/global-basins/validation.json">Validation results, browser versions and timings</a> · <a href="docs/evidence/global-basins/us-huc.json">Live USGS requests and outcomes</a></p>
+<details><summary>Reproduce the checks</summary>
+<p>In the extracted folder, Python 3.11 or newer can verify the index and geometry files and rebuild the page. Node 24 runs the unit suite.</p>
+<pre>python scripts/check_basin_assets.py
+python -B build.py
+node --test "tests/*.test.cjs"
+python -B -m unittest discover -s tests -p build_test.py</pre>
+<p>For the browser workflows, install <code>playwright-core</code>, start <code>python preview.py</code> and use the displayed local address. The test accepts Chrome, Edge (<code>msedge</code>) or Playwright Firefox.</p>
+<pre>node tests/global-basin-browser.cjs &lt;local URL&gt; chrome
+node tests/inventory-browser.cjs &lt;local URL&gt; chrome</pre>
+<p>The pinned publisher files and preparation dependencies are listed in the evidence. Use the GRDC GeoJSON and the BasinATLAS level 5 and 6 shapefile components. The preparation step writes a new empty directory.</p>
+<pre>python scripts/prepare_global_basins.py --grdc &lt;mrb_basins.json&gt; --atlas &lt;shapefile directory&gt; --out &lt;new directory&gt;
+python scripts/verify_basin_coverage.py --assets basins/v1 --grdc &lt;mrb_basins.json&gt; --atlas &lt;shapefile directory&gt; --report &lt;results.json&gt;</pre>
+</details><footer>Local review build · November 24, 2026</footer>
+</main></body></html>

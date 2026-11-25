@@ -1,0 +1,436 @@
+{
+  "inventoryBuild": "v0.3-5c20143dbea893e4",
+  "screeningPageSha256": "72f51ee2b27221125ee9872fb36ae824d3c37a4d86497a86398c76e1f5924886",
+  "reviewDate": "2026-11-24",
+  "baseCommit": "83fa5fa",
+  "environment": {
+    "python": "3.12.10",
+    "node": "24.15.0",
+    "shapely": "2.1.2",
+    "GEOS": "3.13.1",
+    "numpy": "2.5.4",
+    "pyshp": "2.3.1",
+    "pyproj": "3.8.0",
+    "JSTS": "2.12.1"
+  },
+  "qualification": {
+    "mrb": {
+      "qualified": 520,
+      "failures": [],
+      "shards": 42,
+      "sha256": "efa336852877e6d0702a97f1877841ba269910a80365cdc8d72364c70ca90466",
+      "largestVertices": 24404,
+      "largestId": "2117",
+      "operations": {
+        "GEOS linework repair preserved the polygonal footprint.": 55
+      },
+      "maxRelativeAreaDelta": 2.1982703895649327e-16
+    },
+    "l5": {
+      "qualified": 4734,
+      "failures": [],
+      "shards": 185,
+      "sha256": "9cee61918d396632d47016e78f0c184e7fd2e7ad21ded40312f1032401094ffe",
+      "largestVertices": 34200,
+      "largestId": "6050021870",
+      "operations": {
+        "Consecutive duplicate vertices removed.": 49,
+        "GEOS linework repair preserved the polygonal footprint.": 742,
+        "Zero-area line or point remnants excluded from the screening area.": 39,
+        "Aligned vertices within 0.0000000002° of the antimeridian to the meridian (under 0.023 mm).": 3,
+        "Split at the antimeridian and wrapped the exterior fragment to WGS84.": 1
+      },
+      "maxRelativeAreaDelta": 1.8834758131571713e-09
+    },
+    "l6": {
+      "qualified": 16397,
+      "failures": [],
+      "shards": 303,
+      "sha256": "55dbd18ae8ba89c3b8212825e66125171d10b3625a769d9c1881704524fbd5e6",
+      "largestVertices": 18407,
+      "largestId": "2060033900",
+      "operations": {
+        "Consecutive duplicate vertices removed.": 81,
+        "GEOS linework repair preserved the polygonal footprint.": 1248,
+        "Zero-area line or point remnants excluded from the screening area.": 53,
+        "Aligned vertices within 0.0000000002° of the antimeridian to the meridian (under 0.023 mm).": 4,
+        "Split at the antimeridian and wrapped the exterior fragment to WGS84.": 1
+      },
+      "maxRelativeAreaDelta": 1.8834758131571713e-09
+    }
+  },
+  "assetReceipt": {
+    "files": 533,
+    "sha256": "02f367d01f4fafff25c29752680220628ad3563c4312263c7f311e6da9530e1e"
+  },
+  "sourceAgainstPrepared": {
+    "mrb": {
+      "features": 520,
+      "equalFootprints": 520,
+      "meridianAdjusted": 0,
+      "maxMeridianSymmetricDifferenceFraction": 0,
+      "maxMeridianBoundaryDeviationDegrees": 0,
+      "parentWitnesses": 0,
+      "providerParentExceptions": 0
+    },
+    "l5": {
+      "features": 4734,
+      "equalFootprints": 4731,
+      "meridianAdjusted": 3,
+      "maxMeridianSymmetricDifferenceFraction": 8.810771705136755e-11,
+      "maxMeridianBoundaryDeviationDegrees": 1.000444171950221e-10,
+      "parentWitnesses": 0,
+      "providerParentExceptions": 0
+    },
+    "l6": {
+      "features": 16397,
+      "equalFootprints": 16393,
+      "meridianAdjusted": 4,
+      "maxMeridianSymmetricDifferenceFraction": 1.293813767001753e-10,
+      "maxMeridianBoundaryDeviationDegrees": 1.000444171950221e-10,
+      "parentWitnesses": 16397,
+      "providerParentExceptions": 0,
+      "sampledDownstreamPairs": 111,
+      "sharedLinearDivides": 108
+    }
+  },
+  "unitTestsPassed": 510,
+  "buildTestsPassed": 21,
+  "browsers": {
+    "chrome": {
+      "version": "158.0.8127.36",
+      "globalBoundaryWorkflow": "passed",
+      "inventoryAndSiteCheckWorkflow": "passed",
+      "viewportWidthsPx": [
+        320,
+        375,
+        768,
+        1280
+      ],
+      "largeBasins": [
+        {
+          "layer": "mrb",
+          "id": "3203",
+          "name": "AMAZON (also AMAZONAS) · GRDC major basin",
+          "loadMs": 328,
+          "screenMs": 828,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "1229",
+          "name": "NILE · GRDC major basin",
+          "loadMs": 211,
+          "screenMs": 952,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2106",
+          "name": "LENA · GRDC major basin",
+          "loadMs": 227,
+          "screenMs": 600,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2108",
+          "name": "OB · GRDC major basin",
+          "loadMs": 173,
+          "screenMs": 617,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "4123",
+          "name": "MACKENZIE · GRDC major basin",
+          "loadMs": 134,
+          "screenMs": 935,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2117",
+          "name": "YENISEY · GRDC major basin",
+          "loadMs": 178,
+          "screenMs": 930,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "l5",
+          "id": "6050021870",
+          "name": "Local sub-basin · Pfafstetter 66110 · 6050021870",
+          "loadMs": 975,
+          "screenMs": 835,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "l6",
+          "id": "2060033900",
+          "name": "Local sub-basin · Pfafstetter 251075 · 2060033900",
+          "loadMs": 637,
+          "screenMs": 301,
+          "records": 71,
+          "inputErrors": 0
+        }
+      ]
+    },
+    "msedge": {
+      "version": "158.0.4370.33",
+      "globalBoundaryWorkflow": "passed",
+      "inventoryAndSiteCheckWorkflow": "passed",
+      "viewportWidthsPx": [
+        320,
+        375,
+        768,
+        1280
+      ],
+      "largeBasins": [
+        {
+          "layer": "mrb",
+          "id": "3203",
+          "name": "AMAZON (also AMAZONAS) · GRDC major basin",
+          "loadMs": 275,
+          "screenMs": 874,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "1229",
+          "name": "NILE · GRDC major basin",
+          "loadMs": 216,
+          "screenMs": 1041,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2106",
+          "name": "LENA · GRDC major basin",
+          "loadMs": 210,
+          "screenMs": 609,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2108",
+          "name": "OB · GRDC major basin",
+          "loadMs": 154,
+          "screenMs": 680,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "4123",
+          "name": "MACKENZIE · GRDC major basin",
+          "loadMs": 142,
+          "screenMs": 923,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2117",
+          "name": "YENISEY · GRDC major basin",
+          "loadMs": 171,
+          "screenMs": 875,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "l5",
+          "id": "6050021870",
+          "name": "Local sub-basin · Pfafstetter 66110 · 6050021870",
+          "loadMs": 1033,
+          "screenMs": 840,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "l6",
+          "id": "2060033900",
+          "name": "Local sub-basin · Pfafstetter 251075 · 2060033900",
+          "loadMs": 668,
+          "screenMs": 308,
+          "records": 71,
+          "inputErrors": 0
+        }
+      ]
+    },
+    "firefox": {
+      "version": "159.0",
+      "globalBoundaryWorkflow": "passed",
+      "inventoryAndSiteCheckWorkflow": "passed",
+      "viewportWidthsPx": [
+        320,
+        375,
+        768,
+        1280
+      ],
+      "largeBasins": [
+        {
+          "layer": "mrb",
+          "id": "3203",
+          "name": "AMAZON (also AMAZONAS) · GRDC major basin",
+          "loadMs": 257,
+          "screenMs": 1143,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "1229",
+          "name": "NILE · GRDC major basin",
+          "loadMs": 277,
+          "screenMs": 1371,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2106",
+          "name": "LENA · GRDC major basin",
+          "loadMs": 246,
+          "screenMs": 801,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2108",
+          "name": "OB · GRDC major basin",
+          "loadMs": 183,
+          "screenMs": 921,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "4123",
+          "name": "MACKENZIE · GRDC major basin",
+          "loadMs": 189,
+          "screenMs": 1530,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "mrb",
+          "id": "2117",
+          "name": "YENISEY · GRDC major basin",
+          "loadMs": 231,
+          "screenMs": 1161,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "l5",
+          "id": "6050021870",
+          "name": "Local sub-basin · Pfafstetter 66110 · 6050021870",
+          "loadMs": 1595,
+          "screenMs": 1554,
+          "records": 71,
+          "inputErrors": 0
+        },
+        {
+          "layer": "l6",
+          "id": "2060033900",
+          "name": "Local sub-basin · Pfafstetter 251075 · 2060033900",
+          "loadMs": 772,
+          "screenMs": 415,
+          "records": 71,
+          "inputErrors": 0
+        }
+      ]
+    }
+  },
+  "completeFolderOffline": "Chrome with networking disabled. Tested named basin discovery, map and coordinate lookup, L5/L6 switching, brief and CSV exports, compact and full projects, and eight large basins.",
+  "liveUSGS": {
+    "states": [
+      "Alabama",
+      "Maryland",
+      "Hawaii"
+    ],
+    "levels": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "variants": 36,
+    "applied": 34,
+    "details": "us-huc.json"
+  },
+  "indexedPredicateComparison": {
+    "legacyAndIndexedAgreements": 583,
+    "datasetResultsWithIdenticalJSON": 639,
+    "screeningPeriod": [
+      "2020-07-01",
+      "2020-07-31"
+    ],
+    "cases": [
+      {
+        "area": "mrb/2421",
+        "results": 71,
+        "sha256": "52fceb7c7c4b4e7764b280aa48569f550ca73fe8575d5f7e5896123399c811a1"
+      },
+      {
+        "area": "mrb/6242",
+        "results": 71,
+        "sha256": "a39c5b869946585f0e88dc9935937c5252fd331ac4960cd61ea47fce971c0ba8"
+      },
+      {
+        "area": "mrb/4123",
+        "results": 71,
+        "sha256": "2f695661ecc09c856c0252815c4a8c4aa9bc76c523633d9d8a1871825ae26031"
+      },
+      {
+        "area": "mrb/3203",
+        "results": 71,
+        "sha256": "17d21cad5cbef37592704085897bbe73f4201598e04fc45af1f4647dad7599b6"
+      },
+      {
+        "area": "mrb/2108",
+        "results": 71,
+        "sha256": "2959904d1e22a96e96aa37b625976642b6d88eaab29c1bcdcdbd7814ee84fc23"
+      },
+      {
+        "area": "l5/6050021870",
+        "results": 71,
+        "sha256": "42623e09c008b50b68939e6cc25a7cb4bcff75ee21625645cae5122cb928395c"
+      },
+      {
+        "area": "l6/5060081550",
+        "results": 71,
+        "sha256": "a7f9a7e459d63aaccd0d284dc44de36e436fe18417bfdee0350ff784d7731456"
+      },
+      {
+        "area": "l6/1060040190",
+        "results": 71,
+        "sha256": "a1218430d74fa6e1f55ed1f9218f6b706b9cc05ef8d62e7eec8f53455d2f96c6"
+      },
+      {
+        "area": "l6/4061075640",
+        "results": 71,
+        "sha256": "175deba0ee00b6bf09f194fb36dccccca76c5a8a3e6eb1cfd9959170f133e196"
+      }
+    ]
+  },
+  "coverageLimits": [
+    "GRDC covers selected major basins. The BasinATLAS land hydrography excludes Antarctica.",
+    "The project screens the local unit polygon. Its upstream area is the provider attribute at the unit outlet.",
+    "Country matching uses generalized boundaries. HydroSHEDS boundary precision is lower north of 60 degrees north.",
+    "Desktop timings reflect this machine. Safari, assistive-technology use and authenticated provider payload transfers were outside this release test."
+  ]
+}

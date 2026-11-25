@@ -1,0 +1,28 @@
+{
+  "grdc": {
+    "edition": "2020",
+    "url": "https://grdc.bafg.de/downloads/GRDC_Major_River_Basins_json.zip",
+    "member": "mrb_basins.json",
+    "count": 520,
+    "sha256": "538c06cfead5cf5af2082aa3e4059def621d5dc9f584436978ee13200d16463c"
+  },
+  "atlas": {
+    "edition": "1.0",
+    "doi": "https://doi.org/10.6084/m9.figshare.9890531",
+    "url": "https://ndownloader.figshare.com/files/20087237",
+    "counts": {
+      "05": 4734,
+      "06": 16397
+    },
+    "files": {
+      "BasinATLAS_v10_lev05.dbf": "a53a8ffa0bf0c94fb98520056e4fbbf71a0ecc5b8a5affe677812186bf6bc224",
+      "BasinATLAS_v10_lev05.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "BasinATLAS_v10_lev05.shp": "218f8807a5160c3b85ce260710ef5ce7b846b73dd669a5572d18013bb0f376c4",
+      "BasinATLAS_v10_lev05.shx": "301c2e0a46633378aa6c13684da081cceb61d0e20221d77fe11dda3cd5987204",
+      "BasinATLAS_v10_lev06.dbf": "4f2bb9a9c81e454382d5075701ce8010fd1b2dd93c6e1f84d80e8f52dd92c99c",
+      "BasinATLAS_v10_lev06.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "BasinATLAS_v10_lev06.shp": "dc61ea0eca354d6d7fa981ce738a1f9558f0c9dbee48d7a360de69c339c9d229",
+      "BasinATLAS_v10_lev06.shx": "b30843b3ad36272f7fa1ce2a1554db81a0d550ff16561482b8dba469ce7d176a"
+    }
+  }
+}

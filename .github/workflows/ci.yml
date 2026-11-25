@@ -21,6 +21,7 @@ jobs:
           package-manager-cache: false
       - name: Verify the checked-in page matches its sources
         run: |
+          python scripts/check_basin_assets.py
           python build.py
           git diff --exit-code -- index.html
       - name: Test build and catalog validation
@@ -37,3 +38,4 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --fail --retry 5 --retry-connrefused --silent --output /dev/null http://127.0.0.1:8765/
           node tests/inventory-browser.cjs http://127.0.0.1:8765/
+          node tests/global-basin-browser.cjs http://127.0.0.1:8765/ chromium

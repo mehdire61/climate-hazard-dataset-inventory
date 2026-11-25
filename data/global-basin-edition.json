@@ -1,0 +1,24 @@
+{
+  "revision": "v1",
+  "assets": {
+    "files": 533,
+    "sha256": "02f367d01f4fafff25c29752680220628ad3563c4312263c7f311e6da9530e1e"
+  },
+  "layers": {
+    "mrb": {
+      "edition": "2020",
+      "count": 520,
+      "sha256": "efa336852877e6d0702a97f1877841ba269910a80365cdc8d72364c70ca90466"
+    },
+    "l5": {
+      "edition": "1.0",
+      "count": 4734,
+      "sha256": "9cee61918d396632d47016e78f0c184e7fd2e7ad21ded40312f1032401094ffe"
+    },
+    "l6": {
+      "edition": "1.0",
+      "count": 16397,
+      "sha256": "55dbd18ae8ba89c3b8212825e66125171d10b3625a769d9c1881704524fbd5e6"
+    }
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "checkedAt": "2026-11-25T02:44:37.657Z",
+  "browser": "158.0.8127.36",
+  "rows": [
+    {
+      "state": "AL",
+      "level": 2,
+      "code": "06",
+      "name": "Tennessee Region",
+      "choices": [
+        "03",
+        "06"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=geojson&where=huc2%3D%2706%27&outFields=huc2%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.01",
+          "outcome": "Applied",
+          "geometrySha256": "55badf140b3b3ea08ffdd63fe70f9494524bb222989ddbed63e1ffb8a2e03b70",
+          "vertices": 546
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=geojson&where=huc2%3D%2706%27&outFields=huc2%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "e7cf6ac60a03a4f88944d55e4cd4309156969a622c56e4da331ed266e2d57f82",
+          "vertices": 87462
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=json&outFields=huc2%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc2&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "AL",
+      "level": 4,
+      "code": "0315",
+      "name": "Alabama",
+      "choices": [
+        "0315",
+        "0313",
+        "0314",
+        "0603",
+        "0602",
+        "0316"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%270315%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.003",
+          "outcome": "Applied",
+          "geometrySha256": "a7eb1bf002bea5ece013d0cc9ba411a7b66f7e8a1fba07d384226e9e9a4ab9ab",
+          "vertices": 1088
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%270315%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "f6ce51ff25f694a5409a3d8632764084a946c1c86e407d4f940d5e36f96a863c",
+          "vertices": 56295
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=json&outFields=huc4%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc4&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "AL",
+      "level": 6,
+      "code": "031502",
+      "name": "Alabama",
+      "choices": [
+        "031502",
+        "031300",
+        "031601",
+        "031402",
+        "031501",
+        "031403"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=geojson&where=huc6%3D%27031502%27&outFields=huc6%2Cname%2Cstates%2Careasqkm%2Cloaddate&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001",
+          "outcome": "Applied",
+          "geometrySha256": "82f3d4770ca581cca50060c022cc2127adcf294d35a92eb59b5f5b418546b3dc",
+          "vertices": 1808
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=geojson&where=huc6%3D%27031502%27&outFields=huc6%2Cname%2Cstates%2Careasqkm%2Cloaddate&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "278f7c5bbd28faad72f84332626670a677d2a15340a4165cfd4a8da9c6fb20c5",
+          "vertices": 2112
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=json&outFields=huc6%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc6&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "AL",
+      "level": 8,
+      "code": "03150202",
+      "name": "Cahaba",
+      "choices": [
+        "06030006",
+        "03140104",
+        "03160103",
+        "03150202",
+        "03130012",
+        "03140305"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2703150202%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "10ceb200679c56747a11af76e1f4d4c0b63351c3d742fdd822b43ba5d7de48b9",
+          "vertices": 9462
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2703150202%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "73b733638c633efb8e03acfac83cb1f953fa3f2377dfa046e896d919404297bd",
+          "vertices": 13621
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=json&outFields=huc8%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc8&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "AL",
+      "level": 10,
+      "code": "0315020209",
+      "name": "Adams Branch-Cahaba River",
+      "choices": [
+        "0315020209",
+        "0316020206",
+        "0316010605",
+        "0314020307",
+        "0603000404",
+        "0315020102"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%270315020209%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "5e63910884caa80eb4b8ef7b2c19eff8a8ee5fa501d3e95e90ca704f6f36074e",
+          "vertices": 1280
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%270315020209%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "e8f0173f7f862d82284d64fa17b04692d7d16ba814d18b3dd1351df154db903e",
+          "vertices": 1759
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=json&outFields=huc10%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc10&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "AL",
+      "level": 12,
+      "code": "060300050802",
+      "name": "Abernathy Bottom-Pond Creek",
+      "choices": [
+        "031401060104",
+        "031403040101",
+        "031403050204",
+        "031601130506",
+        "060300050802",
+        "031601060707"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27060300050802%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "e3c40489fcf65d9c409804f89f5b6c28f53ce64766c19785be7e4e8c7991e0c2",
+          "vertices": 974
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27060300050802%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "187242120dd8e7978afb506fe176b9761630ad633741d8f3340a7bee56bc7463",
+          "vertices": 1282
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 2,
+      "code": "02",
+      "name": "Mid Atlantic Region",
+      "choices": [
+        "02",
+        "05"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=geojson&where=huc2%3D%2702%27&outFields=huc2%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.01",
+          "outcome": "Applied",
+          "geometrySha256": "16c4f87526af71073b13f7b71a3fed441161105503ac3b492724d1db83864daf",
+          "vertices": 841
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=geojson&where=huc2%3D%2702%27&outFields=huc2%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Refused",
+          "reason": "Boundary not loaded. The footprint exceeds 100,000 vertices. Choose a smaller footprint or explicitly prepare a coarser source; no simplification was applied."
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=json&outFields=huc2%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc2&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 4,
+      "code": "0207",
+      "name": "Potomac",
+      "choices": [
+        "0204",
+        "0208",
+        "0502",
+        "0207",
+        "0205",
+        "0206"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%270207%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.003",
+          "outcome": "Applied",
+          "geometrySha256": "65ea5b449042d1bfb6896983558d3ce46e90982b2ffc5439f9355b5e8abf203f",
+          "vertices": 904
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%270207%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "de8902948e37ceb003f3fdd2f8c9949b653d38df4e3976c115d66178d1c9b94f",
+          "vertices": 88206
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=json&outFields=huc4%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc4&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 6,
+      "code": "020700",
+      "name": "Potomac",
+      "choices": [
+        "020801",
+        "020402",
+        "020503",
+        "020403",
+        "050200",
+        "020700"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=geojson&where=huc6%3D%27020700%27&outFields=huc6%2Cname%2Cstates%2Careasqkm%2Cloaddate&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001",
+          "outcome": "Applied",
+          "geometrySha256": "c3cda6e2553aec1a9ca10a78a621f3f4b055fd6e380533b4c91fcf1950913f61",
+          "vertices": 2300
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=geojson&where=huc6%3D%27020700%27&outFields=huc6%2Cname%2Cstates%2Careasqkm%2Cloaddate&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "c8c0f0dd41c2704c7a379861e7af0f11865775ba05d8640504fcaf04acf88fe6",
+          "vertices": 2738
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=json&outFields=huc6%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc6&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 8,
+      "code": "02060005",
+      "name": "Choptank",
+      "choices": [
+        "02040205",
+        "02070003",
+        "05020004",
+        "02060002",
+        "02040303",
+        "02060005"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2702060005%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "addb70be0c04d225241fa4d660622465e4d20d235371445a86d58010501bb48d",
+          "vertices": 5066
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2702060005%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "1142cf51bff76248aeee11f7bb73ce0a8a371bd06402674ba0f5e9d721f53a80",
+          "vertices": 5741
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=json&outFields=huc8%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc8&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 10,
+      "code": "0207001002",
+      "name": "Anacostia River",
+      "choices": [
+        "0207001110",
+        "0207001002",
+        "0207000410",
+        "0204030306",
+        "0204030303",
+        "0206000307"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%270207001002%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "1571cde5d0fa280397ec3a6e46b162083fd4684cbfa5457c77dc18fba668ba79",
+          "vertices": 17829
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%270207001002%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Refused",
+          "reason": "Boundary not loaded. The footprint exceeds 100,000 vertices. Choose a smaller footprint or explicitly prepare a coarser source; no simplification was applied."
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=json&outFields=huc10%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc10&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 12,
+      "code": "020700090501",
+      "name": "Alloway Creek",
+      "choices": [
+        "020403030604",
+        "020700010609",
+        "020700090501",
+        "020600020402",
+        "020700041006",
+        "020403030603"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27020700090501%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "df134583809d1e99792d90c5932f08c00a79be634bd96cdeee1071243cc1e1a3",
+          "vertices": 568
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27020700090501%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "39fb7a1b1a6e424e82aaf4d4e037e04178bba1c2d2dbcb936a19799a23337acd",
+          "vertices": 702
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 2,
+      "code": "20",
+      "name": "Hawaii Region",
+      "choices": [
+        "20"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=geojson&where=huc2%3D%2720%27&outFields=huc2%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.01",
+          "outcome": "Applied",
+          "geometrySha256": "268a086fb59ffe7ee7eacd202b7741dd502bf547b17e5d893715fc32fbbc7216",
+          "vertices": 293
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=geojson&where=huc2%3D%2720%27&outFields=huc2%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "66d76e3fa9a81454832259a7bc8b6eef4598a7f419a80d0d7e68c7b036566b76",
+          "vertices": 24712
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query?f=json&outFields=huc2%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc2&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 4,
+      "code": "2003",
+      "name": "Kahoolawe",
+      "choices": [
+        "2001",
+        "2003",
+        "2007",
+        "2004",
+        "2002",
+        "2005"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%272003%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.003",
+          "outcome": "Applied",
+          "geometrySha256": "dfb8058e882775744dc8d88156cadc95b4857f5b16e3bdb2f10fd738cdd19922",
+          "vertices": 23
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%272003%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "8e71155aef7a5578c618a22f635322f6859ec6f7a33b61bb9eff1e1078022137",
+          "vertices": 813
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=json&outFields=huc4%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc4&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 6,
+      "code": "200300",
+      "name": "Kahoolawe",
+      "choices": [
+        "200100",
+        "200300",
+        "200700",
+        "200400",
+        "200200",
+        "200500"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=geojson&where=huc6%3D%27200300%27&outFields=huc6%2Cname%2Cstates%2Careasqkm%2Cloaddate&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001",
+          "outcome": "Applied",
+          "geometrySha256": "5f2243f13d9eb99117958cdbd383c4b603dcafa02c056e1d579dea5a5f0d29e3",
+          "vertices": 42
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=geojson&where=huc6%3D%27200300%27&outFields=huc6%2Cname%2Cstates%2Careasqkm%2Cloaddate&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "54b438fa8e59322b9c56458fee91cd8f6031ef3e055529a792aaa4b48749b34f",
+          "vertices": 45
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3/query?f=json&outFields=huc6%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc6&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 8,
+      "code": "20030000",
+      "name": "Kahoolawe",
+      "choices": [
+        "20090003",
+        "20090004",
+        "20010000",
+        "20030000",
+        "20070000",
+        "20080002"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2720030000%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "86aeed5e48a920dd921b4ea67105c5cc069cfeb63a18ce07802065346a2f641b",
+          "vertices": 461
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2720030000%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "8e71155aef7a5578c618a22f635322f6859ec6f7a33b61bb9eff1e1078022137",
+          "vertices": 813
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=json&outFields=huc8%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc8&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 10,
+      "code": "2006000003",
+      "name": "City of Honolulu-Frontal Pacific Ocean",
+      "choices": [
+        "2001000003",
+        "2001000014",
+        "2001000004",
+        "2006000003",
+        "2006000002",
+        "2009000300"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272006000003%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "0a304842ec8f5c1fd09d7446639164426deed711b72dd71655a9bf3c84b919e6",
+          "vertices": 3138
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272006000003%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "8fbaa672efee6ea80b89ff2cdc691cacb4dc08b8b9b36c640af2ab1ecebc39a5",
+          "vertices": 4150
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=json&outFields=huc10%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc10&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 12,
+      "code": "200600000303",
+      "name": "Ala Wai Canal-Frontal Pacific Ocean",
+      "choices": [
+        "200700000304",
+        "200300000104",
+        "200100000403",
+        "200600000303",
+        "200100000902",
+        "200700000201"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27200600000303%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "b197ccbdda7b5ff8e3e434e1147eb235c192494ffe3c1704958698a14ff360b8",
+          "vertices": 666
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27200600000303%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "d1d56f29991e592cedcc7cc0d305907bdf00cf5ff71257109f7b8777fdfe2a39",
+          "vertices": 934
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    }
+  ]
+}

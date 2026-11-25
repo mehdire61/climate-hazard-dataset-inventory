@@ -137,6 +137,8 @@
   const areaControls = node('div', {class: 'sc-area-controls', hidden: ''});
   const areaMethod = node('select', {id: 'sc-area-method', class: 'sc-select', 'aria-label': 'Choose area source'},
     node('option', {value:'huc'}, 'U.S. hydrologic unit (HUC)'),
+    node('option', {value:'mrb'}, 'Global major river basin (GRDC)'),
+    node('option', {value:'atlas'}, 'Global local sub-basin (BasinATLAS)'),
     node('option', {value: 'saved'}, 'Saved boundaries'), node('option', {value: 'named'}, 'Find a named boundary'), node('option', {value: 'rectangle'}, 'Draw / enter rectangle'), node('option', {value: 'upload'}, 'Upload GeoJSON'));
   const savedArea = node('select', {id: 'sc-saved-area', class: 'sc-select', 'aria-label': 'Saved project boundary'}, node('option', {value: ''}, 'Choose a saved boundary…'));
   for (const area of geography.examples || []) savedArea.append(node('option', {value: area.id}, area.name));
@@ -145,6 +147,13 @@
   const areaState = node('select', {id: 'sc-area-state', class: 'sc-select', 'aria-label': 'State for boundary search'}, node('option', {value: ''}, 'Any US state'));
   for (const state of geography.states || []) areaState.append(node('option', {value: state.id}, state.name));
   const areaText = node('input', {id: 'sc-area-text', class: 'sc-search', type: 'search', placeholder: 'Boundary name…', 'aria-label': 'Boundary name'});
+  const basinCountry=node('select',{id:'sc-basin-country',class:'sc-select','aria-label':'Country filter for global basins'},node('option',{value:''},'All countries and territories'));
+  const basinCountries=new Map((data.countryBoundaries?.features||[]).map(f=>[f.properties.id,f.properties.name]));
+  for(const [id,name] of [...basinCountries].sort((a,b)=>a[1].localeCompare(b[1])))basinCountry.append(node('option',{value:id},name));
+  const basinLevel=node('select',{id:'sc-basin-level',class:'sc-select','aria-label':'Pfafstetter level'},node('option',{value:'l6'},'Level 6 · finer sub-basins'),node('option',{value:'l5'},'Level 5 · larger sub-basins'));
+  const basinHint=p('','sc-area-help');basinHint.id='sc-basin-hint';
+  let lastBasinPoint=null;
+  const globalMode=()=>['mrb','atlas'].includes(areaMethod.value);
   const hucLevel = node('select', {class:'sc-select', 'aria-label':'Hydrologic unit level'},
     node('option',{value:'huc12'},'HUC12 · subwatershed'), node('option',{value:'huc10'},'HUC10 · watershed'), node('option',{value:'huc8'},'HUC8 · subbasin'),
     node('option',{value:'huc6'},'HUC6 · basin'), node('option',{value:'huc4'},'HUC4 · subregion'), node('option',{value:'huc2'},'HUC2 · region'));
@@ -169,7 +178,7 @@
   const areaMatches = node('div', {class: 'sc-area-matches'});
   const areaStatus = p('', 'sc-area-help'); areaStatus.setAttribute('role', 'status');
   const namedAreaBox = node('div', {'data-area-method': 'named'}, node('div', {class: 'sc-area-row'}, areaKind, areaState),
-    hucLevel, hucDetail, hucHint, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), areaStatus, areaMatches, hucLocation, hucInfo);
+    hucLevel, hucDetail, hucHint, basinCountry, basinLevel, basinHint, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), areaStatus, areaMatches, hucLocation, hucInfo);
   const rectangleBox = node('div', {'data-area-method': 'rectangle', hidden: ''},
     node('div', {class: 'sc-rectangle-fields'}, field('sc-west', 'West', 'number', -77.3, {step: 'any'}), field('sc-south', 'South', 'number', 38.8, {step: 'any'}), field('sc-east', 'East', 'number', -76.9, {step: 'any'}), field('sc-north', 'North', 'number', 39.1, {step: 'any'})),
     node('div', {class: 'sc-area-row'}, button('Use rectangle', useRectangle, 'btn small'), button('Draw two corners', () => mapApi?.beginRectangle(), 'btn small')),
@@ -250,7 +259,7 @@
   projectFile.addEventListener('change',async()=>{
     const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;invalidateShare();
     let state;
-    try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=SiteProjectState.parse(text,[...byId.keys()],data.hazard_groups.map(g=>g.id));}
+    try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;}
     catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
     projectFile.value='';restoreProject(state);projectMessage.textContent='Project opened. Screening refreshed with this build; observations can be retrieved separately.';
   });
@@ -279,7 +288,7 @@
     checkOnHazardChoice=!hazardFilter;
     if(hazardFilter) checkSubmittedAvailability();
     showProjectMap();
-    if (next.mode === 'area' && ['named','huc'].includes(areaMethod.value)) areaStatus.textContent = 'Boundary applied to this site check.';
+    if (next.mode === 'area' && ['named','huc','mrb','atlas'].includes(areaMethod.value)) areaStatus.textContent = 'Boundary applied to this site check.';
     announce.textContent = hazardFilter === null ? 'Project applied. Choose a hazard group to see its datasets.' : 'Screened ' + scopedResults().length + ' datasets in your selection for ' + siteLabel(query) + ', ' + dateRange(query) + '.';
     if (!mapTools.open && hazardFilter === null && hazardTiles.getBoundingClientRect().top >= window.innerHeight) reveal(hazardChoice);
   });
@@ -302,20 +311,30 @@
   });
   function showAreaMethod() {
     const huc = areaMethod.value === 'huc';
-    for (const section of areaControls.querySelectorAll('[data-area-method]')) section.hidden = section.dataset.areaMethod !== (huc ? 'named' : areaMethod.value);
+    const global=globalMode(), major=areaMethod.value==='mrb';
+    for (const section of areaControls.querySelectorAll('[data-area-method]')) section.hidden = section.dataset.areaMethod !== (huc || global ? 'named' : areaMethod.value);
     for (const control of [hucLevel,hucDetail,hucHint,hucLocation,hucInfo]) control.hidden = !huc;
-    areaKind.hidden = huc;
-    areaState.hidden = !huc && ['country','state'].includes(areaKind.value);
+    hucLocation.hidden=!huc && !global;
+    namedAreaBox.insertBefore(hucLocation,areaMethod.value==='atlas'?areaStatus:hucInfo);
+    basinCountry.hidden=!global;basinHint.hidden=!global;basinLevel.hidden=areaMethod.value!=='atlas';
+    areaKind.hidden = huc || global;
+    areaState.hidden = global || (!huc && ['country','state'].includes(areaKind.value));
     areaState.setAttribute('aria-label',huc?'State for hydrologic unit search':'State for boundary search');
     areaText.placeholder = huc ? 'Name or HUC code' : 'Boundary name…';
     areaText.setAttribute('aria-label',huc ? 'Hydrologic unit name or code' : 'Boundary name');
     if (huc) areaText.setAttribute('aria-describedby',hucHint.id); else areaText.removeAttribute('aria-describedby');
+    if(global) {
+      areaText.placeholder=major?'Basin name or GRDC ID':'HydroBASINS ID or Pfafstetter code';
+      areaText.setAttribute('aria-label',areaText.placeholder);areaText.setAttribute('aria-describedby',basinHint.id);
+      basinHint.textContent=(major?'Browse named river and lake basins, or search by name or ID. ':'Choose a local unit by location or code. Its outline covers the selected unit. ')+
+        'Country matches are approximate. Selection uses the whole cross-border outline.';
+    }
   }
   function resetAreaSearch() {
     cancelAreaLookup(); mapApi?.cancelDrawing(); areaLookup = null; hucDetailTarget = null; areaMatches.replaceChildren(); areaStatus.textContent = '';
   }
   function clearAreaSearch() {
-    resetAreaSearch(); hucLocation.open = false; hucFromSite.hidden=true;
+    resetAreaSearch(); lastBasinPoint=null; hucLocation.open = false; hucFromSite.hidden=true;
     for (const input of hucCoordinates.querySelectorAll('input')) input.value = '';
   }
   function setHucCoordinates(point) {
@@ -330,10 +349,20 @@
     }
     searchAreas({lat,lon});
   }
-  hucCoordinates.addEventListener('input', () => {hucFromSite.hidden=true; resetAreaSearch();});
+  hucCoordinates.addEventListener('input', () => {lastBasinPoint=null;hucFromSite.hidden=true; resetAreaSearch();});
   hucCoordinates.addEventListener('keydown', event => {if (event.key === 'Enter') {event.preventDefault(); findHucAtCoordinates();}});
   hucLocation.addEventListener('toggle', () => {if (!hucLocation.open && hucPick.getAttribute('aria-pressed')==='true') mapApi?.cancelDrawing();});
-  areaMethod.addEventListener('change', () => {clearAreaSearch(); showAreaMethod();});
+  let previousMethod=areaMethod.value;
+  areaMethod.addEventListener('change', () => {
+    if(globalMode() || ['mrb','atlas'].includes(previousMethod))areaText.value='';
+    previousMethod=areaMethod.value;clearAreaSearch();showAreaMethod();
+    if(globalMode()){
+      hucLocation.open=areaMethod.value==='atlas';
+      if(pointChosen)setHucCoordinates(draftPoint);
+      searchAreas();
+    }
+  });
+  for(const control of [basinCountry,basinLevel])control.addEventListener('change',()=>searchAreas(lastBasinPoint));
   showAreaMethod();
   savedArea.addEventListener('change', () => {const area = geography.examples.find(a => a.id === savedArea.value); if (area) acceptArea(area);});
   areaKind.addEventListener('change', () => {resetAreaSearch(); showAreaMethod();});
@@ -348,7 +377,7 @@
   hucDetail.addEventListener('change', () => {
     if (hucDetailTarget) loadNamedArea(hucDetailTarget);
   });
-  areaText.addEventListener('input', resetAreaSearch);
+  areaText.addEventListener('input',()=>{lastBasinPoint=null;resetAreaSearch();});
   areaState.addEventListener('change', () => {
     if (areaMethod.value === 'huc' && isExactHuc(areaText.value.trim())) areaText.value = '';
     resetAreaSearch();
@@ -405,7 +434,8 @@
       shareField.value=url;shareField.hidden=false;history.replaceState(null,'',fragment);
       let copied=false;try{await navigator.clipboard.writeText(url);copied=true;}catch(_){}
       if(generation!==shareGeneration||dirty)return;
-      projectMessage.textContent=(copied?'Project link copied.':'Project link ready; select and copy the field.')+(fragment.includes('climate-inventory-huc-link')?' Opening this link retrieves and verifies the USGS boundary. The project file also works offline.':'')+(/^(127\.|localhost$)/.test(location.hostname)||location.protocol==='file:'?' This is a local preview link; it works only where this local app is reachable. Use the project file for another computer.':'');shareField.focus();shareField.select();
+      const basinNote=fragment.includes('climate-inventory-basin-link')?' Opening this link verifies the boundary in the matching basin edition.':'';
+      projectMessage.textContent=(copied?'Project link copied.':'Project link ready; select and copy the field.')+(fragment.includes('climate-inventory-huc-link')?' Opening this link retrieves and verifies the USGS boundary. The project file also works offline.':basinNote)+(/^(127\.|localhost$)/.test(location.hostname)||location.protocol==='file:'?' This is a local preview link; it works only where this local app is reachable. Use the project file for another computer.':'');shareField.focus();shareField.select();
     }catch(error){projectMessage.textContent=error.message;}
   }
   function restoreProject(state){
@@ -429,11 +459,14 @@
         if(hash===current)return;
       }
       const compact=saved.includes('"schema":"climate-inventory-huc-link/1"');
+      const basinLink=saved.includes('"schema":"climate-inventory-basin-link/1"');
       if(compact){projectTools.open=true;projectMessage.textContent='Retrieving the shared HUC boundary from USGS…';}
+      if(basinLink){projectTools.open=true;projectMessage.textContent='Verifying the shared global basin against its packaged edition…';}
       const project=await SiteProjectState.openLink(saved,[...byId.keys()],data.hazard_groups.map(g=>g.id));
       if(generation!==projectImportGeneration||location.hash!==hash)return;
       restoreProject(project);
       if(compact) projectMessage.textContent='Shared USGS boundary retrieved and verified.';
+      if(basinLink) projectMessage.textContent='Shared global basin edition and geometry verified.';
     }
     catch(error){if(generation!==projectImportGeneration||location.hash!==hash)return;projectMessage.textContent='Project link could not open. '+error.message+' Open the downloaded project file to work offline.';projectTools.open=true;}
   }
@@ -452,9 +485,10 @@
     }catch(error){projectMessage.textContent='Recent project could not be saved: '+error.message;}
   }
   function clearRecent(){try{localStorage.removeItem(recentKey);remember.checked=false;loadRecent();projectMessage.textContent='Recent projects cleared on this browser.';}catch(_){projectMessage.textContent='Browser storage is unavailable.';}}
-  function openRecent(){
+  async function openRecent(){
     if(recentSelect.value==='')return;
-    try{const item=readRecent()?.projects[Number(recentSelect.value)];restoreProject(SiteProjectState.validate(item,[...byId.keys()],data.hazard_groups.map(g=>g.id)));projectMessage.textContent='Recent project opened; results use this build.';}catch(error){projectMessage.textContent='Saved project could not open: '+error.message;}
+    const generation=++projectImportGeneration;
+    try{const item=readRecent()?.projects[Number(recentSelect.value)];const state=await SiteProjectState.openFile(JSON.stringify(item),[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;restoreProject(state);projectMessage.textContent='Recent project opened; results use this build.';}catch(error){if(generation===projectImportGeneration)projectMessage.textContent='Saved project could not open: '+error.message;}
   }
   function statusGroup(result){
     if(result.status==='excluded')return {key:'outside',icon:'×',label:'Outside'};
@@ -773,6 +807,14 @@
         areaSelection.append(p(source.processing,'sc-area-help'),link(source.fullGeometryUrl,'Full USGS boundary (GeoJSON) ↗'));
       }
       if (source.kind==='user-upload' && /altitude/i.test(source.processing||'')) areaSelection.append(p(source.processing,'sc-area-help'));
+      if(source.kind==='global-basin'){
+        const areaValue=v=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:1})+' km²':'Unavailable';
+        areaSelection.append(p(source.layer==='mrb'?'Provider basin area · '+areaValue(source.providerAreaKm2):
+          'Provider local area · '+areaValue(source.providerAreaKm2)+' · upstream at the unit outlet · '+areaValue(source.fields.UP_AREA),'sc-area-help'),
+          node('details',{class:'sc-disclosure'},node('summary',{},'Basin identifiers, areas and preparation'),
+            node('dl',{class:'sc-facts'},SiteGlobalBasins.facts(source).map(([k,v])=>fact(k,String(v??'Unavailable')))),
+            node('a',{href:'basins/v1/NOTICE.txt',target:'_blank',rel:'noopener'},'Basin source acknowledgments and terms')));
+      }
       if (source.note) areaSelection.append(p(source.note,'sc-callout'));
       if (source.url) areaSelection.append(link(source.url, 'Boundary source ↗'));
       else areaSelection.append(node('span', {}, source.name || source.kind || 'User-supplied boundary'));
@@ -856,6 +898,7 @@
     }
   }
   async function searchAreas(point, page) {
+    if(globalMode())return searchGlobalAreas(point,page);
     const huc = areaMethod.value === 'huc', text = areaText.value.trim();
     if (page === undefined) resetAreaSearch();
     else {cancelAreaLookup(); hucDetailTarget = null;}
@@ -892,6 +935,46 @@
       areaStatus.textContent = error.name === 'AbortError' ? 'Boundary search cancelled.' : userError(error) + retry;
     }}
     finally {if (token === areaGeneration) areaController = null;}
+  }
+  async function searchGlobalAreas(point,page=0) {
+    resetAreaSearch();areaController=new AbortController();const token=areaGeneration;
+    lastBasinPoint=point||null;
+    const layer=areaMethod.value==='mrb'?'mrb':basinLevel.value;
+    if(point){areaText.value='';mapApi?.showHucPoint(point);}
+    areaStatus.textContent='Finding basin boundaries…';
+    try {
+      const result=await SiteGlobalBasins.search({layer,text:areaText.value,country:basinCountry.value,point,page,signal:areaController.signal});
+      if(token!==areaGeneration)return;
+      areaStatus.textContent=result.total?result.total.toLocaleString()+' matching '+(result.total===1?'basin.':'basins.')+' Choose a boundary to load it.':'No matching basin in this selection. Change the country, code or location.';
+      if(!result.items.length)return;
+      const list=node('ul',{class:'sc-huc-results','aria-label':'Global basin results'});
+      for(const item of result.items){
+        const names=item.countries.map(id=>basinCountries.get(id)||id);
+        const details=(layer==='mrb'?'GRDC ':'HydroBASINS ')+item.id+(names.length?' · '+names.join(', '):'');
+        list.append(node('li',{},button([node('strong',{},item.name),node('span',{},details)],()=>loadGlobalArea(item),'sc-huc-result',{'data-basin':item.id})));
+      }
+      areaMatches.append(list);
+      if(result.total>12){
+        const prev=button('Previous',()=>searchGlobalAreas(point,page-1),'btn small',{'aria-label':'Previous page of global basins'});
+        const next=button('Next',()=>searchGlobalAreas(point,page+1),'btn small',{'aria-label':'Next page of global basins'});
+        prev.disabled=page===0;next.disabled=(page+1)*12>=result.total;
+        areaMatches.append(node('div',{class:'sc-huc-pager'},prev,node('span',{},'Page '+(page+1)+' of '+Math.ceil(result.total/12)),next));
+        if(page>0)list.querySelector('button')?.focus();
+      }
+    } catch(error){if(token===areaGeneration)areaStatus.textContent='Boundary search incomplete. '+userError(error);}
+  }
+  async function loadGlobalArea(item) {
+    cancelAreaLookup();areaController=new AbortController();const token=areaGeneration;
+    runSite.disabled=true;areaStatus.textContent='Loading and verifying the basin boundary…';
+    try{
+      const area=await SiteGlobalBasins.load(item.layer,item.id,{signal:areaController.signal});
+      if(token!==areaGeneration)return;
+      acceptArea(area);areaStatus.textContent='Boundary accepted. Check site to apply it.';
+      for(const row of areaMatches.querySelectorAll('[data-basin]')) {
+        if(row.dataset.basin===item.id)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current');
+      }
+    }catch(error){if(token===areaGeneration)areaStatus.textContent='Boundary not loaded. '+userError(error);}
+    finally{if(token===areaGeneration)runSite.disabled=false;}
   }
   async function loadNamedArea(item) {
     cancelAreaLookup(); areaController = new AbortController(); const token = areaGeneration;
@@ -938,8 +1021,19 @@
     const submitted = source === 'submit';
     pointChosen = next.mode !== 'area' && source !== 'initial';
     projectImportGeneration++;invalidateShare();
-    clearAreaSearch();
     const boundary = next.areaSource;
+    const previousBasinPoint=submitted && boundary?.kind==='global-basin' && lastBasinPoint;
+    clearAreaSearch();
+    if(previousBasinPoint){
+      lastBasinPoint=previousBasinPoint;setHucCoordinates(previousBasinPoint);
+      hucLocation.open=areaMethod.value==='atlas';
+    }
+    if(next.mode==='area' && boundary?.kind==='global-basin' && (!submitted || globalMode())){
+      areaMethod.value=boundary.layer==='mrb'?'mrb':'atlas';previousMethod=areaMethod.value;
+      if(boundary.layer!=='mrb')basinLevel.value=boundary.layer;
+      if(!submitted){areaText.value=boundary.id;basinCountry.value='';}
+      showAreaMethod();
+    }
     const hucKind = boundary?.hucKind || boundary?.kind;
     if (next.mode === 'area' && /^huc(2|4|6|8|10|12)$/.test(hucKind) && (!submitted || areaMethod.value === 'huc')) {
       areaMethod.value = 'huc'; hucLevel.value = hucKind;
@@ -2541,6 +2635,8 @@
     const ranked=[...shortlistIds(scopedResults())];
     const boundary = query.areaSource;
     const isHuc = /^huc(2|4|6|8|10|12)$/.test(boundary?.hucKind || boundary?.kind);
+    const basinFacts=boundary?.kind==='global-basin'?SiteGlobalBasins.facts(boundary):[];
+    rows[0].push(...basinFacts.map(([label])=>label));
     if (isHuc) rows[0].push('HUC level','HUC code','WBD feature load date','Boundary tolerance (degrees)','Boundary geometry SHA-256','Boundary attribution');
     rows[0].push('vertical_reference','terms_id','commercial_use_status','redistribution_status');
     for (const r of scopedResults()) {
@@ -2551,6 +2647,7 @@
         ranked.indexOf(r.productId)+1||'',evidenceFor(r.productId)?.label||'Catalog screening',evidenceFor(r.productId)?.detail||'',evidenceFor(r.productId)?.checkedAt||'',evidenceFor(r.productId)?.source||'']);
       if (isHuc) rows.at(-1).push(boundary.level,boundary.id,boundary.featureLoadDate,boundary.maxAllowableOffsetDegrees,
         boundary.geometrySha256 || boundary.reportedGeometrySha256,(boundary.kind === 'project-link' ? 'User-supplied; attribution unverified' : 'Retrieved from USGS WBD')+(boundary.touchingRingsDissolved?' · touching rings dissolved':''));
+      rows.at(-1).push(...basinFacts.map(([,value])=>value??''));
       rows.at(-1).push(v.vertical_reference||'',v.license_id,v.commercial_use_status,v.redistribution_status);
     }
     download(app.makeCSV(rows),'text/csv;charset=utf-8','site-screen_'+query.start+'_'+query.end+'.csv');
@@ -2624,6 +2721,10 @@
       if (/^huc(2|4|6|8|10|12)$/.test(source?.kind || '')) doc.body.append(node('p',{},source.processing),
         node('p',{},'WBD geometry SHA-256 · '+(source.geometrySha256 || 'Unavailable')));
       if (source?.hucKind) doc.body.append(node('p',{},source.note));
+      if(source?.kind==='global-basin'){
+        doc.body.append(node('table',{'aria-label':'Global basin provenance'},node('tbody',{},SiteGlobalBasins.facts(source).map(([key,value])=>
+          node('tr',{},node('th',{scope:'row'},key),node('td',{},String(value??'Unavailable')))))));
+      }
     }
     const observation=briefStation();
     if (observation) doc.body.append(observation);

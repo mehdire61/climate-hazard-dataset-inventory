@@ -20,6 +20,8 @@ For a U.S. assessment, choose **Project area → U.S. hydrologic unit (HUC)**. H
 
 For the Northern Mariana Islands and U.S. Virgin Islands, some USGS records omit the territory from the state field. The picker labels these matches “WBD hierarchy” and keeps the original state tags in the downloaded project. [Territory boundary checks](docs/evidence/wbd/territory-browse.json)
 
+For areas outside or across U.S. borders, choose **Global major river basin (GRDC)** to browse 520 named river and lake basins. A country filter helps find names and the selection includes the full basin. Choose **Global local sub-basin (BasinATLAS)** to find a level 5 or 6 hydrologic unit by map, coordinates, HydroBASINS ID or Pfafstetter code. The app shows the provider's local polygon area and the cumulative upstream area at its outlet separately. The project uses the selected polygon. [Source editions, attribution and terms](basins/v1/NOTICE.txt)
+
 Compare the water-balance fields from ERA5 and ERA5-Land, or compare surface and root-zone soil moisture from SMAP. The review notes identify the provider routes and scientific limits for all 14 additions. [ERA5 comparison](index.html#inventory?compare=era5_single_level_water_balance,era5_land_water_balance) · [SMAP comparison](index.html#inventory?compare=smap_l3_enhanced_surface_moisture,smap_l4_surface_rootzone_moisture) · [Development review](docs/V03_HYDROLOGY_REVIEW.md)
 
 The default geometry is explicitly generalized by USGS at 0.00001° in WGS84. Choose **Full USGS geometry** when boundary detail matters and the polygon fits the browser limits. Near-edge station inclusion can change. Large HUC links retrieve the selected code and detail from USGS and verify the geometry hash. Project files preserve the exact polygon, code and precision for offline use. Reopened files label source attribution as unverified until the unit is selected again from USGS. [Six-unit boundary comparison](docs/evidence/wbd/boundary-trial.json)
@@ -35,6 +37,8 @@ The SNOTEL and SNODAS records include an offline April 1, 2024 map of Brundage R
 
 Open [index.html](index.html) in a browser. Keep the directory structure intact so the map can load its regional tiles. The catalog, screening, saved examples and overview map work offline. Live station searches, provider downloads and optional online map detail need internet access.
 
+The worldwide picker loads its indexes and polygons on demand from `basins/v1/` and works offline with the complete release folder. A compact project link checks the edition, feature ID and geometry checksum. A downloaded project also carries its full screening polygon.
+
 To use a local web server, run the following from this folder. It opens the app in your default browser. Windows users can also double-click **Start preview.cmd**.
 
 ```sh
@@ -49,6 +53,7 @@ The site is static. GitHub Pages can serve it from the repository root. The page
 | --- | --- |
 | `data/` | Catalog records, sources, hazard groups, screening rules, access profiles, saved examples and map data |
 | `src/` | Site-check interface, screening, provider adapters, charts and exports |
+| `basins/v1/` | Versioned global basin search indexes, polygons and boundary notices |
 | `docs/evidence/` | Provider metadata and selected sample records referenced by the access profiles |
 | `vendor/` | Bundled browser libraries and their licences |
 | `tests/` | Automated application and build tests, with sample provider responses |

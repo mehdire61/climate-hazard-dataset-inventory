@@ -164,14 +164,14 @@
     if (!lakeParts && lakes) lakeParts=lakes.features.map(lake=>({shape:lake,box:turf.bbox(lake)}));
     const footprintBoxes=area?areaParts.map(part=>part.box):[[query.lon,query.lat,query.lon,query.lat]];
     const water=(lakeParts||[]).filter(lake=>footprintBoxes.some(box=>boxesOverlap(box,lake.box)) &&
-      (area?areaParts.some(part=>boxesOverlap(part.box,lake.box)&&turf.booleanIntersects(part.shape,lake.shape)):turf.booleanPointInPolygon(shape,lake.shape)));
+      (area?areaParts.some(part=>boxesOverlap(part.box,lake.box)&&geometry.intersects(part.shape,lake.shape)):turf.booleanPointInPolygon(shape,lake.shape)));
     // A generalized coastline cannot resolve a coastal point. Include its search radius
     // and a 25 km minimum margin, using split search boxes across the date line.
     const marginKm=area?0:Math.max(25,query.radiusKm||0);
     // Prune disjoint polygon parts before exact intersection, including split date-line areas.
     const boxes=area?areaParts.map(p=>p.box):geometry.searchBoxes({...query,radiusKm:marginKm});
     const candidates=landParts.filter(p=>boxes.some(b=>boxesOverlap(b,p.box)));
-    const exact=candidates.filter(p=>area?areaParts.some(a=>boxesOverlap(a.box,p.box)&&turf.booleanIntersects(a.shape,p.shape)):turf.booleanPointInPolygon(shape,p.shape));
+    const exact=candidates.filter(p=>area?areaParts.some(a=>boxesOverlap(a.box,p.box)&&geometry.intersects(a.shape,p.shape)):turf.booleanPointInPolygon(shape,p.shape));
     const hits=area?exact:candidates.filter(p=>exact.includes(p)||p.shape.geometry.coordinates.some(ring=>turf.pointToLineDistance(shape,turf.lineString(ring),{units:'kilometers'})<=marginKm));
     const polar=!area&&query.lat<=-85;
     let areaLandCoverage=null,majorityLand=false;
@@ -191,7 +191,7 @@
           const water=turf.difference(turf.featureCollection([part.shape,...neighbors.map(p=>p.shape)]));
           knownLandM2+=Math.max(0,turf.area(part.shape)-(water?turf.area(water):0));
           if(water)return true;
-          if(!touchesMappedBoundary)touchesMappedBoundary=neighbors.some(p=>turf.booleanIntersects(part.shape,turf.polygonToLine(p.shape)));
+          if(!touchesMappedBoundary)touchesMappedBoundary=neighbors.some(p=>geometry.intersects(part.shape,turf.polygonToLine(p.shape)));
           return false;
         });
         areaLandCoverage=mixed?'partial':'within';

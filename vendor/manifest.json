@@ -75,5 +75,26 @@
     "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539",
     "license": "MIT AND Zlib",
     "runtime": "Local pako 3.0.3 gzip decoder for NOAA multi-member station archives."
+  },
+  {
+    "file": "jsts.min.js",
+    "url": "https://registry.npmjs.org/jsts/-/jsts-2.12.1.tgz",
+    "sha256": "fb081a2cbe365e32fb26488ab37fa6c8758de34aa39f988f3a1d6c64f3c641ea",
+    "license": "EDL-1.0",
+    "runtime": "JSTS 2.12.1 for OGC polygon ring-contact validation."
+  },
+  {
+    "file": "JSTS-EDL.txt",
+    "url": "https://raw.githubusercontent.com/bjornharrtell/jsts/45f577525351960771b5ab638ddab6ec32fa8aa0/LICENSE_EDLv1.txt",
+    "sha256": "e67a91b5489cd78292d2654f1b587fe68296e28df7c766b9b675614fbdce4fd1",
+    "license": "EDL-1.0",
+    "runtime": "JSTS 2.12.1 for OGC polygon ring-contact validation."
+  },
+  {
+    "file": "JSTS-NOTICE.txt",
+    "url": "https://raw.githubusercontent.com/bjornharrtell/jsts/45f577525351960771b5ab638ddab6ec32fa8aa0/license.txt",
+    "sha256": "f547c81baffb14b1516e40ef2304aeff0fed0c94b84748e333ad8d8191e90d3f",
+    "license": "EDL-1.0",
+    "runtime": "JSTS 2.12.1 for OGC polygon ring-contact validation."
   }
 ]
