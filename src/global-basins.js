@@ -176,6 +176,7 @@
     ];
   }
   const verified=new WeakMap();
+  const indexedCountries=new WeakMap();
   async function load(layer,id,{signal}={}) {
     const {byId}=await index(layer);abort(signal);const row=byId.get(id);
     if(!row)throw Error('This basin ID is unavailable in the selected edition.');
@@ -195,8 +196,9 @@
       countries:row.countries.slice(),geometrySha256:row.sha256,processing:row.processing,vintage:config.edition,
       note:warnings.join(' '),qualifications:warnings};
     verified.set(geometry,reference(source));
+    indexedCountries.set(geometry,Object.freeze(row.countries.slice()));
     return {name:label(layer,row)+(major?' · GRDC major basin':' · '+id),geometry,source};
   }
-  const api={receive,decodeGeometry,search,load,reference,reported,facts,areaDifference,verifiedReference:geometry=>verified.get(geometry),isCheckedShape:shape=>checkedShapes.has(shape),revision,layers};
+  const api={receive,decodeGeometry,search,load,reference,reported,facts,areaDifference,verifiedReference:geometry=>verified.get(geometry),countriesFor:geometry=>indexedCountries.get(geometry),isCheckedShape:shape=>checkedShapes.has(shape),revision,layers};
   root.SiteGlobalBasins=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

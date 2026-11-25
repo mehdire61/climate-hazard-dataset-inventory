@@ -1,20 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Review the scientific corrections and project handoff · Climate Inventory v0.3</title>
+<title>Practitioner review package · Climate Inventory v0.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#173331;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .75rem}h2{font-size:1.35rem;margin:2rem 0 .6rem}header{border-bottom:2px solid #71938b;padding-bottom:1.4rem}p{margin:.5rem 0 1rem}a{color:#086456;text-underline-offset:.15em;overflow-wrap:anywhere}.open{display:inline-block;background:#145e52;color:white;padding:.65rem 1rem;border-radius:.35rem;text-decoration:none;font-weight:700}a:focus-visible,summary:focus-visible{outline:3px solid #b96320;outline-offset:3px}th,td{padding:.55rem .55rem .55rem 0;border-bottom:1px solid #c8d6d0;text-align:left;vertical-align:top}table{width:100%;border-collapse:collapse}td:last-child,th:last-child{text-align:right}li{margin:.7rem 0}ol,ul{padding-left:1.4rem}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eff2ed}summary{cursor:pointer;font-weight:650}footer{margin-top:2rem;color:#465c57} @media print{.open{color:#145e52;background:none;padding:0}main{max-width:none;padding:0}}
 </style></head><body><main>
-<header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review the scientific corrections and project handoff</h1>
-<p>This build follows reviewed commit <code>6d664363</code>. It adds measurement choices for flood, snow and drought projects and lets an analyst keep the evidence behind a selection.</p>
+<header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review project screening and scientific handoffs</h1>
+<p>This package follows the practitioner review of commit <code>60ea5eac</code>. The application, reference data and tests are included. Start with the July 2020 checks below.</p>
 <a class="open" href="index.html#site-check">Open Site check</a></header>
-<h2>Try the updated workflows</h2>
+<h2>Practitioner review cases</h2>
+<ul>
+<li>Screen Arizona, Hawaii and Puerto Rico for drought. The shortlist includes the weekly U.S. Drought Monitor. Read the coverage qualifications, then compare the Mississippi and Columbia basins. For precipitation, compare El Paso with Ciudad Juárez.</li>
+<li>Load Houston as a Census place and American Samoa HUC12 <code>220300030200</code> in both WBD detail modes. Inspect the provider-ring processing note. Open a saved state project and check its jurisdiction again.</li>
+<li>Choose daily precipitation in Helsinki. Compare the station observation day with the accumulation required for ERA5 or IMERG. Search snow at El Paso and Brundage with a 25 km radius.</li>
+<li>Open lake water level in Geneva and at 42°N, 50°E in the Caspian Sea. Compare the project matches with the full lake directory. A matching lake still needs an altimeter observation for the dates.</li>
+<li>Keep a result and try refreshing the page before downloading the project. Try a KML polygon with a hole and a mainland NAD83 GeoJSON. Inspect the source and processing notes in the handoff.</li>
+</ul>
+<p><a href="docs/evidence/practitioner-review/validation.json">Build identity, provider checks, nationwide tests, international controls and remaining limits</a></p>
+<h2>Scientific handoff workflows</h2>
 <ol>
 <li><strong>Recover both tide-gauge results offline.</strong> Open the CO-OPS example at The Battery. Retrieve six-minute observations for October 29–30, 2012 in MSL and MLLW. Use <strong>Keep this result</strong> after each retrieval. Download the project file and open it in a fresh offline session. The recorded maxima are 3.501 m MSL and 4.284 m MLLW, both at 01:24 UTC on October 30. Expand each result to inspect the request and raw-response hash. The brief and screening CSV carry both.</li>
 <li><strong>Specify the measurement.</strong> At the Ahr (50.544°N, 7.112°E) choose Flood and modelled 100-year river depth. At Brundage (45.08°N, 116.13°W) compare station-measured SWE and mapped snow cover. Repeat near El Calafate, Argentina (50.34°S, 72.26°W) with a 25 km radius. The reviewed station directory has no candidate there. MODIS is a mapped-cover candidate.</li>
 <li><strong>Check the evidence type.</strong> Keep an Ahr GFM file reference to inspect its scene, asset and acquisition time. Keep a prepared JRC depth tile for the Mississippi to inspect its request status. Keep CHIRPS v3 SAT and RNL in the same project to see their shared five-day rainfall input.</li>
 <li><strong>Search the Inventory.</strong> Enter <em>snow cover</em> or <em>snow-cover</em>. Both find IMS and MODIS. Site check retains their individual geographic limits.</li>
 </ol>
-<p><a href="docs/evidence/scientific-handoff/validation.json">Current build identity, scientific checks, browser cases and limitations</a></p>
+<p><a href="docs/evidence/scientific-handoff/validation.json">Previous scientific-handoff baseline and sampled observation checks</a></p>
 <h2>Previous Round 2 checks</h2>
 <p>Compare these cases with the reviewed commit <code>b69c7c0d</code>. Use July 1–31, 2020 with a zero buffer for the shortlist comparisons. The two audits cover all 520 GRDC basins. <a href="docs/evidence/global-basins/round2-review.json">Finding-by-finding results</a> · <a href="docs/evidence/global-basins/round2-basin-audit.json">Before and after for every basin</a></p>
 <ul>

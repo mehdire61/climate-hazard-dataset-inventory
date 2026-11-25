@@ -14,17 +14,19 @@
     if(!profile||!labels[profile.kind])throw new Error('This record has no reviewed access profile.');
     return profile;
   }
-  function snotelOptions(query) {
+  function matchingSnotel(query,firstOnly=false) {
     const geo=moduleFor('SiteGeometry','geometry.js'), boxes=geo.searchBoxes(query);
     const choices=[];
     for(const s of data().snotelStations.stations) {
       if((s.end&&s.end<query.start)||(s.start&&s.start>query.end))continue;
       if(!boxes.some(([w,south,e,n])=>s.lon>=w&&s.lon<=e&&s.lat>=south&&s.lat<=n)||!geo.includesStation(query,s))continue;
+      if(firstOnly)return true;
       const {distanceKm,relation}=geo.classify(query,s);
       const where=query.mode==='area'&&relation==='inside'?'inside project':distanceKm.toFixed(1)+' km '+(query.mode==='area'?'outside project':'from point');
       choices.push({value:s.id,label:s.name+' ('+s.id+') · '+where+' · '+(Number.isFinite(s.elevationFt)?s.elevationFt+' ft':'elevation unlisted')+
         ' · station '+(s.start||'start unknown')+' to '+(s.end||'open'),distanceKm});
     }
+    if(firstOnly)return false;
     choices.sort((a,b)=>a.distanceKm-b.distanceKm||a.label.localeCompare(b.label));
     choices.unshift({value:'',label:choices.length?'Choose a station…':'No matching station in the reviewed directory'});
     return [{key:'stationTriplet',label:'SNOTEL station',value:'',required:true,choices}];
@@ -36,7 +38,7 @@
       description.options=grid.resolutions.length>1?[{key:'resolution',label:'Grid resolution',value:grid.defaultResolution,choices:grid.resolutions.map(r=>({value:r.value,label:r.label}))}]:[];
     }
     if(['cds','mrms'].includes(profile.strategy)&&id!=='c3s_lake_water_level')description.options=moduleFor('SiteProviderRequests','provider-requests.js').describeOptions(id,query);
-    if(profile.strategy==='awdb-daily'&&query)description.options=snotelOptions(query);
+    if(profile.strategy==='awdb-daily'&&query)description.options=matchingSnotel(query);
     if(id==='hurdat2'&&query){
       const geo=moduleFor('SiteGeometry','geometry.js');
       const regions=data().screening.rules[id].domain.regions.filter(r=>geo.domainRelation(query,r.bounds)!=='outside'&&(!r.start||r.start<=query.end));
@@ -46,6 +48,35 @@
         choices:[{value:'',label:'Choose an NHC archive…'},...option.choices]});
     }
     return {...copy(description),label:profile.label||labels[profile.kind],canDiscover:['cmr','stac'].includes(profile.strategy)};
+  }
+  const lakeCache=new WeakMap(), lakeShapes=new WeakMap();
+  function projectLakes(query) {
+    const geo=moduleFor('SiteGeometry','geometry.js'), turf=root.turf || require('../vendor/turf.min.js');
+    const reference=root.InventoryApp?.data?.monitoredLakeOutlines || (typeof require==='function' && require('../data/monitored-lake-outlines.json'));
+    const area=query.mode==='area', buffer=area?query.bufferKm:query.radiusKm;
+    const key=[query.mode,query.lon,query.lat,buffer].join('/');
+    const cached=lakeCache.get(query);
+    if(cached?.key===key && cached.geometry===query.geometry)return cached.matches;
+    const boxes=geo.searchBoxes(query), matches=[];
+    for(const choice of profileFor('c3s_lake_water_level').options[0].choices){
+      if(!choice.value)continue;
+      const outline=reference?.lakes[choice.value], bounds=outline?.bounds||choice.bounds;
+      if(!bounds){
+        if(geo.includesStation(query,choice))matches.push({choice,basis:'provider lake center'});
+        continue;
+      }
+      if(!boxes.some(([w,s,e,n])=>w<=bounds[2]&&e>=bounds[0]&&s<=bounds[3]&&n>=bounds[1]))continue;
+      if(!lakeShapes.has(choice))lakeShapes.set(choice,outline?geo.normalize(outline.geometry):geo.rectangle(...bounds));
+      const lake=lakeShapes.get(choice), lakeQuery={mode:'area',geometry:lake,bufferKm:buffer||0};
+      let hit=area?geo.intersects(turf.feature(query.geometry),turf.feature(lake)):geo.includesStation(lakeQuery,query);
+      if(!hit && area && buffer>0) {
+        const reaches=(geometry,target)=>turf.coordAll(geometry).some(([lon,lat])=>geo.includesStation(target,{lon,lat}));
+        hit=reaches(lake,query)||reaches(query.geometry,lakeQuery);
+      }
+      if(hit)matches.push({choice,basis:outline?'mapped lake outline':'provider bounding box'});
+    }
+    lakeCache.set(query,{key,geometry:query.geometry,matches});
+    return matches;
   }
   function validate(id,query) {
     const d=data(),screening=moduleFor('SiteScreening','screening.js'),errors=screening.validate(query);
@@ -399,6 +430,6 @@ raise SystemExit(130 if report.get("cancelled") else 0 if report["complete"] els
       firstListed:merged.length?label(merged[0][0]):null,lastListed:merged.length?label(merged.at(-1)[1]):null,
       missingIntervals:missing,searchComplete:search.complete===true,origin:search.origin||'unknown',qualification};
   }
-  const api={describe,prepare,discover,transferSummary,fileScript,fileCoverage};root.SiteAccess=api;
+  const api={describe,prepare,discover,transferSummary,fileScript,fileCoverage,projectLakes,hasSnotelStation:query=>matchingSnotel(query,true)};root.SiteAccess=api;
   if(typeof module==='object'&&module.exports)module.exports={...api,_test:{erddapRequests,lon360Boxes,rawDownloadScript}};
 })(typeof globalThis!=='undefined'?globalThis:this);

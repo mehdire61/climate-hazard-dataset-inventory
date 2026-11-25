@@ -1,0 +1,287 @@
+{
+  "dataset": "TIGERweb ACS 2026 state polygons",
+  "checked": "2026-11-25",
+  "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80",
+  "states": {
+    "10": {
+      "name": "Delaware",
+      "geometrySha256": "2611f692b93e54cb17bb041bd36ec3d5e5ddbca7507ea675b825ef9283adc5ee",
+      "providerResponseSha256": "295838d7f398a3a931f6960e610be51662be7d7467fa31230d5cb67c12889017"
+    },
+    "11": {
+      "name": "District of Columbia",
+      "geometrySha256": "8c5d05f763f0461f035cb35aa5140b9a32e303011b9817f66adacb5cecf633d9",
+      "providerResponseSha256": "3de52c604eecc6a17345b267c9c400166db7ddac6aa0ccf3bb7b4cc9d681baed"
+    },
+    "12": {
+      "name": "Florida",
+      "geometrySha256": "a77b8e719a27326ac5d6d88349c72858630e80d392557e39f61d70ad2def5a57",
+      "providerResponseSha256": "310547f0a431681b0cde4c56673ed21bb7fee690bb33252f2b6dbaac123fe207"
+    },
+    "13": {
+      "name": "Georgia",
+      "geometrySha256": "cc11f15d918eb4dc4badd0faa1246819cc1c18d3114221965f135c3fefb1f054",
+      "providerResponseSha256": "2b0acb9e96870aacb78d117eb36f41c6d69c25901d77da78ec91c727eb8944ce"
+    },
+    "15": {
+      "name": "Hawaii",
+      "geometrySha256": "3ec0cecf4db03f79e484ac8ca7d21f4d455869fcf3e00a457e6dd7c71d04deeb",
+      "providerResponseSha256": "e42056f7ae3b0d640dfcea5f3cde181aee8d41050a6da288cc7b0f07e3f577c1"
+    },
+    "16": {
+      "name": "Idaho",
+      "geometrySha256": "a9ad321c464e84d0fff971c99e331a86a2505f2a1e86f2172d69b9c6b2e70e76",
+      "providerResponseSha256": "3511968d9db6aef96574a1ef1f7dbb8c77fdb8ec14a4f1730c741bf81d49e029"
+    },
+    "17": {
+      "name": "Illinois",
+      "geometrySha256": "ee4d56ffbe5c2a6499d8313d9a92550af01b61bd09e42bdf064fa3edecb0f4b7",
+      "providerResponseSha256": "bcbf7532a55057617cc0f3ff7a7f4c812483e126c80b501159893a043763c9e1"
+    },
+    "18": {
+      "name": "Indiana",
+      "geometrySha256": "b7a5f4d9c11e47d2d9fecc3f231814801d67371d8046b65efbad486f6b4572ca",
+      "providerResponseSha256": "f8db8eafe0bb3ac956c503841905a28b78ef9658a9c3fce947ab102a4018ae86"
+    },
+    "19": {
+      "name": "Iowa",
+      "geometrySha256": "c8e35f4647dae180eada729150930af41fcce4b301e5efe59314d7f1391508c3",
+      "providerResponseSha256": "ec51eb175ef9d8d0ca373aa20203209e908d2e5dfd7f8bd6cea9e57b5111e10e"
+    },
+    "20": {
+      "name": "Kansas",
+      "geometrySha256": "43bf44616d2619bf0111b0cd50ad1aa745da0302c429d3b3f439b9a490160ff4",
+      "providerResponseSha256": "fff7eb61d999a754a57691caf888fd591b172f49d240796a1a19dde8367a30ae"
+    },
+    "21": {
+      "name": "Kentucky",
+      "geometrySha256": "74100ee16d2464cb9eeb9ae18628ef99dcfbef0373500701ae168bfe7cdf71df",
+      "providerResponseSha256": "407affac7d71354add4474257962a05e665d15c902c991eece8f5bba029ac7c6"
+    },
+    "22": {
+      "name": "Louisiana",
+      "geometrySha256": "70cde481c54110deaf1b5df1bc2053fd5de3773f9ce0645001b2d873060632b7",
+      "providerResponseSha256": "447167afc0aab4b5d8b0eab858166c99a9df7f077eb3ef7aa023cdb908bd1899"
+    },
+    "23": {
+      "name": "Maine",
+      "geometrySha256": "c8e753f3eddc293355699348573f0a091724556866a6cd2f1c1ad7301ae16062",
+      "providerResponseSha256": "43f55df7f3393f96f5f268fd4a1852713867228c35f0a58c640e8333b2a86688"
+    },
+    "24": {
+      "name": "Maryland",
+      "geometrySha256": "f17a4bdafe46e13e4768418d0d8621563366ed4bc918e064e526a82ad691d4ba",
+      "providerResponseSha256": "40485c283ce698f3e51b2fb6c0ce743f4e1df1c6c0af8a3276ab573f606d749d"
+    },
+    "25": {
+      "name": "Massachusetts",
+      "geometrySha256": "b9e5009522d0ab82f1ac3a1d85c1b60946710c0714c114abd2a340a8c9b0ee22",
+      "providerResponseSha256": "c0be4406079363830e03eac2f9654802b0aacab0f854dd949725a084db5f8dac"
+    },
+    "26": {
+      "name": "Michigan",
+      "geometrySha256": "7e7615517d7db41deacb173de2d8312684ce3856e2a07abb6b6f9690403c17a9",
+      "providerResponseSha256": "6a5618f75d3f2e9e85fed813e065975fc6d71faa9f76fbe0b95e7b223475755a"
+    },
+    "27": {
+      "name": "Minnesota",
+      "geometrySha256": "3f00b2e8fccc1cf455c5e8155c22ccec5b1ecd86744b0b2711f8f146c7355fbe",
+      "providerResponseSha256": "3ada1d2c100533e0b057042d989df4b506b6dacffd905898615eb61dcb7b5f74"
+    },
+    "28": {
+      "name": "Mississippi",
+      "geometrySha256": "45dc4ec3cba27484d47e1682b94545740f034be4dd09fca5de794fb0cd1254a0",
+      "providerResponseSha256": "de882c851199ffe42ef18367fb5a5e0b6f5fcb0944e6c4aa1f0498afd150babe"
+    },
+    "29": {
+      "name": "Missouri",
+      "geometrySha256": "8d8961a8c5fed7e6384a160716f68a2a63eec875b55e0f544a4ff76b25000f82",
+      "providerResponseSha256": "b2b70b37455887d4414e44f8329440ed23461a807a9b3c0c662c3a37db81e4d6"
+    },
+    "30": {
+      "name": "Montana",
+      "geometrySha256": "ee7f914b2ca034cedd048f29eb607bb4cd508926fe06fc7f32fd029c45a66204",
+      "providerResponseSha256": "1836100d5ad5d2733e2eb8d5242f4acf7f3a9a40427560b0adb3b484ced5c087"
+    },
+    "31": {
+      "name": "Nebraska",
+      "geometrySha256": "822319e5cfd78d656b41b1646d21234ad4871ebc3844976cfeef7591eb68909c",
+      "providerResponseSha256": "c82afc3e0de872a3b931eaac6db2a703c8ac153030570a7377426adb656406c9"
+    },
+    "32": {
+      "name": "Nevada",
+      "geometrySha256": "0601ea87929b75cdab5482d83be7222360dfcaee9eb171b66b5888ab97d2537c",
+      "providerResponseSha256": "806bc69c94abef3adbee1eb4d86720659e5e4581d2fdcb8595f8a3c5882a5a76"
+    },
+    "33": {
+      "name": "New Hampshire",
+      "geometrySha256": "2c02fa88a09a945cfe0d602d31a98c9c145507c95ee2776da6e52bc6ab86897a",
+      "providerResponseSha256": "5875eb90412fefa866f04abb989ff50b2250bc667fc77026a940e0b732c5231c"
+    },
+    "34": {
+      "name": "New Jersey",
+      "geometrySha256": "623d1396749eece0a406396c46596769f8930139081be53cb3ae1ad8391062b1",
+      "providerResponseSha256": "ab6d09a9d632b6cfdaefd2a422b73e85afc6d64358b0e06465942866b016cc4b"
+    },
+    "35": {
+      "name": "New Mexico",
+      "geometrySha256": "fe5c96a2e911e8c23a806eb32373562cec2a3ab02fbec8b3d5cf63c815fc4db3",
+      "providerResponseSha256": "61aa0fc31ccc151ccab28218898f9e356889df4dc46a040a8ec777e1be75d4f1"
+    },
+    "36": {
+      "name": "New York",
+      "geometrySha256": "f2f5be7538eb4ea34a001018e06be9f9f45fab3de8de6ef038f2e4b72ad6a6f1",
+      "providerResponseSha256": "7e1fc6a804fb7fa3240c21992f4bdddb3012b33acc131b2dc8b39a20c134bde3"
+    },
+    "37": {
+      "name": "North Carolina",
+      "geometrySha256": "f639b5a4310b257936468e302a17828b75321b77ab8a4f6bf97f7aab3bf597b3",
+      "providerResponseSha256": "579905c183c26b76b3c74d8f628a9c87312ec29ac61565d9abde8015558f8a4c"
+    },
+    "38": {
+      "name": "North Dakota",
+      "geometrySha256": "55c94a59add0fdd44daaf0c5f80337f215c55c5b9baa7f353a231ab5bd76577f",
+      "providerResponseSha256": "f62766d77f491c511f89f70a5ce283047b45a76e747af5b9562bbbfd1081111c"
+    },
+    "39": {
+      "name": "Ohio",
+      "geometrySha256": "cbc83c91d7a4e896f4bbae9b89544442ec22c87762d11e6b5c29cbc329fd1fea",
+      "providerResponseSha256": "adf4af11a18a77205838d486a12e8a17463f7a0c7404cd46c1b4d117e58fce45"
+    },
+    "40": {
+      "name": "Oklahoma",
+      "geometrySha256": "b909344ceba5fef60097ce1ac17d718c325c50d855d8c679ce1d3866af67d678",
+      "providerResponseSha256": "6cd7ed678fd96afc4b050f28d026034afb79d79d998ccf38bba6805f547bfe75"
+    },
+    "41": {
+      "name": "Oregon",
+      "geometrySha256": "4fa274bf964e07ec8e78ad6ce3b380aa37586c70e3b790f8c34b6a85d6f56bee",
+      "providerResponseSha256": "cd54c99ca0f6a36bb212132d03ff9edc90c4666b1ca8e7ec14bfb15b686691ea"
+    },
+    "42": {
+      "name": "Pennsylvania",
+      "geometrySha256": "1f5915213af65efa4fc6cf3de92f13eb5ffe0f37e7ab337199aa11034015535f",
+      "providerResponseSha256": "9bc276fa192c43cd8b072bbf6ebe32157ecc27b836849843d01c69c4012c0ae7"
+    },
+    "44": {
+      "name": "Rhode Island",
+      "geometrySha256": "7292406a6a0c6d86568f2efad1f264a79f565d3a4349531bb7ffd036089d0693",
+      "providerResponseSha256": "0d61f08f281348390616548a0ceb1380b8075a3517459d74606a100b95e08554"
+    },
+    "45": {
+      "name": "South Carolina",
+      "geometrySha256": "b49ce76da3019da7b26b00a0111bcad0935a3dc2ef131a374cd14285f90d6639",
+      "providerResponseSha256": "3a43083ff6cb454c2e001dfafbdb58b3df019a04572316ba048f2ae82f0d8efc"
+    },
+    "46": {
+      "name": "South Dakota",
+      "geometrySha256": "c5da69b492a5da218f87402ebfcda710f1342d45da74df98e80c9a0a4e5ff3f8",
+      "providerResponseSha256": "bc7b317aab2dad1de468e9aafc7c5c6de357f1f522d4ad0a70136bb45ffb58c5"
+    },
+    "47": {
+      "name": "Tennessee",
+      "geometrySha256": "adacb9354edad30089bb8612ec5734a112f421e3145a3c10c6c65dbe26297742",
+      "providerResponseSha256": "fc003b91e34aae51f6d27a862cfa43ff1d6b3f309ac19e780335f3c9aa04b145"
+    },
+    "48": {
+      "name": "Texas",
+      "geometrySha256": "9d870d545fbf992a0deabb2cb652a406ea5b5807bd7f554d0c38b031c1c0dee2",
+      "providerResponseSha256": "6249d07089d7ab05d75b126f9c2d928cfac7bf1b161f892f659922f161293572"
+    },
+    "49": {
+      "name": "Utah",
+      "geometrySha256": "5c299ad5c6696731066ad0df8ab2238f2007107ed99101f02c689937a6df8958",
+      "providerResponseSha256": "c513bff751da59862585a0e255d411675ff21f2944ed0096f55bab85473b1b3a"
+    },
+    "50": {
+      "name": "Vermont",
+      "geometrySha256": "8ff1683c7b79a5ed48ff4b738b69cd122a0de1c433237f7324c7e8165815afbd",
+      "providerResponseSha256": "a4a42450af8e3afc3d6c0b9ece7b70e3b668ba72ab3da42897af639a1d695412"
+    },
+    "51": {
+      "name": "Virginia",
+      "geometrySha256": "d942a08ad96b0ffebcfa2ccc8d11e8ebbc814f4f74239d28873df4f48b600e6e",
+      "providerResponseSha256": "02a725d24f4ce84e0dd7845fdc4cd22ba51b026da538cd05a97dc150e521d2b1"
+    },
+    "53": {
+      "name": "Washington",
+      "geometrySha256": "c7b4d20adf7aa560ceba25d724ab874e1952ce125fe36ac7a6ce62311a1192f1",
+      "providerResponseSha256": "b47e4c4855cfd963e6b4bea304586d8d5105558a27a2651605db8b001254ac27"
+    },
+    "54": {
+      "name": "West Virginia",
+      "geometrySha256": "75ba5893e3d0fbdcac30d6dea98b992df43c1dfcc224071131a9704f3840fefc",
+      "providerResponseSha256": "8738ca6ee62ae04aa3db2cd3d86518910c8c5a4eb0e26b2bcee60d1f2f602050"
+    },
+    "55": {
+      "name": "Wisconsin",
+      "geometrySha256": "f01673bae32add3b54b7771f5a47c6a4e01b62e12e80e90fd9634a1e8b359d97",
+      "providerResponseSha256": "e4e733166246ca605689933fd314f6db67ed595cd6aa504bf80a0d3ee340fbcb"
+    },
+    "56": {
+      "name": "Wyoming",
+      "geometrySha256": "3a1f78f9ee98dc2e934b1596890a031292b27bbb612cf61453c58472d34b44ad",
+      "providerResponseSha256": "f93a0f6281313d4e68642c9e21562677ed2b7ab9781b80ccf88466a31993ad98"
+    },
+    "60": {
+      "name": "American Samoa",
+      "geometrySha256": "0aed0d6e7accfcd419f4119dbcfbeb59c64a649d310239c0a7e9e206ccaf5022",
+      "providerResponseSha256": "6fef30c5c453f0255f581c60e81dec0c945a3e12c1d04395072040fff76dc4dd"
+    },
+    "66": {
+      "name": "Guam",
+      "geometrySha256": "dbb526efced12b6051057ee671e137119075556a60e85fc3f6b8c3e1832eb3ee",
+      "providerResponseSha256": "a2fda542ec181fad167e5fa254f08c792fc3712a5676ccaecb5ae34b59bdb6df"
+    },
+    "69": {
+      "name": "Commonwealth of the Northern Mariana Islands",
+      "geometrySha256": "3bba8958194f51b4b200d49ffa764891be880e36fcd046e4b2609aaa5a5052af",
+      "providerResponseSha256": "65e75779592c36be717ceaa200603a9865fdb5334d8800f299a30106ae64f7d2"
+    },
+    "72": {
+      "name": "Puerto Rico",
+      "geometrySha256": "b4d5c328ea6764b4a7deec4577efea262d278019b5d34e04eb1fbb88622e2b43",
+      "providerResponseSha256": "198f2e87712ad30ede28ef5abbf6388fb6b53797ea8100cfeba2abe5f286ec2c"
+    },
+    "78": {
+      "name": "United States Virgin Islands",
+      "geometrySha256": "e035d80e73a5447c68b3fa31255560d60dd292326bca18db5b106b54d7b93126",
+      "providerResponseSha256": "62622734d5cbd2cc15da10c4aef508d66ddd6fa90324bf9cf6d84dce868ae980"
+    },
+    "01": {
+      "name": "Alabama",
+      "geometrySha256": "0a721f2f5ba7b1c5cc47a726b25705e5bc692101ebb9d22002b7a1c799da020e",
+      "providerResponseSha256": "6c9376dca50a6d2420c002041f8586919b9b3fd42fe0684c4cfcc03a4224bd2b"
+    },
+    "02": {
+      "name": "Alaska",
+      "geometrySha256": "7894000236091301769073cffc18052e74873a65b44c6a728165024b266f4bcf",
+      "providerResponseSha256": "a9ac8b17352790e17935e9820b9eabaa0ef0d0d1b383c36801faa96b593116ee"
+    },
+    "04": {
+      "name": "Arizona",
+      "geometrySha256": "49c356dcfb1828266b0aed1ea211adf31188a6206b3f8bc994b8756b5b93bc6a",
+      "providerResponseSha256": "43abb2b5e805fdbf363a7a739b117958a34366fd2111aa21cd3baa0152d843cb"
+    },
+    "05": {
+      "name": "Arkansas",
+      "geometrySha256": "5cc1f2ec0ae79dc4f231bdb18fa481d02d1c5a97412f1c794fbc355031604e1d",
+      "providerResponseSha256": "4a83b31e00fd236d1e066b15d7d9eb835400a74f78cb8024bb203319bbeca055"
+    },
+    "06": {
+      "name": "California",
+      "geometrySha256": "5e98da69d3989df9b33a580057de0e49110f585e787c4ff70ae5369862581c36",
+      "providerResponseSha256": "9c0893f825c547f87a4f47bf9998233c49f654f714c7a0cdd5552913ab7ebc26"
+    },
+    "08": {
+      "name": "Colorado",
+      "geometrySha256": "9c64e3d952ad4382bdd040bb198bbe7b09f6e6839cab4b657b8851f5f038c01a",
+      "providerResponseSha256": "727c9945fb7538d10a226f9ae2c4a4eac78c7fd2619633dbe07d3aeb8341e56c"
+    },
+    "09": {
+      "name": "Connecticut",
+      "geometrySha256": "ec99711076faeac5f9af8f2049878e9727f58a804b2161850c698cd6c592d8e8",
+      "providerResponseSha256": "dc3c8ef3e06e7a00618d1243c6698d33b6d0998c1bf93b8fb498bf29234b5c62"
+    }
+  }
+}

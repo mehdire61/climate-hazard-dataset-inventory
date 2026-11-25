@@ -30,6 +30,7 @@
   function checkCRS(value) {
     if (!value || !Object.prototype.hasOwnProperty.call(value, 'crs')) return;
     const name = value.crs?.properties?.name;
+    if(/(?:EPSG.*4269|NAD83)$/i.test(name||''))fail('This file declares NAD83. Transform the polygon in GIS to WGS84 (OGC:CRS84 longitude, latitude) and export GeoJSON. Choose the datum operation for the project location.');
     if (value.crs?.type !== 'name' || !['EPSG:4326','urn:ogc:def:crs:OGC:1.3:CRS84','urn:ogc:def:crs:OGC::CRS84','urn:ogc:def:crs:EPSG::4326'].includes(name)) {
       fail('Use WGS84 GeoJSON with longitude, latitude coordinates. Projected or unknown CRS declarations are not accepted or reprojected.');
     }
@@ -225,7 +226,8 @@
     if (mode(query)==='point') {
       if (!Number.isFinite(query.lat) || Math.abs(query.lat)>90) errors.push('Latitude must be a number from −90 to 90.');
       if (!Number.isFinite(query.lon) || Math.abs(query.lon)>180) errors.push('Longitude must be a number from −180 to 180.');
-    } else {try {prepare(query.geometry);} catch(error) {errors.push(error.message);}}
+    } else if(!query.geometry){errors.push('Select a boundary, draw a rectangle or upload a polygon before checking the project area.');}
+    else {try {prepare(query.geometry);} catch(error) {errors.push(error.message);}}
     return errors;
   }
   function check(query) {const errors=validate(query);if(errors.length)fail(errors.join(' '));}

@@ -150,6 +150,58 @@
     return polygonCache.get(normalized);
   }
   let landParts, lakeParts;
+  const decodedPointParts=new WeakMap();
+  function referencePolygon(part,turf){
+    if(!decodedPointParts.has(part))decodedPointParts.set(part,turf.polygon(part[2].map(encoded=>{
+      let x=0,y=0;const ring=[];
+      for(let i=0;i<encoded.length;i+=2){x+=encoded[i];y+=encoded[i+1];ring.push([x/10000,y/10000]);}
+      return ring;
+    })));
+    return decodedPointParts.get(part);
+  }
+  function pointCountries(query, coarse, turf) {
+    const reference=root.InventoryApp?.data?.northAmericaPoints || (typeof require==='function' && require('../data/north-america-point-boundaries.json'));
+    if(!reference || query.lat< -15 || (query.lon> -50 && query.lon<130))return null;
+    const point=[query.lon,query.lat], hits=[];
+    let boundary=false;
+    for(const part of reference.parts){
+      const [id,[w,s,e,n]]=part;
+      if(point[0]<w||point[0]>e||point[1]<s||point[1]>n)continue;
+      const polygon=referencePolygon(part,turf);
+      if(turf.booleanPointInPolygon(point,polygon)){
+        hits.push(id);
+        if(!turf.booleanPointInPolygon(point,polygon,{ignoreBoundary:true}))boundary=true;
+      }
+    }
+    const us=hits.filter(c=>c!=='CAN'&&c!=='MEX');
+    // The finer Census boundary resolves disagreements on the U.S. side. Leave exact borders qualified.
+    if(hits.length)return {ids:[...new Set(us.length&&!boundary?us:hits)],boundary};
+    const ids=coarse.filter(id=>!['USA','PRI','VIR','ASM','MNP','GUM','CAN','MEX'].includes(id));
+    return coarse.length!==ids.length?{ids,boundary:false}:null;
+  }
+  const censusShareCache=new WeakMap();
+  function censusShare(query,country){
+    const shape=query.geometry;
+    if(censusShareCache.has(shape))return censusShareCache.get(shape);
+    const turf=root.turf || require('../vendor/turf.min.js');
+    const reference=root.InventoryApp?.data?.northAmericaPoints || (typeof require==='function'&&require('../data/north-america-point-boundaries.json'));
+    if(!reference)return null;
+    let share=null;
+    try{
+      let overlap=0;
+      for(const project of preparedPolygons(query)){
+        const [w,s,e,n]=turf.bbox(project);
+        for(const part of reference.parts){
+          const [id,[pw,ps,pe,pn]]=part;
+          if(id!==country||w>=pe||e<=pw||s>=pn||n<=ps)continue;
+          const clip=turf.intersect(turf.featureCollection([turf.feature(project),referencePolygon(part,turf)]));
+          if(clip)overlap+=turf.area(clip);
+        }
+      }
+      share=Math.min(1,overlap/turf.area(shape));
+    }catch{/* Retain the coarse qualification when detailed overlap is unavailable. */}
+    censusShareCache.set(shape,share);return share;
+  }
   // Compare coarse-area thresholds at consistent precision, including exact 1% and 5% boundaries.
   const maskPercent=fraction=>Number((fraction*100).toFixed(10));
   function landCheck(query) {
@@ -221,6 +273,15 @@
       }
     }
     const result={land:polar||hits.length>0,iceRegion:polar||hits.some(p=>p.iceRegion),nearCoast:!exact.length&&hits.length>0,marginKm,countryIds:[...new Set(exact.map(p=>p.countryId))],nearCountryIds:[...new Set(hits.map(p=>p.countryId))],areaLandCoverage,majorityLand,touchesMappedBoundary,maskFraction,outsideFraction,lakeFraction,coastalSliver};
+    if(!area){
+      const fine=pointCountries(query,result.countryIds,turf);
+      if(fine){
+        result.countryIds=fine.ids;result.touchesMappedBoundary=fine.boundary;
+        result.nearCountryIds=[...new Set([...fine.ids,...result.nearCountryIds])];
+        result.land=result.land||fine.ids.length>0;result.nearCoast=!fine.ids.length&&result.land;
+        result.pointJurisdictionSource='U.S. Census 1:500,000 and Natural Earth 1:10m screening outlines';
+      }
+    }
     if(water.length) {
       result.lakeNames=[...new Set(water.map(lake=>lake.shape.properties.name))];
       result.withinLake=!area||areaParts.every(part=>water.some(lake=>boxesOverlap(part.box,lake.box)&&turf.booleanWithin(part.shape,lake.shape)));
@@ -258,7 +319,15 @@
         const [,south,,north]=geometry.searchBoxes({...q,bufferKm:0})[0];
         if(north<=domain.bounds[1]||south>=domain.bounds[3])return 'outside';
       }
-      const candidates=boxes.map(box=>geometry.domainRelation(q,box,true));
+      const candidates=boxes.map(box=>{
+        const relation=geometry.domainRelation(q,box,true);
+        if(relation!=='partial'||domain.kind!=='envelope'||!domain.hard_bounds||domain.approximate_bounds||box[0]>box[2])return relation;
+        const [w,s,e,n]=geometry.searchBoxes({...q,bufferKm:0})[0];
+        if(e<=box[0]||w>=box[2]||n<=box[1]||s>=box[3])return 'outside';
+        if(box[0]===-180&&box[2]===180)return relation;
+        const turf=root.turf || require('../vendor/turf.min.js');
+        return turf.intersect(turf.featureCollection([turf.feature(part),turf.bboxPolygon(box)]))?'partial':'outside';
+      });
       if(domain.archived_track_cells&&!candidates.includes('within')&&candidates.includes('partial')){
         const turf=root.turf || require('../vendor/turf.min.js');
         const cells=boxes.filter((_,i)=>candidates[i]==='partial').map(box=>turf.bboxPolygon(box));
@@ -408,7 +477,7 @@
       (!r.country_ids || !regionCountries?.length || regionCountries.some(id=>r.country_ids.includes(id))));
     let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check',maskQualification='';
     let spatialExcluded=false,timeExcluded=false,uncertain=false,uncertainOnly=false,partial=false,areaPartial=false,datesPartial=false,recent=false,confirmedThrough=null,uncheckedFrom=null,checkLabel='',landResult=null;
-    let partialFromLimitedLakes=false;
+    let partialFromLimitedLakes=false, domesticLandAssessment=false;
     const uncertainPeriods=period.uncertain_windows.filter(interval=>overlaps(query,interval));
     const temporalQualifications=(period.qualifications || []).filter(interval=>overlaps(query,interval)).map(i=>i.reason);
     const usgs=product.product_id==='usgs_streamflow',coops=product.product_id==='noaa_coops_water_level';
@@ -433,6 +502,18 @@
     } else if (['regional','unknown'].includes(domain.kind)) {uncertain=true;spatial='Detailed extent not documented';}
     if (domain.approximate_bounds && !indexedStation && !spatialExcluded && !(domain.kind==='station' && spatialRelation==='unknown')) {
       const land=landCheck(query), countries=land.countryIds||[];
+      const areas=root.SiteAreas, domestic=query.mode==='area' && areas?.censusJurisdiction?.(query.geometry,query.areaSource?.id);
+      const basinCountries=query.mode==='area' && root.SiteGlobalBasins?.countriesFor?.(query.geometry);
+      const domesticUnit=(basinCountries?.length===1 && domain.country_ids?.includes(basinCountries[0]) ||
+        (query.mode==='area' && areas?.isWbd?.(query.geometry))) && countries.length &&
+        countries.every(id=>['USA','PRI','VIR','GUM','ASM','MNP'].includes(id)&&domain.country_ids?.includes(id));
+      // Some estuary units are predominantly inside the Census shoreline but fall outside
+      // the much coarser world land outline. Qualify their assessed portion and retain the water warning.
+      const refinedShare=domesticUnit && !land.majorityLand && !land.withinLake && Number.isFinite(land.outsideFraction) && land.outsideFraction<1 && countries.length===1 ?
+        censusShare(query,countries[0]):null;
+      domesticLandAssessment=!!(domain.country_ids && (spatialRelation==='within'||spatialRelation==='partial') && land.land &&
+        (domain.country_ids.includes(domestic) || (domesticUnit && (land.majorityLand || refinedShare>0.5))));
+      if(refinedShare>0.5)reasons.push('The finer Census cartographic outline covers '+(100*refinedShare).toFixed(1)+'% of this hydrologic unit. Use the U.S. product for its assessed portion and check water cells.');
       const mappedInterior=countries.length&&countries.every(id=>domain.country_ids?.includes(id))&&!land.touchesMappedBoundary&&
         (query.mode!=='area'||land.areaLandCoverage==='within'||(domain.mask && land.coastalSliver))&&spatialRelation==='within';
       if(usgs)networkInScope=land.land===null||land.nearCountryIds?.some(id=>domain.country_ids.includes(id))===true;
@@ -447,6 +528,12 @@
       }else if(query.mode!=='area' && land.nearCoast && regionCountries?.length===1 && localRegions?.length===1 && localRegions[0].country_ids?.includes(regionCountries[0])){
         spatial='Inside '+localRegions[0].name+' grid envelope';
         reasons.push('The regional grid covers this coordinate. Check the land mask at this coastal cell.');
+      }else if(domesticLandAssessment && domain.mask && spatialRelation==='within' && maskPercent(land.outsideFraction)>=1){
+        uncertain=true;checkLabel='Check extent edge';spatialRelation='near';spatial='Check the native land and water extent';
+        decisions.push('The project includes land in the documented U.S. region and extends beyond the generalized shoreline. Check the provider mask for the portion assessed.');
+      }else if(domesticLandAssessment && !mappedInterior){
+        spatial=spatialRelation==='partial'?'Part of project inside the documented U.S. region':'Project land in the documented U.S. region';
+        reasons.push((domestic?'The verified Census boundary identifies the U.S. jurisdiction.':'The hydrologic unit intersects mapped U.S. land in the provider region.')+' Check the native coverage and masks for shorelines, water and individual cells.');
       }else if(coastalNetwork&&!mappedInterior){
         spatial='Project land within the usual USGS region';
         reasons.push('The mapped land in this mostly land project belongs to the USGS service region. Search for a streamgage and verify its drainage basin and record.');
@@ -465,7 +552,7 @@
         reasons.push('All intersecting mapped land is in the provider region. Check coastal cells against the native product mask.');
       } else {
         spatial='Inside mapped provider region';
-        reasons.push('The project lies inside the generalized provider region. Verify local stations, event locations or valid grid cells for the requested dates.');
+        reasons.push((land.pointJurisdictionSource?'Point jurisdiction checked with '+land.pointJurisdictionSource+'.':'The project lies inside the generalized provider region.')+' Verify local stations, event locations or valid grid cells for the requested dates.');
       }
     }
     if (usgs)networkInScope=networkInScope??false;
@@ -501,7 +588,7 @@
         if(land.lakeShore){
           maskQualification='Near the generalized shoreline of '+lakes+'. Check the native land/water mask to resolve the project cell.';
         }else if(land.withinLake){
-          uncertain=true;checkLabel=checkLabel||'Check lake mask';
+          uncertain=true;if(!checkLabel||checkLabel==='Check extent edge')checkLabel='Check lake mask';
           const description=query.mode==='area'?'Area within mapped inland water':'Point on mapped inland water';
           if(spatialRelation==='within'){spatialRelation='near';spatial=description;}
           maskQualification=description+' ('+lakes+'). Check the native land/water mask and valid cells.';
@@ -664,6 +751,7 @@
     }
     return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
       ...(partialFromLimitedLakes && status==='possible' && !datesPartial && !temporalQualifications.length?{partialFromLimitedLakes:true}:{}),
+      ...(domesticLandAssessment && (status==='possible'||label==='Check extent edge') && !landResult?.withinLake && !recent && !datesPartial && !temporalQualifications.length?{domesticLandAssessment:true}:{}),
       confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {

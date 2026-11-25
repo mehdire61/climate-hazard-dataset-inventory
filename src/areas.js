@@ -56,7 +56,22 @@
     }
   }
   const fold = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g,"'").toLowerCase();
-  const aliases = {GBR:['uk','united kingdom','great britain'],USA:['us','usa','united states','united states of america'],TUR:['turkiye','turkey'],COD:['dr congo','drc','democratic republic of the congo'],MMR:['burma','myanmar'],CPV:['cape verde','cabo verde'],VNM:['viet nam','vietnam'],CIV:["cote d'ivoire","ivory coast"]};
+  const aliases = {GBR:['uk','united kingdom','great britain'],USA:['us','usa','united states','united states of america'],TUR:['turkiye','turkey'],COD:['dr congo','drc','democratic republic of the congo'],MMR:['burma','myanmar'],CPV:['cape verde','cabo verde'],VNM:['viet nam','vietnam'],CIV:["cote d'ivoire","ivory coast"],SWZ:['swaziland']};
+  const frenchParts=[
+    ['FRA-MET','Metropolitan France',[-6,41,10,52]],['GUF','French Guiana',[-55,1,-51,6]],['REU','Réunion',[55,-22,56,-20]],
+    ['MTQ','Martinique',[-62,14,-60.5,15]],['GLP','Guadeloupe',[-62,15.5,-60.5,17]],['MYT','Mayotte',[44,-14,46,-12]]
+  ];
+  function countryFeatures(reference){
+    const features=reference.features||[],france=features.find(f=>f.properties.id==='FRA');
+    if(!france || france.geometry.type!=='MultiPolygon')return features;
+    const result=features.map(f=>f===france?{...f,properties:{...f.properties,name:'France (includes overseas departments)',alternateName:'France'}}:f);
+    for(const [id,name,[w,s,e,n]] of frenchParts){
+      if(features.some(f=>f.properties.id===id))continue;
+      const parts=france.geometry.coordinates.filter(poly=>poly[0].every(([x,y])=>x>=w&&x<=e&&y>=s&&y<=n));
+      if(parts.length)result.push({type:'Feature',properties:{id,name,alternateName:name,parentId:'FRA'},geometry:parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts}});
+    }
+    return result;
+  }
   function stateCode(value, data) {
     if (!String(value || '').trim()) return null;
     const term = fold(value).trim();
@@ -72,6 +87,135 @@
   }
   function wbdUrl(kind, params) {
     return WBD + '/' + HUC_LAYERS[kind] + '/query?' + new URLSearchParams(params);
+  }
+  function kmlPolygons(text){
+    if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('Export a self-contained KML polygon layer without document type declarations.');
+    const doc=new DOMParser().parseFromString(text,'application/xml'), ns='http://www.opengis.net/kml/2.2';
+    if(doc.documentElement.localName!=='kml'||doc.documentElement.namespaceURI!==ns||doc.getElementsByTagName('parsererror').length)
+      throw Error('Use a valid KML 2.2 polygon layer.');
+    const children=(node,name)=>Array.from(node.children).filter(c=>c.namespaceURI===ns&&c.localName===name);
+    if(Array.from(doc.getElementsByTagName('*')).some(el=>['Point','LineString','Model','NetworkLink','GroundOverlay','Track','MultiTrack'].includes(el.localName)))
+      throw Error('Select and export just the polygon features in GIS. Mixed KML geometry and linked content cannot define one project footprint.');
+    const rings=(node,tag)=>children(node,tag).map(boundary=>{
+      const ring=children(boundary,'LinearRing'),coords=ring.length===1&&children(ring[0],'coordinates');
+      if(coords.length!==1)throw Error('Each KML polygon boundary needs one LinearRing with coordinates.');
+      return coords[0].textContent.trim().split(/\s+/).map(tuple=>tuple.split(',').map(v=>v.trim()?Number(v):NaN));
+    });
+    const parts=Array.from(doc.getElementsByTagNameNS(ns,'Polygon'),poly=>{
+      let container=poly.parentElement;
+      while(container?.namespaceURI===ns && container.localName==='MultiGeometry')container=container.parentElement;
+      if(container?.namespaceURI!==ns || container.localName!=='Placemark')throw Error('Place each project polygon in a KML Placemark.');
+      const outer=rings(poly,'outerBoundaryIs');
+      if(outer.length!==1)throw Error('Each KML polygon needs one exterior boundary.');
+      return [...outer,...rings(poly,'innerBoundaryIs')];
+    });
+    if(!parts.length)throw Error('The KML contains no polygons.');
+    return parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts};
+  }
+  function uploadedShape(input){
+    const names=new Set();
+    function visit(value){
+      if(!value||typeof value!=='object')return value;
+      const result={...value};
+      if(Object.hasOwn(value,'crs')){names.add(value.crs?.type==='name'?value.crs.properties?.name:'unknown');delete result.crs;}
+      if(value.type==='Feature')result.geometry=visit(value.geometry);
+      if(value.type==='FeatureCollection'&&Array.isArray(value.features))result.features=value.features.map(visit);
+      return result;
+    }
+    const stripped=visit(input);
+    const nad83=v=>typeof v==='string'&&/^(?:EPSG:4269|urn:ogc:def:crs:EPSG::4269)$/i.test(v);
+    if(![...names].some(nad83))return {shape:geometry().normalize(input),notes:geometry().normalizationNotes(input)};
+    if(![...names].every(nad83))throw Error('The file declares mixed coordinate systems. Transform all polygons to one WGS84 GeoJSON layer in GIS.');
+    const shape=geometry().normalize(stripped),turf=root.turf || require('../vendor/turf.min.js');
+    // EPSG:1188 has zero translations and four-metre accuracy. Restrict its use
+    // to verified mainland polygons inside the official area of use.
+    const [w,s,e,n]=turf.bbox(shape);
+    const outside=()=>Error('This NAD83 footprint is outside the verified mainland area for EPSG:1188. Transform it in GIS to WGS84 using the appropriate local datum operation.');
+    if(w< -172.54||s<23.81||e> -47.74||n>86.46)throw outside();
+    const points={USA:[[-100,40],[-150,64]],CAN:[[-100,56]]};
+    const mainland=countryData({}).features.filter(f=>points[f.properties.id]).flatMap(f=>{
+      const polygons=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+      return polygons.map(rings=>turf.polygon(rings)).filter(poly=>points[f.properties.id].some(pt=>turf.booleanPointInPolygon(pt,poly)));
+    });
+    if(!mainland.length||turf.difference(turf.featureCollection([turf.feature(shape),...mainland])))throw outside();
+    return {shape,operation:'EPSG:1188',notes:['NAD83 (EPSG:4269) to WGS84 using EPSG:1188, published accuracy 4 m. This operation retains horizontal longitude/latitude at screening precision.',...geometry().normalizationNotes(stripped)]};
+  }
+  // TIGER and WBD sometimes encode two simple rings as one walk through a shared vertex.
+  // Split only at identical source coordinates. Check ring orientation, containment and area
+  // before passing the entire footprint through the same validator used for a project upload.
+  function providerShape(collection) {
+    try {return {shape:geometry().normalize(collection),note:''};}
+    catch(error) {
+      if(!/repeats a vertex/.test(error.message))throw error;
+      const feature=collection.features[0], raw=feature.geometry;
+      const parts=raw.type==='Polygon'?[raw.coordinates]:raw.coordinates;
+      const turf=root.turf || require('../vendor/turf.min.js');
+      if(collection.features.length!==1 || turf.coordAll(feature).length>geometry().limits.maxVertices)throw error;
+      const prepared=[];let splits=0,backtracks=0;
+      function signed(ring) {
+        const [x,y]=ring[0];
+        return ring.slice(1).reduce((n,p,i)=>n+(ring[i][0]-x)*(p[1]-y)-(p[0]-x)*(ring[i][1]-y),0);
+      }
+      for(const polygon of parts){
+        const shells=[],holes=[];
+        for(const [index,ring] of polygon.entries()){
+          const direction=Math.sign(signed(ring)), stack=[],seen=new Map();
+          if(!direction || ring[0].join()!==ring.at(-1).join())throw error;
+          for(const point of ring){
+            if(point.length!==2 || !point.every(Number.isFinite) || Math.abs(point[0])>180 || Math.abs(point[1])>90)throw error;
+            const key=point.join(), at=seen.get(key);
+            if(at===undefined){seen.set(key,stack.length);stack.push(point);continue;}
+            const loop=stack.slice(at).concat([point]);
+            for(const p of stack.splice(at+1))seen.delete(p.join());
+            if(loop.length<=3){backtracks++;continue;}
+            const sign=Math.sign(signed(loop));
+            if(!sign)throw error;
+            ((sign===direction)===(index===0)?shells:holes).push(loop);
+            splits++;
+          }
+          if(stack.length!==1)throw error;
+        }
+        const components=shells.map(ring=>[ring]);
+        for(const hole of holes){
+          const containing=components.filter(([shell])=>{
+            const boundary=turf.polygon([shell]);
+            return hole.some((p,i)=>i>0 && turf.booleanPointInPolygon([(p[0]+hole[i-1][0])/2,(p[1]+hole[i-1][1])/2],boundary,{ignoreBoundary:true}));
+          }).sort((a,b)=>Math.abs(signed(a[0]))-Math.abs(signed(b[0])));
+          if(!containing.length)throw error;
+          containing[0].push(hole);
+        }
+        prepared.push(...components);
+        splits-=polygon.length;
+      }
+      // A dangling spike has no area but changes the boundary line. Leave it for explicit source review.
+      if(backtracks || !splits)throw error;
+      const shape=geometry().normalize(prepared.length===1?{type:'Polygon',coordinates:prepared[0]}:{type:'MultiPolygon',coordinates:prepared});
+      const original=turf.area(feature),delta=Math.abs(turf.area(shape)-original);
+      if(!Number.isFinite(delta)||delta>Math.max(0.001,original*1e-10))throw error;
+      return {shape,note:' Split provider rings at repeated identical vertices ('+splits+' additional rings). Retained source coordinates and checked topology and spherical area; area difference '+delta.toPrecision(3)+' m².'};
+    }
+  }
+  const jurisdictions=new WeakMap();
+  const wbdShapes=new WeakSet();
+  function countryOfCensusId(id){return ({60:'ASM',66:'GUM',69:'MNP',72:'PRI',78:'VIR'})[id.slice(0,2)]||'USA';}
+  function censusJurisdiction(shape,id){
+    if(!jurisdictions.has(shape) && id){
+      const data=configured||root.InventoryApp?.data?.geography||(typeof require==='function'&&require('../data/geography.json'));
+      const sample=data?.examples?.find(a=>a.source?.provider==='U.S. Census Bureau'&&a.source.id===id);
+      if(sample && shape.type===sample.geometry.type && JSON.stringify(shape.coordinates)===JSON.stringify(sample.geometry.coordinates))
+        jurisdictions.set(shape,countryOfCensusId(id));
+    }
+    return jurisdictions.get(shape);
+  }
+  async function restoreState(query,id){
+    if(!/^\d{2}$/.test(id||''))return;
+    const reference=root.InventoryApp?.data?.censusStates || (typeof require==='function'&&require('../data/census-state-signatures.json'));
+    const entry=reference?.states[id];
+    if(!entry || await sha256(JSON.stringify(query.geometry))!==entry.geometrySha256)return;
+    jurisdictions.set(query.geometry,countryOfCensusId(id));
+    query.areaName=entry.name;
+    query.areaSource={...censusSource('state',id,LAYERS.state[0]),geometrySha256:entry.geometrySha256,
+      processing:'Embedded polygon matches the verified Census state geometry SHA-256 from '+reference.checked+'.'};
   }
   function wbdMetadata(attributes, kind) {
     const id = attributes?.[kind], name = attributes?.name, states = attributes?.states ?? '';
@@ -146,8 +290,9 @@
     const a = answer.data.features[0].properties, metadata = wbdMetadata(a, kind);
     if (metadata.id !== id) throw new Error('Returned boundary does not match the selected HUC.');
     let shape, overlayNote = '';
-    try { shape = geometry().normalize(answer.data); }
+    try { const prepared=providerShape(answer.data);shape=prepared.shape;overlayNote=prepared.note; }
     catch (error) {
+      error.boundaryReceipt=answer.receipt;
       if (level > 6 || !generalized || !/repeats a vertex|self-intersection|touching/i.test(error.message)) throw error;
       const turf = root.turf || (typeof require === 'function' && require('../vendor/turf.min.js'));
       const feature = answer.data.features[0];
@@ -163,12 +308,13 @@
       ...(metadata.hierarchyStates ? {hierarchyStates:metadata.hierarchyStates,
         note:(metadata.states ? 'The USGS states field lists '+metadata.states+'.' : 'The USGS states field is empty.')+
           ' The WBD hierarchy identifies overlap with '+metadata.hierarchyStates.join(', ')+'.'} : {}),
-      maxAllowableOffsetDegrees:generalized ? screeningOffset(kind) : 0, ...(overlayNote ? {touchingRingsDissolved:true} : {}), featureLoadDate:loaded,
+      maxAllowableOffsetDegrees:generalized ? screeningOffset(kind) : 0, ...(overlayNote.includes('union') ? {touchingRingsDissolved:true} : overlayNote ? {providerRingsSplit:true} : {}), featureLoadDate:loaded,
       vintage:loaded ? 'USGS feature load ' + loaded : 'Live WBD service; see retrieval date',
       coordinateReferenceSystem:'WGS84 longitude/latitude (EPSG:4326)', providerAreaKm2:a.areasqkm ?? null,
-      processing:generalized ? 'USGS generalized the screening boundary with a ' + screeningOffset(kind) + '° output tolerance. Near-edge station selections may differ at full detail.' + overlayNote : 'Full USGS service geometry in WGS84. No generalization was requested.',
+      processing:(generalized ? 'USGS generalized the screening boundary with a ' + screeningOffset(kind) + '° output tolerance. Near-edge station selections may differ at full detail.' : 'Full USGS service geometry in WGS84. No generalization was requested.')+overlayNote,
       terms:'https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits',
       request:answer.receipt, retrievedAt:answer.receipt.retrievedAt, geometrySha256:await sha256(JSON.stringify(shape))};
+    wbdShapes.add(shape);
     return {name:metadata.name, geometry:shape, source};
   }
   async function search(input, options = {}) {
@@ -178,15 +324,16 @@
     if (term.length < 2 || term.length > 80 || /[\x00-\x1f%_]/.test(term)) throw new Error('Enter 2–80 characters without SQL wildcard or control characters.');
     if (kind === 'country') {
       const needle = fold(term);
-      const reference=countryData(options), countries=(reference.features || []).map(f=>({...f.properties,iso3:f.properties.id,kind:'country'}));
+      const reference=countryData(options), countries=countryFeatures(reference).map(f=>({...f.properties,iso3:f.properties.id,kind:'country'}));
       const names = c => [c.iso3,c.name,c.alternateName,...(aliases[c.iso3]||[])].map(fold);
       const exact = countries.filter(c => names(c).includes(needle));
       const items = exact.length ? exact : countries.filter(c => names(c).some(name=>name.includes(needle))).sort((a,b)=>Number(names(b).some(name=>name.startsWith(needle)))-Number(names(a).some(name=>name.startsWith(needle)))||a.name.localeCompare(b.name));
       return {items, notes: [reference.source.note], requests: [], complete: true};
     }
     const state = stateCode(input.state, data);
-    const escaped = term.toUpperCase().replace(/'/g, "''");
-    const where = "UPPER(NAME) LIKE '%" + escaped + "%'" + (state && kind !== 'state' ? " AND STATE='" + state + "'" : '');
+    const stateMatch=kind==='state' && (data.states||[]).find(s=>[s.id,s.abbreviation].some(v=>fold(v)===fold(term)));
+    const escaped = term.toUpperCase().replace(/\bDONA ANA\b/g,'DOÑA ANA').replace(/'/g, "''");
+    const where = stateMatch?"GEOID='"+stateMatch.id+"'":"UPPER(NAME) LIKE '%" + escaped + "%'" + (state && kind !== 'state' ? " AND STATE='" + state + "'" : '');
     const requests = [], notes = [], items = [];
     let complete = true;
     // Keep place layers distinguishable, including a partial outage of one layer.
@@ -216,16 +363,28 @@
   }
   async function load(item, options = {}) {
     if (!item || typeof item.id !== 'string') throw new Error('Choose a boundary result first.');
-    if (Object.hasOwn(HUC_LAYERS,item.kind)) return loadWbd(item,options);
+    if (Object.hasOwn(HUC_LAYERS,item.kind)) {
+      try {return await loadWbd(item,options);}
+      catch(error){
+        if(options.wbdDetail==='full'||error.code!=='GEOMETRY'||!/cross|overlap|touch|repeats a vertex|invalid polygon topology/i.test(error.message))throw error;
+        // Some fine-level WBD screening responses introduce actual crossings. Retrieve
+        // the full source polygon instead of moving coordinates or guessing a repair.
+        const full=await loadWbd(item,{...options,wbdDetail:'full'});
+        full.source.requestedDetail='screening';full.source.screeningRequest=error.boundaryReceipt;
+        full.source.processing='The requested screening geometry failed topology validation. Retrieved and validated the full USGS geometry for this unit. '+full.source.processing;
+        return full;
+      }
+    }
     let target, source, name = item.name;
     if (item.kind === 'country') {
       options.signal?.throwIfAborted();
-      const reference=countryData(options), known=(reference.features || []).find(f => f.properties.id === item.id);
+      const reference=countryData(options), known=countryFeatures(reference).find(f => f.properties.id === item.id);
       if (!known) throw new Error('Country is missing from the sourced boundary index.');
       const shape=geometry().normalize(known.geometry);
       return {name:known.properties.name+' (generalized country boundary)',geometry:shape,
         source:{...reference.source,id:item.id,kind:'country',generalized:true,geometrySha256:await sha256(JSON.stringify(shape)),
-          coordinateReferenceSystem:'WGS84 longitude/latitude (EPSG:4326)',featureIds:[item.id]}};
+          coordinateReferenceSystem:'WGS84 longitude/latitude (EPSG:4326)',featureIds:[known.properties.parentId||item.id],
+          ...(known.properties.parentId?{processing:'Selected complete mapped polygon components from the bundled France boundary.'}:{})}};
     } else {
       if (!LAYERS[item.kind]?.includes(item.layer) || !new RegExp('^\\d{' + ({state:2,county:5,place:7}[item.kind] || 0) + '}$').test(item.id)) throw new Error('Boundary identifier or layer is invalid.');
       target = url(item.layer, {f:'geojson',where:"GEOID='" + item.id + "'",outFields:'GEOID,NAME,STATE',returnGeometry:'true',outSR:'4326'});
@@ -236,11 +395,14 @@
     if (answer.data.type !== 'FeatureCollection' || !Array.isArray(answer.data.features) || !answer.data.features.length) throw new Error('Provider returned no polygon boundary.');
     if (item.kind !== 'country' && (answer.data.features.length !== 1 || answer.data.features[0].properties?.GEOID !== item.id)) throw new Error('Returned boundary does not match the selected Census identifier.');
     let shape;
-    try {shape = geometry().normalize(answer.data);}
+    try {
+      const prepared=providerShape(answer.data);shape=prepared.shape;source.processing+=prepared.note;
+      jurisdictions.set(shape,countryOfCensusId(item.id));
+    }
     catch (error) {error.sourceGeometryUrl = target; throw error;}
     return {name, geometry:shape, source:{...source,...answer.receipt,geometrySha256:await sha256(JSON.stringify(shape)),featureIds:answer.data.features.map(feature => feature.properties?.GEOID || feature.properties?.shapeID || null),request:answer.receipt}};
   }
-  const api = {search,load,configure,screeningOffset,sha256};
+  const api = {search,load,configure,screeningOffset,sha256,countryFeatures,restoreState,uploadedShape,kmlPolygons,censusJurisdiction,isWbd:shape=>wbdShapes.has(shape)};
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.SiteAreas = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

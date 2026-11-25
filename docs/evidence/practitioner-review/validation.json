@@ -1,0 +1,2467 @@
+{
+  "inventoryBuild": "v0.3-2d0d8202c15f92a5",
+  "screeningPageSha256": "0e17806b0cc0f32c3cbe252c8d806cc6124592466f30054faee7a5f1762b80f3",
+  "reviewedParentCommit": "60ea5eacf8d5f27bce78b36798b13b1218d16872",
+  "checked": "2026-11-25",
+  "checks": {
+    "unitTests": 537,
+    "buildTests": 21,
+    "basinFilesVerified": 533,
+    "browser": {
+      "Chrome practitioner workflow": true,
+      "Firefox practitioner workflow": true,
+      "Edge global basin workflow": true,
+      "Edge inventory and station regression": true,
+      "Firefox measurement and discovery": true,
+      "Chrome live NOAA datum handoff": true
+    }
+  },
+  "usdm": {
+    "period": [
+      "2020-07-01",
+      "2020-07-31"
+    ],
+    "nationalArchiveStatesDCAndPuertoRico": 52,
+    "previousShortlisted": 16,
+    "currentShortlisted": 52,
+    "states": [
+      {
+        "stateOrTerritory": "Alabama",
+        "id": "01",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Alaska",
+        "id": "02",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "American Samoa",
+        "id": "60",
+        "previousUSDM": false,
+        "updatedUSDM": false,
+        "coverageLabel": "Outside documented area"
+      },
+      {
+        "stateOrTerritory": "Arizona",
+        "id": "04",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Arkansas",
+        "id": "05",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "California",
+        "id": "06",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Colorado",
+        "id": "08",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Commonwealth of the Northern Mariana Islands",
+        "id": "69",
+        "previousUSDM": false,
+        "updatedUSDM": false,
+        "coverageLabel": "Outside documented area"
+      },
+      {
+        "stateOrTerritory": "Connecticut",
+        "id": "09",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Delaware",
+        "id": "10",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "District of Columbia",
+        "id": "11",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Florida",
+        "id": "12",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Georgia",
+        "id": "13",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Guam",
+        "id": "66",
+        "previousUSDM": false,
+        "updatedUSDM": false,
+        "coverageLabel": "Outside documented area"
+      },
+      {
+        "stateOrTerritory": "Hawaii",
+        "id": "15",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Idaho",
+        "id": "16",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Illinois",
+        "id": "17",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Indiana",
+        "id": "18",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Iowa",
+        "id": "19",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Kansas",
+        "id": "20",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Kentucky",
+        "id": "21",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Louisiana",
+        "id": "22",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Maine",
+        "id": "23",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Maryland",
+        "id": "24",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Massachusetts",
+        "id": "25",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Michigan",
+        "id": "26",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Minnesota",
+        "id": "27",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Mississippi",
+        "id": "28",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Missouri",
+        "id": "29",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Montana",
+        "id": "30",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Nebraska",
+        "id": "31",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Nevada",
+        "id": "32",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "New Hampshire",
+        "id": "33",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "New Jersey",
+        "id": "34",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "New Mexico",
+        "id": "35",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "New York",
+        "id": "36",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "North Carolina",
+        "id": "37",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "North Dakota",
+        "id": "38",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Ohio",
+        "id": "39",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Oklahoma",
+        "id": "40",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Oregon",
+        "id": "41",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Pennsylvania",
+        "id": "42",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Puerto Rico",
+        "id": "72",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Rhode Island",
+        "id": "44",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "South Carolina",
+        "id": "45",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "South Dakota",
+        "id": "46",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Tennessee",
+        "id": "47",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Texas",
+        "id": "48",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "United States Virgin Islands",
+        "id": "78",
+        "previousUSDM": false,
+        "updatedUSDM": false,
+        "coverageLabel": "Outside documented area"
+      },
+      {
+        "stateOrTerritory": "Utah",
+        "id": "49",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Vermont",
+        "id": "50",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Virginia",
+        "id": "51",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "Washington",
+        "id": "53",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Check extent edge"
+      },
+      {
+        "stateOrTerritory": "West Virginia",
+        "id": "54",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      },
+      {
+        "stateOrTerritory": "Wisconsin",
+        "id": "55",
+        "previousUSDM": false,
+        "updatedUSDM": true,
+        "coverageLabel": "Part of area fits"
+      },
+      {
+        "stateOrTerritory": "Wyoming",
+        "id": "56",
+        "previousUSDM": true,
+        "updatedUSDM": true,
+        "coverageLabel": "Dates and area fit"
+      }
+    ],
+    "basinSamples": {
+      "mrb": {
+        "screened": 36,
+        "shortlisted": 36,
+        "exceptions": []
+      },
+      "l5": {
+        "screened": 282,
+        "shortlisted": 281,
+        "exceptions": [
+          {
+            "id": "7050450430",
+            "label": "Check lake mask",
+            "coarseMaskedShare": 1
+          }
+        ]
+      },
+      "l6": {
+        "screened": 370,
+        "shortlisted": 370,
+        "exceptions": []
+      }
+    },
+    "level6Sampling": "Every third U.S.-only catalogue row (370 of 1110). Catalogue country codes support discovery; actual geographic intersections and product envelopes also checked.",
+    "crossBorderControls": [
+      "4219 Mississippi",
+      "4406 Columbia",
+      "4238 Saint Lawrence"
+    ]
+  },
+  "providerBoundaries": {
+    "source": "TIGERweb ACS 2026 Census boundaries and USGS WBD REST, requested in WGS84",
+    "placeSample": "100 largest places by 2025 Census population estimate, plus additional named review cases, with duplicate GEOIDs removed.",
+    "populationSource": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv",
+    "places": 102,
+    "previouslyRejected": 32,
+    "currentlyAccepted": 102,
+    "samoaHuc10And12DetailRequests": 32,
+    "accepted": 32,
+    "screeningRequestsResolvedWithFullSource": [
+      "2203000102",
+      "2203000101",
+      "2203000301",
+      "220300030100",
+      "220300010100",
+      "220300010200"
+    ],
+    "checkedSplits": 51,
+    "exactSourceBoundarySegmentsChecked": true,
+    "maxAbsoluteSphericalAreaDifferenceSquareMetres": 0.00015676021575927734,
+    "sizeLimitControl": "Potomac HUC8 02070010 is selectable in screening detail. Its full service geometry exceeds 100,000 vertices and is explicitly refused.",
+    "responseHashes": [
+      {
+        "kind": "state",
+        "id": "01",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2701%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6c9376dca50a6d2420c002041f8586919b9b3fd42fe0684c4cfcc03a4224bd2b"
+      },
+      {
+        "kind": "state",
+        "id": "02",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2702%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a9ac8b17352790e17935e9820b9eabaa0ef0d0d1b383c36801faa96b593116ee"
+      },
+      {
+        "kind": "state",
+        "id": "60",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2760%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6fef30c5c453f0255f581c60e81dec0c945a3e12c1d04395072040fff76dc4dd"
+      },
+      {
+        "kind": "state",
+        "id": "04",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "43abb2b5e805fdbf363a7a739b117958a34366fd2111aa21cd3baa0152d843cb"
+      },
+      {
+        "kind": "state",
+        "id": "05",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2705%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "4a83b31e00fd236d1e066b15d7d9eb835400a74f78cb8024bb203319bbeca055"
+      },
+      {
+        "kind": "state",
+        "id": "06",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2706%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "9c0893f825c547f87a4f47bf9998233c49f654f714c7a0cdd5552913ab7ebc26"
+      },
+      {
+        "kind": "state",
+        "id": "08",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2708%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "727c9945fb7538d10a226f9ae2c4a4eac78c7fd2619633dbe07d3aeb8341e56c"
+      },
+      {
+        "kind": "state",
+        "id": "69",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2769%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "65e75779592c36be717ceaa200603a9865fdb5334d8800f299a30106ae64f7d2"
+      },
+      {
+        "kind": "state",
+        "id": "09",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2709%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "dc3c8ef3e06e7a00618d1243c6698d33b6d0998c1bf93b8fb498bf29234b5c62"
+      },
+      {
+        "kind": "state",
+        "id": "10",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2710%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "295838d7f398a3a931f6960e610be51662be7d7467fa31230d5cb67c12889017"
+      },
+      {
+        "kind": "state",
+        "id": "11",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2711%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3de52c604eecc6a17345b267c9c400166db7ddac6aa0ccf3bb7b4cc9d681baed"
+      },
+      {
+        "kind": "state",
+        "id": "12",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2712%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "310547f0a431681b0cde4c56673ed21bb7fee690bb33252f2b6dbaac123fe207"
+      },
+      {
+        "kind": "state",
+        "id": "13",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2713%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "2b0acb9e96870aacb78d117eb36f41c6d69c25901d77da78ec91c727eb8944ce"
+      },
+      {
+        "kind": "state",
+        "id": "66",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2766%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a2fda542ec181fad167e5fa254f08c792fc3712a5676ccaecb5ae34b59bdb6df"
+      },
+      {
+        "kind": "state",
+        "id": "15",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2715%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "e42056f7ae3b0d640dfcea5f3cde181aee8d41050a6da288cc7b0f07e3f577c1"
+      },
+      {
+        "kind": "state",
+        "id": "16",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2716%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3511968d9db6aef96574a1ef1f7dbb8c77fdb8ec14a4f1730c741bf81d49e029"
+      },
+      {
+        "kind": "state",
+        "id": "17",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2717%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "bcbf7532a55057617cc0f3ff7a7f4c812483e126c80b501159893a043763c9e1"
+      },
+      {
+        "kind": "state",
+        "id": "18",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2718%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "f8db8eafe0bb3ac956c503841905a28b78ef9658a9c3fce947ab102a4018ae86"
+      },
+      {
+        "kind": "state",
+        "id": "19",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2719%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "ec51eb175ef9d8d0ca373aa20203209e908d2e5dfd7f8bd6cea9e57b5111e10e"
+      },
+      {
+        "kind": "state",
+        "id": "20",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2720%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "fff7eb61d999a754a57691caf888fd591b172f49d240796a1a19dde8367a30ae"
+      },
+      {
+        "kind": "state",
+        "id": "21",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2721%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "407affac7d71354add4474257962a05e665d15c902c991eece8f5bba029ac7c6"
+      },
+      {
+        "kind": "state",
+        "id": "22",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2722%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "447167afc0aab4b5d8b0eab858166c99a9df7f077eb3ef7aa023cdb908bd1899"
+      },
+      {
+        "kind": "state",
+        "id": "23",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2723%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "43f55df7f3393f96f5f268fd4a1852713867228c35f0a58c640e8333b2a86688"
+      },
+      {
+        "kind": "state",
+        "id": "24",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2724%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "40485c283ce698f3e51b2fb6c0ce743f4e1df1c6c0af8a3276ab573f606d749d"
+      },
+      {
+        "kind": "state",
+        "id": "25",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2725%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "c0be4406079363830e03eac2f9654802b0aacab0f854dd949725a084db5f8dac"
+      },
+      {
+        "kind": "state",
+        "id": "26",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2726%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6a5618f75d3f2e9e85fed813e065975fc6d71faa9f76fbe0b95e7b223475755a"
+      },
+      {
+        "kind": "state",
+        "id": "27",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2727%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3ada1d2c100533e0b057042d989df4b506b6dacffd905898615eb61dcb7b5f74"
+      },
+      {
+        "kind": "state",
+        "id": "28",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2728%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "de882c851199ffe42ef18367fb5a5e0b6f5fcb0944e6c4aa1f0498afd150babe"
+      },
+      {
+        "kind": "state",
+        "id": "29",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2729%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b2b70b37455887d4414e44f8329440ed23461a807a9b3c0c662c3a37db81e4d6"
+      },
+      {
+        "kind": "state",
+        "id": "30",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2730%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "1836100d5ad5d2733e2eb8d5242f4acf7f3a9a40427560b0adb3b484ced5c087"
+      },
+      {
+        "kind": "state",
+        "id": "31",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2731%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "c82afc3e0de872a3b931eaac6db2a703c8ac153030570a7377426adb656406c9"
+      },
+      {
+        "kind": "state",
+        "id": "32",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2732%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "806bc69c94abef3adbee1eb4d86720659e5e4581d2fdcb8595f8a3c5882a5a76"
+      },
+      {
+        "kind": "state",
+        "id": "33",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2733%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "5875eb90412fefa866f04abb989ff50b2250bc667fc77026a940e0b732c5231c"
+      },
+      {
+        "kind": "state",
+        "id": "34",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2734%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "ab6d09a9d632b6cfdaefd2a422b73e85afc6d64358b0e06465942866b016cc4b"
+      },
+      {
+        "kind": "state",
+        "id": "35",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2735%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "61aa0fc31ccc151ccab28218898f9e356889df4dc46a040a8ec777e1be75d4f1"
+      },
+      {
+        "kind": "state",
+        "id": "36",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2736%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "7e1fc6a804fb7fa3240c21992f4bdddb3012b33acc131b2dc8b39a20c134bde3"
+      },
+      {
+        "kind": "state",
+        "id": "37",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2737%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "579905c183c26b76b3c74d8f628a9c87312ec29ac61565d9abde8015558f8a4c"
+      },
+      {
+        "kind": "state",
+        "id": "38",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2738%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "f62766d77f491c511f89f70a5ce283047b45a76e747af5b9562bbbfd1081111c"
+      },
+      {
+        "kind": "state",
+        "id": "39",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2739%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "adf4af11a18a77205838d486a12e8a17463f7a0c7404cd46c1b4d117e58fce45"
+      },
+      {
+        "kind": "state",
+        "id": "40",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2740%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6cd7ed678fd96afc4b050f28d026034afb79d79d998ccf38bba6805f547bfe75"
+      },
+      {
+        "kind": "state",
+        "id": "41",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2741%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "cd54c99ca0f6a36bb212132d03ff9edc90c4666b1ca8e7ec14bfb15b686691ea"
+      },
+      {
+        "kind": "state",
+        "id": "42",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2742%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "9bc276fa192c43cd8b072bbf6ebe32157ecc27b836849843d01c69c4012c0ae7"
+      },
+      {
+        "kind": "state",
+        "id": "72",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2772%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "198f2e87712ad30ede28ef5abbf6388fb6b53797ea8100cfeba2abe5f286ec2c"
+      },
+      {
+        "kind": "state",
+        "id": "44",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2744%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "0d61f08f281348390616548a0ceb1380b8075a3517459d74606a100b95e08554"
+      },
+      {
+        "kind": "state",
+        "id": "45",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2745%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3a43083ff6cb454c2e001dfafbdb58b3df019a04572316ba048f2ae82f0d8efc"
+      },
+      {
+        "kind": "state",
+        "id": "46",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2746%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "bc7b317aab2dad1de468e9aafc7c5c6de357f1f522d4ad0a70136bb45ffb58c5"
+      },
+      {
+        "kind": "state",
+        "id": "47",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2747%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "fc003b91e34aae51f6d27a862cfa43ff1d6b3f309ac19e780335f3c9aa04b145"
+      },
+      {
+        "kind": "state",
+        "id": "48",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2748%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6249d07089d7ab05d75b126f9c2d928cfac7bf1b161f892f659922f161293572"
+      },
+      {
+        "kind": "state",
+        "id": "78",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2778%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "62622734d5cbd2cc15da10c4aef508d66ddd6fa90324bf9cf6d84dce868ae980"
+      },
+      {
+        "kind": "state",
+        "id": "49",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2749%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "c513bff751da59862585a0e255d411675ff21f2944ed0096f55bab85473b1b3a"
+      },
+      {
+        "kind": "state",
+        "id": "50",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2750%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a4a42450af8e3afc3d6c0b9ece7b70e3b668ba72ab3da42897af639a1d695412"
+      },
+      {
+        "kind": "state",
+        "id": "51",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2751%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "02a725d24f4ce84e0dd7845fdc4cd22ba51b026da538cd05a97dc150e521d2b1"
+      },
+      {
+        "kind": "state",
+        "id": "53",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2753%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b47e4c4855cfd963e6b4bea304586d8d5105558a27a2651605db8b001254ac27"
+      },
+      {
+        "kind": "state",
+        "id": "54",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2754%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "8738ca6ee62ae04aa3db2cd3d86518910c8c5a4eb0e26b2bcee60d1f2f602050"
+      },
+      {
+        "kind": "state",
+        "id": "55",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2755%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "e4e733166246ca605689933fd314f6db67ed595cd6aa504bf80a0d3ee340fbcb"
+      },
+      {
+        "kind": "state",
+        "id": "56",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2756%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "f93a0f6281313d4e68642c9e21562677ed2b7ab9781b80ccf88466a31993ad98"
+      },
+      {
+        "kind": "place",
+        "id": "4835000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274835000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "da7f420694ebfda05e45439829239f1ed3dfb0d7cb34e9e8aa3d603ed5d45059"
+      },
+      {
+        "kind": "place",
+        "id": "0455000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270455000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "707565f3736c87076f63f15950c25b098f77a60b127906658605c196aa95f309"
+      },
+      {
+        "kind": "place",
+        "id": "4805000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274805000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "019b1cf67e94c07ee65644700043f97181ee9454b77092c0ff0c117a85e4b5bb"
+      },
+      {
+        "kind": "place",
+        "id": "1245025",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271245025%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "d4f14518b96bd5cbb330f6802617bb1c722a58bf7220c62f08e8a243f395a79b"
+      },
+      {
+        "kind": "place",
+        "id": "4827000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274827000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "43a566ce55cb4e6e60272e5a761745525dbdfb69f96050af53d915a6379603c3"
+      },
+      {
+        "kind": "place",
+        "id": "3240000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273240000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "d7159acdf1427a61e40c04dd4e98b5185b1c1dd1aa57e7208dc0db0536870250"
+      },
+      {
+        "kind": "place",
+        "id": "4159000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274159000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "8e3358edbe5eb9f5b432653c5466cc8dabb1fa77b621bb0b73881ac04f8bc8fd"
+      },
+      {
+        "kind": "place",
+        "id": "1304000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271304000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "58f57f41c6a0539b9135e92554b6c5abbd166f788753a875ab73a3ac2bb60935"
+      },
+      {
+        "kind": "place",
+        "id": "3712000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273712000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "11fb17dd900391ff6e2deb409a110743d44c5dbb7a2d73b821144f6a728c103c"
+      },
+      {
+        "kind": "place",
+        "id": "3651000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273651000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b935fefb61a1718e7918aad97086e2e3493b8eb5f8ad0652895024dd12eade84"
+      },
+      {
+        "kind": "place",
+        "id": "1245000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271245000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "c8be4828eb4796cf9bed74d03d0e08ba6bacf74f97f27bf1dced389a626caa83"
+      },
+      {
+        "kind": "place",
+        "id": "4824000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274824000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "ba7ae3a8d904871f00171fd144f77de066df3282535442cf660a8f5ca911cf97"
+      },
+      {
+        "kind": "place",
+        "id": "7276770",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/30/query?f=geojson&where=GEOID%3D%277276770%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "0bb6ade1d9651eba24447c26124b640de4f8f45bcfa55d1dd3fea4cf5c8377c5"
+      },
+      {
+        "kind": "place",
+        "id": "4865000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274865000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "84c56e478081aff75fe1e4c23e2569bc4dcabe2d172b7b866447c2ab402f164b"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300030200",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300030200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "92ab263bfc807db173d71db56db134583b8af3df72831b8be77d3e6d8efa992c"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300030200",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300030200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "f61d272555f54dab7948b55f9ac8b758704b6d171d6b60c24e16eae84987e2c4"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000302",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000302%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "fcd61476d098c52bac75e39ac7cb33b246d31cca9000a158b88967ce5cbb41ce"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000302",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000302%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "e89c4fbe596a20bb0083dbacb85f4f1d168d762cdeba26e0f2132ce23293f307"
+      },
+      {
+        "kind": "huc8",
+        "id": "02070010",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2702070010%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "4bb20b1ac23248a7de8188fc2f1096b24f2552d889b71ef9be46050d1c825ee7"
+      },
+      {
+        "kind": "huc8",
+        "id": "02070010",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2702070010%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "47c75f731746e4421ed55d270d88863f29794d51862b2c54e90acbabd5b60d37"
+      },
+      {
+        "kind": "huc4",
+        "id": "1701",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%271701%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.003",
+        "sha256": "9b88e711029bccb5855771e685f40fb77efb9a39a7628a9ce7c9c5a90dcb7348"
+      },
+      {
+        "kind": "huc4",
+        "id": "1701",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%271701%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "4d9635c212ccfd0325f7a012ec458e906961ba5cb574614da11e4bc2eac756cb"
+      },
+      {
+        "kind": "place",
+        "id": "0644000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270644000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "688e5e25a4cef9523dc0510044f224da5af33b05056674629908666be230ebee"
+      },
+      {
+        "kind": "place",
+        "id": "1714000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271714000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "1f71ab6a8856d6a9dc7e11f5518e446e150366c36c7936eb0e4cb8db2e2cbd80"
+      },
+      {
+        "kind": "place",
+        "id": "4260000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274260000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3e6c2f5e6857f717c25c300e570f010e5cb6afb652cd3f8d596f3c7ce2affada"
+      },
+      {
+        "kind": "place",
+        "id": "0666000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270666000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "d38398ad70254b2491bbfd487e370dd860ba3721a6fcc22ea8b2d65f95a58fa7"
+      },
+      {
+        "kind": "place",
+        "id": "4819000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274819000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "2fe6f6ccb4eb489100692cc7ca700b4549a367476f6c36c17f841244adcc2fe5"
+      },
+      {
+        "kind": "place",
+        "id": "1235000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271235000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "8bf1d70f3b1c0cb05860711c43679e291eb2c67e95e2ed5796015f89f63c905c"
+      },
+      {
+        "kind": "place",
+        "id": "0668000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270668000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "7eb8ba5a7ce83c19bac9523c90a55badbd8e80a330ffe7e316142e5268cbd51e"
+      },
+      {
+        "kind": "place",
+        "id": "3918000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273918000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "49d41fe95359686712aad221fd2364cce6a62562aacb6d44f6af8bccf7e111fc"
+      },
+      {
+        "kind": "place",
+        "id": "1836003",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271836003%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "fdf4700f17d636c92772af7f0f3ede6c4be99bacde0c47d1a0bd164e30eccce0"
+      },
+      {
+        "kind": "place",
+        "id": "0667000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270667000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b45075718ef108a06deb0522f3b40f4e4ccf219b341205e8a4810e4c0be8a52b"
+      },
+      {
+        "kind": "place",
+        "id": "5363000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%275363000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "749d79dc5cd3c35dde029bbeefd7b8f45f16659d9d2e5987bd5af8f4b742747f"
+      },
+      {
+        "kind": "place",
+        "id": "0820000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270820000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "50c53d5917e1ec734eaac1fbbc36d1abbe5a158127a4ddefa44d9d6fb6bd6799"
+      },
+      {
+        "kind": "place",
+        "id": "4752006",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274752006%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6d7038c1e30cee08ccbb27e32ed8bcd3fef2ebdb71818a82f13407759eeaa82c"
+      },
+      {
+        "kind": "place",
+        "id": "4055000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274055000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "d977f2ad73b5e3ab954b9ede041fdc269656226773812042b4b25b3c3a843831"
+      },
+      {
+        "kind": "place",
+        "id": "1150000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271150000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "1ad3687e39de3ef8a7c38893c0b7fe63643f631edae86df6ad232acf77a07edb"
+      },
+      {
+        "kind": "place",
+        "id": "2507000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272507000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "9830572f2ef02949b622e3313b7b10107835ba3932f8851cca5ad46dd696ae4a"
+      },
+      {
+        "kind": "place",
+        "id": "2622000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272622000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "8f34b88da85b8791273276f2d9257d534dae448fb79b817574f161ad274b9c8f"
+      },
+      {
+        "kind": "place",
+        "id": "2148006",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272148006%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "ea6e43a784698c4baf0fd9cead7b704fe20ba65ad6f8aceee092a9179dec7de3"
+      },
+      {
+        "kind": "place",
+        "id": "4748000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274748000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "c9195c3d912ece07361e2ae39894918bdf6107450858da338da76f8530cab49d"
+      },
+      {
+        "kind": "place",
+        "id": "2404000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272404000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "82a87cfeac30221457f70377d6c8a35775fb951101e8bb8ea73c6f9e09d556b0"
+      },
+      {
+        "kind": "place",
+        "id": "5553000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%275553000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b776f83c0ce55d9420e6aa83aafd8ebe18ab630abad09ef3fa30e04a1deacea0"
+      },
+      {
+        "kind": "place",
+        "id": "3502000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273502000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "8cb81352206cca415d3d2720be5e514d9ffe29783162b5d1c913187b69015dc7"
+      },
+      {
+        "kind": "place",
+        "id": "0627000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270627000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "e58fa9e66a8df6d19e9e257b12e1b070e7a4f3668a9b85812012712aa53fe70a"
+      },
+      {
+        "kind": "place",
+        "id": "0477000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270477000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a7c5349e437a50c3958502542ce35cd16b5a38e64665bc2a8390844c6f8223f6"
+      },
+      {
+        "kind": "place",
+        "id": "0664000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270664000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "116ccb67ae0af6932c6d2ff1d684b602547e37e0d944454615f4ada5d5cc5d2a"
+      },
+      {
+        "kind": "place",
+        "id": "2938000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272938000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "9c92b6e521860fe3c2e95a64e6ccb6698145664cb8769dbfd857b7dd2348b168"
+      },
+      {
+        "kind": "place",
+        "id": "0446000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270446000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "5d1d19e0d06fd1843da3820737d8f0a8549e388c50036e26f016d5e9d474d276"
+      },
+      {
+        "kind": "place",
+        "id": "3755000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273755000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "f2233ea8b0794bdcfa943dc10b56dd962b006fe859e8c4ff3e3994464b95b235"
+      },
+      {
+        "kind": "place",
+        "id": "0816000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270816000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3235348d2d25028c0564ab9570b8272740d935130a41cce62fedecabd8af6220"
+      },
+      {
+        "kind": "place",
+        "id": "3137000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273137000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "d60e68c105aa124561b85257e198df45170f08374fd216e503d5c692e6434532"
+      },
+      {
+        "kind": "place",
+        "id": "5182000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%275182000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "12350b8dcf7f5cc0e10e55722b8fafa36674af5bfbff19f7246927e72434d590"
+      },
+      {
+        "kind": "place",
+        "id": "0643000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270643000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "64fb8369e3b623bab8e8a455a3deea1b7f30cd4e991506f804c4067f6cc663ef"
+      },
+      {
+        "kind": "place",
+        "id": "0653000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270653000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "fc752a5cad3c17c51cb4c603168827dd772533ab65ab398cd79afecc9b7698b5"
+      },
+      {
+        "kind": "place",
+        "id": "2743000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272743000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "c104fc4c8dc1926e69d3f6534b19311718d9e64d6e19d03b5298e144ac88ae6c"
+      },
+      {
+        "kind": "place",
+        "id": "0603526",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270603526%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "221aa997d52b3bd12d6b3e534252717ba7c1cd6ac5260b7929f63e5666b39090"
+      },
+      {
+        "kind": "place",
+        "id": "4075000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274075000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a14c5058f12a198b6b062eb3c354d4500be5975a75d2be5f41baaa0cb49fa42b"
+      },
+      {
+        "kind": "place",
+        "id": "1271000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271271000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "2f7682990e11ef8c738d832086be180e415cf8cd06d4dd6fd9066b4da8d44fab"
+      },
+      {
+        "kind": "place",
+        "id": "0804000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270804000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b536cb278859f67650963436786b3836a377f56d97fb90187f98f3b9b0ecff65"
+      },
+      {
+        "kind": "place",
+        "id": "4804000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274804000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "94aec2a608f7d3dcbeab31a8aef74ed23021dd38b37a225b95905a50755ddf0a"
+      },
+      {
+        "kind": "place",
+        "id": "2079000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272079000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "fa3b8634a9da25ab03203d15d095c931a6104b4d011d1ed919a0ba2b0303aa00"
+      },
+      {
+        "kind": "place",
+        "id": "3916000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273916000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "9d41b160168508c80f67017d27348f06141e769195ffd5f30319c45c8ab5f2f0"
+      },
+      {
+        "kind": "place",
+        "id": "2255000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272255000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6a617c92559c91d58271ee80f58457c3eaf4b9f11f68d56475696a11e2defa3d"
+      },
+      {
+        "kind": "place",
+        "id": "3231900",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273231900%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "3865104b2655a30a97bdf2f08cc80b4dea78bbb4c361cf6733cb2312d77af276"
+      },
+      {
+        "kind": "place",
+        "id": "1571550",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/30/query?f=geojson&where=GEOID%3D%271571550%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a6203b41e7852d6521ebe8b0589fa6b0424676903922984a36caec54c12baa48"
+      },
+      {
+        "kind": "place",
+        "id": "0602000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270602000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "4523a0c76feee49c712adf165b4ea1c24748bc7f75837658a62aac1655e0adf9"
+      },
+      {
+        "kind": "place",
+        "id": "1253000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271253000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "e7542297c81e2b876d4ceee2352e3e250463eb6f9ecf8806c7d5030f7eb1611b"
+      },
+      {
+        "kind": "place",
+        "id": "2146027",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272146027%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a116bb4eeec3611a763a9b82d9191c95b6b9ccbe5daa8e6eccfeb2ed94d1d6ea"
+      },
+      {
+        "kind": "place",
+        "id": "0675000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270675000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b4257fd4cf46d52c0db109736dafb91277084d45e46e99e2aa9660a49581d25c"
+      },
+      {
+        "kind": "place",
+        "id": "3451000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273451000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "4e25e2ad7428d86fa4b6f26a430b875d33590aa7333851907a5bd040e6cb0ee6"
+      },
+      {
+        "kind": "place",
+        "id": "0662000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270662000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "51d3d9c7f5a566dd799e89ddde29a1b16a149c14e68c3012cc06a68a8bd72a71"
+      },
+      {
+        "kind": "place",
+        "id": "0636770",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270636770%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "dc581b8c9d4b1c820d360aa943d7873f2caa21c2739648410e74750f87c759a3"
+      },
+      {
+        "kind": "place",
+        "id": "4817000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274817000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "03cc88ca81f47ff817a2d62940276287079efe7d558f6746a0514cd8094f9cce"
+      },
+      {
+        "kind": "place",
+        "id": "0669000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270669000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "af7b3c7ed7923a2b348131d34cb3d4126eca06b436e3e8fc71045df314f39647"
+      },
+      {
+        "kind": "place",
+        "id": "3915000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273915000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "2d3336ff0b8ec254f198ae728d71093c3de3b5543a43c29ee01de26c405d1a7d"
+      },
+      {
+        "kind": "place",
+        "id": "3728000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273728000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "220728d93858c98aa8b220a4f4375115d3981fb041b1b383e8e83359bbf1e57d"
+      },
+      {
+        "kind": "place",
+        "id": "4261000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274261000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "87c5db9950f2efb590d3a90bad12c8aecb86c15c8798b8d71feb3628a831f3af"
+      },
+      {
+        "kind": "place",
+        "id": "2758000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272758000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "71b52b5a9b1510001272605086d06722355731955da75e77b1dc048ccaa828a9"
+      },
+      {
+        "kind": "place",
+        "id": "3719000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273719000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "9d9bb1b28134c15108179108e4953365ebc358ca80518aa1b73a1e83301b3274"
+      },
+      {
+        "kind": "place",
+        "id": "3436000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273436000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "631e52d4a15e225ba6e595be8a1747a0096595d9d9bb6301a7c4e7fe06af7a68"
+      },
+      {
+        "kind": "place",
+        "id": "3128000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273128000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "0057acfee78e63c844e56243fdfb3f06baf8badc1286f222f09f4925ce51238f"
+      },
+      {
+        "kind": "place",
+        "id": "3251800",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273251800%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "43e2223ff3238e659f0aa9344f9ab7a9a84d7fc9d3fd4dee121937873788cf8f"
+      },
+      {
+        "kind": "place",
+        "id": "4858016",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274858016%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "a65836e891bd2416bb6e924b7cd0c946a942b3de43c320ba64c51f8f674444b2"
+      },
+      {
+        "kind": "place",
+        "id": "0427400",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270427400%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "82b9fdeef8485844024784464bd2305010b6773bfb562e9c06bc5ef9b0835647"
+      },
+      {
+        "kind": "place",
+        "id": "0203000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270203000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "46611713634eb60842d4e3a22ad44e983de7480ee7aba5212e27f9979353253c"
+      },
+      {
+        "kind": "place",
+        "id": "5548000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%275548000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "328271af386ae888d54e2a940dbbf268ca0da1a91b48a48d589b377b0ee89723"
+      },
+      {
+        "kind": "place",
+        "id": "3260600",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273260600%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "bf38a710aa7159be2093ffe45fb13d964610141ae85ca5fbbd36b43be189beb0"
+      },
+      {
+        "kind": "place",
+        "id": "0412000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270412000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "7e9c539397030914a5a7697bb2e0255b9ad7fa65ea99ac8772252b4e854bb2ff"
+      },
+      {
+        "kind": "place",
+        "id": "2965000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%272965000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "340d2aeac13aa24f1d61e0db1aa8d3a32e9d36201f6f9d017d92418254807c9a"
+      },
+      {
+        "kind": "place",
+        "id": "0613392",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270613392%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "5fcab9974726b19e1643ee2b7caed96f8d6b1ded5596bd4d0551f4f5298b0a45"
+      },
+      {
+        "kind": "place",
+        "id": "1825000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271825000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "584544946002a5de86ae005723774bef83ef66016f0cb840d26922a73c6571a9"
+      },
+      {
+        "kind": "place",
+        "id": "3611000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273611000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "4879e60bc7fdc17f712e4c801f084da8c2e5c1c5494cbb88ecdeb008b01c9c03"
+      },
+      {
+        "kind": "place",
+        "id": "4845000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274845000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "b2ee8a18b7240a8e7760f82bddd9b905c2842044258ecf37dd7988d2581b943d"
+      },
+      {
+        "kind": "place",
+        "id": "4841464",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274841464%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "209c24ed11e9d090a79dda1376823409c84fb317fe90e358f14795257875e197"
+      },
+      {
+        "kind": "place",
+        "id": "1258715",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271258715%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "0a410adf90db26c4967e8830d9399da920246a44e6cd8535da58b984b716305b"
+      },
+      {
+        "kind": "place",
+        "id": "1263000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271263000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "760586ac366eb155c0f5b784f7427e3a6502d8360d88576c36b3b1486ee0e02e"
+      },
+      {
+        "kind": "place",
+        "id": "3977000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273977000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "6cda275c68c98c6765371c15ba5cf8c8ee2cdaf485544d4061d4e3fd2fbe6833"
+      },
+      {
+        "kind": "place",
+        "id": "0427820",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270427820%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "ff9c14947bbcbf5a9d6563170bfe7407bc1cf7bc5a375fe04eee74f4e5ebd0b5"
+      },
+      {
+        "kind": "place",
+        "id": "3775000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%273775000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "64bdfd67e8390f97da165144b5636cb3c6c048456b7d2d1d7eb8191ec63aeefc"
+      },
+      {
+        "kind": "place",
+        "id": "4837000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274837000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "981714ba76c93892af96b4ceda96b497b0cec43c3603e215ec0613c808da9659"
+      },
+      {
+        "kind": "place",
+        "id": "5116000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%275116000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "758343cdbb03d1ee455f920ab251f7c47b7b7916cc5a85bc732fdab7607ace8c"
+      },
+      {
+        "kind": "place",
+        "id": "4829000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274829000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "8312fbcdba41a255c705259c6de53794d380c0d8f04d29e20231d659cf390078"
+      },
+      {
+        "kind": "place",
+        "id": "0465000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270465000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "913c8c55582a27ff191f1dc3a435715409e040274eeb0a45704313f9ce3f1048"
+      },
+      {
+        "kind": "place",
+        "id": "1608830",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271608830%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "35c01f94d91a5847e050fce9c638b03e1f58149bd875e4d1eb4738d66edb224e"
+      },
+      {
+        "kind": "place",
+        "id": "5167000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%275167000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "7c119a8e6b8f612c71225caeb1444b33b74a206ccc3fe6e5b538c83207bb66e7"
+      },
+      {
+        "kind": "place",
+        "id": "4827684",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274827684%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "80642397bacec13dd61a6f1e444ac6975997ce690379c7eb8d1c6fe14c315a95"
+      },
+      {
+        "kind": "place",
+        "id": "1210275",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%271210275%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "706694b9b7258ba2caf3b5ea2086de8099b04c3d53572f7f73b54c1b679a9721"
+      },
+      {
+        "kind": "place",
+        "id": "4845744",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274845744%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "f95c53b4c9387142f70bdf3a3b369cdd8b539d6204c79cd47be3b440e291db7b"
+      },
+      {
+        "kind": "place",
+        "id": "0137000",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%270137000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "de0bb5a12a33796ae5bbc2f7a20765c5c18dfb118885c7cf370fc9ed97391469"
+      },
+      {
+        "kind": "county",
+        "id": "35013",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/82/query?f=geojson&where=GEOID%3D%2735013%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "39dbe4fa263bb657dd30a399425af53f64f343020b2045e00f573daaf8b140fe"
+      },
+      {
+        "kind": "county",
+        "id": "72127",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/82/query?f=geojson&where=GEOID%3D%2772127%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "2d5a6daf89b73eaaeb21c7e43608f6f8bda9e293dcbce3b1fa30dc3bda952887"
+      },
+      {
+        "kind": "county",
+        "id": "48201",
+        "detail": "full",
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/82/query?f=geojson&where=GEOID%3D%2748201%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "sha256": "cc3c3035aa666e90e6199a5dc6ca3ac0841f0e28bb5612fcb69e6b4ae360f117"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000102",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000102%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "a9b5ced783e1a8ddbf8a07e0645017f8c5e55594ad669672367a2cb4e6aa85d5"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000102",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000102%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "60769066848f1fc0cb6795cf076be9e712b0bfca18761605700e5732d1028fa9"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000202",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000202%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "436e14ac7dfcef50d009a231b7de5dc25ee749081269c75dad084412eacd33be"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000202",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000202%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "806c3504256ee9bb6524c0897eb7aae4cb13af1e762a1f8b36b78a1e85f65883"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000500",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000500%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "ca1e3a1f8840b23dec43cf77df4425e1e2d40561ab0ebdec522f874237af905c"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000500",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000500%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "2d930741311cdd627d34025800ed5f8de8079424dc1fcab936e6109af91afad1"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000400",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000400%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "5b825e759fbd3e3232f3afe2d10915e03b52b1b9ce4bd59c4964f00b584ff738"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000400",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000400%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "055f08ce064efa471a676c0bddd1b280b2775ce8510c268abeddff313304d54c"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000101",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000101%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "c3506b7c861db0d1ce70ee95108a05713bec40c450de7b64b27288dd5864443d"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000101",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000101%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "cfb371e64dc55968784d1577e43aa28c0645db37d49483251d741c370c24b650"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000301",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000301%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "35a098be749535a85dee18418ab87e2a373b79c411f08bbdfa52d6016fe77a2f"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000301",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000301%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "bbb3e96dca08913176ec35ec2349b72b7af6c45f9dfeabf9263d5f0a6b580154"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000201",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000201%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "b1c5eb222a24e061e83cffa74a549e1399252dc719440fd12157f9eb0469b70b"
+      },
+      {
+        "kind": "huc10",
+        "id": "2203000201",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/5/query?f=geojson&where=huc10%3D%272203000201%27&outFields=huc10%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "ef244cd3e1d3117eb8cc37019519d9c36319b4043e89096a156eb40ca3e4bace"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300040000",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300040000%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "70ea1ca52c8ed5bbfc6a2393922e963cc5259c8219c030c0853ac6deb7e56146"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300040000",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300040000%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "9e7f6e217e4b8fadd870ee444c93e712fd0576f96c2e68e6216a33cc3e761ed5"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300050000",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300050000%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "bb983bbea89875ad31e4552407136ef322dd0f7018f9edc4c71ce1a0e525f194"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300050000",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300050000%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "f25827f1116ab1676f227cc53521b8a3990473dfab0cde28dffef17be231924d"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300030100",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300030100%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "0087f5076a461331bee61033cdfc0c31583902e0cebd0d190b53e49a71d3e5de"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300030100",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300030100%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "64de93e8a9142cac450dfe607f05d1baadae34da4e0982e7b175cb82356534c8"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300010100",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010100%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "0e532b3423c24a316ec8b9c37d552bc1f1468a3be85fbfe56bb6977a7f762c48"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300010100",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010100%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "07d390ecf141295a2bcb319668fd315fa3e63810111b6a94c6aabbd5f9d13b96"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300010200",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "044a7e1c48fdb6e3b0a86eefd22b5dfb20b4b11849c5c560572296a203bf7dc0"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300010200",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "85186519d89bf5b882788029818ecee1fe57e06f78e3c6bfeef079f3a045fc3c"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300020100",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300020100%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "6d50af23fcfa7d0dfd59715a59359b75b0b4a36b68f0a2dbb9cd2eb86562dd34"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300020100",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300020100%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "29d0afb51cec04ce33d0a14a45af97aa149b4f8d99282d7508db4d3b0964c6f9"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300020200",
+        "detail": "screening",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300020200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=1e-05",
+        "sha256": "d9661c80a0b2fcb94651983dc7ad3739a02c0cf1bc45e9a11ee88268471abe75"
+      },
+      {
+        "kind": "huc12",
+        "id": "220300020200",
+        "detail": "full",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300020200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "sha256": "4e70a82c81b95b7f60df65d4060e6435ad85b5fc9c4aa7053367b3b1de6323d9"
+      }
+    ]
+  },
+  "independentChecks": {
+    "radiusChecks": [
+      {
+        "points": 360,
+        "radiusKm": 25,
+        "noStation": 283,
+        "stationCandidates": 77,
+        "independentDistanceMismatches": 0
+      },
+      {
+        "points": 360,
+        "radiusKm": 100,
+        "noStation": 133,
+        "stationCandidates": 227,
+        "independentDistanceMismatches": 0
+      }
+    ],
+    "catalogueSearch": [
+      {
+        "kind": "state",
+        "text": "NY",
+        "expected": "36",
+        "providerUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=json&where=GEOID%3D%2736%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100"
+      },
+      {
+        "kind": "state",
+        "text": "TX",
+        "expected": "48",
+        "providerUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=json&where=GEOID%3D%2748%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100"
+      },
+      {
+        "kind": "state",
+        "text": "DC",
+        "expected": "11",
+        "providerUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=json&where=GEOID%3D%2711%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100"
+      },
+      {
+        "kind": "county",
+        "text": "Dona Ana",
+        "expected": "35013",
+        "providerUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/82/query?f=json&where=UPPER%28NAME%29+LIKE+%27%25DO%C3%91A+ANA%25%27+AND+STATE%3D%2735%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100"
+      },
+      {
+        "kind": "country",
+        "text": "Swaziland",
+        "expected": "SWZ",
+        "providerUrl": "packaged boundary"
+      },
+      {
+        "kind": "country",
+        "text": "French Guiana",
+        "expected": "GUF",
+        "providerUrl": "packaged boundary"
+      },
+      {
+        "kind": "country",
+        "text": "Réunion",
+        "expected": "REU",
+        "providerUrl": "packaged boundary"
+      }
+    ],
+    "stateRoundtrip": [
+      {
+        "id": "04",
+        "match": true,
+        "alteredRejectedAsVerified": true,
+        "spatial": "Project land in the documented U.S. region",
+        "label": "Dates and area fit"
+      },
+      {
+        "id": "15",
+        "match": true,
+        "alteredRejectedAsVerified": true,
+        "spatial": "Part of project inside the documented U.S. region",
+        "label": "Part of area fits"
+      },
+      {
+        "id": "72",
+        "match": true,
+        "alteredRejectedAsVerified": true,
+        "spatial": "Part of project inside the documented U.S. region",
+        "label": "Part of area fits"
+      }
+    ],
+    "rainAndDesign": [
+      {
+        "name": "St. Louis design depth",
+        "top": [
+          "jrc_glofas_rp100_depth",
+          "fathom_gfm3"
+        ]
+      },
+      {
+        "name": "Delhi acute storm",
+        "top": [
+          "gpm_imerg_final_v07b",
+          "era5_single_level_water_balance",
+          "ghcn_daily"
+        ]
+      },
+      {
+        "name": "Delhi full month",
+        "top": [
+          "gpcc_monthly_v2025",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      {
+        "name": "Helsinki",
+        "top": [
+          "era5_single_level_water_balance",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      },
+      {
+        "name": "Yakutsk",
+        "top": [
+          "era5_single_level_water_balance",
+          "gpm_imerg_final_v07b",
+          "ghcn_daily"
+        ]
+      }
+    ]
+  },
+  "nativeProviderEvidence": {
+    "usdm": {
+      "url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/USDM_20200721_M.zip",
+      "sha256": "579d958cca0d397c14337162e4fe8e96b68204f6960108b0673f06ea32d198cc",
+      "classes": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "intersectingDroughtClassesByCensusBoundary": {
+        "Arizona": [
+          "0",
+          "1",
+          "2"
+        ],
+        "California": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "Texas": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "Puerto Rico": [
+          "0",
+          "1",
+          "2"
+        ],
+        "Hawaii": [
+          "0",
+          "1",
+          "2"
+        ]
+      }
+    },
+    "Brundage": {
+      "url": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=370%3AID%3ASNTL&elements=WTEQ&duration=DAILY&beginDate=2024-04-01&endDate=2024-04-03&returnFlags=true",
+      "sha256": "30e2cafb0bed4038c81c4ca74c357109afa71d6c2a94bcad701aeb2c27df7c1e",
+      "firstDateValues": [
+        {
+          "date": "2024-04-01",
+          "value": 24.0,
+          "qcFlag": "V",
+          "qaFlag": "P"
+        },
+        {
+          "date": "2024-04-02",
+          "value": 23.6,
+          "qcFlag": "V",
+          "qaFlag": "P"
+        },
+        {
+          "date": "2024-04-03",
+          "value": 24.0,
+          "qcFlag": "V",
+          "qaFlag": "P"
+        }
+      ]
+    },
+    "IMERG": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?short_name=GPM_3IMERGHH&version=07&temporal=2020-07-01T00:00:00Z,2020-07-01T23:59:59Z&point=24.94,60.17&page_size=1",
+      "sha256": "2aa947efed1a7fd6e83461e0fe726be0a79b5f9ee88b54852a82697152be2a97",
+      "example": "3B-HHR.MS.MRG.3IMERG.20200701-S000000-E002959.0000.V07B.HDF5"
+    }
+  },
+  "lakeCoverage": {
+    "providerTargets": 311,
+    "screeningOutlines": 249,
+    "hydroLakesOutlines": 120,
+    "providerBoundingBoxOnly": 16,
+    "representativeCenterOnly": 46,
+    "qualification": "Area matching does not establish an altimeter pass or an observed lake level. Mapped extents are generalized; water levels and shorelines vary."
+  },
+  "remainingScope": [
+    "Shapefiles and KMZ can be converted in GIS. Generic NAD83 GeoJSON uses EPSG:1188 only inside the verified mainland area.",
+    "The catalogue has 71 records. Candidate additions identified by the reviewer include PDSI/SPI, nClimGrid, NWM retrospective, GloFAS discharge, FEMA flood maps, wider severe-storm coverage and international subnational boundaries. Each needs its own coverage, access, version and validation work.",
+    "Browser checks cover Chrome, Edge and Firefox. Safari, assistive-technology use and account-gated payload transfers were outside this pass."
+  ],
+  "liveInterfaceChecks": [
+    {
+      "scope": "Ellicott City GHCN-Daily metadata",
+      "before": [
+        {
+          "station": "US1MDHW0047",
+          "km": 20.57
+        },
+        {
+          "station": "USW00093721",
+          "km": 14.36
+        },
+        {
+          "station": "US1MDHW0018",
+          "km": 6.38
+        },
+        {
+          "station": "US1MDHW0003",
+          "km": 7.35
+        },
+        {
+          "station": "US1MDBL0035",
+          "km": 22.78
+        },
+        {
+          "station": "US1MDAA0004",
+          "km": 16.21
+        },
+        {
+          "station": "US1MDHW0021",
+          "km": 15.4
+        },
+        {
+          "station": "US1MDHW0002",
+          "km": 17.1
+        },
+        {
+          "station": "US1MDAA0065",
+          "km": 23.2
+        },
+        {
+          "station": "US1MDBL0038",
+          "km": 13.29
+        },
+        {
+          "station": "US1MDHW0044",
+          "km": 16.2
+        },
+        {
+          "station": "US1MDHW0023",
+          "km": 11.76
+        },
+        {
+          "station": "US1MDBL0016",
+          "km": 21.35
+        },
+        {
+          "station": "US1MDBL0047",
+          "km": 4.47
+        },
+        {
+          "station": "US1MDBC0001",
+          "km": 23.37
+        },
+        {
+          "station": "US1MDPG0072",
+          "km": 19.65
+        },
+        {
+          "station": "US1MDBC0006",
+          "km": 16.25
+        },
+        {
+          "station": "US1MDBC0003",
+          "km": 16.38
+        },
+        {
+          "station": "USW00093784",
+          "km": 16.19
+        },
+        {
+          "station": "US1MDCR0019",
+          "km": 19.15
+        },
+        {
+          "station": "USC00187580",
+          "km": 20.39
+        },
+        {
+          "station": "US1MDHW0041",
+          "km": 18.21
+        },
+        {
+          "station": "US1MDHW0036",
+          "km": 6.67
+        },
+        {
+          "station": "US1MDAA0051",
+          "km": 19.01
+        },
+        {
+          "station": "US1MDHW0038",
+          "km": 17.58
+        }
+      ],
+      "after": [
+        {
+          "station": "US1MDBL0039",
+          "km": 3.61
+        },
+        {
+          "station": "US1MDBL0047",
+          "km": 4.47
+        },
+        {
+          "station": "US1MDHW0013",
+          "km": 5.05
+        },
+        {
+          "station": "US1MDHW0018",
+          "km": 6.38
+        },
+        {
+          "station": "US1MDHW0036",
+          "km": 6.67
+        },
+        {
+          "station": "US1MDHW0003",
+          "km": 7.35
+        },
+        {
+          "station": "US1MDHW0046",
+          "km": 10.27
+        },
+        {
+          "station": "US1MDHW0023",
+          "km": 11.76
+        },
+        {
+          "station": "US1MDHW0007",
+          "km": 12.83
+        },
+        {
+          "station": "US1MDBL0038",
+          "km": 13.29
+        },
+        {
+          "station": "US1MDAA0035",
+          "km": 13.71
+        },
+        {
+          "station": "USW00093721",
+          "km": 14.36
+        },
+        {
+          "station": "US1MDHW0012",
+          "km": 15.04
+        },
+        {
+          "station": "US1MDHW0021",
+          "km": 15.4
+        },
+        {
+          "station": "USC00180467",
+          "km": 15.52
+        },
+        {
+          "station": "USC00182308",
+          "km": 15.65
+        },
+        {
+          "station": "USW00093784",
+          "km": 16.19
+        },
+        {
+          "station": "US1MDHW0044",
+          "km": 16.2
+        },
+        {
+          "station": "US1MDAA0004",
+          "km": 16.21
+        },
+        {
+          "station": "US1MDBC0006",
+          "km": 16.25
+        },
+        {
+          "station": "US1MDBC0003",
+          "km": 16.38
+        },
+        {
+          "station": "US1MDHW0002",
+          "km": 17.1
+        },
+        {
+          "station": "US1MDHW0038",
+          "km": 17.58
+        },
+        {
+          "station": "US1MDHW0041",
+          "km": 18.21
+        },
+        {
+          "station": "US1MDPG0085",
+          "km": 18.73
+        }
+      ]
+    },
+    {
+      "scope": "state",
+      "name": "Arizona",
+      "source": {
+        "provider": "U.S. Census Bureau",
+        "dataset": "TIGERweb ACS 2026",
+        "vintage": "2026-01-01",
+        "kind": "state",
+        "id": "04",
+        "layer": 80,
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "coordinateReferenceSystem": "WGS84 longitude/latitude (EPSG:4326)",
+        "processing": "Provider geometry returned with outSR=4326; no simplification or coordinate rounding applied by this tool.",
+        "terms": "https://www.census.gov/about/policies/copyright.html",
+        "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "retrievedAt": "2026-11-25T18:36:43.719Z",
+        "rawSha256": "43abb2b5e805fdbf363a7a739b117958a34366fd2111aa21cd3baa0152d843cb",
+        "geometrySha256": "49c356dcfb1828266b0aed1ea211adf31188a6206b3f8bc994b8756b5b93bc6a",
+        "featureIds": [
+          "04"
+        ],
+        "request": {
+          "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+          "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=geojson&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+          "retrievedAt": "2026-11-25T18:36:43.719Z",
+          "rawSha256": "43abb2b5e805fdbf363a7a739b117958a34366fd2111aa21cd3baa0152d843cb"
+        },
+        "searchRequests": [
+          {
+            "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=json&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100",
+            "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/80/query?f=json&where=GEOID%3D%2704%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100",
+            "retrievedAt": "2026-11-25T18:36:43.499Z",
+            "rawSha256": "eea4a14460a45451d5d2ee8b6b63315eea4891d06ea721499ba730d9b2d4f226"
+          }
+        ]
+      },
+      "shortlist": [
+        "stage_iv",
+        "prism_conus_daily_ppt",
+        "ghcn_daily"
+      ]
+    },
+    {
+      "scope": "place",
+      "name": "Houston city, Texas",
+      "source": {
+        "provider": "U.S. Census Bureau",
+        "dataset": "TIGERweb ACS 2026",
+        "vintage": "2026-01-01",
+        "kind": "place",
+        "id": "4835000",
+        "layer": 28,
+        "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274835000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "coordinateReferenceSystem": "WGS84 longitude/latitude (EPSG:4326)",
+        "processing": "Provider geometry returned with outSR=4326; no simplification or coordinate rounding applied by this tool. Split provider rings at repeated identical vertices (8 additional rings). Retained source coordinates and checked topology and spherical area; area difference 0.0000930 m².",
+        "terms": "https://www.census.gov/about/policies/copyright.html",
+        "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274835000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+        "retrievedAt": "2026-11-25T18:36:46.499Z",
+        "rawSha256": "da7f420694ebfda05e45439829239f1ed3dfb0d7cb34e9e8aa3d603ed5d45059",
+        "geometrySha256": "aa70c8ae0bf8ee8e77b7c5bfce150a2b5588aa0c94749103ce9a509c03cba773",
+        "featureIds": [
+          "4835000"
+        ],
+        "request": {
+          "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274835000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+          "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=geojson&where=GEOID%3D%274835000%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=true&outSR=4326",
+          "retrievedAt": "2026-11-25T18:36:46.499Z",
+          "rawSha256": "da7f420694ebfda05e45439829239f1ed3dfb0d7cb34e9e8aa3d603ed5d45059"
+        },
+        "searchRequests": [
+          {
+            "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=json&where=UPPER%28NAME%29+LIKE+%27%25HOUSTON%25%27+AND+STATE%3D%2748%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100",
+            "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/28/query?f=json&where=UPPER%28NAME%29+LIKE+%27%25HOUSTON%25%27+AND+STATE%3D%2748%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100",
+            "retrievedAt": "2026-11-25T18:36:45.400Z",
+            "rawSha256": "b99700bbbe2a0534e3761bafec98edd5300069a99d7d80927f18df600e547ad7"
+          },
+          {
+            "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/30/query?f=json&where=UPPER%28NAME%29+LIKE+%27%25HOUSTON%25%27+AND+STATE%3D%2748%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100",
+            "resolvedUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2026/MapServer/30/query?f=json&where=UPPER%28NAME%29+LIKE+%27%25HOUSTON%25%27+AND+STATE%3D%2748%27&outFields=GEOID%2CNAME%2CSTATE&returnGeometry=false&orderByFields=NAME%2CGEOID&resultRecordCount=100",
+            "retrievedAt": "2026-11-25T18:36:45.524Z",
+            "rawSha256": "b5475f829db056f380d3fe82880c23468467c75cdfffc5701981544324291cad"
+          }
+        ]
+      },
+      "shortlist": [
+        "stage_iv",
+        "prism_conus_daily_ppt",
+        "ghcn_daily"
+      ]
+    },
+    {
+      "scope": "huc12",
+      "name": "HUC12 220300010200 · Pago Pago Harbor-South Pacific Ocean (AS)",
+      "source": {
+        "provider": "U.S. Geological Survey",
+        "dataset": "Watershed Boundary Dataset (WBD)",
+        "kind": "huc12",
+        "id": "220300010200",
+        "level": 12,
+        "states": "AS",
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6",
+        "fullGeometryUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+        "generalized": false,
+        "maxAllowableOffsetDegrees": 0,
+        "providerRingsSplit": true,
+        "featureLoadDate": "2024-08-20",
+        "vintage": "USGS feature load 2024-08-20",
+        "coordinateReferenceSystem": "WGS84 longitude/latitude (EPSG:4326)",
+        "providerAreaKm2": 584.3,
+        "processing": "The requested screening geometry failed topology validation. Retrieved and validated the full USGS geometry for this unit. Full USGS service geometry in WGS84. No generalization was requested. Split provider rings at repeated identical vertices (29 additional rings). Retained source coordinates and checked topology and spherical area; area difference 0.0000288 m².",
+        "terms": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "request": {
+          "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "resolvedUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "retrievedAt": "2026-11-25T18:36:55.322Z",
+          "rawSha256": "85186519d89bf5b882788029818ecee1fe57e06f78e3c6bfeef079f3a045fc3c"
+        },
+        "retrievedAt": "2026-11-25T18:36:55.322Z",
+        "geometrySha256": "3565d91bf833eebbd24aa8b0fa6a501cd07cb5dea9979b7f60ba0e5cfff1477c",
+        "requestedDetail": "screening",
+        "screeningRequest": {
+          "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "resolvedUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27220300010200%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "retrievedAt": "2026-11-25T18:36:54.423Z",
+          "rawSha256": "044a7e1c48fdb6e3b0a86eefd22b5dfb20b4b11849c5c560572296a203bf7dc0"
+        },
+        "searchRequests": [
+          {
+            "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&where=huc12%3D%27220300010200%27",
+            "resolvedUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&where=huc12%3D%27220300010200%27",
+            "retrievedAt": "2026-11-25T18:36:53.601Z",
+            "rawSha256": "57cd373f7b89bcd96d711073825f4533007c828f71e7991bcaa4cdc05d2d7955"
+          }
+        ]
+      },
+      "shortlist": [
+        "gpm_imerg_final_v07b",
+        "era5_single_level_water_balance",
+        "ghcn_daily"
+      ]
+    }
+  ],
+  "reviewedPackageIntegrity": {
+    "originalFilesMatch": 1112,
+    "originalIndexSha256": "ac1d8bb3393975967c77a3e681063568150759c603b5eeb0585f6f06ed70b2c4"
+  },
+  "reviewItems": [
+    {
+      "item": 1,
+      "resolution": "All 52 national USDM state, DC and Puerto Rico project selections return the weekly classification. The shortlist keeps material coastal-water warnings. The finer Census shoreline corroborates two Sabine estuary units when the generalized land map disagrees. Catalogue country labels alone do not establish jurisdiction."
+    },
+    {
+      "item": 2,
+      "resolution": "All 102 tested Census places and all 32 American Samoa HUC/detail combinations opened. Every split retained exactly the source boundary segments. Six invalid generalized WBD responses used a separate validated full-detail response with both request receipts."
+    },
+    {
+      "item": 3,
+      "resolution": "Finer U.S. and neighboring-country reference outlines resolve New York, Miami, El Paso and San Juan. Ciudad Juárez and the Ontario side of Sault Ste. Marie retain foreign jurisdiction. Native-cell validity remains a separate question."
+    },
+    {
+      "item": 4,
+      "resolution": "Inventory search now uses hazard labels and specific discovery terms for typhoon, storm surge, flooding and extreme precipitation. A search match identifies a related source."
+    },
+    {
+      "item": 5,
+      "resolution": "SNOTEL requires a dated directory match in the actual radius or buffered footprint. An independent distance calculation agreed at 360 western locations at each of 25 and 100 km."
+    },
+    {
+      "item": 6,
+      "resolution": "Precipitation ties account for accumulation interval, regional coverage, whole calendar months, and high-latitude IMERG qualifications. Scientifically equivalent records retain a stable catalogue order. Product display names do not affect the result."
+    },
+    {
+      "item": 7,
+      "resolution": "USGS, European Commission JRC and the ORNL DAAC archive resolve by their actual catalogue provider names. The St. Louis design-depth choice prioritizes the documented public JRC tile and preserves its scenario interpretation."
+    },
+    {
+      "item": 8,
+      "resolution": "Drought daily rainfall includes station PRCP and daily or aggregated gridded precipitation. The app distinguishes direct daily observations, half-hourly rates and accumulated model precipitation. Temperature evidence cannot verify daily rainfall."
+    },
+    {
+      "item": 9,
+      "resolution": "The lake picker and shortlist share the same footprint logic. Both locate Lake Geneva and the Caspian. Project matches open first and the full directory is available. See lakeCoverage for remaining center-only targets."
+    },
+    {
+      "item": 10,
+      "resolution": "Kept evidence is marked unsaved. The page requests a browser navigation warning and asks before another project replaces it. Project JSON restores the evidence. Recent projects and share links remain input-only."
+    },
+    {
+      "item": 11,
+      "resolution": "Edge-only contact with the hard NLDAS and Montana Atlas 15 raster bounds has no area overlap. France identifies its overseas departments with separate component selections. The uploader supports polygon KML and scoped mainland NAD83 GeoJSON. Shapefile and KMZ inputs receive conversion guidance."
+    },
+    {
+      "item": 12,
+      "resolution": "GHCN can sort by nearest station. Re-selecting the active hazard is idempotent. Postal state abbreviations, Doña Ana/Dona Ana and Swaziland are searchable. A missing area prompts for a boundary. The lake picker initially lists project matches."
+    }
+  ]
+}

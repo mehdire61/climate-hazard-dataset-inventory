@@ -1,0 +1,121 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const areas=require('../src/areas.js'),geo=require('../src/geometry.js'),screen=require('../src/screening.js');
+const access=require('../src/access.js'),short=require('../src/shortlist.js'),basins=require('../src/global-basins.js');
+const {rules}=require('../data/screening.json'),{products}=require('../data/catalog.json');
+const groups=require('../data/hazard_groups.json'),byId=new Map(products.map(p=>[p.product_id,p]));
+const point=(lat,lon,radiusKm=25)=>({mode:'point',lat,lon,radiusKm,start:'2020-07-01',end:'2020-07-31'});
+const area=geometry=>({...point(0,0),mode:'area',geometry,bufferKm:0});
+const run=(id,q)=>screen.evaluate(byId.get(id),rules[id],q);
+function shortlist(hazard,q,choice='',catalog=byId,limit=3){
+  const selected=new Set([...groups.find(g=>g.id===hazard).products,...short.measurement(hazard,choice)?.[2]||[]]);
+  const results=screen.evaluateAll(products.filter(p=>selected.has(p.product_id)),rules,q);
+  return [...short.rank(results,{query:q,byId:catalog,rules,hazard,measurementId:choice,evidence:new Map(),offshore:results.some(r=>r.landCheck?.land===false),limit})];
+}
+test('mapped U.S. shoreline points and opposite-bank cities retain distinct jurisdiction and product limits',()=>{
+  for(const [lat,lon] of [[40.7128,-74.006],[31.7619,-106.485],[25.7617,-80.1918],[38.9784,-76.4922]]){
+    for(const id of ['stage_iv','prism_conus_daily_ppt','usdm_weekly_drought'])assert.equal(run(id,point(lat,lon)).spatialRelation,'within',id);
+  }
+  for(const [lat,lon,id] of [[31.6904,-106.4245,'MEX'],[46.5168,-84.3333,'CAN'],[46.5219,-84.3461,'CAN']]){
+    const r=run('usdm_weekly_drought',point(lat,lon));assert.deepEqual(r.landCheck.countryIds,[id]);
+    assert(!shortlist('drought',point(lat,lon)).includes('usdm_weekly_drought'));
+  }
+  assert.equal(run('prism_conus_daily_ppt',point(18.4655,-66.1057)).status,'excluded');
+});
+test('source ring split conserves both lobes, holes and area while raw uploads stay strict',async()=>{
+  const pinched=[[0,0],[2,0],[2,2],[4,2],[4,4],[2,4],[2,2],[0,2],[0,0]];
+  const hole=[[2.5,2.5],[2.5,3],[3,3],[3,2.5],[2.5,2.5]];
+  const feature={type:'Feature',properties:{GEOID:'4835000'},geometry:{type:'Polygon',coordinates:[pinched,hole]}};
+  assert.throws(()=>geo.normalize(feature),/repeats a vertex/);
+  const result=await areas.load({kind:'place',layer:28,id:'4835000',name:'Fixture'},{fetchImpl:async()=>Response.json({type:'FeatureCollection',features:[feature]})});
+  assert.match(result.source.processing,/Split provider rings/);
+  assert(Math.abs(geo.areaKm2(result.geometry)*1e6-require('../vendor/turf.min.js').area(feature))<0.01);
+  const q=area(result.geometry);
+  for(const [lon,lat,covered] of [[1,1,true],[3.5,3.5,true],[2.7,2.7,false],[1,3,false]])assert.equal(geo.includesStation(q,{lon,lat}),covered);
+  assert.equal(areas.censusJurisdiction(geo.rectangle(0,0,1,1)),undefined);
+});
+test('cross-border river outlines and hard grid-edge contacts are never promoted to a domestic whole-area fit',async()=>{
+  const saved=require('../data/geography.json').examples.find(a=>a.id==='maryland');
+  const maryland={...area(geo.normalize(saved.geometry)),areaSource:saved.source};
+  assert(shortlist('drought',maryland).includes('usdm_weekly_drought'));
+  assert.match(run('usdm_weekly_drought',maryland).maskQualification,/generalized land outline/);
+  for(const id of ['4219','4406','4238']){
+    const b=await basins.load('mrb',id),q={...area(b.geometry),areaSource:b.source};
+    const result=run('usdm_weekly_drought',q);assert(!result.domesticLandAssessment);assert.notEqual(result.spatialRelation,'within');
+  }
+  for(const id of ['nldas2_hourly_forcing_precip','noaa_atlas15_montana_v1_pilot']){
+    const [w,s,e,n]=rules[id].domain.bounds, mid=(s+n)/2;
+    assert.equal(run(id,area(geo.rectangle(e,mid,e+0.1,mid+.1))).spatialRelation,'outside');
+    assert.equal(run(id,area(geo.rectangle(e-.01,mid,e+.1,mid+.1))).spatialRelation,'partial');
+    assert.equal(run(id,area(geo.rectangle(w+.01,mid,w+.1,mid+.1))).spatialRelation,'within');
+  }
+});
+test('station, daily rainfall and altimetry shortlists respect measurement, location, dates and units',()=>{
+  assert(!shortlist('snow',point(31.7619,-106.485,100)).includes('nrcs_snotel_daily_swe'));
+  assert(shortlist('snow',point(45.04315,-116.13253)).includes('nrcs_snotel_daily_swe'));
+  for(const [lat,lon] of [[60.17,24.94],[64.1466,-21.94],[63.43,10.4],[62.03,129.73]]){
+    const ids=shortlist('drought',point(lat,lon),'daily-rain',byId,15);
+    for(const id of ['ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance'])assert(ids.includes(id),ids.join(','));
+    assert(!ids.includes('gpcc_monthly_v2025'));
+  }
+  assert.match(short.measurement('drought','daily-rain')[3],/half-hourly rates/);
+  assert.equal(short.key('ghcn_daily','drought','daily-rain'),'ghcn_daily/precipitation');
+  assert(access.projectLakes(point(46.2044,6.1432)).some(r=>r.choice.value.endsWith('/leman')&&r.basis==='mapped lake outline'));
+  const caspian=point(42,50,0);
+  assert(shortlist('drought',caspian).includes('c3s_lake_water_level'));
+  assert(!shortlist('drought',point(0,-148)).includes('c3s_lake_water_level'));
+});
+test('Census shoreline corroborates terrestrial portions of Sabine estuary units while the Lake Michigan unit keeps its lake warning',async()=>{
+  for(const [layer,id,expected] of [['l5','7050047840',true],['l6','7060047850',true],['l5','7050450430',false]]){
+    const b=await basins.load(layer,id),query={...area(b.geometry),areaSource:b.source},r=run('usdm_weekly_drought',query);
+    assert.equal(shortlist('drought',query).includes('usdm_weekly_drought'),expected);
+    assert(r.maskQualification);
+    if(expected){assert.match(r.reasons.join(' '),/finer Census cartographic outline/);assert.notEqual(r.spatialRelation,'within');}
+    else assert.equal(r.label,'Check lake mask');
+  }
+});
+test('rainfall tie decisions are invariant to display names and distinguish whole months from short events',()=>{
+  const renamed=new Map([...byId].map(([id,p])=>[id,{...p,product_name:id==='gpm_imerg_final_v07b'?'ZZZ':'AAA '+id}]));
+  const month=point(28.6139,77.209),storm={...month,end:'2020-07-03'};
+  for(const q of [month,storm])assert.deepEqual(shortlist('precipitation',q),shortlist('precipitation',q,'',renamed));
+  assert(shortlist('precipitation',storm).includes('gpm_imerg_final_v07b'));
+  assert(!shortlist('precipitation',storm).includes('gpcc_monthly_v2025'));
+  for(const id of ['jrc_glofas_rp100_depth','usgs_groundwater_discrete_levels','gfed4_1s_legacy'])assert(short.publisher(byId.get(id).provider).publicService);
+});
+test('French territories are exact components of the original feature and the earlier country name remains searchable',async()=>{
+  const france=await areas.load({kind:'country',id:'FRA'});
+  assert.match(france.name,/overseas/);
+  for(const [name,lon,lat] of [['French Guiana',-53,4],['Reunion',55.5,-21.1]]){
+    const {items}=await areas.search({kind:'country',text:name});assert.equal(items.length,1);
+    const part=await areas.load(items[0]);
+    assert(geo.includesStation(area(part.geometry),{lon,lat}));
+    assert(!geo.includesStation(area(part.geometry),{lon:2.35,lat:48.85}));
+    assert(geo.includesStation(area(france.geometry),{lon,lat}));
+  }
+  assert.equal((await areas.search({kind:'country',text:'Swaziland'})).items[0].id,'SWZ');
+});
+test('generic NAD83 imports use the documented operation only inside its verified mainland extent',()=>{
+  const crs={type:'name',properties:{name:'EPSG:4269'}};
+  for(const [x,y] of [[-77,39],[-79.5,43.8],[-150,64]]){
+    const input={type:'Feature',crs,properties:{},geometry:geo.rectangle(x,y,x+.01,y+.01)};
+    const prepared=areas.uploadedShape(input);
+    assert.equal(prepared.operation,'EPSG:1188');assert.deepEqual(prepared.shape,input.geometry);
+    assert.match(prepared.notes[0],/4 m/);assert.equal(input.crs,crs);
+  }
+  for(const [x,y] of [[-157.9,21.3],[-103,25],[3,49]])assert.throws(()=>areas.uploadedShape({...geo.rectangle(x,y,x+.01,y+.01),crs}),/outside the verified mainland/);
+});
+test('a crossing introduced by WBD generalization falls back to a separately validated full response',async()=>{
+  const id='220300010200',calls=[];
+  const fetchImpl=async url=>{
+    calls.push(url);
+    const screening=new URL(url).searchParams.has('maxAllowableOffset');
+    const ring=screening?[[0,0],[2,0],[0,2],[2,2],[0,0]]:[[0,0],[2,0],[2,2],[0,2],[0,0]];
+    return Response.json({type:'FeatureCollection',features:[{type:'Feature',properties:{huc12:id,states:'AS',name:'Test'},
+      geometry:{type:'Polygon',coordinates:[ring]}}]});
+  };
+  const result=await areas.load({kind:'huc12',id},{fetchImpl});
+  assert.equal(calls.length,2);assert.equal(result.source.requestedDetail,'screening');
+  assert.equal(result.source.generalized,false);assert.equal(result.source.maxAllowableOffsetDegrees,0);
+  assert.notEqual(result.source.request.rawSha256,result.source.screeningRequest.rawSha256);
+  assert.match(result.source.processing,/validated the full USGS geometry/);
+});

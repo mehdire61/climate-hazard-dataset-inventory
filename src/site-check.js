@@ -27,9 +27,16 @@
   let compareAllDatasets = false, explicitSelection = false;
   let measurementId='';
   const measurementChoice=()=>SiteShortlist.measurement(hazardFilter,measurementId);
+  const stationHazard=()=>measurementId==='daily-rain'?'precipitation':hazardFilter;
   const shortlistLimit = 3;
   const projectEvidence = new Map();
-  let keptResults=[],keptFootprints={},keptGeneration=0;
+  let keptResults=[],keptFootprints={},keptGeneration=0,unsavedKept=false;
+  function warnOnLeave(event){event.preventDefault();event.returnValue='';}
+  function keptChanged(dirty){
+    unsavedKept=dirty;
+    if(dirty)window.addEventListener('beforeunload',warnOnLeave);
+    else window.removeEventListener('beforeunload',warnOnLeave);
+  }
   const keptShapeHashes=new WeakMap();
   let availabilityController = null;
   let checkOnHazardChoice = false;
@@ -41,7 +48,7 @@
   let loading = '', loadingKind = '', networkError = '', controller = null, generation = 0, dirty = false;
   let accessPlan = null, accessFileResult = null, accessOptions = {}, accessError = '', accessLoading = false, accessController = null, accessGeneration = 0, fileSearch = '', filePage = 0;
   const projectFileSearches = new Map();
-  let lakeFilter = '';
+  let lakeFilter = '', showAllLakes=false, stationSort='relevance';
   let selectedFileKeys = new Set();
   let fileBatchSource = null, fileBatchPlan = null;
   let accessPlatform = /Win/i.test(navigator.platform) ? 'windows' : 'unix';
@@ -143,7 +150,7 @@
     node('option', {value:'huc'}, 'U.S. hydrologic unit (HUC)'),
     node('option', {value:'mrb'}, 'Global major river basin (GRDC)'),
     node('option', {value:'atlas'}, 'Global local sub-basin (BasinATLAS)'),
-    node('option', {value: 'saved'}, 'Saved boundaries'), node('option', {value: 'named'}, 'Find a named boundary'), node('option', {value: 'rectangle'}, 'Draw / enter rectangle'), node('option', {value: 'upload'}, 'Upload GeoJSON'));
+    node('option', {value: 'saved'}, 'Saved boundaries'), node('option', {value: 'named'}, 'Find a named boundary'), node('option', {value: 'rectangle'}, 'Draw / enter rectangle'), node('option', {value: 'upload'}, 'Upload GeoJSON or KML'));
   const savedArea = node('select', {id: 'sc-saved-area', class: 'sc-select', 'aria-label': 'Saved project boundary'}, node('option', {value: ''}, 'Choose a saved boundary…'));
   for (const area of geography.examples || []) savedArea.append(node('option', {value: area.id}, area.name));
   const savedAreaBox = node('div', {'data-area-method': 'saved'}, savedArea, p('These boundaries include source details and work offline.', 'sc-area-help'));
@@ -187,8 +194,8 @@
     node('div', {class: 'sc-rectangle-fields'}, field('sc-west', 'West', 'number', -77.3, {step: 'any'}), field('sc-south', 'South', 'number', 38.8, {step: 'any'}), field('sc-east', 'East', 'number', -76.9, {step: 'any'}), field('sc-north', 'North', 'number', 39.1, {step: 'any'})),
     node('div', {class: 'sc-area-row'}, button('Use rectangle', useRectangle, 'btn small'), button('Draw two corners', () => mapApi?.beginRectangle(), 'btn small')),
     p('West > east means a dateline-crossing rectangle. A rectangle is a search footprint, not an administrative boundary.', 'sc-area-help'));
-  const uploadInput = node('input', {id: 'sc-area-file', type: 'file', accept: '.json,.geojson,application/geo+json,application/json'});
-  const uploadBox = node('div', {'data-area-method': 'upload', hidden: ''}, node('label', {class: 'sc-label', for: 'sc-area-file'}, 'WGS84 Polygon / MultiPolygon'), uploadInput, p('Polygon-only FeatureCollections are accepted. Geometry is validated without silent simplification. Maximum upload 8 MB.', 'sc-area-help'));
+  const uploadInput = node('input', {id: 'sc-area-file', type: 'file', accept: '.json,.geojson,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml'});
+  const uploadBox = node('div', {'data-area-method': 'upload', hidden: ''}, node('label', {class: 'sc-label', for: 'sc-area-file'}, 'Polygon file · GeoJSON or KML'), uploadInput, p('Use WGS84 polygons up to 8 MB. Mainland U.S. and Canada NAD83 GeoJSON can use EPSG:1188 (4 m accuracy). For shapefiles or KMZ, export the polygon layer as WGS84 GeoJSON in GIS.', 'sc-area-help'));
   const areaSelection = node('div', {class: 'sc-area-selection'});
   areaControls.append(node('h2', {}, 'Choose a project area'), areaMethod, savedAreaBox, namedAreaBox, rectangleBox, uploadBox, areaSelection);
   geometryControls.append(pointHelp, areaControls);
@@ -215,7 +222,7 @@
   const search = node('input', {class: 'sc-search', id: 'sc-search', type: 'search', placeholder: 'Find a dataset…', 'aria-label': 'Find a dataset in site results'});
   const hazardTiles = node('div', {class: 'hazard-strip sc-hazard-tiles', role: 'group', 'aria-label': 'Choose one hazard group'});
   for (const g of data.hazard_groups) {
-    const tile = button('', () => chooseHazard(hazardFilter === g.id ? '' : g.id), 'hazard-tile sc-hazard-tile', {'data-hazard-group': g.id, 'aria-pressed': 'false', 'aria-description': g.products.length + ' datasets in the catalog'});
+    const tile = button('', () => chooseHazard(g.id), 'hazard-tile sc-hazard-tile', {'data-hazard-group': g.id, 'aria-pressed': 'false', 'aria-description': g.products.length + ' datasets in the catalog'});
     const icon = document.querySelector('#tiles [data-id="' + g.id + '"] .icon');
     if (icon) tile.append(icon.cloneNode(true));
     tile.append(node('small', {'aria-hidden': 'true'}, g.products.length+' in catalog'), node('b', {}, g.label));
@@ -267,7 +274,7 @@
     let state;
     try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;}
     catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
-    projectFile.value='';restoreProject(state);projectMessage.textContent='Project opened. Screening refreshed with this build; observations can be retrieved separately.';
+    projectFile.value='';if(restoreProject(state))projectMessage.textContent='Project opened. Screening refreshed with this build; observations can be retrieved separately.';
   });
 
   form.addEventListener('input', event => {
@@ -443,9 +450,9 @@
   function renderKept(){
     keptSection.hidden=!keptResults.length;
     keptSection.replaceChildren(node('h2',{},'Kept results ('+keptResults.length+')'),
-      p('Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
+      p(unsavedKept?'Unsaved kept results. Download the project file before refreshing, closing this page or opening another project. Recent projects and share links save inputs only.':'Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
       ...keptResults.map((item,i)=>node('div',{},keptDetails(item),button('Remove',()=>{
-        keptResults.splice(i,1);
+        keptResults.splice(i,1);keptChanged(keptResults.length>0);
         const hash=item.scope.geometrySha256;
         if(hash&&!keptResults.some(r=>r.scope.geometrySha256===hash))delete keptFootprints[hash];
         renderKept();announce.textContent='Removed kept result.';
@@ -521,7 +528,7 @@
       item.scope=SiteKeptResults.footprint(q,hash);
       const valid=SiteKeptResults.validate(item,[v.product_id]);
       if(hash){keptShapeHashes.set(q.geometry,hash);keptFootprints[hash]=q.geometry;}
-      keptResults.push(valid);renderKept();
+      keptResults.push(valid);keptChanged(true);renderKept();
       if(noteInput)noteInput.value='';
       announce.textContent='Kept '+kind.toLowerCase()+' for '+v.product_name+'.';
       const feedback=document.getElementById('sc-keep-status');if(feedback)feedback.textContent=announce.textContent;
@@ -530,7 +537,7 @@
   function projectState(){return {schema:'climate-inventory-project/1',query,selectedId,hazard:hazardFilter,...(measurementId?{measurement:measurementId}:{}),...(!explicitSelection?{selectionMode:'automatic'}:{})};}
   function downloadProject(){
     if(dirty){projectMessage.textContent='Run Check site before saving the changed inputs.';return;}
-    try{saveDownload(SiteProjectState.serialize({...projectState(),inventoryBuild:buildIdentity,...keptExport()}),'application/json','inventory-project.json');}
+    try{saveDownload(SiteProjectState.serialize({...projectState(),inventoryBuild:buildIdentity,...keptExport()}),'application/json','inventory-project.json');keptChanged(false);renderKept();}
     catch(error){projectMessage.textContent='Project could not be saved. '+userError(error);}
   }
   function invalidateShare(){
@@ -555,6 +562,10 @@
     }catch(error){projectMessage.textContent=error.message;}
   }
   function restoreProject(state){
+    if(unsavedKept && !window.confirm('Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.')){
+      projectMessage.textContent='Current project and kept results retained.';updateSharedProject();return false;
+    }
+    keptChanged(false);
     cancelAvailability();checkOnHazardChoice=false;
     measurementId=state.measurement||'';
     projectEvidence.clear();projectFileSearches.clear();
@@ -565,7 +576,7 @@
     restoringProject=true;
     try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query);selectScopedRecord();app.setHazardGroup(hazardFilter||'');renderSummary();renderList();renderOverview();renderPanel();}
     finally{restoringProject=false;}
-    updateSharedProject();saveRecent();
+    updateSharedProject();saveRecent();return true;
   }
   async function restoreHash(event){
     const generation=++projectImportGeneration, hash=location.hash;
@@ -585,7 +596,7 @@
       if(basinLink){projectTools.open=true;projectMessage.textContent='Verifying the shared global basin against its packaged edition…';}
       const project=await SiteProjectState.openLink(saved,[...byId.keys()],data.hazard_groups.map(g=>g.id));
       if(generation!==projectImportGeneration||location.hash!==hash)return;
-      restoreProject(project);
+      if(!restoreProject(project))return;
       if(compact) projectMessage.textContent='Shared USGS boundary retrieved and verified.';
       if(basinLink) projectMessage.textContent='Shared global basin edition and geometry verified.';
     }
@@ -609,7 +620,7 @@
   async function openRecent(){
     if(recentSelect.value==='')return;
     const generation=++projectImportGeneration;
-    try{const item=readRecent()?.projects[Number(recentSelect.value)];const state=await SiteProjectState.openFile(JSON.stringify(item),[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;restoreProject(state);projectMessage.textContent='Recent project opened; results use this build.';}catch(error){if(generation===projectImportGeneration)projectMessage.textContent='Saved project could not open: '+error.message;}
+    try{const item=readRecent()?.projects[Number(recentSelect.value)];const state=await SiteProjectState.openFile(JSON.stringify(item),[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;if(restoreProject(state))projectMessage.textContent='Recent project opened; results use this build.';}catch(error){if(generation===projectImportGeneration)projectMessage.textContent='Saved project could not open: '+error.message;}
   }
   function statusGroup(result){
     if(result.status==='excluded')return {key:'outside',icon:'×',label:'Outside'};
@@ -620,7 +631,8 @@
   function scopedResults() {
     if (hazardFilter === null) return [];
     const group = data.hazard_groups.find(g => g.id === hazardFilter);
-    return group ? results.filter(r => group.products.includes(r.productId)) : results;
+    const choice=SiteShortlist.measurement(hazardFilter,measurementId);
+    return group ? results.filter(r => group.products.includes(r.productId)||choice?.[2].includes(r.productId)) : results;
   }
   function shortRegionalRain(scoped) {
     // A project shorter than even February benefits from short accumulation
@@ -633,7 +645,7 @@
     return SiteShortlist.rank(scoped,{byId,rules,query,evidence:projectEvidence,hazard:hazardFilter,measurementId,
       offshore:results.some(r=>r.landCheck?.land===false),regionalRain:shortRegionalRain(scoped),limit:shortlistLimit});
   }
-  function evidenceFor(id) {return measurementId==='annual-peak'&&id==='usgs_streamflow'?undefined:projectEvidence.get(SiteShortlist.key(id,hazardFilter));}
+  function evidenceFor(id) {return measurementId==='annual-peak'&&id==='usgs_streamflow'?undefined:projectEvidence.get(SiteShortlist.key(id,hazardFilter,measurementId));}
   function rememberEvidence(id,hazard,value,requests=[]) {
     if (!value) return;
     const key=SiteShortlist.key(id,hazard), old=projectEvidence.get(key);
@@ -938,13 +950,14 @@
     if (draftArea) {
       const source = draftArea.source || {};
       const sourceLabel=source.name || ({'entered-rectangle':'Rectangle entered by coordinates','drawn-rectangle':'Rectangle drawn on the map',
-        'user-upload':'Uploaded GeoJSON','project-link':'Boundary supplied by the shared project','user-provided':'User-supplied boundary',
+        'user-upload':'Uploaded polygon','project-link':'Boundary supplied by the shared project','user-provided':'User-supplied boundary',
         'global-basin':source.layer==='mrb'?'GRDC major basin reported by the project':'BasinATLAS local sub-basin reported by the project'})[source.kind] || 'Project boundary';
       areaSelection.append(node('strong', {}, draftArea.name), p('Accepted ' + draftArea.geometry.type + (source.generalized && /^huc(2|4|6|8|10|12)$/.test(source.kind) ? ' · provider-generalized boundary' : ' · no silent simplification'), 'sc-area-help'));
       if (/^huc(2|4|6|8|10|12)$/.test(source.kind)) {
         areaSelection.append(p(source.processing,'sc-area-help'),link(source.fullGeometryUrl,'Full USGS boundary (GeoJSON) ↗'));
       }
-      if (source.kind==='user-upload' && /altitude/i.test(source.processing||'')) areaSelection.append(p(source.processing,'sc-area-help'));
+      if (source.kind==='user-upload' && source.processing) areaSelection.append(p(source.processing,'sc-area-help'));
+      if (['state','county','place'].includes(source.kind) && /Split provider rings/.test(source.processing||'')) areaSelection.append(p(source.processing,'sc-area-help'));
       if(source.kind==='global-basin'){
         const areaValue=v=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:1})+' km²':'Unavailable';
         areaSelection.append(p(source.layer==='mrb'?'Provider basin area · '+areaValue(source.providerAreaKm2):
@@ -990,16 +1003,19 @@
     const file = uploadInput.files[0]; if (!file) return;
     cancelAreaLookup(); const token = areaGeneration;
     try {
+      if(/\.(?:shp|shx|dbf|prj|zip|kmz)$/i.test(file.name))throw Error('Open the layer in GIS, choose its polygon features, and export WGS84 longitude/latitude GeoJSON. For a shapefile, keep its .shp, .shx, .dbf and .prj together.');
       if (file.size > 8 * 1024 * 1024) throw new Error('Upload exceeds 8 MB. Use a smaller explicitly prepared GeoJSON; the tool will not silently simplify it.');
       const bytes = await file.arrayBuffer();
-      const input = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes),kml=/\.kml$/i.test(file.name);
+      const input = kml?SiteAreas.kmlPolygons(text):JSON.parse(text);
       if (token !== areaGeneration) return;
-      const geometry = window.SiteGeometry.normalize(input), normalizationNotes=window.SiteGeometry.normalizationNotes(input);
+      const {shape:geometry,notes:normalizationNotes,operation}=SiteAreas.uploadedShape(input);
+      if(kml)normalizationNotes.unshift('KML 2.2 polygon coordinates and interior rings imported in WGS84.');
       const sha256 = async value => {if (!window.crypto?.subtle) return null; try {const hash = await window.crypto.subtle.digest('SHA-256', value); return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');} catch (_) {return null;}};
       const [rawSha256, geometrySha256] = await Promise.all([sha256(bytes), sha256(new TextEncoder().encode(JSON.stringify(geometry)))]);
       if (token !== areaGeneration) return;
-      acceptArea({name: input.properties?.name || file.name, geometry, source: {kind: 'user-upload', name: file.name, bytes: file.size, loadedAt: new Date().toISOString(), coordinateSystem: 'WGS84 / EPSG:4326', rawSha256, geometrySha256, processing:normalizationNotes.join(' ')||'Longitude and latitude coordinates unchanged.', hashStatus: rawSha256 && geometrySha256 ? 'SHA-256 recorded' : 'Web Crypto hashing unavailable'}});
-    } catch (error) {if (token === areaGeneration) geometryError('GeoJSON could not be accepted: ' + userError(error));}
+      acceptArea({name: input.properties?.name || file.name, geometry, source: {kind: 'user-upload', name: file.name, bytes: file.size, loadedAt: new Date().toISOString(), coordinateSystem: 'WGS84 / EPSG:4326', ...(operation?{operation}:{}),rawSha256, geometrySha256, processing:normalizationNotes.join(' ')||'Longitude and latitude coordinates unchanged.', hashStatus: rawSha256 && geometrySha256 ? 'SHA-256 recorded' : 'Web Crypto hashing unavailable'}});
+    } catch (error) {if (token === areaGeneration) geometryError('Boundary file could not be accepted: ' + userError(error));}
   }
   function cancelAreaLookup() {areaGeneration++; areaController?.abort(); areaController = null; runSite.disabled = false;}
   function isExactHuc(term) {return /^\d+$/.test(term) && term.length === Number(hucLevel.value.slice(3));}
@@ -1169,7 +1185,7 @@
   }
   function clearProviderState() {
     stationChoiceRequired = false;
-    stationNetwork = 'all';
+    stationNetwork = 'all';stationSort='relevance';
     cancelPending(); discovery = null; sample = null; stationDownloadPlan = null; savedLabel = ''; selectedStationId = ''; activeSeries = 0; networkError = ''; stationSearch = ''; stationRelation = 'all'; stationPage = 0; coopsFilter = 'matching';
     clearAccessState();
     mapApi?.setStations([], '');
@@ -1477,7 +1493,7 @@
     accessGeneration++; accessController?.abort(); accessController = null; accessLoading = false;
   }
   function clearAccessState() {
-    cancelAccessPending(); accessPlan = null; accessFileResult = null; accessOptions = {}; accessError = ''; lakeFilter = ''; fileSearch = ''; filePage = 0; selectedFileKeys.clear();
+    cancelAccessPending(); accessPlan = null; accessFileResult = null; accessOptions = {}; accessError = ''; lakeFilter = ''; showAllLakes=false; fileSearch = ''; filePage = 0; selectedFileKeys.clear();
     fileBatchSource = null; fileBatchPlan = null;
   }
   function accessBlocked() {return dirty || resultFor(selectedId)?.status === 'excluded';}
@@ -1497,29 +1513,21 @@
   function lakePicker(option, select) {
     const searchId='sc-lake-search';
     const search=node('input',{id:searchId,type:'search',class:'sc-search',value:lakeFilter,placeholder:'Type a lake name'});
-    const project=query.mode==='area'?{...query,geometry:SiteGeometry.normalize(query.geometry)}:query;
     const lakes=option.choices.filter(c=>c.value);
-    const ranked=lakes.map(c=>({choice:c,overlap:c.bounds && SiteGeometry.domainRelation(project,c.bounds)!=='outside',
-      km:SiteGeometry.classify(project,c).distanceKm})).sort((a,b)=>Number(!!b.overlap)-Number(!!a.overlap)||a.km-b.km||a.choice.label.localeCompare(b.choice.label));
-    const suggested=ranked.slice(0,3), suggestedIds=new Set(suggested.map(r=>r.choice.value));
+    const local=SiteAccess.projectLakes(query), byLake=new Map(local.map(r=>[r.choice.value,r.basis]));
+    const all=node('input',{type:'checkbox',id:'sc-all-lakes'});all.checked=showAllLakes;
     const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_-]/g,' ').trim();
     function fill() {
       const needle=normalize(search.value);
       select.replaceChildren(node('option',{value:''},needle?'Choose a matching lake…':'Choose a lake…'));
-      if(needle) {
-        const matches=lakes.filter(c=>normalize(c.label).includes(needle)||normalize(c.value.split('/')[1]).includes(needle));
-        for(const c of matches)select.append(node('option',{value:c.value},c.label));
-        if(!matches.length)select.firstChild.textContent='No matching lakes';
-      } else {
-        const group=node('optgroup',{label:'Lake bounds and nearest centers'});
-        for(const {choice,km,overlap} of suggested)group.append(node('option',{value:choice.value},choice.label+' · '+(overlap?'lake bounds overlap':km===0?'lake center inside project':Math.round(km)+' km to lake center')));
-        const rest=node('optgroup',{label:'Other monitored lakes'});
-        for(const c of lakes)if(!suggestedIds.has(c.value))rest.append(node('option',{value:c.value},c.label));
-        select.append(group,rest);
-        if(suggested[0].overlap || suggested[0].km===0)select.firstChild.textContent='Choose a lake…  Suggested: '+suggested[0].choice.label;
-      }
+      const available=showAllLakes?lakes:lakes.filter(c=>byLake.has(c.value));
+      const names=c=>[c.label,c.value.split('/')[1],data.monitoredLakeOutlines?.lakes[c.value]?.name||''].map(normalize);
+      const matches=available.filter(c=>!needle||names(c).some(n=>n.includes(needle)));
+      for(const c of matches)select.append(node('option',{value:c.value},c.label+(byLake.has(c.value)?' · '+byLake.get(c.value):'')));
+      if(!matches.length)select.firstChild.textContent=showAllLakes?'No matching lakes':'No matching lake in this project search area';
       select.value=accessOptions.lakeTarget || '';
     }
+    all.addEventListener('change',()=>{showAllLakes=all.checked;if(!showAllLakes&&!byLake.has(accessOptions.lakeTarget)){select.value='';select.dispatchEvent(new Event('change'));}else fill();});
     search.addEventListener('input',()=>{
       lakeFilter=search.value;
       if(accessOptions.lakeTarget) {
@@ -1531,7 +1539,9 @@
     fill();
     const selectedField=node('div',{class:'sc-field'},node('label',{for:select.id},option.label),select);
     if(accessOptions.lakeTarget)selectedField.append(p('CDS request group · '+accessOptions.lakeTarget.split('/')[0],'sc-muted'));
-    return [node('div',{class:'sc-field'},node('label',{for:searchId},'Find a lake'),search),selectedField];
+    return [node('div',{class:'sc-field'},node('label',{for:searchId},'Find a lake'),search,
+      node('label',{for:all.id},all,' Show all '+lakes.length+' monitored lakes'),
+      p(local.length+' project matches using mapped outlines, provider bounds or lake centers. Confirm the altimeter track and observation dates.','sc-muted')),selectedField];
   }
   function renderAccess(body, product, screening) {
     const saved = projectFileSearches.get(selectedId);
@@ -1562,9 +1572,11 @@
         select.addEventListener('change', () => {accessOptions[option.key] = select.value; projectFileSearches.delete(selectedId); cancelAccessPending(); accessPlan = null; accessFileResult = null; accessError = ''; filePage = 0; fileSearch = ''; selectedFileKeys.clear(); renderPanel(); document.getElementById(id)?.focus({preventScroll: true});});
         if (option.key==='lakeTarget') {
           choices.append(...lakePicker(option,select));
-          delivery.append(p('Suggestions use the project footprint, published lake centers and available lake bounding boxes. Confirm the lake and its observation dates before use.'),
+          delivery.append(p('The project list uses a mapped lake outline when available, then provider bounds or a representative center. A match identifies a candidate lake. Verify the altimetry track and dates.'),
             link('https://cds.climate.copernicus.eu/datasets/satellite-lake-water-level?tab=download','CDS monitored lake locations ↗'), ' · ',
-            link('https://climate.esa.int/en/projects/lakes/data/','ESA Lakes CCI reference bounds ↗'));
+            link('https://climate.esa.int/en/projects/lakes/data/','ESA Lakes CCI reference bounds ↗'),
+            p('Generalized outlines use Natural Earth and HydroLAKES v1.0 (Messager et al., 2016). Some HydroLAKES matches identify an unnamed polygon containing the provider center.'),
+            link('https://doi.org/10.1038/ncomms13603','HydroLAKES source ↗'),' · ',link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0 ↗'));
         } else {
           for (const choice of option.choices || []) select.append(node('option', {value: choice.value}, choice.label));
           select.value = String(accessOptions[option.key] ?? '');
@@ -1968,10 +1980,10 @@
   function filteredStations() {
     const coops = selectedId === 'noaa_coops_water_level', rank = station => coopsStatus(station).state === 'match' ? 0 : coopsStatus(station).state === 'partial' ? 1 : coopsGroup(station) === 'unresolved' ? 2 : 3;
     return (discovery?.stations || []).filter(station => (!coops || coopsFilter === 'all' || coopsGroup(station) === coopsFilter) && (stationRelation === 'all' || station.relation === stationRelation) && (selectedId !== 'ghcn_daily' || stationNetwork === 'all' || SiteProviders.ghcnNetwork(station.id).networkLabel === stationNetwork) && (!stationSearch || [station.name, station.id, ...(station.variables || []).map(variable => variable.key)].join(' ').toLowerCase().includes(stationSearch.toLowerCase())))
-      .sort((a,b) => (selectedId==='ghcn_daily' ? Number(!!a.locationConflict)-Number(!!b.locationConflict) ||
+      .sort((a,b) => (selectedId==='ghcn_daily' && stationSort==='distance'?(a.distanceKm??Infinity)-(b.distanceKm??Infinity):0) || (selectedId==='ghcn_daily' ? Number(!!a.locationConflict)-Number(!!b.locationConflict) ||
         Number(b.relation==='inside')-Number(a.relation==='inside') ||
-        (b.checkedReporting?.[hazardFilter]?.count??-1)-(a.checkedReporting?.[hazardFilter]?.count??-1) ||
-        (SiteShortlist.ghcnHint(b,hazardFilter,query)?.score??-1)-(SiteShortlist.ghcnHint(a,hazardFilter,query)?.score??-1) : 0) ||
+        (b.checkedReporting?.[stationHazard()]?.count??-1)-(a.checkedReporting?.[stationHazard()]?.count??-1) ||
+        (SiteShortlist.ghcnHint(b,stationHazard(),query)?.score??-1)-(SiteShortlist.ghcnHint(a,stationHazard(),query)?.score??-1) : 0) ||
         (coops ? rank(a) - rank(b) : Number(a.dailyRecordUndated===true)-Number(b.dailyRecordUndated===true)) || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || (a.name || a.id).localeCompare(b.name || b.id));
   }
   function applyStationFilter() {
@@ -1994,11 +2006,14 @@
     const relationSelect = node('select', {id: 'sc-station-relation', class: 'sc-select', 'aria-label': 'Candidate relationship'}, node('option', {value: 'all'}, 'All loaded candidates'), node('option', {value: 'inside'}, 'Inside / on boundary'), node('option', {value: 'nearby'}, 'Outside within buffer'));
     relationSelect.value = stationRelation; relationSelect.hidden = query.mode !== 'area';
     relationSelect.addEventListener('change', () => {stationRelation = relationSelect.value; applyStationFilter(); document.getElementById('sc-station-relation')?.focus({preventScroll: true});});
-    let networkSelect = null;
+    let networkSelect = null,sortSelect=null;
     if (selectedId === 'ghcn_daily') {
       const names = [...new Set(stations.map(s => SiteProviders.ghcnNetwork(s.id)).filter(n=>n.networkCode!=='0').map(n=>n.networkLabel))].sort();
       networkSelect = node('select', {id:'sc-station-network',class:'sc-select','aria-label':'Filter GHCN stations by network ID'}, node('option',{value:'all'},'All station networks'), names.map(name => node('option',{value:name},name)));
       networkSelect.value = stationNetwork;
+      sortSelect=node('select',{id:'sc-station-sort',class:'sc-select','aria-label':'Sort candidate stations'},node('option',{value:'relevance'},'Record relevance'),node('option',{value:'distance'},'Nearest first'));
+      sortSelect.value=stationSort;
+      sortSelect.addEventListener('change',()=>{stationSort=sortSelect.value;applyStationFilter();document.getElementById('sc-station-sort')?.focus({preventScroll:true});});
       networkSelect.addEventListener('change', () => {stationNetwork=networkSelect.value;applyStationFilter();document.getElementById('sc-station-network')?.focus({preventScroll:true});});
     }
     const rows = node('div', {role: 'group', class: 'sc-station-rows', 'aria-label': 'Loaded candidate station list'});
@@ -2018,7 +2033,7 @@
       const context=[catchment,siteType,station.dailyRecordUndated?'No dated daily record; values unconfirmed':'',station.adjustedRecord?'Adjusted/derived record':''].filter(Boolean).join(' · ');
       if(context)rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-context'},context));
       if(selectedId==='ghcn_daily'){
-        const checked=station.checkedReporting?.[hazardFilter],hint=SiteShortlist.ghcnHint(station,hazardFilter,query);
+        const checked=station.checkedReporting?.[stationHazard()],hint=SiteShortlist.ghcnHint(station,stationHazard(),query);
         if(checked) rows.lastChild.firstElementChild.append(node('small',{},checked.count+' reporting days · '+checked.start+' to '+checked.end));
         else if(hint) rows.lastChild.firstElementChild.append(node('small',{},hint.key+' · '+hint.percent.toFixed(1)+'% across NOAA’s element record. Project days unchecked.'));
       }
@@ -2064,7 +2079,7 @@
     const loadDetails = missingDetails.length ? button('Load names and catchment details for this page',()=>runStationDetails(missingDetails),'btn small',{id:'sc-station-details'}) : null;
     if (loadDetails) loadDetails.disabled=dirty||!!loading;
     const compareReporting=selectedId==='ghcn_daily' && filtered.length>1 ? button('Compare reporting at up to 3 stations',()=>checkGhcnReporting(filtered.slice(0,3)),'btn small',{disabled:loading||dirty?'':undefined}) : null;
-    return node('div', {class: 'sc-station-box'}, node('div', {class: 'sc-station-filters'}, stationFind, relationSelect, networkSelect), compareReporting, rows, loadDetails,
+    return node('div', {class: 'sc-station-box'}, node('div', {class: 'sc-station-filters'}, stationFind, relationSelect, networkSelect,sortSelect), compareReporting, rows, loadDetails,
       node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-station-page-status', tabindex: '-1'}, filtered.length + (coops ? ' listed' : ' matches') + ' · display page ' + (stationPage + 1) + ' / ' + pages), node('span', {}, previous, next)),
       details);
   }
@@ -2333,7 +2348,7 @@
   }
   async function checkGhcnReporting(stations) {
     if(dirty||loading||selectedId!=='ghcn_daily')return;
-    const hazard=hazardFilter, start=query.start, end=new Date(Math.min(Date.parse(query.end),Date.parse(start)+30*86400000)).toISOString().slice(0,10);
+    const hazard=stationHazard(), start=query.start, end=new Date(Math.min(Date.parse(query.end),Date.parse(start)+30*86400000)).toISOString().slice(0,10);
     const period={...query,start,end};
     cancelPending();controller=new AbortController();const token=generation, signal=controller.signal;
     loadingKind='retrieval';loading='Checking reporting for '+start+' to '+end+'…';networkError='';renderPanel();
@@ -2811,7 +2826,9 @@
     const ranked=[...shortlistIds(scopedResults())];
     const boundary = query.areaSource;
     const isHuc = /^huc(2|4|6|8|10|12)$/.test(boundary?.hucKind || boundary?.kind);
-    const basinFacts=boundary?.kind==='global-basin'?SiteGlobalBasins.facts(boundary):[];
+    const basinFacts=boundary?.kind==='global-basin'?SiteGlobalBasins.facts(boundary):
+      !isHuc && boundary?.processing && (boundary.kind==='user-upload'||boundary.operation||/Split provider rings/.test(boundary.processing))?
+      [['Boundary preparation',boundary.processing],['Boundary geometry SHA-256',boundary.geometrySha256||boundary.reportedGeometrySha256]]:[];
     rows[0].push(...basinFacts.map(([label])=>label));
     if (isHuc) rows[0].push('HUC level','HUC code','WBD feature load date','Boundary tolerance (degrees)','Boundary geometry SHA-256','Boundary attribution');
     rows[0].push('vertical_reference','terms_id','commercial_use_status','redistribution_status');
@@ -2822,7 +2839,7 @@
         v.variable,v.units,v.spatial_support,v.temporal_support,[...new Set([r.reasons?.[0],...(r.status==='excluded'?[]:spatialFindings(r))].filter(Boolean))].join(' · '),v.limitations?.[0],v.documentation_url,v.access_url,buildIdentity.id,
         ranked.indexOf(r.productId)+1||'',evidenceFor(r.productId)?.label||'Catalog screening',evidenceFor(r.productId)?.detail||'',evidenceFor(r.productId)?.checkedAt||'',evidenceFor(r.productId)?.source||'']);
       if (isHuc) rows.at(-1).push(boundary.level,boundary.id,boundary.featureLoadDate,boundary.maxAllowableOffsetDegrees,
-        boundary.geometrySha256 || boundary.reportedGeometrySha256,(boundary.kind === 'project-link' ? 'User-supplied; attribution unverified' : 'Retrieved from USGS WBD')+(boundary.touchingRingsDissolved?' · touching rings dissolved':''));
+        boundary.geometrySha256 || boundary.reportedGeometrySha256,(boundary.kind === 'project-link' ? 'User-supplied; attribution unverified' : 'Retrieved from USGS WBD')+(boundary.requestedDetail==='screening'&&!boundary.generalized?' · full source used after screening topology check':'')+(boundary.touchingRingsDissolved?' · touching rings dissolved':boundary.providerRingsSplit?' · rings split at identical source vertices':''));
       rows.at(-1).push(...basinFacts.map(([,value])=>value??''));
       rows.at(-1).push(v.vertical_reference||'',v.license_id,v.commercial_use_status,v.redistribution_status);
     }
@@ -2907,6 +2924,7 @@
       const attribution = source?.provider ? [source.provider,source.dataset,source.id,source.vintage].filter(Boolean).join(' · ') :
         source?.kind==='project-link' ? 'User-supplied boundary and name. Attribution is unverified.' : 'Project-supplied geometry';
       doc.body.append(node('p',{},source?.url&&source.kind!=='project-link'?link(source.url,attribution):attribution));
+      if(source?.processing && (source.kind==='user-upload'||source.operation||(['place','county','state'].includes(source.kind)&&source.processing.includes('Split provider rings'))))doc.body.append(node('p',{},source.processing));
       if (/^huc(2|4|6|8|10|12)$/.test(source?.kind || '')) doc.body.append(node('p',{},source.processing),
         node('p',{},'WBD geometry SHA-256 · '+(source.geometrySha256 || 'Unavailable')));
       if (source?.hucKind) doc.body.append(node('p',{},source.note));

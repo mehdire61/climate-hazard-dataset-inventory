@@ -10,9 +10,16 @@
     const shape=JSON.stringify(query.geometry),same=g=>JSON.stringify(root.SiteGeometry.normalize(g))===shape;
     const saved=(data.geography?.examples||[]).find(a=>a.source?.id===query.areaSource?.id&&same(a.geometry));
     if(saved)return {areaName:saved.name,areaSource:JSON.parse(JSON.stringify(saved.source))};
-    const countries=data.countryBoundaries,known=(countries?.features||[]).find(f=>f.properties.id===query.areaSource?.id&&same(f.geometry));
+    const countries=data.countryBoundaries,areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
+    const known=(countries && (areas?.countryFeatures(countries)||countries.features)||[]).find(f=>f.properties.id===query.areaSource?.id&&same(f.geometry));
     if(known)return {areaName:known.properties.name+' (generalized country boundary)',areaSource:{...countries.source,id:known.properties.id,kind:'country',generalized:true,processing:'Geometry matches this build’s bundled country boundary; source attribution restored from the bundle.'}};
     const source = query.areaSource || {};
+    if((source.kind==='user-upload'||source.kind==='project-link') && source.operation==='EPSG:1188'){
+      const hash=source.geometrySha256||source.reportedGeometrySha256;
+      return {areaName:query.areaName,areaSource:{kind:'project-link',operation:'EPSG:1188',
+        reportedGeometrySha256:/^[a-f0-9]{64}$/.test(hash)?hash:null,
+        processing:'Saved project reports NAD83 to WGS84 using EPSG:1188 (4 m accuracy). The supplied WGS84 polygon is used as stored; original upload attribution is unverified.'}};
+    }
     const global=root.SiteGlobalBasins?.reported(source,query.geometry);
     if(global)return {areaName:query.areaName,areaSource:global};
     const hucKind = source.kind === 'project-link' ? source.hucKind : source.kind;
@@ -24,11 +31,12 @@
       const date = /^\d{4}-\d{2}-\d{2}$/.test(source.featureLoadDate) ? source.featureLoadDate : null;
       const offset = [0,0.00001,0.001,0.003,0.01].includes(source.maxAllowableOffsetDegrees) ? source.maxAllowableOffsetDegrees : null;
       const ringsDissolved = Number(hucKind.slice(3))<=6 && offset>0 && source.touchingRingsDissolved===true;
-      return {areaName:query.areaName, areaSource:{kind:'project-link', ...(ringsDissolved ? {touchingRingsDissolved:true} : {}), hucKind, id:source.id, level:Number(hucKind.slice(3)),
+      const split=source.providerRingsSplit===true;
+      return {areaName:query.areaName, areaSource:{kind:'project-link', ...(ringsDissolved ? {touchingRingsDissolved:true} : {}),...(split?{providerRingsSplit:true}:{}), hucKind, id:source.id, level:Number(hucKind.slice(3)),
         featureLoadDate:date, maxAllowableOffsetDegrees:offset, reportedGeometrySha256:/^[a-f0-9]{64}$/.test(hash) ? hash : null,
         reportedDataset:'USGS Watershed Boundary Dataset (WBD)', reportedResponseSha256:/^[a-f0-9]{64}$/.test(responseHash) ? responseHash : null,
         reportedRetrievedAt:typeof retrieved === 'string' && retrieved.length <= 32 && Number.isFinite(Date.parse(retrieved)) ? retrieved : null,
-        note:'Saved project reports '+hucKind.toUpperCase()+' '+source.id+(offset > 0 ? ' at '+offset+'° screening tolerance' : '')+(ringsDissolved ? ' with touching rings dissolved' : '')+'. The saved polygon is used exactly as supplied. Re-select the unit from USGS to verify its attribution.'}};
+        note:'Saved project reports '+hucKind.toUpperCase()+' '+source.id+(offset > 0 ? ' at '+offset+'° screening tolerance' : '')+(ringsDissolved ? ' with touching rings dissolved' : split?' with provider rings split at repeated source vertices':'')+'. The saved polygon is used exactly as supplied. Re-select the unit from USGS to verify its attribution.'}};
     }
     return {areaName:query.areaName,areaSource:{kind:'project-link',note:'Boundary attribution supplied by a shared project; not verified by this build. The area name is user supplied. Re-select a named boundary to obtain source attribution.'}};
   }
@@ -133,6 +141,10 @@
   async function openFile(text,products,hazards,includeEvidence=true){
     const value=readFileValue(text),s=value?.query?.areaSource;
     const withEvidence=async result=>{
+      if(result.query.mode==='area' && s?.kind==='state'){
+        const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
+        await areas.restoreState(result.query,s.id);
+      }
       if(includeEvidence&&value.keptResults!==undefined){
         const kept=root.SiteKeptResults||(typeof require==='function'&&require('./kept-results.js'));
         Object.assign(result,await kept.open(value,result.query,products));
