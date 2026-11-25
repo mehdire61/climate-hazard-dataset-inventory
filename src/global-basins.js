@@ -3,6 +3,7 @@
   'use strict';
   const revision='v1', layers={mrb:{edition:'2020',level:0},l5:{edition:'1.0',level:5},l6:{edition:'1.0',level:6}};
   const pages=new Map(), shapes=new Map(), deliveries=new Map();
+  const checkedShapes=new WeakSet();
   const geo=()=>root.SiteGeometry || require('./geometry.js');
   const turf=()=>root.turf || require('../vendor/turf.min.js');
   const hash=text=>(root.SiteAreas || require('./areas.js')).sha256(text);
@@ -85,9 +86,10 @@
       const block=await pending;
       try{
         if(!Object.hasOwn(block,row.id))throw Error('Selected basin is absent from its package.');
-        const shape=geo().normalize(decodeGeometry(block[row.id]));
-        if(await hash(JSON.stringify(shape))!==row.sha256)throw Error('The selected basin geometry does not match its release checksum.');
-        return shape;
+        const decoded=decodeGeometry(block[row.id]);
+        if(await hash(JSON.stringify(decoded))!==row.sha256)throw Error('The selected basin geometry does not match its release checksum.');
+        checkedShapes.add(decoded);
+        return geo().normalize(decoded);
       }catch(error){
         if(pages.get(key)?.promise===pending)pages.delete(key);
         throw error;
@@ -195,6 +197,6 @@
     verified.set(geometry,reference(source));
     return {name:label(layer,row)+(major?' · GRDC major basin':' · '+id),geometry,source};
   }
-  const api={receive,decodeGeometry,search,load,reference,reported,facts,areaDifference,verifiedReference:geometry=>verified.get(geometry),revision,layers};
+  const api={receive,decodeGeometry,search,load,reference,reported,facts,areaDifference,verifiedReference:geometry=>verified.get(geometry),isCheckedShape:shape=>checkedShapes.has(shape),revision,layers};
   root.SiteGlobalBasins=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -336,10 +336,13 @@
 #site-check-view .sc-intro h1{font-size:36px}
 #site-check-view summary{cursor:pointer;font-size:14px;font-weight:650;color:#244e40}
 #site-check-view :focus-visible{outline:3px solid #305caa;outline-offset:3px}
-.sc-reading-guide,.sc-project-tools{border:1px solid #bacbbf;background:#f4f7f0;border-radius:10px;padding:14px 18px;margin:16px 0}
+.sc-reading-guide,.sc-project-tools,#sc-kept-results{border:1px solid #bacbbf;background:#f4f7f0;border-radius:10px;padding:14px 18px;margin:16px 0}
 .sc-reading-guide p,.sc-project-tools p{max-width:90ch}
 .sc-project-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .sc-project-actions input[type=file]{max-width:100%}.sc-project-actions label{font-weight:650}
+.sc-measurement{max-width:34rem;margin:12px 0}.sc-measurement select,#sc-keep-note{max-width:100%;min-width:0}
+#sc-keep-note{padding:.48rem .6rem;border:1px solid var(--line);border-radius:5px}
+#sc-kept-results{overflow-wrap:anywhere}#sc-kept-results .sc-disclosure{margin:.5rem 0}
 .sc-remember{display:flex;align-items:center;gap:10px}.sc-remember input{width:20px;height:20px}
 .sc-share-url{width:100%;padding:10px}.sc-project-message{color:#5d401b;font-weight:600;overflow-wrap:anywhere}
 .sc-overview{padding:22px 0 26px;border-bottom:1px solid #c6d4ca;margin-bottom:24px}

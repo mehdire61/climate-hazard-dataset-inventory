@@ -157,7 +157,9 @@ def retrieve(folder, opener=urlopen):
         for request in CONFIG["requests"]:
             payload = get_json(request["url"], opener)
             values = payload.get("objectIds")
-            if payload.get("objectIdFieldName", "").lower() != "objectid" or not isinstance(values,list) or any(type(x) is not int or x < 0 for x in values) or len(values) != len(set(values)): raise ValueError("Invalid or duplicate object-ID enumeration")
+            if "objectIds" in payload and values is None and "error" not in payload and not payload.get("exceededTransferLimit"):
+                values = []
+            if payload.get("error") or payload.get("exceededTransferLimit") or payload.get("objectIdFieldName", "").lower() != "objectid" or not isinstance(values,list) or any(type(x) is not int or x < 0 for x in values) or len(values) != len(set(values)): raise ValueError("Invalid or duplicate object-ID enumeration")
             requests.append({"url":request["url"],"objectIdCount":len(values)})
             ids.update(values)
         ordered = sorted(ids)

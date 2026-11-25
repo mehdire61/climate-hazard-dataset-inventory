@@ -6,6 +6,7 @@
   const EARTH_KM = 6371.0088, RAD = Math.PI / 180, EPS = 1e-10;
   const MAX_VERTICES = 100000, MAX_PARTS = 5000, MAX_PAIRS = 10000000;
   const cache = new WeakMap();
+  const validatedParts = new WeakSet();
   const indexedShapes = new WeakMap();
   const reader = jsts && new jsts.io.GeoJSONReader();
   function indexedShape(feature) {
@@ -198,7 +199,9 @@
       boxes.push(turf.bbox(turf.polygon(rings)));
       return rings;
     });
-    topology(parts,segments,boxes);
+    // Packaged rings are validated before release and checked against their edition's hash at load.
+    // Polygon components of an already validated immutable MultiPolygon also retain that topology.
+    if(!root.SiteGlobalBasins?.isCheckedShape?.(input) && !(input.type==='Polygon'&&validatedParts.has(input.coordinates)))topology(parts,segments,boxes);
     if(parts.some(polygon=>polygon.some(ring=>Math.abs(signedArea(ring))<1e-14))) fail('A ring has zero or numerically negligible area.');
     let base=input;
     if(base.type==='FeatureCollection' && base.features.length===1)base=base.features[0];
@@ -206,6 +209,7 @@
     const geometry=freeze(parts.length===1 && base.type!=='MultiPolygon' && base.type!=='FeatureCollection' ? {type:'Polygon',coordinates:parts[0]} : {type:'MultiPolygon',coordinates:parts});
     const prepared={geometry,parts,segments,boxes,tree:segmentTree([...segments]),vertices:count,altitudeCount};
     cache.set(geometry,prepared); // Only immutable normalized geometry is trusted by the cache.
+    if(geometry.type==='MultiPolygon')for(const part of geometry.coordinates)validatedParts.add(part);
     return prepared;
   }
   function normalize(input) {return prepare(input).geometry;}

@@ -12,6 +12,28 @@
     return {name:match?.[1] || (name.startsWith('UCSB Climate Hazards')?'UCSB CHC':name.split(/;| \/ /)[0]),publicService:!!match};
   }
   function key(id,hazard) {return id==='ghcn_daily'?id+'/'+hazard:id;}
+  const measurements={
+    flood:[
+      ['daily-flow','Daily mean river discharge',['usgs_streamflow','grdc_discharge'],'Check the station’s daily series, statistic and flags.'],
+      ['annual-peak','Annual instantaneous peak discharge',['usgs_streamflow'],'Choose a USGS station and open its annual peak record. The station preview shows daily means. Check the water year, date and any peak qualifiers.'],
+      ['high-water','Surveyed high-water mark elevation',['usgs_hwm_harvey_2017'],'The catalog includes the Harvey high-water mark survey. Check the mark, elevation datum and survey quality.'],
+      ['flood-extent','Observed flood extent',['cems_gfm','gfd_modis_v1','cems_rapid_mapping'],'Use the observed delineation layer. Check acquisition time, observation masks and event activation.'],
+      ['design-depth','Modelled 100-year river flood depth',['jrc_glofas_rp100_depth','fathom_gfm3'],'Select the fluvial depth layer for 1% annual exceedance probability. Check the native cell and scenario.']
+    ],
+    snow:[
+      ['snow-cover','Mapped snow cover',['modis_snow_mod10a1','ims_snow_ice'],'Check MODIS cloud and quality flags or the IMS daily snow/ice class and grid edition.'],
+      ['measured-swe','Station-measured snow water equivalent',['nrcs_snotel_daily_swe'],'The reviewed NRCS directory supplies candidate stations. Retrieve daily WTEQ and its flags.'],
+      ['modelled-swe','Modelled snow water equivalent',['nohrsc_snodas_daily_swe','era5_single_level_water_balance','era5_land_water_balance'],'Use modelled SWE. ERA5 calls the water-equivalent state snow_depth and ERA5-Land calls it snow_depth_water_equivalent.']
+    ],
+    drought:[
+      ['groundwater','Measured depth to groundwater',['usgs_groundwater_discrete_levels'],'Check the well, reference surface, units and discrete measurement date.'],
+      ['classification','U.S. drought classification',['usdm_weekly_drought'],'Check the weekly drought category and valid date.'],
+      ['soil-moisture','Satellite-retrieved surface soil moisture',['smap_l3_enhanced_surface_moisture','esa_cci_sm_combined_v09_2'],'Check the retrieval flags, sensing depth and valid land pixels.'],
+      ['root-zone','Modelled root-zone soil moisture',['smap_l4_surface_rootzone_moisture'],'Check the root-zone field and any dates when the model ran without contemporaneous SMAP observations.'],
+      ['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation'],'Check each product’s accumulation day, gauge inputs and coverage.']
+    ]
+  };
+  function measurement(hazard,id){return measurements[hazard]?.find(row=>row[0]===id);}
   function elements(hazard) {return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMIN','TMAX']:null;}
   function ghcnHint(station,hazard,query) {
     const wanted=elements(hazard), span=Date.parse(query.end)-Date.parse(query.start)+86400000;
@@ -50,11 +72,14 @@
     return {level:0,label:'File coverage unresolved',detail:'The provider listing was incomplete or unavailable.'};
   }
   function previewEvidence(id,hazard,result) {
-    const wanted=id==='ghcn_daily' && elements(hazard), days=new Set();
+    const wanted=id==='ghcn_daily' && elements(hazard), days=new Set(),ambiguousDays=new Set();
+    const chart=id==='ghcn_daily'&&(root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js')));
     for (const series of result.series || []) {
       if (wanted && !wanted.includes(series.key)) continue;
       for (const p of series.points || []) {
-        if (Number.isFinite(p.value) && !p.flags?.qualityFlag) days.add(p.time.slice(0,10));
+        if(!Number.isFinite(p.value)||p.flags?.qualityFlag)continue;
+        if(chart&&chart.ambiguousRain(series.key,p))ambiguousDays.add(p.time.slice(0,10));
+        else days.add(p.time.slice(0,10));
       }
     }
     let scope='';
@@ -68,15 +93,24 @@
       scope=productLabel+' · '+(datum?'datum '+datum:'datum unrecorded');
       waterLevelScope={product,datum};
     }
-    const detail=[result.station.id,result.window.start+' to '+result.window.end,scope].filter(Boolean).join(' · ');
+    const detail=[result.station.id,result.window.start+' to '+result.window.end,scope,ambiguousDays.size?ambiguousDays.size+' H-flagged precipitation report(s) with indeterminate amount':''].filter(Boolean).join(' · ');
     if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days')+(scope?' · '+result.station.id+' · '+scope:''),detail,
       ...(waterLevelScope?{waterLevelScope}:{}),
       stationId:result.station.id,observationDays:[...days].sort(),window:{start:result.window.start,end:result.window.end}};
     if (id==='ghcn_daily' && hazard==='precipitation' && result.series.some(s=>s.key==='PRCP' && s.points.some(p=>Number.isFinite(p.multiDay?.value))))
       return {level:2,label:'Multi-day precipitation reported',detail};
+    if(ambiguousDays.size)return {level:2,label:'Precipitation amount indeterminate · '+ambiguousDays.size+' H-flagged report(s)',detail,stationId:result.station.id};
     return null;
   }
-  function rank(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query}) {
+  function rank(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query,measurementId=''}) {
+    const choice=measurement(hazard,measurementId);
+    if(choice){
+      scoped=scoped.filter(r=>choice[2].includes(r.productId));
+      if(measurementId==='measured-swe'&&scoped.length){
+        const access=root.SiteAccess||(typeof require==='function'&&require('./access.js'));
+        if(!access.describe('nrcs_snotel_daily_swe',query).options[0].choices.some(c=>c.value))return new Set();
+      }
+    }
     const landNetworks=['ghcn_daily','ghcnh_hourly','isd_global_hourly','grdc_discharge','gsim_indices','usgs_streamflow','nrcs_snotel_daily_swe'];
     const terrestrial=['cems_gfm','cems_rapid_mapping','gesla3','gesla41','psmsl_rlr','c3s_lake_water_level','nasa_coolr'];
     const landFloodLayers=['dfo_event_archive','fathom_gfm3','gfd_modis_v1'];
@@ -90,7 +124,7 @@
           (query.mode!=='area' || query.bufferKm || geo.domainRelation(query,lake.bounds)!=='outside');
       });
     }
-    const state=r=>evidence.get(key(r.productId,hazard))?.level ?? 0;
+    const state=r=>measurementId==='annual-peak'&&r.productId==='usgs_streamflow'?0:evidence.get(key(r.productId,hazard))?.level ?? 0;
     const kind=r=>rules[r.productId].support_type==='grid' && rules[r.productId].domain.kind==='regional'?'regional grid':rules[r.productId].support_type;
     const nationalRiver=r=>['flood','drought'].includes(hazard) && !offshore && r.productId==='usgs_streamflow' && r.networkInScope;
     const regionalConcern=r=>(r.landCheck?.withinLake && !r.landCheck.lakeShore && state(r)<3) ||
@@ -123,6 +157,7 @@
         Number(contextual(a))-Number(contextual(b)) || regionalStorm(b)-regionalStorm(a) || Number(partialPenalty(a))-Number(partialPenalty(b)) || Number(!!localOperator(b))-Number(!!localOperator(a)) ||
         Number(droughtMonitor(b))-Number(droughtMonitor(a)) || Number(droughtIndicator(b))-Number(droughtIndicator(a)) ||
         fit(b)-fit(a) || Number(!!documented(b))-Number(!!documented(a)) ||
+        (measurementId==='design-depth'?Number(b.productId==='jrc_glofas_rp100_depth'&&b.spatialRelation==='within')-Number(a.productId==='jrc_glofas_rp100_depth'&&a.spatialRelation==='within'):0) ||
         Number(authority(b))-Number(authority(a)) ||
         Number(landNetworks.includes(b.productId)&&hazard==='flood')-Number(landNetworks.includes(a.productId)&&hazard==='flood') ||
         catalogue.get(a.productId).product_name.localeCompare(catalogue.get(b.productId).product_name));
@@ -147,7 +182,7 @@
     }
     return new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId));
   }
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,rank};
+  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,rank,measurements,measurement};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

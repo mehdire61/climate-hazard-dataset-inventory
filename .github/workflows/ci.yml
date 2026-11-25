@@ -39,3 +39,4 @@ jobs:
           curl --fail --retry 5 --retry-connrefused --silent --output /dev/null http://127.0.0.1:8765/
           node tests/inventory-browser.cjs http://127.0.0.1:8765/
           node tests/global-basin-browser.cjs http://127.0.0.1:8765/ chromium
+          node tests/measurement-browser.cjs http://127.0.0.1:8765/ chromium search

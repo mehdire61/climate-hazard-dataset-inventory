@@ -1,13 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Review the hydrology updates · Climate Inventory v0.3</title>
+<title>Review the scientific corrections and project handoff · Climate Inventory v0.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#173331;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .75rem}h2{font-size:1.35rem;margin:2rem 0 .6rem}header{border-bottom:2px solid #71938b;padding-bottom:1.4rem}p{margin:.5rem 0 1rem}a{color:#086456;text-underline-offset:.15em;overflow-wrap:anywhere}.open{display:inline-block;background:#145e52;color:white;padding:.65rem 1rem;border-radius:.35rem;text-decoration:none;font-weight:700}a:focus-visible,summary:focus-visible{outline:3px solid #b96320;outline-offset:3px}th,td{padding:.55rem .55rem .55rem 0;border-bottom:1px solid #c8d6d0;text-align:left;vertical-align:top}table{width:100%;border-collapse:collapse}td:last-child,th:last-child{text-align:right}li{margin:.7rem 0}ol,ul{padding-left:1.4rem}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eff2ed}summary{cursor:pointer;font-weight:650}footer{margin-top:2rem;color:#465c57} @media print{.open{color:#145e52;background:none;padding:0}main{max-width:none;padding:0}}
 </style></head><body><main>
-<header><p>Climate-Hazard Dataset Inventory · v0.3 · Round 2</p><h1>Review the hydrology updates</h1>
-<p>Open <strong>Site check</strong> and choose <strong>Project area</strong>. U.S. hydrologic units are the default. The complete folder also supports offline selection of global basins.</p>
+<header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review the scientific corrections and project handoff</h1>
+<p>This build follows reviewed commit <code>6d664363</code>. It adds measurement choices for flood, snow and drought projects and lets an analyst keep the evidence behind a selection.</p>
 <a class="open" href="index.html#site-check">Open Site check</a></header>
-<h2>Round 2 checks</h2>
+<h2>Try the updated workflows</h2>
+<ol>
+<li><strong>Recover both tide-gauge results offline.</strong> Open the CO-OPS example at The Battery. Retrieve six-minute observations for October 29–30, 2012 in MSL and MLLW. Use <strong>Keep this result</strong> after each retrieval. Download the project file and open it in a fresh offline session. The recorded maxima are 3.501 m MSL and 4.284 m MLLW, both at 01:24 UTC on October 30. Expand each result to inspect the request and raw-response hash. The brief and screening CSV carry both.</li>
+<li><strong>Specify the measurement.</strong> At the Ahr (50.544°N, 7.112°E) choose Flood and modelled 100-year river depth. At Brundage (45.08°N, 116.13°W) compare station-measured SWE and mapped snow cover. Repeat near El Calafate, Argentina (50.34°S, 72.26°W) with a 25 km radius. The reviewed station directory has no candidate there. MODIS is a mapped-cover candidate.</li>
+<li><strong>Check the evidence type.</strong> Keep an Ahr GFM file reference to inspect its scene, asset and acquisition time. Keep a prepared JRC depth tile for the Mississippi to inspect its request status. Keep CHIRPS v3 SAT and RNL in the same project to see their shared five-day rainfall input.</li>
+<li><strong>Search the Inventory.</strong> Enter <em>snow cover</em> or <em>snow-cover</em>. Both find IMS and MODIS. Site check retains their individual geographic limits.</li>
+</ol>
+<p><a href="docs/evidence/scientific-handoff/validation.json">Current build identity, scientific checks, browser cases and limitations</a></p>
+<h2>Previous Round 2 checks</h2>
 <p>Compare these cases with the reviewed commit <code>b69c7c0d</code>. Use July 1–31, 2020 with a zero buffer for the shortlist comparisons. The two audits cover all 520 GRDC basins. <a href="docs/evidence/global-basins/round2-review.json">Finding-by-finding results</a> · <a href="docs/evidence/global-basins/round2-basin-audit.json">Before and after for every basin</a></p>
 <ul>
 <li><strong>U.S. coastal basins.</strong> Select the Potomac (4230) and choose Drought. The U.S. Drought Monitor ranks first and the coastal mask note reports less than 0.01% of the area. Check Sacramento (4421) for a combined lake and coast note. Compare Maryland with its Chesapeake Bay overlap and the cross-border Mississippi, Columbia and St. Lawrence for the U.S. extent caution. Alaska’s Kobuk (4121) fits the U.S. Drought Monitor. CONUS-only products retain their geographic limits.</li>
@@ -45,7 +53,7 @@
 <li>The live USGS matrix covered Alabama, Maryland and Hawaii, HUC2 through HUC12, and both detail settings. In Maryland, the full Mid Atlantic Region and Anacostia River exceeded the existing 100,000-vertex limit. Both retained the accepted screening boundary and explained the limit.</li>
 <li>Chrome, Edge and Firefox exercised map and coordinate lookup, cross-border selection, downloads, compact links, unavailable assets, checksum mismatch and retry. The expanded catalog was checked at 320, 375, 390, 768, 1015 and 1280 pixels. The large-basin tests included the largest polygon in each layer. Browser timings are specific to the review machine. Dataset screening describes documented fit. A station record or grid cell still requires provider verification.</li>
 </ul>
-<p><a href="docs/evidence/global-basins/validation.json">Validation results, browser versions and timings</a> · <a href="docs/evidence/global-basins/hydrology-review.json">Round 1 evidence</a> · <a href="docs/evidence/global-basins/us-huc.json">Live USGS requests and outcomes</a></p>
+<p><a href="docs/evidence/global-basins/validation.json">Prior basin release validation, browser versions and timings</a> · <a href="docs/evidence/global-basins/hydrology-review.json">Round 1 evidence</a> · <a href="docs/evidence/global-basins/us-huc.json">Earlier USGS requests and outcomes</a></p>
 <details><summary>Reproduce the checks</summary>
 <p>In the extracted folder, Python 3.11 or newer can verify the index and geometry files and rebuild the page. Node 24 runs the unit suite.</p>
 <pre>python scripts/check_basin_assets.py
@@ -54,7 +62,9 @@ node --test "tests/*.test.cjs"
 python -B -m unittest discover -s tests -p build_test.py</pre>
 <p>For the browser workflows, install <code>playwright-core</code>, start <code>python preview.py</code> and use the displayed local address. The test accepts Chrome, Edge (<code>msedge</code>) or Playwright Firefox.</p>
 <pre>node tests/global-basin-browser.cjs &lt;local URL&gt; chrome
-node tests/inventory-browser.cjs &lt;local URL&gt; chrome</pre>
+node tests/inventory-browser.cjs &lt;local URL&gt; chrome
+node tests/measurement-browser.cjs &lt;local URL&gt; chrome search
+node tests/kept-results-browser.cjs &lt;local URL&gt;</pre>
 <p>Reproduce the Round 2 drought ranking comparison against the reviewed release <code>b69c7c0d</code>. Run these commands in the new release folder. The independent mask audit uses Shapely, NumPy and pyshp.</p>
 <pre>node scripts/audit_basin_shortlists.cjs &lt;reviewed release folder&gt; before.json
 node scripts/audit_basin_shortlists.cjs . after.json

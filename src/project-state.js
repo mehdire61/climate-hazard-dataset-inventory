@@ -1,4 +1,4 @@
-/* Explicitly shared/saved project inputs only: no station responses or credentials. */
+/* Share links carry inputs. Project files can also carry explicitly kept historical summaries. */
 (function(root){
   'use strict';
   const MAX_BYTES=8*1024*1024,MAX_LINK=12000;
@@ -42,7 +42,9 @@
     if(q.mode==='area'){q.geometry=root.SiteGeometry.normalize(q.geometry);Object.assign(q,boundary(q));}
     if(!products.includes(value.selectedId))throw Error('The selected dataset is not in this catalog.');
     const hazard=value.hazard===null?null:hazards.includes(value.hazard)?value.hazard:'';
-    return {schema:'climate-inventory-project/1',query:q,selectedId:value.selectedId,hazard,...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})};
+    const shortlist=root.SiteShortlist||(typeof require==='function'&&require('./shortlist.js'));
+    const selected=shortlist?.measurement(hazard,value.measurement);
+    return {schema:'climate-inventory-project/1',query:q,selectedId:value.selectedId,hazard,...(selected?{measurement:selected[0]}:{}),...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})};
   }
   function serialize(value){
     const formatted=JSON.stringify(value,null,2);
@@ -51,20 +53,21 @@
     if(byteLength(compact)>MAX_BYTES)throw Error(fileSizeError);
     return compact;
   }
-  function parse(text,products,hazards){
+  function readFileValue(text){
     if(typeof text!=='string'||text.length>MAX_FORMATTED_BYTES)throw Error(fileSizeError);
     const bytes=byteLength(text);
-    if(bytes<=MAX_BYTES)return validate(JSON.parse(text),products,hazards);
+    if(bytes<=MAX_BYTES)return JSON.parse(text);
     // Earlier exports indented every coordinate in an otherwise valid area project.
     if(bytes>MAX_FORMATTED_BYTES||!text.trimStart().startsWith('{'))throw Error(fileSizeError);
     const value=JSON.parse(text);
     if(value?.schema!=='climate-inventory-project/1'||value.query?.mode!=='area'||byteLength(JSON.stringify(value))>MAX_BYTES)throw Error(fileSizeError);
-    return validate(value,products,hazards);
+    return value;
   }
+  function parse(text,products,hazards){return validate(readFileValue(text),products,hazards);}
   function key(value){
     const q=value.query;
     const query=q.mode==='area'?{mode:'area',start:q.start,end:q.end,bufferKm:q.bufferKm??0,geometry:{type:q.geometry.type,coordinates:q.geometry.coordinates}}:{mode:'point',start:q.start,end:q.end,lat:q.lat,lon:q.lon,radiusKm:q.radiusKm??100};
-    return JSON.stringify({query,selectedId:value.selectedId,hazard:value.hazard===null?null:value.hazard||'',...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})});
+    return JSON.stringify({query,selectedId:value.selectedId,hazard:value.hazard===null?null:value.hazard||'',...(value.measurement?{measurement:value.measurement}:{}),...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})});
   }
   const verifiedShapes=new WeakMap();
   const linkPrefix='#site-check?project=';
@@ -76,7 +79,8 @@
     if (offset!==0 && offset!==areas.screeningOffset(kind)) return null;
     return {kind,id:source.id,detail:offset===0?'full':'screening',sha256:hash};
   }
-  function fragment(value) {
+  function fragment({schema,query,selectedId,hazard,selectionMode,measurement}) {
+    const value={schema,query,selectedId,hazard,...(selectionMode?{selectionMode}:{}),...(measurement?{measurement}:{})};
     const q=value.query, ref=q.mode==='area' && hucReference(q);
     const basin=q.mode==='area' && q.areaSource?.kind==='global-basin' && root.SiteGlobalBasins?.verifiedReference(q.geometry);
     if(basin && basin.id===q.areaSource.id && basin.layer===q.areaSource.layer){
@@ -113,7 +117,7 @@
       const result=validate({...value,schema:'climate-inventory-project/1',query:{...q,geometry:area.geometry,areaName:area.name,areaSource:area.source}},products,hazards);
       result.query.areaSource=area.source;return result;
     }
-    if(value?.schema!=='climate-inventory-huc-link/1') return openFile(text,products,hazards);
+    if(value?.schema!=='climate-inventory-huc-link/1') return openFile(text,products,hazards,false);
     const ref=value.huc, q=value.query;
     if(!ref || !/^huc(2|4|6|8|10|12)$/.test(ref.kind) || typeof ref.id!=='string' || !/^\d+$/.test(ref.id) ||
         ref.id.length!==Number(ref.kind.slice(3)) || !['full','screening'].includes(ref.detail) ||
@@ -126,18 +130,29 @@
     project.query.areaSource=area.source;
     return project;
   }
-  async function openFile(text,products,hazards){
-    const result=parse(text,products,hazards),q=result.query,s=q.areaSource;
-    if(s?.kind!=='global-basin')return result;
+  async function openFile(text,products,hazards,includeEvidence=true){
+    const value=readFileValue(text),s=value?.query?.areaSource;
+    const withEvidence=async result=>{
+      if(includeEvidence&&value.keptResults!==undefined){
+        const kept=root.SiteKeptResults||(typeof require==='function'&&require('./kept-results.js'));
+        Object.assign(result,await kept.open(value,result.query,products));
+      }
+      return result;
+    };
+    if(value?.query?.mode!=='area'||s?.kind!=='global-basin')return withEvidence(validate(value,products,hazards));
+    let area,warning;
     try{
       if(!root.SiteGlobalBasins.reference(s))throw Error('This source edition is unavailable in this release.');
-      const area=await root.SiteGlobalBasins.load(s.layer,s.id);
+      const packaged=await root.SiteGlobalBasins.load(s.layer,s.id);
       const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
-      if(s.geometrySha256!==area.source.geometrySha256||await areas.sha256(JSON.stringify(q.geometry))!==s.geometrySha256)
+      if(s.geometrySha256!==packaged.source.geometrySha256||await areas.sha256(JSON.stringify(value.query.geometry))!==s.geometrySha256)
         throw Error('The embedded polygon or its claimed checksum differs from the packaged edition.');
-      Object.assign(q,{geometry:area.geometry,areaName:area.name,areaSource:area.source});
-    }catch(error){s.note+=' '+error.message;}
-    return result;
+      area=packaged;value.query.geometry=packaged.geometry;
+    }catch(error){warning=error.message;}
+    const result=validate(value,products,hazards);
+    if(area)Object.assign(result.query,{areaName:area.name,areaSource:area.source});
+    else if(result.query.areaSource)result.query.areaSource.note=(result.query.areaSource.note||'')+' '+warning;
+    return withEvidence(result);
   }
   const api={validate,parse,openFile,serialize,fragment,shareFragment,openLink,key,MAX_BYTES,MAX_FORMATTED_BYTES,fileSizeError};root.SiteProjectState=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

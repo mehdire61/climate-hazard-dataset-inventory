@@ -947,10 +947,10 @@
   },
   {
     "evidence_id": "GRACE_GUIDE",
-    "title": "NASA JPL GRACE Tellus Global Mascons user guide.",
-    "url": "https://grace.jpl.nasa.gov/data/get-data/jpl_global_mascons/",
-    "claims": "States that grid cells are not independent, with a 2004-2009 anomaly baseline, ICE6G-D GIA and optional CLM scaling. A processing subheading cites v03 despite the current v04 page title, so confirm details in the selected file.",
-    "checked_date": "2026-11-03",
+    "title": "NASA JPL GRACE and GRACE-FO mascon release notes",
+    "url": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_ReleaseNotes_JPL_MASCON.txt",
+    "claims": "Version history and processing information for JPL mascon releases, including RL06.3Mv04. Inspect the selected data file and its scale factors.",
+    "checked_date": "2026-11-25",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {

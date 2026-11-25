@@ -28,6 +28,16 @@ test('Empty completed STAC metadata search differs from HTTP failure',async()=>{
  const empty=await stac.discover(profile,query,{fetchImpl:async()=>response(body([]))});assert.equal(empty.complete,true);
  const failed=await stac.discover(profile,query,{fetchImpl:async()=>({ok:false,status:503})});assert.equal(failed.complete,false);assert.ok(failed.error);
 });
+test('short terminal page recovers missing acquisitions only after all IDs reconcile',async()=>{
+ const first=await stac.discover(profile,query,{fetchImpl:async()=>response(body(['one'],3,'next'))});
+ const urls=[];const result=await stac.discover(profile,query,{cursor:first.cursor,fetchImpl:async url=>{
+   urls.push(url);return response(body(urls.length===1?['three']:['one','two','three'],3));
+ }});
+ assert.equal(result.complete,true);assert.equal(new URL(urls[1]).searchParams.get('limit'),'1000');
+ assert.deepEqual([...new Set(result.files.map(f=>f.itemId))],['two','three']);
+ const stale=await stac.discover(profile,query,{cursor:first.cursor,fetchImpl:async url=>response(body(new URL(url).searchParams.get('token')?['three']:['other','two','three'],3))});
+ assert.equal(stale.complete,false);assert.ok(stale.error);
+});
 test('STAC cancellation preserves a retryable cursor',async()=>{
  const c=new AbortController();c.abort();const r=await stac.discover(profile,query,{signal:c.signal});assert.equal(r.cancelled,true);assert.equal(r.complete,false);assert.ok(r.cursor);
 });

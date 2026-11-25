@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.3 | 2026-11-24 | Catalog snapshot",
+  "catalog_revision": "v0.3 | 2026-11-25 | Catalog snapshot",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -855,7 +855,7 @@
         "JPL_RL06_SOLUTION_MONTHS",
         "JPL_CRI_V4_TIME_AXIS"
       ],
-      "documentation_url": "https://grace.jpl.nasa.gov/data/get-data/jpl_global_mascons/",
+      "documentation_url": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_ReleaseNotes_JPL_MASCON.txt",
       "access_url": "https://podaac.jpl.nasa.gov/dataset/TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4",
       "access_method": "PO.DAAC Earthdata download or cloud; Earthdata Login required for protected data",
       "license_id": "CC-BY-4.0",
@@ -950,7 +950,7 @@
       "data_nature": "satellite retrieval",
       "spatial_support": "nominal 375m detection pixels; FRP uses hybrid 375m/750m inputs",
       "temporal_support": "Native VIIRS 6-minute swath granules; actual local sampling depends on platform and overpass. Monthly-location files are a separate distribution.",
-      "temporal_coverage": "Platform-specific historical records. NOAA confirms S-NPP distribution ceased 2026-11-02 at 15:40 UTC. Final NASA/FIRMS archive observation time unverified; NOAA-20/21 are separate streams.",
+      "temporal_coverage": "Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Platform-specific historical records. NOAA confirms S-NPP distribution ceased 2026-11-02 at 15:40 UTC. Final NASA/FIRMS archive observation time unverified; NOAA-20/21 are separate streams.",
       "geographic_coverage": "Global satellite detections during VIIRS overpasses; observation conditions vary",
       "supported_use_cases": [
         "active-fire location/time detection evaluation at matched observation support"
@@ -2093,6 +2093,7 @@
     {
       "product_id": "ims_snow_ice",
       "product_name": "IMS Northern Hemisphere snow and ice analysis",
+      "search_aliases": ["snow cover"],
       "provider": "US National Ice Center / NSIDC",
       "version": "G02156 Version 1; pin grid and snapshot",
       "hazard_family": [
@@ -3148,7 +3149,7 @@
       "spatial_support": "WGS84 land grid at 3 arcseconds, roughly 90 m at the equator. Project access selects intersecting whole tiles.",
       "temporal_support": "Static return-period scenario. A 100-year return period is a probability, not a map of a specific historical flood.",
       "temporal_coverage": "The map has no observation dates. The project dates do not change the RP100 layer.",
-      "geographic_coverage": "Global river network, excluding Greenland, Antarctica and small islands with contributing basins below 500 km². Valid cells and model coverage vary within tiles.",
+      "geographic_coverage": "JRC excludes Greenland, Antarctica and small islands with river basins below 500 km². The distribution README describes global land coverage more broadly. Check native flood depth, permanent-water codes and the project footprint.",
       "supported_use_cases": [
         "Screen fluvial flood exposure at a specified return period.",
         "Compare river inundation depth after matching the return period, flood mechanism, terrain reference and modeled defenses."
@@ -3159,7 +3160,8 @@
       ],
       "limitations": [
         "Depth artifacts can occur along tile seams, at DEM sinks or in small channels. Check the permanent-water and spurious-depth layers.",
-        "Grid spacing differs from effective resolution. Local hydraulic structures and flood defenses require independent review."
+        "Grid spacing differs from effective resolution. Local hydraulic structures and flood defenses require independent review.",
+        "Tile overlap establishes file availability only. Greenland tiles contain both missing and coded cells despite the published exclusion."
       ],
       "dependence_notes": "River flows come from LISFLOOD and inundation from LISFLOOD-FP. Shared GloFAS v4.0, MERIT-Hydro or MERIT DEM inputs can limit independence in a comparison.",
       "documentation_url": "https://data.jrc.ec.europa.eu/dataset/jrc-floods-floodmapgl_rp50y-tif",

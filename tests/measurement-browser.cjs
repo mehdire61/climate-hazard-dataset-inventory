@@ -1,0 +1,59 @@
+// node tests/measurement-browser.cjs <inventory URL> [chrome|msedge|firefox] [search]
+const assert=require('node:assert/strict'),{chromium,firefox}=require('playwright-core');
+const [url,engine='chrome',stage]=process.argv.slice(2);
+async function read(page,label){
+  const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:label,exact:true}).click()]);
+  const chunks=[];for await(const chunk of await file.createReadStream())chunks.push(chunk);
+  return Buffer.concat(chunks).toString();
+}
+const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usgs_streamflow'};
+(async()=>{
+  const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const cases=[
+      ['Houston','flood','annual-peak',29.7756,-95.3967,'2017-08-24','2017-08-31',['usgs_streamflow']],
+      ['Ahr','flood','design-depth',50.544,7.112,'2021-07-14','2021-07-18',['jrc_glofas_rp100_depth']],
+      ['Brundage','snow','measured-swe',45.08,-116.13,'2024-04-01','2024-04-03',['nrcs_snotel_daily_swe']],
+      ['Brundage cover','snow','snow-cover',45.08,-116.13,'2024-04-01','2024-04-03',['modis_snow_mod10a1','ims_snow_ice']],
+      ['Patagonia','snow','measured-swe',-50.34,-72.26,'2021-07-01','2021-07-07',[]],
+      ['Patagonia cover','snow','snow-cover',-50.34,-72.26,'2021-07-01','2021-07-07',['modis_snow_mod10a1']],
+      ['Nebraska','drought','groundwater',40.81,-96.68,'2020-07-01','2020-07-31',['usgs_groundwater_discrete_levels']],
+      ['Germany','drought','groundwater',50.544,7.112,'2021-07-14','2021-07-18',[]],
+      ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']]
+    ];
+    for(const [name,hazard,choice,lat,lon,start,end,expected] of cases){
+      const q={mode:'point',lat,lon,radiusKm:25,start,end};
+      const state={schema:'climate-inventory-project/1',query:q,hazard,selectedId:groupFirst[hazard],selectionMode:'automatic'};
+      await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
+      await page.waitForFunction(([lat,start,hazard])=>+document.querySelector('#sc-lat').value===lat&&document.querySelector('#sc-start').value===start&&document.querySelector('[data-hazard-group="'+hazard+'"]').getAttribute('aria-pressed')==='true',[lat,start,hazard]);
+      await page.getByLabel('What do you need to measure?').selectOption(choice);
+      const full=JSON.parse(await read(page,'Download full JSON'));
+      assert.equal(full.measurement.id,choice,name);assert.deepEqual(full.query,q,name);
+      for(const id of expected)assert(full.shortlist.includes(id),name+' misses '+id+' in '+full.shortlist);
+      if(!expected.length){assert.equal(full.shortlist.length,0,name);assert(await page.locator('.sc-matrix-empty').isVisible());}
+      if(name==='Ahr')assert.equal(full.shortlist[0],'jrc_glofas_rp100_depth');
+      if(name==='Patagonia cover')assert(!full.shortlist.includes('ims_snow_ice'));
+      if(name==='Nile outage')assert(full.records.find(r=>r.productId===expected[0]).temporalQualifications.some(t=>/SMAP/.test(t)));
+      if(name==='Ahr'||name==='Patagonia'){
+        const brief=await read(page,'Download screening brief (HTML)'),csv=await read(page,'Download screening results (CSV)');
+        assert(brief.includes(full.measurement.label)&&csv.includes(full.measurement.label));
+        if(name==='Patagonia')assert(!brief.includes('<h2>Selected dataset</h2>'));
+        assert(decodeURIComponent(new URL(page.url()).hash).includes('"measurement":"'+choice+'"'));
+      }
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' mobile overflow');
+      console.log(name+' · '+choice+' · '+(full.shortlist.join(', ')||'no direct candidate'));
+    }
+    if(stage==='search'){
+      await page.goto(new URL('#inventory',url).href);
+      const search=page.locator('#search');
+      async function ids(term){await search.fill(term);return page.locator('#results .product-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.id));}
+      const natural=await ids('snow cover');for(const id of ['ims_snow_ice','modis_snow_mod10a1'])assert(natural.includes(id),id);
+      for(const input of ['snow-cover','snow‑cover','snowcover','SNOW COVER'])assert.deepEqual(await ids(input),natural,input);
+      assert((await ids('IMS')).includes('ims_snow_ice'));assert((await ids('rain gauge')).includes('ghcn_daily'));
+      assert((await ids('groundwater')).includes('usgs_groundwater_discrete_levels'));console.log('Snow-cover aliases · '+natural.join(', '));
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

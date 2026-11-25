@@ -1,0 +1,889 @@
+{
+  "inventoryBuild": "v0.3-3550103b6530bf55",
+  "screeningPageSha256": "ac1d8bb3393975967c77a3e681063568150759c603b5eeb0585f6f06ed70b2c4",
+  "reviewedBaseCommit": "6d6643639c0163469f31b390110057d0fd151335",
+  "reviewDate": "2026-11-25",
+  "suites": {
+    "unit": 528,
+    "build": 21,
+    "reproducibleBuild": true,
+    "basinAssets": "Verified 533 basin index and geometry files: 02f367d01f4fafff25c29752680220628ad3563c4312263c7f311e6da9530e1e",
+    "strictDecodedBasinTopologyAndHashes": {
+      "mrb": {
+        "checked": 520,
+        "passed": 520,
+        "errors": []
+      },
+      "l5": {
+        "checked": 4734,
+        "passed": 4734,
+        "errors": []
+      },
+      "l6": {
+        "checked": 16397,
+        "passed": 16397,
+        "errors": []
+      }
+    },
+    "browsers": {
+      "Chrome": {
+        "version": "158.0.8127.36",
+        "core": "chrome 158.0.8127.36 passed inventory and Site check workflows, v0.2 searches and projects, snow maps, comparison timelines, offline use, and 26 archived chart and export checks.",
+        "basins": "chrome 158.0.8127.36 passed global basin selection, handoff, restoration and responsive layout",
+        "globalWorkflowOrigin": "local file with network disabled",
+        "measurementAndSearch": true
+      },
+      "Edge": {
+        "version": "158.0.4370.33",
+        "core": "msedge 158.0.4370.33 passed inventory and Site check workflows, v0.2 searches and projects, snow maps, comparison timelines, offline use, and 26 archived chart and export checks.",
+        "basins": "msedge 158.0.4370.33 passed global basin selection, handoff, restoration and responsive layout",
+        "globalWorkflowOrigin": "local HTTP",
+        "measurementAndSearch": true
+      },
+      "Firefox": {
+        "version": "159.0",
+        "core": "firefox 159.0 passed inventory and Site check workflows, v0.2 searches and projects, snow maps, comparison timelines, offline use, and 26 archived chart and export checks.",
+        "basins": "firefox 159.0 passed global basin selection, handoff, restoration and responsive layout",
+        "globalWorkflowOrigin": "local HTTP",
+        "measurementAndSearch": true
+      }
+    }
+  },
+  "scientificCorrections": {
+    "F01": {
+      "finding": "Groundwater station envelopes across the date line",
+      "liveWells": [
+        {
+          "site": "Anchorage",
+          "value": "109.93",
+          "units": "ft",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items/14daf528-073d-4879-aec7-ad60a3610f0b?f=json",
+          "label": "Find a station"
+        },
+        {
+          "site": "Fairbanks",
+          "value": "4.63",
+          "units": "ft",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items/11e22ae8-b9a8-4a62-af7e-bb072a86c235?f=json",
+          "label": "Find a station"
+        },
+        {
+          "site": "Guam",
+          "value": "89.24",
+          "units": "ft",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items/003d99a9-66a1-438d-a73e-cc9e910f9973?f=json",
+          "label": "Find a station"
+        },
+        {
+          "site": "Maryland",
+          "value": "43.06",
+          "units": "ft",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items/00841fce-0044-44b5-8475-47b5f78f9978?f=json",
+          "label": "Find a station"
+        }
+      ]
+    },
+    "F02": {
+      "finding": "H-flagged zero precipitation is indeterminate. The chart, peak, totals, observation-day evidence and historical summaries retain that scope.",
+      "providerChecks": [
+        {
+          "station": "FRM00007156",
+          "start": "2026-07-01",
+          "end": "2026-07-05",
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=FRM00007156&startDate=2026-07-01&endDate=2026-07-05&dataTypes=PRCP&units=metric&includeAttributes=true&format=json",
+          "quantified": 0,
+          "h": 5,
+          "trace": 0,
+          "sum": null
+        },
+        {
+          "station": "USW00013743",
+          "start": "2020-07-01",
+          "end": "2020-07-31",
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013743&startDate=2020-07-01&endDate=2020-07-31&dataTypes=PRCP&units=metric&includeAttributes=true&format=json",
+          "quantified": 27,
+          "h": 0,
+          "trace": 4,
+          "sum": 165.30000000000004,
+          "peak": 51.8
+        },
+        {
+          "station": "THM00048455",
+          "start": "2020-07-01",
+          "end": "2020-07-05",
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=THM00048455&startDate=2020-07-01&endDate=2020-07-05&dataTypes=PRCP&units=metric&includeAttributes=true&format=json",
+          "quantified": 0,
+          "h": 0,
+          "trace": 0,
+          "sum": null
+        }
+      ],
+      "browserChecks": [
+        {
+          "station": "FRM00007156",
+          "period": [
+            "2026-07-01",
+            "2026-07-07"
+          ],
+          "Hzeros": 7,
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=FRM00007156&startDate=2026-07-01&endDate=2026-07-07&dataTypes=TMAX%2CTMIN%2CPRCP%2CSNOW%2CMDPR%2CDAPR%2CMDSF%2CDASF&units=metric&includeAttributes=true&includeStationName=true&includeStationLocation=true&format=json",
+          "rawSha256": "a7e590414f2112d893e366878ef4734343798344fb9086e603d7ae8dacb81cf1",
+          "availabilityLabel": "Precipitation amount indeterminate · 7 H-flagged report(s)"
+        },
+        {
+          "station": "FIE00142101",
+          "period": [
+            "2026-07-13",
+            "2026-07-17"
+          ],
+          "Hzeros": 5,
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=FIE00142101&startDate=2026-07-13&endDate=2026-07-17&dataTypes=TMAX%2CTMIN%2CPRCP%2CSNOW%2CMDPR%2CDAPR%2CMDSF%2CDASF&units=metric&includeAttributes=true&includeStationName=true&includeStationLocation=true&format=json",
+          "rawSha256": "f8da00060f0e82395d86d958088de3bcddb33ff651ccea658c60d27d1bca7dd3",
+          "availabilityLabel": "Precipitation amount indeterminate · 5 H-flagged report(s)"
+        },
+        {
+          "station": "TH000048455",
+          "period": [
+            "2026-08-24",
+            "2026-08-28"
+          ],
+          "Hzeros": 5,
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=TH000048455&startDate=2026-08-24&endDate=2026-08-28&dataTypes=TMAX%2CTMIN%2CPRCP%2CSNOW%2CMDPR%2CDAPR%2CMDSF%2CDASF&units=metric&includeAttributes=true&includeStationName=true&includeStationLocation=true&format=json",
+          "rawSha256": "e4d7568470616f4eda4d64df6e1bda3acdd0d4c818893055dd4891df9a8b8b93",
+          "availabilityLabel": "Precipitation amount indeterminate · 5 H-flagged report(s)"
+        },
+        {
+          "station": "USW00013743",
+          "period": [
+            "2020-07-01",
+            "2020-07-31"
+          ],
+          "Hzeros": 0,
+          "source": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013743&startDate=2020-07-01&endDate=2020-07-31&dataTypes=TMAX%2CTMIN%2CPRCP%2CSNOW%2CMDPR%2CDAPR%2CMDSF%2CDASF&units=metric&includeAttributes=true&includeStationName=true&includeStationLocation=true&format=json",
+          "rawSha256": "4f50b1162e04603953db251cba9e7712d0209f81093d3e42edd06520e4e216e0",
+          "availabilityLabel": "Observations returned · 31 days"
+        }
+      ]
+    },
+    "F03": {
+      "finding": "An explicit valid empty ID set in a dateline split preserves the other half’s NASA COOLR results. Malformed and truncated responses retain an incomplete status.",
+      "generatedPythonAgainstProvider": [
+        {
+          "place": "Fiji",
+          "ids": [
+            261
+          ],
+          "requests": [
+            {
+              "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272016-04-05%27+AND+event_date+%3C+DATE+%272016-04-06%27%29+OR+event_date+IS+NULL&geometry=177%2C-20%2C180%2C-16&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+              "objectIdCount": 1
+            },
+            {
+              "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272016-04-05%27+AND+event_date+%3C+DATE+%272016-04-06%27%29+OR+event_date+IS+NULL&geometry=-180%2C-20%2C-179%2C-16&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+              "objectIdCount": 0
+            },
+            {
+              "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=geojson&objectIds=261&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+              "featureCount": 1
+            }
+          ]
+        },
+        {
+          "place": "Nepal",
+          "ids": [
+            2736,
+            3031,
+            5712,
+            7630,
+            8944,
+            11648,
+            12337,
+            14221
+          ],
+          "requests": [
+            {
+              "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272015-04-25%27+AND+event_date+%3C+DATE+%272015-05-04%27%29+OR+event_date+IS+NULL&geometry=82.5%2C26%2C88.2%2C29.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+              "objectIdCount": 8
+            },
+            {
+              "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=geojson&objectIds=2736%2C3031%2C5712%2C7630%2C8944%2C11648%2C12337%2C14221&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+              "featureCount": 8
+            }
+          ]
+        },
+        {
+          "place": "Washington",
+          "ids": [],
+          "requests": [
+            {
+              "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272015-04-25%27+AND+event_date+%3C+DATE+%272015-05-04%27%29+OR+event_date+IS+NULL&geometry=-77.036%2C38.895&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+              "objectIdCount": 0
+            }
+          ]
+        }
+      ]
+    },
+    "F04": {
+      "finding": "JRC polar exclusions, ambiguous Greenland coverage, tile limits and permanent water are identified in screening.",
+      "nativeTiles": [
+        {
+          "case": "Greenland interior",
+          "lat": 70.0,
+          "lon": -40.0,
+          "indexedTiles": [
+            "ID95_N70_W40_RP100_depth.tif"
+          ],
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID95_N70_W40_RP100_depth.tif",
+          "bytes": 104150,
+          "sha256": "d246edabb24ef89e851d78d8e6906875a42190b04865f67d62b1ae287c981f2b",
+          "crs": "EPSG:4326",
+          "grid": [
+            11999,
+            11999
+          ],
+          "nodata": -9999.0,
+          "scale": 1.0,
+          "offset": 0.0,
+          "type": "float32",
+          "index": [
+            2,
+            14
+          ],
+          "value": -9999.0,
+          "validCellsInEntireTile": 52641,
+          "positiveCellsInEntireTile": 52641,
+          "positiveCentersOnMappedGreenland": 43920,
+          "examplePositiveCell": {
+            "lon": -30.486665484837346,
+            "lat": 69.20998333333405,
+            "rawDepth": 1.0
+          }
+        },
+        {
+          "case": "Kenyan river",
+          "lat": -0.11,
+          "lon": 34.75,
+          "indexedTiles": [
+            "ID151_N0_E30_RP100_depth.tif"
+          ],
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID151_N0_E30_RP100_depth.tif",
+          "bytes": 19847307,
+          "sha256": "38d1a8d3d0231793ebdc45b3d84c310a6eeb9def7bb0400ebb7df1d02c1bd36c",
+          "crs": "EPSG:4326",
+          "grid": [
+            11999,
+            11999
+          ],
+          "nodata": -9999.0,
+          "scale": 1.0,
+          "offset": 0.0,
+          "type": "float32",
+          "index": [
+            141,
+            5721
+          ],
+          "value": -9999.0,
+          "positiveValuesIn181By181Window": 11246,
+          "nearestPositiveCell": {
+            "lon": 34.74500136310505,
+            "lat": -0.11001666666656718,
+            "depthMetres": 1.0
+          }
+        },
+        {
+          "case": "Antarctic interior",
+          "lat": -80.0,
+          "lon": 10.0,
+          "indexedTiles": []
+        }
+      ]
+    },
+    "F05": {
+      "finding": "Combined VIIRS eligibility respects the three platform starts and the first-day calibration qualification.",
+      "worldwideCmr": [
+        {
+          "platform": "VNP14IMG",
+          "days": [
+            {
+              "day": "2012-01-18",
+              "hits": 0,
+              "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&temporal=2012-01-18T00%3A00%3A00Z%2C2012-01-18T23%3A59%3A59.999Z&page_size=1&sort_key=start_date"
+            },
+            {
+              "day": "2012-01-19",
+              "hits": 208,
+              "first": "2012-01-19T02:48:00.000Z",
+              "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&temporal=2012-01-19T00%3A00%3A00Z%2C2012-01-19T23%3A59%3A59.999Z&page_size=1&sort_key=start_date"
+            }
+          ]
+        },
+        {
+          "platform": "VJ114IMG",
+          "days": [
+            {
+              "day": "2018-01-14",
+              "hits": 0,
+              "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734197957-LPCLOUD&temporal=2018-01-14T00%3A00%3A00Z%2C2018-01-14T23%3A59%3A59.999Z&page_size=1&sort_key=start_date"
+            },
+            {
+              "day": "2018-01-15",
+              "hits": 109,
+              "first": "2018-01-15T10:06:00.000Z",
+              "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734197957-LPCLOUD&temporal=2018-01-15T00%3A00%3A00Z%2C2018-01-15T23%3A59%3A59.999Z&page_size=1&sort_key=start_date"
+            }
+          ]
+        },
+        {
+          "platform": "VJ214IMG",
+          "days": [
+            {
+              "day": "2023-02-09",
+              "hits": 0,
+              "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&temporal=2023-02-09T00%3A00%3A00Z%2C2023-02-09T23%3A59%3A59.999Z&page_size=1&sort_key=start_date"
+            },
+            {
+              "day": "2023-02-10",
+              "hits": 240,
+              "first": "2023-02-10T00:00:00.000Z",
+              "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&temporal=2023-02-10T00%3A00%3A00Z%2C2023-02-10T23%3A59%3A59.999Z&page_size=1&sort_key=start_date"
+            }
+          ]
+        }
+      ]
+    },
+    "F06": {
+      "finding": "A polygon touching only the CHIRPS latitude edge has zero positive-area overlap.",
+      "nativeRaster": {
+        "url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/tifs/p05/2020/chirps-v2.0.2020.07.01.tif.gz",
+        "sourceGzipSha256": "7187617dd98c38ed080c793ead5557d6760ea466dc81cd1692c4780adb14e3a1",
+        "windows": [
+          {
+            "name": "Germany edge",
+            "bbox": [
+              9,
+              50,
+              10,
+              51
+            ],
+            "nativeRows": 0,
+            "validCells": 0
+          },
+          {
+            "name": "Germany overlap",
+            "bbox": [
+              9,
+              49.9,
+              10,
+              51
+            ],
+            "nativeRows": 2,
+            "validCells": 40
+          },
+          {
+            "name": "Northern US land",
+            "bbox": [
+              -100,
+              48,
+              -99,
+              49
+            ],
+            "nativeRows": 20,
+            "validCells": 400
+          },
+          {
+            "name": "Patagonia edge",
+            "bbox": [
+              -71,
+              -51,
+              -70,
+              -50
+            ],
+            "nativeRows": 0,
+            "validCells": 0
+          }
+        ],
+        "grid": [
+          7200,
+          2000
+        ],
+        "bounds": [
+          -180.0,
+          -50.00000149011612,
+          180.00000536441803,
+          50.0
+        ],
+        "geographicCRS": "EPSG:4326"
+      }
+    },
+    "F07": {
+      "finding": "HURDAT2 checks the union of documented track cells. An event in the requested period needs independent evidence.",
+      "nativeAtlanticCheck": {
+        "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt",
+        "sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+        "bytes": 7071568,
+        "applicationRegion": [
+          -75.15,
+          26.0,
+          -74.85,
+          26.3
+        ],
+        "cells": [
+          [
+            -80,
+            25,
+            -75,
+            30
+          ],
+          [
+            -75,
+            25,
+            -70,
+            30
+          ]
+        ],
+        "fractionCoveredByCataloguedCells": 1.0,
+        "countNativeTrackFixesInEachCell": {
+          "(-80, 25, -75, 30)": 1249,
+          "(-75, 25, -70, 30)": 949
+        },
+        "nativeTrackFixExamples": {
+          "(-80, 25, -75, 30)": [
+            {
+              "id": "AL061851",
+              "name": "UNNAMED",
+              "date": "18511016",
+              "time": "0000",
+              "lon": -78.0,
+              "lat": 28.7,
+              "windKt": "40"
+            },
+            {
+              "id": "AL061851",
+              "name": "UNNAMED",
+              "date": "18511016",
+              "time": "0600",
+              "lon": -77.8,
+              "lat": 29.1,
+              "windKt": "40"
+            },
+            {
+              "id": "AL061851",
+              "name": "UNNAMED",
+              "date": "18511016",
+              "time": "1200",
+              "lon": -77.5,
+              "lat": 29.5,
+              "windKt": "50"
+            },
+            {
+              "id": "AL031852",
+              "name": "UNNAMED",
+              "date": "18520913",
+              "time": "0000",
+              "lon": -79.0,
+              "lat": 29.2,
+              "windKt": "60"
+            }
+          ],
+          "(-75, 25, -70, 30)": [
+            {
+              "id": "AL041852",
+              "name": "UNNAMED",
+              "date": "18520928",
+              "time": "1200",
+              "lon": -74.5,
+              "lat": 25.4,
+              "windKt": "80"
+            },
+            {
+              "id": "AL041852",
+              "name": "UNNAMED",
+              "date": "18520928",
+              "time": "1800",
+              "lon": -74.0,
+              "lat": 26.5,
+              "windKt": "80"
+            },
+            {
+              "id": "AL041852",
+              "name": "UNNAMED",
+              "date": "18520929",
+              "time": "0000",
+              "lon": -73.5,
+              "lat": 27.4,
+              "windKt": "80"
+            },
+            {
+              "id": "AL041852",
+              "name": "UNNAMED",
+              "date": "18520929",
+              "time": "0600",
+              "lon": -72.9,
+              "lat": 28.2,
+              "windKt": "80"
+            }
+          ]
+        },
+        "august2020ActualCenterTrackSegmentsInProject": []
+      }
+    },
+    "F08": {
+      "finding": "Pacific-only and Atlantic-only locations select their own HURDAT2 archive. Shared cells require a choice.",
+      "nativePacificFix": {
+        "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt",
+        "row": "19920911, 1800,  , HU, 19.5N, 160.0W, 125,  938, -999, -999, -999, -999, -999, -999, -999, -999, -999, -999, -999, -999, -999"
+      }
+    },
+    "F09": {
+      "finding": "Copernicus GFM checks distinct STAC acquisitions, assets and provider counts. Unreconciled searches remain incomplete.",
+      "liveFileMetadata": [
+        {
+          "query": {
+            "mode": "point",
+            "lat": 50.544,
+            "lon": 7.112,
+            "radiusKm": 0,
+            "start": "2021-06-01",
+            "end": "2021-07-31"
+          },
+          "items": 211,
+          "assets": 1266,
+          "requests": [
+            {
+              "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=7.112%2C50.544%2C7.112%2C50.544&datetime=2021-06-01T00%3A00%3A00Z%2F2021-07-31T23%3A59%3A59.999Z&limit=250",
+              "retrievedAt": "2026-11-25T15:54:22.200Z",
+              "httpStatus": 200,
+              "numberMatched": 211,
+              "returnedItems": 211
+            }
+          ]
+        },
+        {
+          "query": {
+            "mode": "point",
+            "lat": 36.85,
+            "lon": -89.13,
+            "radiusKm": 0,
+            "start": "2023-05-04",
+            "end": "2023-05-04"
+          },
+          "items": 2,
+          "assets": 12,
+          "requests": [
+            {
+              "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-89.13%2C36.85%2C-89.13%2C36.85&datetime=2023-05-04T00%3A00%3A00Z%2F2023-05-04T23%3A59%3A59.999Z&limit=250",
+              "retrievedAt": "2026-11-25T15:54:22.386Z",
+              "httpStatus": 200,
+              "numberMatched": 2,
+              "returnedItems": 2
+            }
+          ]
+        }
+      ]
+    },
+    "F10": {
+      "finding": "Verified packaged shapes reuse prequalified topology. Uploads retain ordinary validation and complexity limits.",
+      "normalAndFourfoldCpuThrottle": [
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "relativeCpuRate": 1,
+          "layer": "mrb",
+          "id": "6242",
+          "elapsedMs": 909,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "relativeCpuRate": 1,
+          "layer": "l5",
+          "id": "6050021870",
+          "elapsedMs": 415,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "relativeCpuRate": 1,
+          "layer": "l6",
+          "id": "2060033900",
+          "elapsedMs": 336,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "chrome",
+          "version": "158.0.8127.36",
+          "relativeCpuRate": 1,
+          "layer": "mrb",
+          "id": "6242",
+          "elapsedMs": 176,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "chrome",
+          "version": "158.0.8127.36",
+          "relativeCpuRate": 1,
+          "layer": "l5",
+          "id": "6050021870",
+          "elapsedMs": 386,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "chrome",
+          "version": "158.0.8127.36",
+          "relativeCpuRate": 1,
+          "layer": "l6",
+          "id": "2060033900",
+          "elapsedMs": 294,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "chrome",
+          "version": "158.0.8127.36",
+          "relativeCpuRate": 4,
+          "layer": "mrb",
+          "id": "6242",
+          "elapsedMs": 1461,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "chrome",
+          "version": "158.0.8127.36",
+          "relativeCpuRate": 4,
+          "layer": "l5",
+          "id": "6050021870",
+          "elapsedMs": 3182,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        },
+        {
+          "engine": "chrome",
+          "version": "158.0.8127.36",
+          "relativeCpuRate": 4,
+          "layer": "l6",
+          "id": "2060033900",
+          "elapsedMs": 3025,
+          "applied": true,
+          "status": "Boundary accepted. Check site to apply it."
+        }
+      ]
+    },
+    "F11": {
+      "finding": "The JPL mascon link resolves to the version-specific release notes.",
+      "releaseNotes": {
+        "url": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_ReleaseNotes_JPL_MASCON.txt",
+        "bytes": 9466,
+        "title": "The following information details a change log for the JPL GRACE Mascon Solution."
+      }
+    }
+  },
+  "keptEvidence": {
+    "tidesReopenedOffline": [
+      {
+        "Station ID": "8518750",
+        "Datum": "MSL",
+        "Retrieved period": "2012-10-29T00:00:00.000Z to 2012-10-30T23:54:00.000Z",
+        "Retrieved at": "2026-11-25T16:09:03.227Z",
+        "Units": "m",
+        "Numeric values": "480",
+        "Highest quantified value": "3.501",
+        "Peak observation time": "2012-10-30T01:24:00Z",
+        "Raw response SHA-256": "c1aa91b31ae70e1d78af21538c79ae405b27f7e130fcd2ee754aa7bf8b70d071",
+        "source": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MSL&station=8518750&time_zone=gmt&units=metric&format=json"
+      },
+      {
+        "Station ID": "8518750",
+        "Datum": "MLLW",
+        "Retrieved period": "2012-10-29T00:00:00.000Z to 2012-10-30T23:54:00.000Z",
+        "Retrieved at": "2026-11-25T16:09:03.496Z",
+        "Units": "m",
+        "Numeric values": "480",
+        "Highest quantified value": "4.284",
+        "Peak observation time": "2012-10-30T01:24:00Z",
+        "Raw response SHA-256": "170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4",
+        "source": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=json"
+      }
+    ],
+    "newProviderRequestsMatchedOriginalSha256": [
+      {
+        "datum": "MSL",
+        "station": "8518750",
+        "bytes": 36002,
+        "providerSha256": "c1aa91b31ae70e1d78af21538c79ae405b27f7e130fcd2ee754aa7bf8b70d071",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MSL&station=8518750&time_zone=gmt&units=metric&format=json"
+      },
+      {
+        "datum": "MLLW",
+        "station": "8518750",
+        "bytes": 35980,
+        "providerSha256": "170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=json"
+      }
+    ],
+    "keptFileCases": [
+      {
+        "place": "Ahr",
+        "kind": "Listed file",
+        "file": "ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3.tif",
+        "scene": "ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3",
+        "layer": "ensemble_flood_extent",
+        "sources": [
+          "https://extwiki.eodc.eu/GFM/PUM/Products",
+          "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=7.112%2C50.544%2C7.112%2C50.544&datetime=2021-07-15T00%3A00%3A00Z%2F2021-07-18T23%3A59%3A59.999Z&limit=250",
+          "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/EU020M/2021/07/18/ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3.tif"
+        ]
+      },
+      {
+        "place": "Mississippi",
+        "kind": "Prepared file link",
+        "file": "ID37_N40_W100_RP100_depth.tif",
+        "sources": [
+          "https://data.jrc.ec.europa.eu/dataset/jrc-floods-floodmapgl_rp50y-tif",
+          "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID37_N40_W100_RP100_depth.tif"
+        ]
+      }
+    ],
+    "sharedInputs": [
+      "CHIRPS v3 Final SAT and RNL share the five-day rainfall total. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute that total across days. Agreement on the five-day total is expected."
+    ],
+    "verified": "Project, HTML brief, screening CSV and full JSON carried the two station scopes. Reopening in a fresh offline browser preserved their snapshots and left current availability empty. Input-only links omitted all saved evidence."
+  },
+  "measurementChoices": {
+    "browserCases": [
+      "Houston · annual-peak · usgs_streamflow",
+      "Ahr · design-depth · jrc_glofas_rp100_depth, fathom_gfm3",
+      "Brundage · measured-swe · nrcs_snotel_daily_swe",
+      "Brundage cover · snow-cover · ims_snow_ice, modis_snow_mod10a1",
+      "Patagonia · measured-swe · no direct candidate",
+      "Patagonia cover · snow-cover · modis_snow_mod10a1",
+      "Nebraska · groundwater · usgs_groundwater_discrete_levels",
+      "Germany · groundwater · no direct candidate",
+      "Nile outage · root-zone · smap_l4_surface_rootzone_moisture",
+      "Snow-cover aliases · ims_snow_ice, modis_snow_mod10a1"
+    ],
+    "directUsgsStatisticComparison": {
+      "daily": {
+        "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-08074500&parameter_code=00060&f=json&statistic_id=00003&datetime=2017-08-27%2F2017-08-27",
+        "value": "41200",
+        "time": "2017-08-27",
+        "qualifier": [
+          "ESTIMATED"
+        ]
+      },
+      "annual": {
+        "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/peaks/items?monitoring_location_id=USGS-08074500&parameter_code=00060&f=json&water_year=2017",
+        "value": "50600",
+        "time": "2017-08-27"
+      }
+    },
+    "candidateScope": "Selection applies catalog mappings, screening limits, station directory and scoped provider evidence. A USGS peak is checked separately from a daily mean."
+  },
+  "usWbd": [
+    {
+      "state": "AL",
+      "level": 8,
+      "code": "03150202",
+      "name": "Cahaba",
+      "choices": [
+        "06030006",
+        "03140104",
+        "03160103",
+        "03150202",
+        "03130012",
+        "03140305"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2703150202%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "10ceb200679c56747a11af76e1f4d4c0b63351c3d742fdd822b43ba5d7de48b9",
+          "vertices": 9462
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=geojson&where=huc8%3D%2703150202%27&outFields=huc8%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "73b733638c633efb8e03acfac83cb1f953fa3f2377dfa046e896d919404297bd",
+          "vertices": 13621
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?f=json&outFields=huc8%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc8&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25AL%25%27"
+    },
+    {
+      "state": "MD",
+      "level": 12,
+      "code": "020700090501",
+      "name": "Alloway Creek",
+      "choices": [
+        "020403030604",
+        "020700010609",
+        "020700090501",
+        "020600020402",
+        "020700041006",
+        "020403030603"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27020700090501%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+          "outcome": "Applied",
+          "geometrySha256": "df134583809d1e99792d90c5932f08c00a79be634bd96cdeee1071243cc1e1a3",
+          "vertices": 568
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27020700090501%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "39fb7a1b1a6e424e82aaf4d4e037e04178bba1c2d2dbcb936a19799a23337acd",
+          "vertices": 702
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25MD%25%27"
+    },
+    {
+      "state": "HI",
+      "level": 4,
+      "code": "2003",
+      "name": "Kahoolawe",
+      "choices": [
+        "2001",
+        "2003",
+        "2007",
+        "2004",
+        "2002",
+        "2005"
+      ],
+      "modes": [
+        {
+          "mode": "screening",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%272003%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.003",
+          "outcome": "Applied",
+          "geometrySha256": "dfb8058e882775744dc8d88156cadc95b4857f5b16e3bdb2f10fd738cdd19922",
+          "vertices": 23
+        },
+        {
+          "mode": "full",
+          "request": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=geojson&where=huc4%3D%272003%27&outFields=huc4%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+          "outcome": "Applied",
+          "geometrySha256": "8e71155aef7a5578c618a22f635322f6859ec6f7a33b61bb9eff1e1078022137",
+          "vertices": 813
+        }
+      ],
+      "directoryRequest": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/2/query?f=json&outFields=huc4%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc4&resultRecordCount=6&resultOffset=0&where=states+LIKE+%27%25HI%25%27"
+    }
+  ],
+  "limits": [
+    "Only the listed provider records and native raster cells were checked.",
+    "The project file carries kept summaries and available response hashes. Full provider bytes are available through the existing original-download action.",
+    "Authenticated Earthdata/CDS payload transfers, Safari and assistive technology were outside these checks."
+  ]
+}

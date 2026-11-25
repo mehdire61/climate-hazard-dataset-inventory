@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "review_date": "2026-11-24",
-  "catalog_revision": "v0.3 | 2026-11-24 | Catalog snapshot",
+  "review_date": "2026-11-25",
+  "catalog_revision": "v0.3 | 2026-11-25 | Catalog snapshot",
   "scope": "Documented dates and extents for dataset discovery; actual files or station observations require a separate check.",
   "date_policy": "Historical inclusive calendar dates, ending no later than today in UTC. Monthly/annual/event/scenario support remains explicit; dates are not converted into daily availability.",
   "spatial_policy": "WGS84 longitude/latitude. Regional boxes are conservative screening bounds. A generalized Natural Earth country layer provides a coarse land check only; a possible mask conflict is never a firm no-data finding.",
@@ -5100,15 +5100,22 @@
         "kind": "unknown",
         "intervals": [
           {
-            "start": "2012-01-17",
+            "start": "2012-01-19",
             "end": null
           }
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "S-NPP VNP14IMG begins 2012-01-17; NOAA-20 VJ114IMG begins 2018-01-01; NOAA-21 VJ214IMG begins 2023-02-10. Select the platform and standard/NRT product before use. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Select the platform and processing stream. The latest archive endpoint requires a file check.",
         "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "recent_window_days": 90,
+        "qualifications": [
+          {
+            "start": "2012-01-19",
+            "end": "2012-01-19",
+            "reason": "The first Suomi NPP swaths on January 19 include instrument calibration. NASA recommends January 20, 2012 as the effective science start."
+          }
+        ]
       },
       "access_requirement": "route_dependent",
       "access_note": "Provider download; authentication depends on distribution",
@@ -12163,7 +12170,8 @@
             ],
             "start": "1949-01-01"
           }
-        ]
+        ],
+        "archived_track_cells": true
       },
       "time": {
         "kind": "event",
@@ -13485,7 +13493,7 @@
         "bounds": null,
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "Whole tiles can contain missing cells, permanent water or areas outside modeled river coverage."
+        "note": "JRC excludes Greenland, Antarctica and small islands with river basins below 500 km². The distribution README describes global land coverage more broadly. Check native flood depth, permanent-water codes and the project footprint."
       },
       "time": {
         "kind": "scenario",

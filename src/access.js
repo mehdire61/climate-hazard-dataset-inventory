@@ -37,6 +37,14 @@
     }
     if(['cds','mrms'].includes(profile.strategy)&&id!=='c3s_lake_water_level')description.options=moduleFor('SiteProviderRequests','provider-requests.js').describeOptions(id,query);
     if(profile.strategy==='awdb-daily'&&query)description.options=snotelOptions(query);
+    if(id==='hurdat2'&&query){
+      const geo=moduleFor('SiteGeometry','geometry.js');
+      const regions=data().screening.rules[id].domain.regions.filter(r=>geo.domainRelation(query,r.bounds)!=='outside'&&(!r.start||r.start<=query.end));
+      const basins=new Set(regions.map(r=>r.name.startsWith('Atlantic')?'atlantic':'nepac'));
+      description.options=profile.options.map(option=>option.key!=='basin'?option:{...option,
+        value:basins.size===1?[...basins][0]:'',required:true,
+        choices:[{value:'',label:'Choose an NHC archive…'},...option.choices]});
+    }
     return {...copy(description),label:profile.label||labels[profile.kind],canDiscover:['cmr','stac'].includes(profile.strategy)};
   }
   function validate(id,query) {

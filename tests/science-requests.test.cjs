@@ -212,6 +212,8 @@ data=json.loads((folder/r['file']).read_text());assert data['features'][0]['prop
 folder2=Path(tempfile.mkdtemp(dir=root));r=m['retrieve'](folder2,factory(missing=True));assert not r['complete'];assert r['featureCount']==200;assert r['partialFile'];assert len(json.loads((folder2/r['partialFile']).read_text())['features'])==200
 folder3=Path(tempfile.mkdtemp(dir=root));r=m['retrieve'](folder3,factory(limited=True));assert not r['complete'];assert r['featureCount']==0;assert 'transfer limit' in r['error']
 folder4=Path(tempfile.mkdtemp(dir=root));r=m['retrieve'](folder4,lambda *a,**kw:Response({'error':{'message':'service error'}}));assert not r['complete'];assert r['featureCount']==0
+for payload,complete in [({'objectIdFieldName':'objectid','objectIds':None},True),({'objectIdFieldName':'objectid'},False),({'objectIds':None},False),({'objectIdFieldName':'objectid','objectIds':None,'exceededTransferLimit':True},False)]:
+    case=Path(tempfile.mkdtemp(dir=root));result=m['retrieve'](case,lambda *a,**kw:Response(payload));assert result['complete'] is complete
 print('COOLR complete and partial pagination checks passed')
 `);
 });

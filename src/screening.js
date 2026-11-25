@@ -246,14 +246,24 @@
     if (!boxes.length) return domain.regions ? 'outside' : 'unknown';
     if (domain.kind==='station') {
       const searches=geometry.searchBoxes(query);
-      if (searches.some(search=>boxes.some(box=>search[0]<=box[2]&&search[2]>=box[0]&&search[1]<=box[3]&&search[3]>=box[1]))) return 'within';
+      const regions=boxes.flatMap(([w,s,e,n])=>w<=e?[[w,s,e,n]]:[[w,s,180,n],[-180,s,e,n]]);
+      if (searches.some(search=>regions.some(box=>search[0]<=box[2]&&search[2]>=box[0]&&search[1]<=box[3]&&search[3]>=box[1]))) return 'within';
       return domain.hard_bounds?'outside':'unknown';
     }
     if (query.mode !== 'area') return boxes.some(box=>geometry.domainRelation(query,box,true) === 'within') ? 'within' : domain.hard_bounds ? 'outside' : 'unknown';
     const relations=preparedPolygons(query).map(part=>{
       // Reuse the immutable prepared polygon across coverage boxes; retain every vertex.
       const q={...query,geometry:part};
+      if(domain.kind==='envelope'&&domain.hard_bounds&&domain.bounds?.[0]===-180&&domain.bounds[2]===180){
+        const [,south,,north]=geometry.searchBoxes({...q,bufferKm:0})[0];
+        if(north<=domain.bounds[1]||south>=domain.bounds[3])return 'outside';
+      }
       const candidates=boxes.map(box=>geometry.domainRelation(q,box,true));
+      if(domain.archived_track_cells&&!candidates.includes('within')&&candidates.includes('partial')){
+        const turf=root.turf || require('../vendor/turf.min.js');
+        const cells=boxes.filter((_,i)=>candidates[i]==='partial').map(box=>turf.bboxPolygon(box));
+        if(!turf.difference(turf.featureCollection([turf.feature(part),...cells])))return 'within';
+      }
       return candidates.includes('within')?'within':candidates.includes('partial')?'partial':candidates.includes('unknown')?'unknown':'outside';
     });
     return relations.every(r=>r==='within')?'within':relations.every(r=>r==='outside')?'outside':relations.includes('unknown')?'unknown':'partial';
@@ -524,6 +534,19 @@
         if(maskQualification)decisions.push(maskQualification);
       }
     }
+    if(product.product_id==='jrc_glofas_rp100_depth'){
+      const tiles=(root.InventoryApp?.data?.access || (typeof require==='function'&&require('../data/access.json')))?.profiles?.[product.product_id]?.files;
+      const hasTile=tiles?.some(file=>geometry.domainRelation(query,file.bounds)!=='outside');
+      if(tiles?.length&&!hasTile&&landResult?.iceRegion){
+        spatialExcluded=true;spatialRelation='outside';spatial='Outside indexed RP100 tiles';
+        decisions.unshift('The indexed JRC RP100 tiles do not intersect this footprint. '+domain.note);
+      }else if(landResult?.iceRegion||landResult?.land!==true||!hasTile){
+        uncertain=true;checkLabel='Check scenario coverage';spatialRelation='unknown';spatial='Modeled river coverage unresolved';
+        decisions.unshift(domain.note+' A tile or a permanent-water code cannot establish a modeled flood depth.');
+      }else if(spatialRelation==='within'){
+        spatial='Inside indexed tile extent. Check native river coverage';
+      }
+    }
     if (domain.note) reasons.push(domain.note);
     if (period.kind==='scenario') temporal=period.return_period_years ? period.return_period_years+'-year scenario independent of project dates' : period.frequency_estimate ? 'Choose a duration and annual exceedance probability; project dates do not select an estimate' : 'Choose a scenario instead of calendar dates';
     else if (period.intervals.length) {
@@ -598,7 +621,7 @@
     if (rule.note) reasons.push(rule.note);
     let status='possible', label='Dates and area fit';
     if (spatialExcluded || timeExcluded) {status='excluded';label=spatialExcluded&&timeExcluded?'Outside area and dates':spatialExcluded?'Outside documented area':'Outside documented dates';}
-    else if (period.kind==='scenario') {status='special';label=period.return_period_years ? period.return_period_years+'-year scenario' : period.frequency_estimate ? 'Choose duration and probability' : 'Choose a scenario';}
+    else if (period.kind==='scenario') {status=checkLabel==='Check scenario coverage'?'unresolved':'special';label=status==='unresolved'?checkLabel:period.return_period_years ? period.return_period_years+'-year scenario' : period.frequency_estimate ? 'Choose duration and probability' : 'Choose a scenario';}
     else if (uncertainOnly) {status='unresolved';label='Check documented dates';}
     else if (rule.support_type==='station') {status='unresolved';label='Find a station';temporal='Check each station and variable period';}
     else if (product.product_id==='c3s_lake_water_level') {status='unresolved';label='Choose a monitored lake';}

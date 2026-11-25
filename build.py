@@ -71,6 +71,7 @@ PAGE_ASSETS = {
     "providers-code": ("script", "src/providers.js"),
     "station-download-code": ("script", "src/station-download.js"),
     "observation-chart-code": ("script", "src/observation-chart.js"),
+    "kept-results-code": ("script", "src/kept-results.js"),
     "project-state-code": ("script", "src/project-state.js"),
     "coverage-timeline-code": ("script", "src/coverage-timeline.js"),
     "snow-map-code": ("script", "src/snow-map.js"),
