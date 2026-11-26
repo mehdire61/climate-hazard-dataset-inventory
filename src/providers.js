@@ -306,7 +306,7 @@
     for (const station of stations) {
       Object.assign(station, ghcnNetwork(station.id));
       const conflict=knownLocationConflict(station);if(conflict) station.locationConflict=conflict;
-      station.elevationM=stationReference().elevationsM[station.id]??null;
+      station.elevationM=stationReference().elevationsM?.[station.id]??null;
       if(station.elevationM!==null)station.elevationSource={url:stationReference().source.url,checkedAt:stationReference().source.checkedAt,sha256:stationReference().source.sha256};
       if (station.id === 'US1TXHRR204' && station.elevationM === 1035.7 && Math.abs(station.lat-29.9172)<0.0002 && Math.abs(station.lon+95.5617)<0.0002) {
         station.elevationNote = 'NOAA lists 1,035.7 m. USGS terrain at the listed coordinates is about 35 m. Confirm the station elevation before use.';
@@ -399,6 +399,10 @@
     const budget = options.pageBudget === undefined ? PAGE_BUDGET : options.pageBudget;
     if (!Number.isInteger(budget) || budget < 1 || budget > 20) fail('A station lookup batch must contain 1 to 20 provider pages.', 'INPUT');
     const requests = [], candidates = [], notes = [...discoveryNotes[productId]];
+    if (productId==='ghcn_daily' && root.InventoryApp?.loadReference && !stationReference().elevationsM) {
+      try { stationReference().elevationsM=await root.InventoryApp.loadReference('station-elevations'); }
+      catch { notes.push('The station elevation reference could not be loaded. Elevations are unavailable for this lookup.'); }
+    }
     let pagesAccepted = 0, searchedRecords = 0, unlocatedRecords = 0, error = null, cancelled = false;
     for (let page = 0; page < budget && state.boxIndex < tiles.length; page++) {
       const checkpoint = copy(state), tile = tiles[state.boxIndex], b = tile.box;

@@ -13654,7 +13654,7 @@
         "bounds": null,
         "hard_bounds": true,
         "mask": "land_or_valid_retrieval",
-        "note": "The envelopes cover published U.S. and island volumes. Washington and Oregon use Atlas 2. Confirm the volume and point estimate in PFDS, especially at borders and on islands.",
+        "note": "Published U.S. and island Atlas 14 volumes. For Washington and Oregon, NOAA lists Arkell & Richards for short durations, Atlas 2 for 1–24 hours and Technical Paper 49 for durations over 24 hours. Check the applicable document and duration in NOAA’s table.",
         "regions": [
           {
             "name": "Contiguous United States",
@@ -13673,7 +13673,7 @@
               -116.4,
               49.1
             ],
-            "volume_note": "This screening box covers Washington, Oregon and nearby state borders. NOAA lists Atlas 2 for Washington and Oregon. Use PFDS to identify the applicable reference at the project location.",
+            "volume_note": "In Washington and Oregon, check Arkell & Richards for short durations, Atlas 2 for 1–24 hours and Technical Paper 49 for durations over 24 hours. NOAA’s duration table specifies the applicable reference.",
             "state_outlines": [
               "WA",
               "OR"
@@ -13745,7 +13745,8 @@
         "NOAA_ATLAS14_PRECIP_FREQUENCY_DOC",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_REF1",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS",
-        "NOAA_CURRENT_PF"
+        "NOAA_CURRENT_PF",
+        "NOAA_ATLAS14_NE_GRID"
       ],
       "curation_reviewed_on": "2026-11-24",
       "catalog_documentation_checked_on": "2026-11-24",

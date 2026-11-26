@@ -380,6 +380,18 @@
     const boxes=geometry.searchBoxes(query);
     return locations.some(([lon,lat])=>boxes.some(([w,s,e,n])=>lon>=w&&lon<=e&&lat>=s&&lat<=n)&&geometry.includesStation(query,{lon,lat}));
   }
+  function atlas14CoastalCell(query) {
+    const grid=root.InventoryApp?.data?.atlas14Northeast || (typeof require==='function'&&require('../data/atlas14-ne-footprint.json'));
+    if(!grid)return false;
+    // Cover four metres of NAD83/WGS84 operation uncertainty in either direction.
+    const latMargin=4/110000,lonMargin=latMargin/Math.cos(query.lat*Math.PI/180);
+    return [-latMargin,latMargin].every(dy=>[-lonMargin,lonMargin].every(dx=>{
+      const row=grid.rowsNorthToSouth.length-1-Math.floor((query.lat+dy-grid.south)/grid.cellDegrees);
+      const col=Math.floor((query.lon+dx-grid.west)/grid.cellDegrees),runs=grid.rowsNorthToSouth[row]||[];
+      for(let i=0;i<runs.length;i+=2)if(runs[i]<=col&&col<runs[i+1])return true;
+      return false;
+    }));
+  }
   const radarRangeCache=new WeakMap();
   function insideRadarRange(query) {
     if(radarRangeCache.has(query))return radarRangeCache.get(query);
@@ -514,6 +526,8 @@
     const temporalQualifications=(period.qualifications || []).filter(interval=>overlaps(query,interval)).map(i=>i.reason);
     const well=product.product_id==='usgs_groundwater_discrete_levels',usgs=product.product_id==='usgs_streamflow',coops=product.product_id==='noaa_coops_water_level';
     const indexedStation=coops?indexedCoastalStation(query):null;
+    const atCoastalGauge=coops && indexedStation && query.mode!=='area' &&
+      indexedCoastalStation({...query,radiusKm:Math.min(query.radiusKm??100,0.1)});
     let networkInScope;
     if(indexedStation){
       spatial='Mapped water-level station in search area';
@@ -564,6 +578,10 @@
         uncertain=true;checkLabel=land.land===false?'Check land mask':countries.length&&!countries.some(id=>domain.country_ids.includes(id))?'Check extent edge':'Check published PFDS volume';
         spatialRelation='near';spatial='Check published Atlas 14 volume and footprint';
         decisions.push(volumeCheck.volume_note);
+      }else if(product.product_id==='noaa_atlas14_precip_frequency' && query.mode!=='area' && land.nearCoast &&
+          !countries.length && land.nearCountryIds?.includes('USA') && spatialRelation==='within' && atlas14CoastalCell(query)){
+        spatial='Inside a published NOAA Atlas 14 Volume 10 grid cell';
+        reasons.push('NOAA’s Northeast 10-year, 24-hour grid has a valid cell here. Check the desired duration, annual exceedance probability and confidence interval in PFDS.');
       }else if(query.mode!=='area' && land.nearCoast && regionCountries?.length===1 && localRegions?.length===1 && localRegions[0].country_ids?.includes(regionCountries[0])){
         spatial='Inside '+localRegions[0].name+' grid envelope';
         reasons.push('The regional grid covers this coordinate. Check the land mask at this coastal cell.');
@@ -798,7 +816,7 @@
     return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
       ...(partialFromLimitedLakes && status==='possible' && !datesPartial && !temporalQualifications.length?{partialFromLimitedLakes:true}:{}),
       ...(domesticLandAssessment && (status==='possible'||label==='Check extent edge') && !landResult?.withinLake && !recent && !datesPartial && !temporalQualifications.length?{domesticLandAssessment:true}:{}),
-      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
+      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
     let normalized=query;

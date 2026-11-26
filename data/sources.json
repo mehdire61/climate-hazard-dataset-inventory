@@ -2460,8 +2460,8 @@
     "evidence_id": "NOAA_CURRENT_PF",
     "title": "NWS precipitation-frequency documents by state and volume",
     "url": "https://www.weather.gov/owp/hdsc_currentpf",
-    "claims": "NOAA lists Atlas 2 for Washington and Oregon and identifies the regions served by published Atlas 14 volumes.",
-    "checked_date": "2026-11-24",
+    "claims": "NWS identifies the applicable precipitation-frequency document by location and duration, including Arkell & Richards, Atlas 2 and Technical Paper 49 in Washington and Oregon.",
+    "checked_date": "2026-11-25",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -2581,6 +2581,14 @@
     "title": "U.S.-Affiliated Pacific Islands drought assessments",
     "url": "https://www.drought.gov/states/us-affiliated-pacific-islands",
     "claims": "Provides the separate USAPI Drought Monitor and identifies the three territories and three freely associated states.",
+    "checked_date": "2026-11-25",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "NOAA_ATLAS14_NE_GRID",
+    "title": "NOAA Atlas 14 Volume 10 Northeast, 10-year 24-hour precipitation-depth grid",
+    "url": "https://hdsc.nws.noaa.gov/pub/hdsc/data/ne/ne10yr24ha.zip",
+    "claims": "The native NAD83 ASCII grid records valid and missing cells at the Northeast coast. The Battery lies in a valid cell. Other durations and probabilities require a PFDS lookup.",
     "checked_date": "2026-11-25",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   }

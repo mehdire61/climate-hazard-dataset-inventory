@@ -28,6 +28,7 @@
   let measurementId='';
   const measurementChoice=()=>SiteShortlist.measurement(hazardFilter,measurementId);
   const stationHazard=()=>measurementId==='daily-rain'?'precipitation':hazardFilter;
+  const evidenceScope=()=>({hazard:hazardFilter,measurement:measurementId});
   const shortlistLimit = 3;
   const projectEvidence = new Map();
   let keptResults=[],keptFootprints={},keptGeneration=0,unsavedKept=false;
@@ -287,6 +288,7 @@
     if (['sc-start', 'sc-end'].includes(event.target.id)) resetPeriod();
     if (draftMode === 'point') {
       draftPoint.lat = numberInput('sc-lat'); draftPoint.lon = numberInput('sc-lon'); draftPoint.radiusKm = numberInput('sc-radius');
+      updateRadiusHint();
       if (['sc-lat','sc-lon'].includes(event.target.id)) pointChosen = true;
     } else draftBufferKm = numberInput('sc-buffer');
     markDirty(); updateDraftMap();
@@ -404,7 +406,15 @@
   basinCountry.addEventListener('change',()=>searchAreas());
   basinLevel.addEventListener('change',()=>searchAreas(lastLookupPoint || lookupCoordinates()));
   showAreaMethod();
-  savedArea.addEventListener('change', () => {const area = geography.examples.find(a => a.id === savedArea.value); if (area) acceptArea(area);});
+  savedArea.addEventListener('change', async () => {
+    const id=savedArea.value,token=++areaGeneration;
+    if(!id)return;
+    try{
+      geography.examples=await app.loadReference('saved-areas');
+      const area=geography.examples.find(a=>a.id===id);
+      if(area&&token===areaGeneration&&areaMethod.value==='saved')acceptArea(area);
+    }catch(error){if(token===areaGeneration){savedArea.value='';geometryError(userError(error));}}
+  });
   areaKind.addEventListener('change', () => {resetAreaSearch(); showAreaMethod();});
   function updateHucDetailLabel() {
     hucDetail.options[0].textContent='USGS screening · '+SiteAreas.screeningOffset(hucLevel.value)+'° tolerance'+(Number(hucLevel.value.slice(3))<=6?' · dissolve touching rings':'');
@@ -663,21 +673,20 @@
       offshore:results.some(r=>r.landCheck?.land===false),regionalRain:shortRegionalRain(scoped),limit:shortlistLimit});
   }
   function evidenceFor(id) {return measurementId==='annual-peak'&&id==='usgs_streamflow'?undefined:projectEvidence.get(SiteShortlist.key(id,hazardFilter,measurementId));}
-  function rememberEvidence(id,hazard,value,requests=[]) {
+  function rememberEvidence(id,scope,value,requests=[]) {
     if (!value) return;
-    const key=SiteShortlist.key(id,hazard), old=projectEvidence.get(key);
+    const key=SiteShortlist.key(id,scope.hazard,scope.measurement), old=projectEvidence.get(key);
     if (old?.level===3 && value.level<3 || old && value.level===0 && old.level!==0) return;
     projectEvidence.set(key,{...value,checkedAt:value.savedPreview?(requests.at(-1)?.retrievedAt||null):new Date().toISOString(),source:requests.at(-1)?.url || byId.get(id).documentation_url});
   }
-  function recordPreview(id,response,savedPreview=false) {
-    for(const hazard of id==='ghcn_daily'?['temperature','precipitation','',null]:['']){
-      const evidence=SiteShortlist.previewEvidence(id,hazard,response);
-      if(evidence)rememberEvidence(id,hazard,savedPreview?{...evidence,savedPreview:true,label:'Saved preview · '+evidence.label}:evidence,response.requests);
-    }
+  function recordPreview(id,response,scope,savedPreview=false) {
+    const variable=scope.measurement==='daily-rain'?'precipitation':scope.hazard;
+    const evidence=SiteShortlist.previewEvidence(id,variable,response);
+    if(evidence)rememberEvidence(id,scope,savedPreview?{...evidence,savedPreview:true,label:'Saved preview · '+evidence.label}:evidence,response.requests);
   }
-  function recordStations(id,response) {
-    for(const hazard of id==='ghcn_daily'?['temperature','precipitation']:[''])
-      rememberEvidence(id,hazard,SiteShortlist.stationEvidence(id,hazard,response,query),response.requests);
+  function recordStations(id,response,scope,save=rememberEvidence) {
+    const variable=scope.measurement==='daily-rain'?'precipitation':scope.hazard;
+    save(id,scope,SiteShortlist.stationEvidence(id,variable,response,query),response.requests);
   }
   function cancelAvailability() {availabilityController?.abort();availabilityController=null;}
   function searchableSources(scoped) {
@@ -694,7 +703,12 @@
   async function checkAvailability(scoped) {
     if (availabilityController) {cancelAvailability();renderOverview();return;}
     if (dirty || !hazardFilter) return;
-    const run=new AbortController();availabilityController=run;
+    const run=new AbortController(),scope=evidenceScope();availabilityController=run;
+    // Publish completed replies with the visible ranking. Cancelling retains replies received so far.
+    const completed=[];
+    const collect=(...entry)=>completed.push(entry);
+    const publish=()=>{for(const entry of completed)rememberEvidence(...entry);completed.length=0;};
+    run.signal.addEventListener('abort',publish,{once:true});
     const queue=searchableSources(scoped).map(r=>r.productId);
     const started=document.getElementById('sc-check-availability');
     if(started)started.textContent='Cancel availability check';
@@ -704,13 +718,13 @@
         try{
           if(supported.has(id)){
             const response=await SiteProviders.discover(id,query,options);
-            if(!run.signal.aborted) recordStations(id,response);
+            if(!run.signal.aborted) recordStations(id,response,scope,collect);
           }else{
             const response=await SiteAccess.discover(id,query,options);
-            if(!run.signal.aborted) rememberEvidence(id,hazardFilter,SiteShortlist.fileEvidence(accessProfile(id),response,query),response.requests);
+            if(!run.signal.aborted) collect(id,scope,SiteShortlist.fileEvidence(accessProfile(id),response,query),response.requests);
           }
         }catch(error){
-          if(!run.signal.aborted) rememberEvidence(id,hazardFilter,{level:0,label:'Check unavailable',detail:userError(error)});
+          if(!run.signal.aborted) collect(id,scope,{level:0,label:'Check unavailable',detail:userError(error)});
         }
       }
     };
@@ -719,6 +733,7 @@
       if(run.signal.aborted)return;
       // Let a press on the current row finish before moving that row in the ranking.
       if(overview.querySelector('.sc-matrix-row:active')){requestAnimationFrame(showResults);return;}
+      publish();
       availabilityController=null;
       const focusedRow=document.activeElement?.dataset.overviewProduct;
       renderOverview(true);
@@ -905,7 +920,7 @@
         choices.map(([id,label])=>node('option',{value:id},label)));
       select.value=measurementId;
       select.addEventListener('change',()=>{
-        measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
+        cancelAvailability();measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
         selectScopedRecord();renderOverview();renderPanel();updateSharedProject();saveRecent();
         document.getElementById('sc-measurement')?.focus({preventScroll:true});
       });
@@ -955,8 +970,8 @@
     modeSelect.value = draftMode; pointHelp.hidden = draftMode === 'area'; areaControls.hidden = draftMode !== 'area';
     if (draftMode === 'point') {
       locationFields.replaceChildren(field('sc-lat', 'Latitude', 'number', Number.isFinite(draftPoint.lat) ? draftPoint.lat : '', {min: -90, max: 90, step: 'any', inputmode: 'decimal'}), field('sc-lon', 'Longitude', 'number', Number.isFinite(draftPoint.lon) ? draftPoint.lon : '', {min: -180, max: 180, step: 'any', inputmode: 'decimal'}));
-      rangeField.replaceChildren(node('label', {for: 'sc-radius'}, 'Search radius · km'), node('input', {id: 'sc-radius', type: 'number', min: 0, step: 'any', value: draftPoint.radiusKm, required: ''}));
-      queryHint.textContent = 'WGS84 coordinates · radius finds candidates, not representative stations';
+      rangeField.replaceChildren(node('label', {for: 'sc-radius'}, 'Search radius · km'), node('input', {id: 'sc-radius', type: 'number', min: 0, max:SiteGeometry.limits.maxRadiusKm, step: 'any', value: draftPoint.radiusKm, required: '', 'aria-describedby':'sc-query-hint'}));
+      updateRadiusHint();
     } else {
       const areaNameButton = button(draftArea?.name || 'Choose a footprint below', () => {areaMethod.focus(); areaControls.scrollIntoView({block: 'nearest'});}, 'sc-area-name');
       locationFields.replaceChildren(node('div', {class: 'sc-field sc-area-name-field'}, node('span', {class: 'sc-label'}, 'Selected project area'), areaNameButton));
@@ -973,7 +988,11 @@
       if (/^huc(2|4|6|8|10|12)$/.test(source.kind)) {
         areaSelection.append(p(source.processing,'sc-area-help'),link(source.fullGeometryUrl,'Full USGS boundary (GeoJSON) ↗'));
       }
-      if (source.kind==='user-upload' && source.processing) areaSelection.append(p(source.processing,'sc-area-help'));
+      if (source.kind==='user-upload'){
+        const [w,s,e,n]=turf.bbox(draftArea.geometry);
+        areaSelection.append(p('Uploaded extent: longitude '+w.toFixed(3)+'° to '+e.toFixed(3)+'°, latitude '+s.toFixed(3)+'° to '+n.toFixed(3)+'°. Confirm the footprint on the map.'+(n < -60?' This footprint is south of 60°S. If unexpected, check longitude/latitude order in the file.':''),'sc-area-help'));
+        if(source.processing)areaSelection.append(p(source.processing,'sc-area-help'));
+      }
       if (['state','county','place'].includes(source.kind) && /Split provider rings/.test(source.processing||'')) areaSelection.append(p(source.processing,'sc-area-help'));
       if(source.kind==='global-basin'){
         const areaValue=v=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:1})+' km²':'Unavailable';
@@ -1000,6 +1019,10 @@
     mapState.textContent = dirty ? 'Draft geometry · run Check site' : 'Submitted geometry';
     mapNotice.textContent = draft.mode === 'area' && draft.bufferKm > 0 ? 'Amber buffer outline is approximate; eligibility uses distance to the actual polygon boundary.' : '';
     mapApi?.setQuery(draft); if (fit) mapApi?.fit();
+  }
+  function updateRadiusHint() {
+    queryHint.id='sc-query-hint';
+    queryHint.textContent=draftPoint.radiusKm>=1000?'Wide station search ('+draftPoint.radiusKm.toLocaleString()+' km). Distant stations can enter the results and provider listings may be incomplete. The product footprint is still checked at the project point.':'WGS84 coordinates · the radius sets the station search area';
   }
   function geometryError(message) {inputError.replaceChildren(node('p', {}, message)); inputError.hidden = false; announce.textContent = message;}
   function acceptArea(area) {
@@ -1032,7 +1055,9 @@
       const sha256 = async value => {if (!window.crypto?.subtle) return null; try {const hash = await window.crypto.subtle.digest('SHA-256', value); return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');} catch (_) {return null;}};
       const [rawSha256, geometrySha256] = await Promise.all([sha256(bytes), sha256(new TextEncoder().encode(JSON.stringify(geometry)))]);
       if (token !== areaGeneration) return;
-      acceptArea({name: input.properties?.name || file.name, geometry, source: {kind: 'user-upload', name: file.name, bytes: file.size, loadedAt: new Date().toISOString(), coordinateSystem: 'WGS84 / EPSG:4326', ...(operation?{operation}:{}),rawSha256, geometrySha256, processing:normalizationNotes.join(' ')||'Longitude and latitude coordinates unchanged.', hashStatus: rawSha256 && geometrySha256 ? 'SHA-256 recorded' : 'Web Crypto hashing unavailable'}});
+      const feature=input.type==='FeatureCollection'&&input.features.length===1?input.features[0]:input;
+      const name=[feature.properties?.name,feature.properties?.NAME,input.name].find(s=>typeof s==='string'&&s.trim());
+      acceptArea({name: name?.trim() || file.name, geometry, source: {kind: 'user-upload', name: file.name, bytes: file.size, loadedAt: new Date().toISOString(), coordinateSystem: 'WGS84 / EPSG:4326', ...(operation?{operation}:{}),rawSha256, geometrySha256, processing:normalizationNotes.join(' ')||'Longitude and latitude coordinates unchanged.', hashStatus: rawSha256 && geometrySha256 ? 'SHA-256 recorded' : 'Web Crypto hashing unavailable'}});
     } catch (error) {if (token === areaGeneration){
       uploadInput.value='';
       const message='Boundary file could not be accepted: '+userError(error)+(draftArea?' The selected footprint is still '+draftArea.name+'.':'');
@@ -1398,9 +1423,10 @@
     }
     const lead = !sample && !discovery ? screening.reasons[0] : null;
     const supportingReasons = [...new Set(screening.reasons)].filter(reason => reason !== lead && !(screening.notices || []).includes(reason));
+    const reasonsList=supportingReasons.length?node('ul',{},supportingReasons.map(reason=>node('li',{},reason))):null;
     const why = node('details', {class: 'sc-disclosure'}, node('summary', {}, sample || discovery ? 'Catalog screening and sources' : 'Why this result?'),
-      supportingReasons.length ? node('ul', {}, supportingReasons.map(reason => node('li', {}, reason))) : null,
       node('dl', {class: 'sc-facts'}, fact('Spatial check', screening.spatial), fact('Temporal check', screening.temporal), fact('Site versus extent', ({within:'Inside',partial:'Partly inside',outside:'Outside',near:'Near approximate edge',unknown:'Not established'}[screening.spatialRelation] || 'Not established'))),
+      supportingReasons.join(' ').length>500?node('details',{class:'sc-disclosure'},node('summary',{},'Full coverage qualifications'),reasonsList):reasonsList,
       p('Catalog period: ' + product.temporal_coverage, ''), p('Catalog domain: ' + product.geographic_coverage, ''), evidenceLinks(product, rule));
     if (!sample && !discovery) {
       body.append(node('div', {class: 'sc-coverage'}, badge(statusGroup(screening).icon+' '+screeningFamily(screening), screening.status+' '+statusGroup(screening).key),
@@ -1460,12 +1486,12 @@
     else card.append(controls);
     picker.addEventListener('change',async()=>{
       const file=picker.files[0];if(!file)return;
-      const token=++grdc.generation;
-      projectEvidence.delete('grdc_discharge');
+      const token=++grdc.generation,scope=evidenceScope();
+      for(const key of projectEvidence.keys())if(key.startsWith('grdc_discharge/'))projectEvidence.delete(key);
       Object.assign(grdc,{busy:true,error:'',catalogue:null,query:null,stations:[],selected:'',page:0});renderPanel();
       try{
         const catalogue=await GrdcCatalogue.read(file);
-        if(token===grdc.generation)grdc.catalogue=catalogue;
+        if(token===grdc.generation){grdc.catalogue=catalogue;grdc.scope=scope;}
       }catch(e){if(token===grdc.generation)grdc.error=e.message;}
       if(token!==grdc.generation)return;
       grdc.busy=false;
@@ -1480,7 +1506,7 @@
       if(grdc.query!==query){
         grdc.stations=GrdcCatalogue.match(grdc.catalogue,query,SiteGeometry);grdc.query=query;grdc.selected='';grdc.page=0;
         if(grdc.stations.some(s=>s.dateState==='Year ranges overlap'))
-          rememberEvidence('grdc_discharge','',{level:2,label:'Stations in imported catalog',detail:'GRDC-listed station years overlap the project. Check available discharge values.'});
+          rememberEvidence('grdc_discharge',grdc.scope,{level:2,label:'Stations in imported catalog',detail:'GRDC-listed station years overlap the project. Check available discharge values.'});
       }
       const {name,skipped,stations}=grdc.catalogue, matches=grdc.stations;
       const allOutside=matches.length>0&&matches.every(s=>s.dateState==='Outside project years');
@@ -1833,6 +1859,7 @@
     return section;
   }
   async function discoverAccessFiles(resume = false) {
+    const scope=evidenceScope();
     if (accessBlocked() || accessLoading) return;
     const cursor = resume ? accessFileResult?.cursor : null;
     if (resume && !cursor) return;
@@ -1852,7 +1879,7 @@
         missingAssets: response.missingAssets ?? null, missingLinksTotal: response.missingLinksTotal ?? null, cursor: response.cursor || null,
         requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [], error: response.error || null, cancelled: response.cancelled === true,
         historicalBatches: [...(previous.historicalBatches || []), {fileCount: (response.files || []).length, complete: response.complete === true, notes: response.notes || [], requests: response.requests || []}]};
-      rememberEvidence(selectedId,hazardFilter,SiteShortlist.fileEvidence(accessProfile(selectedId),accessFileResult,query),accessFileResult.requests);
+      rememberEvidence(selectedId,scope,SiteShortlist.fileEvidence(accessProfile(selectedId),accessFileResult,query),accessFileResult.requests);
       renderOverview();accessError = response.error?.message || '';
       if (accessFileResult.files.length || accessFileResult.complete || accessFileResult.cursor) projectFileSearches.set(selectedId,{plan:accessPlan,result:accessFileResult,options:{...accessOptions},error:accessError});
       announce.textContent = accessFileResult.files.length + ' provider files listed. ' + (accessFileResult.complete ? 'Metadata search complete for this request.' : 'Search incomplete; inspect its continuation and scope.');
@@ -2340,6 +2367,7 @@
     finally {if (token === generation) {loading = ''; loadingKind = ''; controller = null; renderPanel();}}
   }
   async function runDiscovery(resume = false) {
+    const scope=evidenceScope();
     if (dirty || loading) return;
     const cursor = resume ? discovery?.continuation : null;
     if (resume && !cursor) return;
@@ -2358,7 +2386,7 @@
       } while (nextCursor);
       if (selectedId === 'noaa_coops_water_level' && discovery.stations.length && !controller.signal.aborted) await checkCoopsCandidates(discovery.stations, token, controller.signal);
       if (token !== generation) return;
-      recordStations(selectedId,discovery);renderOverview();
+      recordStations(selectedId,discovery,scope);renderOverview();
       if (selectedId !== 'noaa_coops_water_level') announce.textContent = discovery.stations.length + ' candidates loaded. ' + (discovery.complete ? 'Provider search complete.' : 'Search incomplete; inspect its scope and continuation.');
     } catch (error) {
       if (token !== generation) return;
@@ -2392,6 +2420,7 @@
     } finally {if(token===generation){loading='';loadingKind='';controller=null;renderPanel();}}
   }
   async function runRetrieval(allowUnverified = false) {
+    const scope=evidenceScope();
     if (dirty || loading || !discovery) return;
     const station = discovery.stations.find(s => s.id === selectedStationId);
     if (!station) return;
@@ -2412,7 +2441,7 @@
         onAnnualArchive: () => progress('Checking the dates in NOAA’s annual archive…')});
       if (token !== generation) return;
       sample = response; candidateDrawerOpen = false; activeSeries = preferredSeries(response.series);
-      recordPreview(selectedId,response);
+      recordPreview(selectedId,response,scope);
       renderOverview();
       if (coops && allowUnverified) sample.coopsMetadataUnverified = true;
       discovery.stations = discovery.stations.map(candidate => candidate.id === response.station.id ? {...candidate, ...response.station,
@@ -2426,8 +2455,7 @@
       const reason = userError(error) || 'Sample retrieval failed.';
       if (error.code === 'NO_DATA') {
         discovery.emptyPreview = {stationId:station.id, label, window:attemptedWindow, datum, requests:error.requests || [], reason: selectedId === 'ghcn_daily' ? reason : 'The provider returned no numeric values for the requested series.'};
-        for(const hazard of selectedId==='ghcn_daily'?['temperature','precipitation']:[''])
-          rememberEvidence(selectedId,hazard,{level:1,label:'No observations at checked station',detail:label+'. Other stations may report.'},error.requests);
+        rememberEvidence(selectedId,scope,{level:1,label:'No observations at checked station',detail:label+'. Other stations may report.'},error.requests);
         renderOverview();
         announce.textContent = label + '. ' + discovery.emptyPreview.reason;
       } else {networkError = label + '. ' + reason; announce.textContent = networkError;}
@@ -2441,7 +2469,7 @@
     measurementId='';
     selectedId = example.productId; explicitSelection=true; includeProduct(selectedId); clearFilters(); setQuery(example.query);
     sample = example.result; savedLabel = example.label; candidateDrawerOpen = false;
-    recordPreview(selectedId,sample,true);
+    recordPreview(selectedId,sample,evidenceScope(),true);
     if (selectedId === 'noaa_coops_water_level') {
       coopsFilter = 'all';
       coopsProduct = sample.window.product || sample.series[0].key;

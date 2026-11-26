@@ -8,6 +8,7 @@ Only fields used by the page or metadata export are embedded. The source JSON fi
 are never changed. The script stops without changing index.html if validation fails.
 """
 import json
+import base64
 import copy
 import hashlib
 import math
@@ -598,6 +599,22 @@ def main():
     except ValueError as error:
         sys.exit("index.html was not changed:\n  " + str(error))
 
+    overview = load("offline-basemap.json")
+    if not isinstance(overview.get("maxZoom"), int) or not overview.get("tiles", {}).get("0/0/0"):
+        sys.exit("Invalid OpenFreeMap overview")
+    deferred = {
+        "station-elevations": station_reference.pop("elevationsM"),
+        "saved-areas": geography["examples"],
+        "overview-tiles": overview.pop("tiles"),
+    }
+    files = {}
+    manifest = {}
+    for name, value in deferred.items():
+        serialized = json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        digest = hashlib.sha256(serialized.encode()).hexdigest()
+        script = f'InventoryApp.receiveReference("{name}","{digest}",{serialized});\n'.encode()
+        files[name] = script
+        manifest[name] = {"digest": digest, "integrity": "sha256-" + base64.b64encode(hashlib.sha256(script).digest()).decode()}
     payload = {
         "meta": {
             "revision": revision_parts[0],
@@ -614,9 +631,11 @@ def main():
         "sources": public_sources,
         "screening": screening,
         "examples": examples,
-        "geography": {k: v for k, v in geography.items() if k not in {"context", "contextSource"}},
+        "geography": {"states": geography["states"], "examples": [{k:v for k,v in area.items() if k!="geometry"} for area in geography["examples"]]},
+        "referenceFiles": manifest,
         "countryBoundaries": country_boundaries,
         "northAmericaPoints": load("north-america-point-boundaries.json"),
+        "atlas14Northeast": load("atlas14-ne-footprint.json"),
         "censusStates": load("census-state-signatures.json"),
         "monitoredLakeOutlines": load("monitored-lake-outlines.json"),
         "lakeBoundaries": lake_boundaries,
@@ -631,9 +650,6 @@ def main():
     page, replaced = DATA_BLOCK.subn(lambda m: f"{m.group(1)}\n{block}\n{m.group(2)}", page)
     if replaced != 1:
         sys.exit("index.html was not changed: could not find its inventory-data block")
-    overview = load("offline-basemap.json")
-    if not isinstance(overview.get("maxZoom"), int) or not overview.get("tiles", {}).get("0/0/0"):
-        sys.exit("Invalid OpenFreeMap overview")
     for key, digest in overview.get("shards", {}).items():
         if not re.fullmatch(r"\d+-\d+-\d+", key) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             sys.exit("Invalid OpenFreeMap tile archive identifier")
@@ -669,6 +685,12 @@ def main():
         sys.exit("index.html was not changed: invalid build identity placeholder")
     build_id = revision_parts[0] + "-" + hashlib.sha256(page.encode("utf-8")).hexdigest()[:16]
     page = page.replace("__INVENTORY_BUILD_ID__", build_id)
+    directory = ROOT / "data" / "on-demand"
+    directory.mkdir(exist_ok=True)
+    for name, contents in files.items():
+        target = directory / (name + ".js")
+        if not target.is_file() or target.read_bytes() != contents:
+            target.write_bytes(contents)
     PAGE.write_text(page, encoding="utf-8", newline="\n")
     print(f"index.html: {len(products)} records, {len(groups)} hazard groups, "
           f"{len(linked_ids)} linked sources, catalog {revision_parts[0]} ({revision_parts[1]})")

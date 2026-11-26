@@ -12,8 +12,8 @@ function ids(hazard,query,evidence=new Map(),limit=3) {
 test('summer drought starts with regional classification, local gauges and moisture indicators',()=>{
   for (const [lat,lon] of [[33.45,-112.07],[25.76,-80.19],[38.90,-77.04]]) {
     const q=point(lat,lon,'2020-07-01','2020-07-03');
-    const live=new Map(['usgs_streamflow','daymet_v4r1_daily_prcp','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'].map(id=>[id,{level:2}]));
-    for (const ev of [new Map(),new Map([['usgs_streamflow',{level:2}]]),live]) {
+    const live=new Map(['usgs_streamflow','daymet_v4r1_daily_prcp','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'].map(id=>[S.key(id,'drought'),{level:2}]));
+    for (const ev of [new Map(),new Map([[S.key('usgs_streamflow','drought'),{level:2}]]),live]) {
       const shortlist=ids('drought',q,ev);
       assert.ok(shortlist.includes('usdm_weekly_drought'),shortlist);
       assert.ok(shortlist.some(id=>/smap|cci_sm|spei/.test(id)),shortlist);
@@ -49,7 +49,7 @@ test('the Nile drought shortlist retains a qualified soil-moisture record and it
   const withoutException=pair.map(r=>({...r,partialFromLimitedLakes:false}));
   assert.equal(rank('drought')[0],soil);assert.equal(rank('drought',new Map(),withoutException)[0],atmosphere);
   assert.deepEqual(rank('flood'),rank('flood',new Map(),withoutException));
-  assert.equal(rank('drought',new Map([[atmosphere,{level:2}]]))[0],atmosphere);
+  assert.equal(rank('drought',new Map([[S.key(atmosphere,'drought'),{level:2}]]))[0],soil);
   for(const [start,end] of [['2015-03-01','2015-04-30'],['2022-08-10','2022-08-20'],['1970-07-01','1970-07-31']]){
     const smap=evaluate('smap_l4_surface_rootzone_moisture',{...query,start,end});
     assert(!smap.partialFromLimitedLakes,start);assert.match(smap.maskQualification,/2.55%/);
@@ -57,7 +57,7 @@ test('the Nile drought shortlist retains a qualified soil-moisture record and it
 });
 test('land flood archives stay off open-ocean shortlists even with a global file listing',()=>{
   const land=['dfo_event_archive','fathom_gfm3','gfd_modis_v1'],q=point(35,-50,'2010-07-01','2010-07-03');
-  const ev=new Map([['gfd_modis_v1',S.fileEvidence({spatialMode:'global'},{files:[{}]},q)]]);
+  const ev=new Map([[S.key('gfd_modis_v1','flood'),S.fileEvidence({spatialMode:'global'},{files:[{}]},q)]]);
   const sea=ids('flood',q,ev,50);
   assert.ok(sea.includes('era5_single_level_water_balance'),sea);
   for(const id of land) assert.ok(!sea.includes(id),id);

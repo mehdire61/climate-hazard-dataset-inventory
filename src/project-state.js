@@ -8,7 +8,7 @@
   function boundary(query){
     const data=root.InventoryApp?.data||(typeof require==='function'?{geography:require('../data/geography.json'),countryBoundaries:require('../data/country-boundaries.json')}:{});
     const shape=JSON.stringify(query.geometry),same=g=>JSON.stringify(root.SiteGeometry.normalize(g))===shape;
-    const saved=(data.geography?.examples||[]).find(a=>a.source?.id===query.areaSource?.id&&same(a.geometry));
+    const saved=(data.geography?.examples||[]).find(a=>a.geometry&&a.source?.id===query.areaSource?.id&&same(a.geometry));
     if(saved)return {areaName:saved.name,areaSource:JSON.parse(JSON.stringify(saved.source))};
     const countries=data.countryBoundaries,areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
     const known=(countries && (areas?.countryFeatures(countries)||countries.features)||[]).find(f=>f.properties.id===query.areaSource?.id&&same(f.geometry));
@@ -147,6 +147,11 @@
   }
   async function openFile(text,products,hazards,includeEvidence=true,options={}){
     const value=readFileValue(text),s=value?.query?.areaSource;
+    const app=root.InventoryApp;
+    if(s?.id && app?.loadReference && app.data.geography.examples.some(a=>!a.geometry&&a.source?.id===s.id)){
+      try{app.data.geography.examples=await app.loadReference('saved-areas');}
+      catch{/* The embedded polygon still goes through the normal source checks. */}
+    }
     const withEvidence=async result=>{
       if(result.query.mode==='area' && s?.kind==='state'){
         const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));

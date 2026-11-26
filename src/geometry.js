@@ -183,7 +183,15 @@
         if (!Array.isArray(ring) || ring.length<4) fail('Each ring needs at least four positions, including its closing position.');
         count+=ring.length;
         if (count>MAX_VERTICES) fail(`The footprint exceeds ${MAX_VERTICES.toLocaleString('en-US')} vertices. Choose a smaller footprint or explicitly prepare a coarser source; no simplification was applied.`);
-        const points=ring.map(c=>{if (!position(c)) fail('Coordinates must be finite WGS84 [longitude, latitude] pairs, with optional altitude as a third number. Projected coordinates are not accepted.');if(c.length===3)altitudeCount++;return [c[0],c[1]];});
+        const points=ring.map(c=>{
+          if(!position(c)){
+            if(Array.isArray(c)&&c.length>=2&&Math.abs(c[0])<=90&&Math.abs(c[1])>90&&Math.abs(c[1])<=180)
+              fail('Latitude exceeds 90°. Check whether the axes were swapped. GeoJSON positions use [longitude, latitude].');
+            fail('Coordinates must be finite WGS84 [longitude, latitude] pairs, with optional altitude as a third number. Check axis order or transform projected coordinates in GIS.');
+          }
+          if(c.length===3)altitudeCount++;
+          return [c[0],c[1]];
+        });
         if (!same(points[0],points[points.length-1])) fail('Polygon rings must be explicitly closed; automatic closure is not applied.');
         const unique=new Set();
         for(let i=0;i<points.length-1;i++) {

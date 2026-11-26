@@ -110,7 +110,10 @@
       return [...outer,...rings(poly,'innerBoundaryIs')];
     });
     if(!parts.length)throw Error('The KML contains no polygons.');
-    return parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts};
+    const geometry=parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts};
+    const placemarks=doc.getElementsByTagNameNS(ns,'Placemark');
+    const name=placemarks.length===1&&children(placemarks[0],'name')[0]?.textContent.trim();
+    return name?{type:'Feature',properties:{name},geometry}:geometry;
   }
   function uploadedShape(input){
     const names=new Set();
@@ -245,7 +248,7 @@
     if(!jurisdictions.has(shape) && id){
       const data=configured||root.InventoryApp?.data?.geography||(typeof require==='function'&&require('../data/geography.json'));
       const sample=data?.examples?.find(a=>a.source?.provider==='U.S. Census Bureau'&&a.source.id===id);
-      if(sample && shape.type===sample.geometry.type && JSON.stringify(shape.coordinates)===JSON.stringify(sample.geometry.coordinates))
+      if(sample?.geometry && shape.type===sample.geometry.type && JSON.stringify(shape.coordinates)===JSON.stringify(sample.geometry.coordinates))
         jurisdictions.set(shape,countryOfCensusId(id));
     }
     return jurisdictions.get(shape);

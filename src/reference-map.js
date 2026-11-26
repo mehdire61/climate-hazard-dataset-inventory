@@ -31,7 +31,7 @@
   }
   async function localTile(z, x, y) {
     const pack = overview();
-    const entries = z <= (pack.embeddedZoom ?? pack.maxZoom) ? pack.tiles : await loadChunk([z,Math.floor(x/4),Math.floor(y/4)].join('-'));
+    const entries = z <= (pack.embeddedZoom ?? pack.maxZoom) ? await window.InventoryApp.loadReference('overview-tiles') : await loadChunk([z,Math.floor(x/4),Math.floor(y/4)].join('-'));
     const packed = entries[[z, x, y].join('/')];
     if (!packed) throw new Error('Missing regional tile');
     const bytes = Uint8Array.from(atob(packed), char => char.charCodeAt(0));

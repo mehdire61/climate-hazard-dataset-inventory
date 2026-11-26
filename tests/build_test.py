@@ -1,4 +1,5 @@
 """Build and catalog-preservation checks; uses only the standard library."""
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -70,6 +71,28 @@ class BuildChecks(unittest.TestCase):
         for product in payload["products"]:
             for key, value in product.items():
                 self.assertEqual(value, original[product["product_id"]][key])
+
+    def test_deferred_reference_files_reproduce_the_sources_and_pinned_hashes(self):
+        directory = self.folder / "data/on-demand"
+        before = {p.name: p.read_bytes() for p in directory.glob("*.js")}
+        for name in before:
+            (directory / name).unlink()
+        self.assertEqual(self.run_build().returncode, 0)
+        page = (self.folder / "index.html").read_text(encoding="utf-8")
+        payload = json.loads(re.search(r'<script id="inventory-data" type="application/json">(.*?)</script>', page, re.S)[1])
+        sources = {"station-elevations": ("station-reference.json", "elevationsM"),
+                   "saved-areas": ("geography.json", "examples"), "overview-tiles": ("offline-basemap.json", "tiles")}
+        self.assertEqual(set(payload["referenceFiles"]), set(sources))
+        for name, (source, key) in sources.items():
+            entry = payload["referenceFiles"][name]
+            script = (directory / (name + ".js")).read_bytes()
+            self.assertEqual(script, before[name + ".js"])
+            self.assertEqual("sha256-" + base64.b64encode(hashlib.sha256(script).digest()).decode(), entry["integrity"])
+            prefix = f'InventoryApp.receiveReference("{name}","{entry["digest"]}",'.encode()
+            self.assertTrue(script.startswith(prefix) and script.endswith(b");\n"))
+            raw = script[len(prefix):-3]
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), entry["digest"])
+            self.assertEqual(json.loads(raw), json.loads((self.folder / "data" / source).read_text(encoding="utf-8"))[key])
 
     def test_missing_screening_rule_rejected(self):
         self.edit_json("screening.json", lambda data: data["rules"].pop("ghcn_daily"))

@@ -5,9 +5,17 @@
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#173331;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .75rem}h2{font-size:1.35rem;margin:2rem 0 .6rem}header{border-bottom:2px solid #71938b;padding-bottom:1.4rem}p{margin:.5rem 0 1rem}a{color:#086456;text-underline-offset:.15em;overflow-wrap:anywhere}.open{display:inline-block;background:#145e52;color:white;padding:.65rem 1rem;border-radius:.35rem;text-decoration:none;font-weight:700}a:focus-visible,summary:focus-visible{outline:3px solid #b96320;outline-offset:3px}th,td{padding:.55rem .55rem .55rem 0;border-bottom:1px solid #c8d6d0;text-align:left;vertical-align:top}table{width:100%;border-collapse:collapse}td:last-child,th:last-child{text-align:right}li{margin:.7rem 0}ol,ul{padding-left:1.4rem}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eff2ed}summary{cursor:pointer;font-weight:650}footer{margin-top:2rem;color:#465c57} @media print{.open{color:#145e52;background:none;padding:0}main{max-width:none;padding:0}}
 </style></head><body><main>
 <header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review project screening and scientific handoffs</h1>
-<p>This package addresses the practitioner evaluation of commit <code>4bd49c5c</code>. It includes the application, source, reference data, automated tests and the results of independent provider checks.</p>
+<p>This package addresses the live availability review of commit <code>701f08bb</code>. It includes the application, source, reference data, automated tests and the results of independent provider checks.</p>
 <a class="open" href="index.html#site-check">Open Site check</a></header>
 <h2>Verify the latest changes</h2>
+<ol>
+<li>In Washington, DC, screen precipitation for July 1–3, 2020. Check availability, switch to Flood &amp; coast, then repeat the checks in the opposite order in a fresh tab. Compare the starting points across the page, brief, CSV and JSON.</li>
+<li>Compare a Lower Rock Creek flood project with The Battery during October 29–30, 2012. Examine which selections measure discharge, flood extent and coastal water level. Choose design rainfall at The Battery and compare the NOAA duration guidance in Seattle.</li>
+<li>Screen Mexico for July 2020 precipitation. Inspect the coverage and dates of each candidate. Try the temperature measurement choices, and search the inventory for “tide gauge” or “intensity duration frequency”.</li>
+<li>Open a shared comparison on a phone-sized screen, tab through the point fields, and upload a named polygon. Extract the complete folder to exercise saved boundaries and the overview map offline.</li>
+</ol>
+<p><a href="docs/evidence/availability-review/validation.json">Availability review results, provider checks, release size and verification limits</a></p>
+<h2>Earlier scientific and geographic checks</h2>
 <ol>
 <li>Compare Atlas 14 in Seattle and Washington, DC. Compare the Atlas 15 Montana pilot at Billings with Yellowstone in Wyoming. The result should state the applicable geographic limit before asking for design inputs.</li>
 <li>Screen Canada, Mexico, Puerto Rico and the United States as countries. Try measured groundwater in Toronto and Guam. Compare the weekly U.S. drought classification with the separate Pacific island assessments.</li>
@@ -15,7 +23,7 @@
 <li>Compare daily rainfall in Nairobi and Houston, and screen Washington, DC for November 20–24, 2026. Inspect the checked dates on the proposed drought records. Compare Puerto Rico Stage IV coverage at Vieques and Culebra with a date before April 2017.</li>
 <li>Select Leman near Geneva, then type another search. Check the current selection and cursor. Try Lake Chad at its listed center with zero search radius and read which evidence matched.</li>
 </ol>
-<p><a href="docs/evidence/practitioner-followup/validation.json">Current build, native precipitation samples, boundary round trips, geographic sweeps and validation limits</a></p>
+<p><a href="docs/evidence/practitioner-followup/validation.json">Previous build, native precipitation samples, boundary round trips, geographic sweeps and validation limits</a></p>
 <h2>Earlier practitioner review cases</h2>
 <ul>
 <li>Screen Arizona, Hawaii and Puerto Rico for drought. The shortlist includes the weekly U.S. Drought Monitor. Read the coverage qualifications, then compare the Mississippi and Columbia basins. For precipitation, compare El Paso with Ciudad Juárez.</li>

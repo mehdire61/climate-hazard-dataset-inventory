@@ -23,7 +23,7 @@ jobs:
         run: |
           python scripts/check_basin_assets.py
           python build.py
-          git diff --exit-code -- index.html
+          git diff --exit-code -- index.html data/on-demand
       - name: Test build and catalog validation
         run: python -B -m unittest discover -s tests -p 'build_test.py'
       - name: Test application
@@ -40,3 +40,4 @@ jobs:
           node tests/inventory-browser.cjs http://127.0.0.1:8765/
           node tests/global-basin-browser.cjs http://127.0.0.1:8765/ chromium
           node tests/measurement-browser.cjs http://127.0.0.1:8765/ chromium search
+          node tests/availability-browser.cjs http://127.0.0.1:8765/ chromium

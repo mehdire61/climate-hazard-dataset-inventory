@@ -179,7 +179,11 @@
       "unresolved_questions": [
         "Permission for the intended workflow"
       ],
-      "last_checked_date": "2026-11-17"
+      "last_checked_date": "2026-11-17",
+      "search_aliases": [
+        "streamflow",
+        "stream flow"
+      ]
     },
     {
       "product_id": "gsim_indices",
@@ -290,6 +294,13 @@
       "vertical_reference_sources": [
         "F07",
         "F08"
+      ],
+      "search_aliases": [
+        "tide gauge",
+        "tide-gauge",
+        "storm tide",
+        "sea level rise",
+        "relative sea level"
       ]
     },
     {
@@ -459,6 +470,10 @@
       "vertical_reference_sources": [
         "F16",
         "F17"
+      ],
+      "search_aliases": [
+        "sea level rise",
+        "relative sea level"
       ]
     },
     {
@@ -625,6 +640,10 @@
       "vertical_reference": "DEPTH is relative to the modeled ground. For a v3.1 ELEVATION layer, confirm its units and vertical datum with Fathom before comparing it with a surveyed high-water mark.",
       "vertical_reference_sources": [
         "FATHOM_STATIC_LAYERS"
+      ],
+      "search_aliases": [
+        "return period",
+        "100-year"
       ]
     },
     {
@@ -2093,7 +2112,9 @@
     {
       "product_id": "ims_snow_ice",
       "product_name": "IMS Northern Hemisphere snow and ice analysis",
-      "search_aliases": ["snow cover"],
+      "search_aliases": [
+        "snow cover"
+      ],
       "provider": "US National Ice Center / NSIDC",
       "version": "G02156 Version 1; pin grid and snapshot",
       "hazard_family": [
@@ -3274,7 +3295,7 @@
       "spatial_support": "Point estimates and regional frequency grids. A point depth requires an areal adjustment when used for a basin design storm.",
       "temporal_support": "Select a storm duration, frequency and series definition. The project dates do not select one observed storm.",
       "temporal_coverage": "Fixed frequency estimates by volume and version. Source record lengths and release dates vary.",
-      "geographic_coverage": "The envelopes cover published U.S. and island volumes. Washington and Oregon use Atlas 2. Confirm the volume and point estimate in PFDS, especially at borders and on islands.",
+      "geographic_coverage": "Published U.S. and island Atlas 14 volumes. For Washington and Oregon, NOAA lists Arkell & Richards for short durations, Atlas 2 for 1–24 hours and Technical Paper 49 for durations over 24 hours. Check the applicable document and duration in NOAA’s table.",
       "supported_use_cases": [
         "Select a duration, probability and confidence limits to characterize historical design rainfall at a site."
       ],
@@ -3290,7 +3311,8 @@
         "NOAA_ATLAS14_PRECIP_FREQUENCY_DOC",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_REF1",
         "NOAA_ATLAS14_PRECIP_FREQUENCY_TERMS",
-        "NOAA_CURRENT_PF"
+        "NOAA_CURRENT_PF",
+        "NOAA_ATLAS14_NE_GRID"
       ],
       "documentation_url": "https://hdsc.nws.noaa.gov/pfds/",
       "access_url": "https://hdsc.nws.noaa.gov/pfds/",
@@ -3312,7 +3334,10 @@
       "last_checked_date": "2026-11-24",
       "search_aliases": [
         "IDF",
-        "intensity duration frequency"
+        "intensity duration frequency",
+        "return period",
+        "100-year",
+        "design rainfall"
       ]
     },
     {
@@ -3367,7 +3392,10 @@
       "last_checked_date": "2026-11-23",
       "search_aliases": [
         "IDF",
-        "intensity duration frequency"
+        "intensity duration frequency",
+        "return period",
+        "100-year",
+        "design rainfall"
       ]
     },
     {
@@ -3478,7 +3506,11 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-24",
+      "search_aliases": [
+        "SWE",
+        "snow water equivalent"
+      ]
     },
     {
       "product_id": "prism_conus_daily_ppt",

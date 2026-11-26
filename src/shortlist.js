@@ -12,14 +12,30 @@
     const match=publicProviders.find(([pattern])=>pattern.test(name));
     return {name:match?.[1] || (name.startsWith('UCSB Climate Hazards')?'UCSB CHC':name.split(/;| \/ /)[0]),publicService:!!match};
   }
-  function key(id,hazard,measurementId) {return id==='ghcn_daily'?id+'/'+(measurementId==='daily-rain'?'precipitation':hazard):id;}
+  function key(id,hazard,measurementId) {
+    return id+'/'+(hazard||'all')+(id==='ghcn_daily'&&hazard==='drought'&&measurementId==='daily-rain'?'/precipitation':'');
+  }
+  const dailyRain=['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation','ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance','era5_land_water_balance'],'GHCN-Daily reports station PRCP for the observation day. Check flags and missing days. For gridded daily totals, check the accumulation day. Integrate valid IMERG half-hourly rates over their intervals. For ERA5 and ERA5-Land use the product-specific accumulated precipitation convention and convert metres to millimetres. Check high-latitude retrieval support.'];
+  const designRain=['design-rain','Design rainfall (IDF)',['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],'Select a published precipitation-frequency depth or intensity, duration and annual exceedance probability. The Atlas 15 Montana pilot is a preliminary comparison product.'];
   const measurements={
+    precipitation:[
+      [dailyRain[0],dailyRain[1],['stage_iv',...dailyRain[2]],dailyRain[3]+' Stage IV also supplies 24-hour totals. Check the regional archive and ending hour.'],
+      ['subdaily-rain','Subdaily precipitation',['stage_iv','gpm_imerg_final_v07b','mrms_radaronly_qpe','nldas2_hourly_forcing_precip','ghcnh_hourly','isd_global_hourly'],'Match the accumulation interval and its end time. Satellite rates require integration. Station accumulations can span more than one report.'],
+      designRain
+    ],
+    temperature:[
+      ['daily-extrema','Station daily maximum or minimum air temperature',['ghcn_daily'],'Select station TMAX or TMIN. Check its observation day, flags and completeness for the requested dates.'],
+      ['hourly-air','Hourly near-surface air temperature',['ghcnh_hourly','isd_global_hourly','era5_t2m'],'Distinguish station reports from ERA5 hourly 2 m analyses. Check measurement height, timestamps and missing reports.'],
+      ['interval-extrema','Modelled interval maximum or minimum air temperature',['era5_t2m_interval_extrema'],'Use the ERA5 forecast extrema and retain forecast origin, step and interval bounds. A maximum of hourly instantaneous samples can miss the interval peak.']
+    ],
     flood:[
       ['daily-flow','Daily mean river discharge',['usgs_streamflow','grdc_discharge'],'Check the station’s daily series, statistic and flags.'],
       ['annual-peak','Annual instantaneous peak discharge',['usgs_streamflow'],'Choose a USGS station and open its annual peak record. The station preview shows daily means. Check the water year, date and any peak qualifiers.'],
       ['high-water','Surveyed high-water mark elevation',['usgs_hwm_harvey_2017'],'The catalog includes the Harvey high-water mark survey. Check the mark, elevation datum and survey quality.'],
       ['flood-extent','Observed flood extent',['cems_gfm','gfd_modis_v1','cems_rapid_mapping'],'Use the observed delineation layer. Check acquisition time, observation masks and event activation.'],
-      ['design-depth','Modelled 100-year river flood depth',['jrc_glofas_rp100_depth','fathom_gfm3'],'Select the fluvial depth layer for 1% annual exceedance probability. Check the native cell and scenario.']
+      ['design-depth','Modelled 100-year river flood depth',['jrc_glofas_rp100_depth','fathom_gfm3'],'Select the fluvial depth layer for 1% annual exceedance probability. Check the native cell and scenario.'],
+      ['coastal-level','Observed coastal water level / storm tide',['noaa_coops_water_level','gesla41','gesla3'],'Find a gauge operating during the event. Compare observed total water level using the sampling interval, datum and epoch. A surge residual also requires compatible predicted tides.'],
+      designRain
     ],
     snow:[
       ['snow-cover','Mapped snow cover',['modis_snow_mod10a1','ims_snow_ice'],'Check MODIS cloud and quality flags or the IMS daily snow/ice class and grid edition.'],
@@ -31,7 +47,7 @@
       ['classification','U.S. drought classification',['usdm_weekly_drought'],'Check the weekly drought category and valid date.'],
       ['soil-moisture','Satellite-retrieved surface soil moisture',['smap_l3_enhanced_surface_moisture','esa_cci_sm_combined_v09_2'],'Check the retrieval flags, sensing depth and valid land pixels.'],
       ['root-zone','Modelled root-zone soil moisture',['smap_l4_surface_rootzone_moisture'],'Check the root-zone field and any dates when the model ran without contemporaneous SMAP observations.'],
-      ['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation','ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance','era5_land_water_balance'],'GHCN-Daily reports station PRCP for the observation day. Check flags and missing days. For gridded daily totals, check the accumulation day. Integrate valid IMERG half-hourly rates over their intervals. For ERA5 and ERA5-Land use the product-specific accumulated precipitation convention and convert metres to millimetres. Check high-latitude retrieval support.']
+      dailyRain
     ]
   };
   function measurement(hazard,id){return measurements[hazard]?.find(row=>row[0]===id);}
@@ -115,12 +131,13 @@
     const terrestrial=['cems_gfm','cems_rapid_mapping','gesla3','gesla41','psmsl_rlr','nasa_coolr'];
     const landFloodLayers=['dfo_event_archive','fathom_gfm3','gfd_modis_v1'];
     const state=r=>measurementId==='annual-peak'&&r.productId==='usgs_streamflow'?0:evidence.get(key(r.productId,hazard,measurementId))?.level ?? 0;
-    const kind=r=>rules[r.productId].support_type==='grid' && rules[r.productId].domain.kind==='regional'?'regional grid':rules[r.productId].support_type;
+    const kind=r=>r.productId==='noaa_coops_water_level'&&(r.atCoastalGauge||state(r)>=2)?'local coastal water level':
+      rules[r.productId].support_type==='grid' && rules[r.productId].domain.kind==='regional'?'regional grid':rules[r.productId].support_type;
     const nationalRiver=r=>['flood','drought'].includes(hazard) && !offshore && r.productId==='usgs_streamflow' && r.networkInScope;
     const regionalConcern=r=>(r.landCheck?.withinLake && !r.landCheck.lakeShore && state(r)<3) ||
-        state(r)<=0 && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r)&&!droughtMonitor(r));
-    const regionalStorm=r=>regionalRain && r.status==='possible' ? (r.productId==='stage_iv'?2:r.productId==='gpm_imerg_final_v07b'?1:0) : 0;
-    const fit=r=>r.status==='possible'?2:/^Find /.test(r.label)?1:0;
+        !(state(r)>=3||state(r)===2&&rules[r.productId].support_type==='station') && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r)&&!droughtMonitor(r));
+    const regionalStorm=r=>regionalRain && (!choice||measurementId==='subdaily-rain') && r.status==='possible' ? (r.productId==='stage_iv'?2:r.productId==='gpm_imerg_final_v07b'?1:0) : 0;
+    const fit=r=>r.status==='possible'||state(r)>=2&&rules[r.productId].support_type==='station'?2:/^Find /.test(r.label)?1:0;
     const documented=r=>r.temporalSegments?.some(s=>s.kind==='documented');
     const snowWater=r=>hazard==='snow' && ((r.productId==='nrcs_snotel_daily_swe' && r.networkInScope) ||
       (r.productId==='nohrsc_snodas_daily_swe' && r.status==='possible' && r.spatialRelation==='within'));
@@ -134,12 +151,11 @@
     const localOperator=r=>snowWater(r) || droughtMonitor(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope && !countryFlood) ||
       (r.status==='possible' && r.spatialRelation==='within' && rules[r.productId].domain.kind==='regional' && /^NOAA/.test(byId.get(r.productId).provider));
     const catalogue=byId, authority=r=>publisher(catalogue.get(r.productId).provider).publicService;
-    const contextual=r=>rules[r.productId].context_for?.includes(hazard) || false;
+    const contextual=r=>!choice && (rules[r.productId].context_for?.includes(hazard) || false);
     // The weekly drought classification remains a starting point for short drought queries.
     // Its cadence warning still appears on the result and in exports.
     const scaleConcern=r=>!!r.resolutionChecks?.length && !droughtMonitor(r) ||
       rules[r.productId].time?.release_cadence==='annual' && r.confirmedThrough && query?.start>r.confirmedThrough && state(r)<=0;
-    const droughtContext=r=>hazard==='drought' && contextual(r) && state(r)<=0;
     const partialPenalty=r=>!!r.partial && !(hazard==='drought' && (r.partialFromLimitedLakes||droughtMonitor(r)));
     const fullMonths=query && query.start.endsWith('-01') && new Date(Date.parse(query.end)+86400000).getUTCDate()===1;
     const rainScope=query && (hazard==='precipitation'||measurementId==='daily-rain');
@@ -162,29 +178,42 @@
       if(id==='gpm_imerg_final_v07b')return highLatitude?0:3;
       if(['prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation'].includes(id)&&r.status==='possible'&&r.spatialRelation==='within')return 5;
       if(id==='ghcn_daily')return 3;
+      if(id.startsWith('chirps_v3_')&&!highLatitude)return 2;
       return 1;
     }
+    const outsideRoute=r=>!!(query&&rules[r.productId].time?.access_route_start&&query.end<rules[r.productId].time.access_route_start);
+    const compareFit=(a,b)=>Number(contextual(a))-Number(contextual(b)) ||
+      Number(outsideRoute(a))-Number(outsideRoute(b)) || Number(regionalConcern(a))-Number(regionalConcern(b)) ||
+      Number(scaleConcern(a))-Number(scaleConcern(b)) || Number(partialPenalty(a))-Number(partialPenalty(b));
+    const localEvidence=r=>state(r)===2&&['station','event','acquisition','track'].includes(rules[r.productId].support_type);
     const candidates=scoped.filter(r=>r.status!=='excluded' && state(r)>=0 && !(offshore && landFloodLayers.includes(r.productId)) &&
+      (measurementId!=='design-rain'||['within','partial'].includes(r.spatialRelation)) &&
       (state(r)>0 || (r.networkInScope!==false && !(offshore&&(landNetworks.includes(r.productId)||terrestrial.includes(r.productId)||rules[r.productId].domain.mask)) &&
         !(query && rules[r.productId].time?.access_route_end && query.start>rules[r.productId].time.access_route_end) &&
         !(query && r.productId==='c3s_lake_water_level' && !access.projectLakes(query).length))))
-      .sort((a,b)=>Number(droughtContext(a))-Number(droughtContext(b)) ||
-        Number(regionalConcern(a))-Number(regionalConcern(b)) || Number(scaleConcern(a))-Number(scaleConcern(b)) ||
-        Number(!!b.eventStudyMatch)-Number(!!a.eventStudyMatch) || state(b)-state(a) ||
-        Number(contextual(a))-Number(contextual(b)) || regionalStorm(b)-regionalStorm(a) || Number(partialPenalty(a))-Number(partialPenalty(b)) || Number(!!localOperator(b))-Number(!!localOperator(a)) ||
+      .sort((a,b)=>compareFit(a,b) || Number(!!b.eventStudyMatch)-Number(!!a.eventStudyMatch) ||
+        Number(state(b)>=3)-Number(state(a)>=3) || regionalStorm(b)-regionalStorm(a) || Number(localEvidence(b))-Number(localEvidence(a)) ||
+        Number(!!localOperator(b))-Number(!!localOperator(a)) ||
         Number(droughtMonitor(b))-Number(droughtMonitor(a)) || Number(droughtIndicator(b))-Number(droughtIndicator(a)) ||
         fit(b)-fit(a) || Number(!!documented(b))-Number(!!documented(a)) ||
         (measurementId==='design-depth'?Number(b.productId==='jrc_glofas_rp100_depth'&&b.spatialRelation==='within')-Number(a.productId==='jrc_glofas_rp100_depth'&&a.spatialRelation==='within'):0) ||
-        rainfallPreference(b)-rainfallPreference(a) || Number(authority(b))-Number(authority(a)) ||
+        rainfallPreference(b)-rainfallPreference(a) || Number(state(b)===2)-Number(state(a)===2) || Number(authority(b))-Number(authority(a)) ||
         Number(landNetworks.includes(b.productId)&&hazard==='flood')-Number(landNetworks.includes(a.productId)&&hazard==='flood') ||
         catalogueOrder(a.productId)-catalogueOrder(b.productId) || a.productId.localeCompare(b.productId));
     const picked=new Set();
     // Keep the regional classification alongside local evidence when several files are listed.
     const monitor=candidates.find(droughtMonitor);
     if (monitor && limit>1) picked.add(monitor);
-    for (const pool of [candidates.filter(r=>!regionalConcern(r)&&!scaleConcern(r)&&!droughtContext(r)),candidates.filter(r=>!regionalConcern(r)&&!droughtContext(r)),candidates]) {
+    // Diversify among comparable fits before considering qualified or background records.
+    const pools=[];
+    for(const row of candidates){
+      const current=pools.at(-1);
+      if(current&&compareFit(current[0],row)===0)current.push(row);
+      else pools.push([row]);
+    }
+    for (const pool of pools) {
       if (picked.size>=limit) break;
-      for (const r of pool.filter(r=>r.eventStudyMatch || state(r)>0)) {
+      for (const r of pool.filter(r=>r.eventStudyMatch || state(r)>=3)) {
         if(picked.size>=limit)break;
         picked.add(r);
       }

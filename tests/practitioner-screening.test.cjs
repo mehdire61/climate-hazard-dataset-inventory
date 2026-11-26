@@ -61,7 +61,7 @@ test('station, daily rainfall and altimetry shortlists respect measurement, loca
     assert(!ids.includes('gpcc_monthly_v2025'));
   }
   assert.match(short.measurement('drought','daily-rain')[3],/half-hourly rates/);
-  assert.equal(short.key('ghcn_daily','drought','daily-rain'),'ghcn_daily/precipitation');
+  assert.notEqual(short.key('ghcn_daily','drought','daily-rain'),short.key('ghcn_daily','precipitation','daily-rain'));
   assert(access.projectLakes(point(46.2044,6.1432)).some(r=>r.choice.value.endsWith('/leman')&&r.basis==='mapped lake outline'));
   const caspian=point(42,50,0);
   assert(shortlist('drought',caspian).includes('c3s_lake_water_level'));

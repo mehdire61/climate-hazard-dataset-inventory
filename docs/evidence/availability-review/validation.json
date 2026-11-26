@@ -1,0 +1,543 @@
+{
+  "inventoryBuild": "v0.3-d55a156e925b78ed",
+  "screeningPageSha256": "f7465d009555571fc58de3e34c708b087a6e143638baee934f7647a3865be16b",
+  "baseline": {
+    "files": 1120,
+    "pageSha256": "4580c8d11cc555aff2371321ede2ccee4956fed4d20136ee89341ad94743a4a3",
+    "archiveSha256": "60a00d0970c4083c5e2e16fb3479800c8d75cf7a973fdf03e3a6218713da8e4d",
+    "commit": "701f08bb4c7e8f590825c3af1f743a3e878cf6ad"
+  },
+  "catalog": {
+    "products": 71,
+    "hazards": 9,
+    "linkedEvidence": 313
+  },
+  "automated": {
+    "nodeTests": 549,
+    "pythonBuildTests": 22,
+    "basinAssetFiles": 533,
+    "basinAssetDigest": "02f367d01f4fafff25c29752680220628ad3563c4312263c7f311e6da9530e1e",
+    "chromeBrowserSuites": [
+      "inventory",
+      "global-basin",
+      "measurement",
+      "practitioner",
+      "kept-results",
+      "availability"
+    ],
+    "targetedAdditionalBrowsers": [
+      "Microsoft Edge",
+      "Firefox"
+    ],
+    "rebuild": "Page, three generated references, original scientific values and content digests compared by build tests."
+  },
+  "referenceData": {
+    "offeredMeasurementGroups": [
+      "precipitation",
+      "temperature",
+      "flood",
+      "snow",
+      "drought"
+    ],
+    "nativeAtlas14": {
+      "point": {
+        "latitude": 40.7006,
+        "longitude": -74.0142
+      },
+      "archive": "https://hdsc.nws.noaa.gov/pub/hdsc/data/ne/ne10yr24ha.zip",
+      "sourceArchiveSha256": "0052ffdb1bbb9e5cfce0bd13372c7b4a61d25b519d79a09076c42a811f6b4cf0",
+      "pfdsUrl": "https://hdsc.nws.noaa.gov/cgi-bin/hdsc/new/cgi_readH5.py?lat=40.7006&lon=-74.0142&type=pf&data=depth&units=english&series=pds",
+      "pfdsSavedTextSha256": "c57f7c8fefdf77002d89646851140ce48d3abb38392fd8a32bed62db9369ccba",
+      "pfdsVolume": 10,
+      "pfdsVersion": 3,
+      "10Year24HourInches": {
+        "grid": 5.502,
+        "PFDS": 5.5
+      },
+      "waterControl": {
+        "latitude": 40.1,
+        "longitude": -73.5,
+        "nativeNoData": -9
+      },
+      "applicationUse": "Valid coverage in the original Northeast grid only. The requested duration, probability and confidence interval still require PFDS.",
+      "northwestReferences": "https://www.weather.gov/owp/hdsc_currentpf",
+      "northwestDurations": "NOAA lists Arkell & Richards in the short-duration column, Atlas 2 in the 1 to 24 hour column, and TP-49 above 24 hours for Oregon and Washington. Check the first two column headings at the one-hour boundary.",
+      "checkedNativeCells": 2334540,
+      "validCells": 496978,
+      "nativeRows": 1230,
+      "nativeColumns": 1898
+    },
+    "providerValues": {
+      "MSL": {
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&begin_date=20121029&end_date=20121030&station=8518750&time_zone=gmt&units=metric&format=json&datum=MSL",
+        "responseSha256": "c1aa91b31ae70e1d78af21538c79ae405b27f7e130fcd2ee754aa7bf8b70d071",
+        "station": "8518750",
+        "numeric": 480,
+        "atUtc": "2012-10-30 01:24",
+        "peakMeters": 3.501,
+        "datum": "MSL",
+        "samplingMinutes": 6
+      },
+      "MLLW": {
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&begin_date=20121029&end_date=20121030&station=8518750&time_zone=gmt&units=metric&format=json&datum=MLLW",
+        "responseSha256": "170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4",
+        "station": "8518750",
+        "numeric": 480,
+        "atUtc": "2012-10-30 01:24",
+        "peakMeters": 4.284,
+        "datum": "MLLW",
+        "samplingMinutes": 6
+      },
+      "GHCN-Daily": {
+        "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013743&startDate=2020-07-01&endDate=2020-07-03&dataTypes=PRCP%2CTMAX&units=metric&format=json",
+        "responseSha256": "4466cc1f85cdfcb0ad93e464332d2bd35546fd3fd9fb4a6dac5fa6b07350896e",
+        "station": "USW00013743",
+        "dates": [
+          "2020-07-01",
+          "2020-07-02",
+          "2020-07-03"
+        ],
+        "precipitationMm": [
+          3.0,
+          0.0,
+          0.0
+        ],
+        "maxDegreesC": 36.1
+      },
+      "USGS": {
+        "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items?f=json&monitoring_location_id=USGS-01646500&parameter_code=00060&statistic_id=00003&datetime=2020-07-01%2F2020-07-03&limit=10",
+        "responseSha256": "f2d21fad065449d974d4455af8fd20e69e9a927eb6be442bb17546805f2fb866",
+        "station": "USGS-01646500",
+        "dailyMeansCfs": [
+          5010.0,
+          4740.0,
+          4250.0
+        ],
+        "dates": [
+          "2020-07-01",
+          "2020-07-02",
+          "2020-07-03"
+        ],
+        "approval": [
+          "Approved",
+          "Approved",
+          "Approved"
+        ]
+      }
+    },
+    "directoryChecks": {
+      "dc": {
+        "listed": 280,
+        "precipitation": 279,
+        "complete": true,
+        "requests": [
+          "https://www.ncei.noaa.gov/access/services/search/v1/data?dataset=daily-summaries&bbox=39.79932036382454%2C-78.1956085169175%2C38.000679636175455%2C-75.88439148308248&startDate=2020-07-01&endDate=2020-07-03&limit=1000&offset=0"
+        ]
+      },
+      "creek": {
+        "stations": [
+          [
+            "USGS-01648000",
+            "inside"
+          ],
+          [
+            "USGS-01648010",
+            "inside"
+          ]
+        ],
+        "complete": true,
+        "requests": [
+          "https://api.waterdata.usgs.gov/ogcapi/v1/collections/time-series-metadata/items?f=json&bbox=-77.127612%2C38.894587%2C-77.00438%2C39.068736&parameter_code=00060&statistic_id=00003&limit=1000",
+          "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=json&filter=id+IN+%28%27USGS-01648000%27%2C%27USGS-01648010%27%29&filter-lang=cql2-text&limit=50"
+        ]
+      }
+    }
+  },
+  "ranking": {
+    "captureComparisons": 25,
+    "reviewedBaselineCaptures": 6,
+    "updatedBuildCaptures": 19,
+    "representations": [
+      "visible shortlist",
+      "brief (first results table)",
+      "CSV Shortlist rank",
+      "JSON shortlist"
+    ],
+    "cases": {
+      "original": {
+        "flood-before": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "cems_gfm"
+          ],
+          "availability": {}
+        },
+        "rain-before": {
+          "startingPoints": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {}
+        },
+        "rain-after": {
+          "startingPoints": [
+            "gpm_imerg_final_v07b",
+            "daymet_v4r1_daily_prcp",
+            "nldas2_hourly_forcing_precip"
+          ],
+          "availability": {
+            "gpm_imerg_final_v07b": "Files listed · project point",
+            "ghcn_daily": "Stations listed · In search radius",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        },
+        "flood-after-rain": {
+          "startingPoints": [
+            "nldas2_hourly_forcing_precip",
+            "daymet_v4r1_daily_prcp",
+            "usgs_streamflow"
+          ],
+          "availability": {
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        },
+        "flood-after-own": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "noaa_coops_water_level",
+            "nldas2_hourly_forcing_precip"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · In search radius",
+            "noaa_coops_water_level": "Stations listed · In search radius",
+            "cems_gfm": "No matching files listed",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point",
+            "smap_l3_enhanced_surface_moisture": "Files listed · project point",
+            "smap_l4_surface_rootzone_moisture": "Files listed · project point"
+          }
+        },
+        "rain-again": {
+          "startingPoints": [
+            "gpm_imerg_final_v07b",
+            "daymet_v4r1_daily_prcp",
+            "nldas2_hourly_forcing_precip"
+          ],
+          "availability": {
+            "gpm_imerg_final_v07b": "Files listed · project point",
+            "ghcn_daily": "Stations listed · In search radius",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        }
+      },
+      "final": {
+        "flood-before": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "cems_gfm"
+          ],
+          "availability": {}
+        },
+        "rain-before": {
+          "startingPoints": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {}
+        },
+        "rain-after": {
+          "startingPoints": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {
+            "gpm_imerg_final_v07b": "Files listed · project point",
+            "ghcn_daily": "Stations listed · In search radius",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        },
+        "flood-after-rain": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "cems_gfm"
+          ],
+          "availability": {}
+        },
+        "flood-after-own": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "noaa_coops_water_level",
+            "cems_rapid_mapping"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · In search radius",
+            "noaa_coops_water_level": "Stations listed · In search radius",
+            "cems_gfm": "No matching files listed",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point",
+            "smap_l3_enhanced_surface_moisture": "Files listed · project point",
+            "smap_l4_surface_rootzone_moisture": "Files listed · project point"
+          }
+        },
+        "rain-again": {
+          "startingPoints": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {
+            "gpm_imerg_final_v07b": "Files listed · project point",
+            "ghcn_daily": "Stations listed · In search radius",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        }
+      },
+      "reverse": {
+        "flood-before": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "cems_gfm"
+          ],
+          "availability": {}
+        },
+        "flood-after-own": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "noaa_coops_water_level",
+            "cems_rapid_mapping"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · In search radius",
+            "noaa_coops_water_level": "Stations listed · In search radius",
+            "cems_gfm": "No matching files listed",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point",
+            "smap_l3_enhanced_surface_moisture": "Files listed · project point",
+            "smap_l4_surface_rootzone_moisture": "Files listed · project point"
+          }
+        },
+        "rain-before": {
+          "startingPoints": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {}
+        },
+        "rain-after": {
+          "startingPoints": [
+            "stage_iv",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {
+            "gpm_imerg_final_v07b": "Files listed · project point",
+            "ghcn_daily": "Stations listed · In search radius",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        },
+        "flood-after-both": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "noaa_coops_water_level",
+            "cems_rapid_mapping"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · In search radius",
+            "noaa_coops_water_level": "Stations listed · In search radius",
+            "cems_gfm": "No matching files listed",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point",
+            "smap_l3_enhanced_surface_moisture": "Files listed · project point",
+            "smap_l4_surface_rootzone_moisture": "Files listed · project point"
+          }
+        }
+      },
+      "regional": {
+        "battery-before": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "noaa_coops_water_level",
+            "cems_rapid_mapping"
+          ],
+          "availability": {}
+        },
+        "battery-after": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "noaa_coops_water_level",
+            "cems_rapid_mapping"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · In search radius",
+            "noaa_coops_water_level": "Stations listed · In search radius",
+            "daymet_v4r1_daily_prcp": "Files listed · project point",
+            "nldas2_hourly_forcing_precip": "Files listed · project point"
+          }
+        },
+        "creek-before": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "cems_gfm"
+          ],
+          "availability": {}
+        },
+        "creek-after": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "jrc_glofas_rp100_depth"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · Inside project area",
+            "cems_gfm": "No matching files listed",
+            "daymet_v4r1_daily_prcp": "Files listed · area envelope",
+            "nldas2_hourly_forcing_precip": "Files listed · area envelope",
+            "smap_l3_enhanced_surface_moisture": "Files listed · area envelope",
+            "smap_l4_surface_rootzone_moisture": "Files listed · area envelope"
+          }
+        },
+        "mexico-before": {
+          "startingPoints": [
+            "gpm_imerg_final_v07b",
+            "chirps_v3_daily_rnl",
+            "ghcn_daily"
+          ],
+          "availability": {}
+        },
+        "canada-before": {
+          "startingPoints": [
+            "era5_single_level_water_balance",
+            "gpm_imerg_final_v07b",
+            "ghcn_daily"
+          ],
+          "availability": {}
+        }
+      },
+      "official": {
+        "creek-auto": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "jrc_glofas_rp100_depth"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · Inside project area",
+            "cems_gfm": "No matching files listed"
+          }
+        },
+        "creek-after": {
+          "startingPoints": [
+            "usgs_streamflow",
+            "cems_rapid_mapping",
+            "jrc_glofas_rp100_depth"
+          ],
+          "availability": {
+            "usgs_streamflow": "Stations listed · Inside project area",
+            "cems_gfm": "No matching files listed",
+            "daymet_v4r1_daily_prcp": "Files listed · area envelope",
+            "nldas2_hourly_forcing_precip": "Files listed · area envelope",
+            "smap_l3_enhanced_surface_moisture": "Files listed · area envelope",
+            "smap_l4_surface_rootzone_moisture": "Files listed · area envelope"
+          }
+        }
+      }
+    },
+    "quantityControls": {
+      "floodcoastal-level40.7006": [
+        "noaa_coops_water_level",
+        "gesla41",
+        "gesla3"
+      ],
+      "floodcoastal-level51": [
+        "gesla41",
+        "gesla3"
+      ],
+      "precipitationdaily-rain38.9": [
+        "stage_iv",
+        "prism_conus_daily_ppt",
+        "ghcn_daily"
+      ],
+      "precipitationdesign-rain38.9": [
+        "noaa_atlas14_precip_frequency"
+      ],
+      "temperaturedaily-extrema-18.15": [
+        "ghcn_daily"
+      ]
+    },
+    "geographicControls": {
+      "Battery": {
+        "label": "Choose duration and probability",
+        "relation": "within",
+        "spatial": "Inside a published NOAA Atlas 14 Volume 10 grid cell"
+      },
+      "Seattle": {
+        "label": "Check published PFDS volume",
+        "relation": "near",
+        "spatial": "Check published Atlas 14 volume and footprint"
+      },
+      "Toronto": {
+        "label": "Check extent edge",
+        "relation": "near",
+        "spatial": "Near documented extent"
+      },
+      "ocean": {
+        "label": "Check land mask",
+        "relation": "near",
+        "spatial": "Check published Atlas 14 volume and footprint"
+      },
+      "DC": {
+        "label": "Choose duration and probability",
+        "relation": "within",
+        "spatial": "Inside mapped provider region"
+      }
+    },
+    "method": "The two DC runs reversed the order of real independent live checks in fresh Chrome sessions. Compares published evidence and ordered IDs. The Lower Rock Creek project was also selected from live WBD by its HUC12. A deterministic browser regression holds a provider reply pending while exporting."
+  },
+  "interfaceChecks": [
+    "Shared compare focus and viewport",
+    "Commercial-use option width at 1280 px",
+    "Visual and keyboard order at 390 px",
+    "20,000 km station warning and rejection above the geodesic limit",
+    "Upload feature name, filename, true extent and axis-order warning",
+    "Expandable scientific qualifications",
+    "Deferred saved boundaries, station elevations and overview map, including failed-load retry"
+  ],
+  "firstLoad": {
+    "method": "Cold Chrome inventory navigation using a local gzip level 6 HTTP server. Includes all initially requested response bodies. Hosting compression and network times vary.",
+    "original": {
+      "navigationCompressedBytes": 5350909,
+      "navigationDecodedBytes": 17752657,
+      "extraResourceBodyBytes": 0,
+      "build": "v0.3-99e6d4bdd1b40461",
+      "requests": [
+        "/original/index.html"
+      ]
+    },
+    "updated": {
+      "navigationCompressedBytes": 3604340,
+      "navigationDecodedBytes": 12827595,
+      "extraResourceBodyBytes": 0,
+      "build": "v0.3-d55a156e925b78ed",
+      "requests": [
+        "/updated/index.html"
+      ]
+    },
+    "savedPercent": 32.64
+  },
+  "scope": "Open public listings and the recorded observation windows were checked. A listing establishes metadata availability. Site-specific representativeness, ungauged events, Safari, screen readers and authenticated CDS or Earthdata payloads were outside this verification."
+}
