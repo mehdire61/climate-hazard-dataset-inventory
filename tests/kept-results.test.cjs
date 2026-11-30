@@ -28,3 +28,55 @@ test('Paris indeterminate rain survives an evidence summary, shared-input depend
   assert.match(kept.sharedInputs(['chirps_v3_daily_sat','chirps_v3_daily_rnl'].map(productId=>({productId})))[0],/five-day rainfall total/);
   assert.match(kept.sharedInputs([{productId:'a'},{productId:'b'}])[0],/not been established/);
 });
+
+test('Rhine handoff distinguishes daily allocation, common forcing and sensor inputs',()=>{
+  const products=['chirps_v3_daily_sat','chirps_v3_daily_rnl','era5_single_level_water_balance','era5_land_water_balance','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'];
+  const forIds=ids=>kept.sharedInputs(ids.map(productId=>({productId})));
+  const notes=forIds(products);
+  for(const phrase of ['five-day rainfall total','daily partitioning','gap filling','atmospheric forcing','radiometer','not been established'])
+    assert.ok(notes.some(note=>note.includes(phrase)),phrase);
+  assert.deepEqual(forIds(products.toReversed()),notes);
+  assert.ok(!forIds(products.slice(0,4)).join(' ').includes('not been established'));
+  assert.equal(forIds(['openet_ensemble_monthly_v2','prism_conus_daily_ppt']).length,1);
+  assert.match(forIds(['openet_ensemble_monthly_v2','prism_conus_daily_ppt'])[0],/not been established/);
+});
+
+test('documented product pairs resolve to their own input note',()=>{
+  const catalog=new Set(require('../data/catalog.json').products.map(p=>p.product_id));
+  const pairs=[
+    ['spei_gd_v1','era5_land_water_balance'],['nrcs_snotel_daily_swe','nohrsc_snodas_daily_swe'],
+    ['prism_conus_daily_ppt','gridmet_daily_precipitation'],['gridmet_daily_precipitation','nldas2_hourly_forcing_precip'],
+    ['gridmet_daily_precipitation','openet_ensemble_monthly_v2'],['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],
+    ['gesla3','gesla41'],['psmsl_rlr','noaa_coops_water_level'],['swot_raster_d','swot_riversp_d'],
+    ['dfo_event_archive','gfd_modis_v1'],['ibtracs_v04r01','hurdat2'],['mrms_radaronly_qpe','mrms_multisensor_qpe'],
+    ['isd_global_hourly','ghcn_daily'],['ghcnh_hourly','isd_global_hourly'],['grdc_discharge','gsim_indices'],
+    ['modis_active_fire_standard','mcd64a1'],['gfed_5_1','gfed4_1s_legacy'],['ncei_storm_events_hail','ncei_storm_events_tornado']
+  ];
+  for(const pair of pairs){
+    assert.ok(pair.every(id=>catalog.has(id)),pair.join(', '));
+    const notes=kept.sharedInputs(pair.map(productId=>({productId})));
+    assert.equal(notes.length,1);assert.doesNotMatch(notes[0],/not been established/);
+  }
+});
+
+test('repeat observations identify station and datums without matching a directory or another gauge',()=>{
+  const record=(id,datum,kind='Station observations')=>({...item,kind,facts:[['Station ID',id],['Station','The Battery'],['Datum',datum]]});
+  const msl=record('8518750','MSL','Saved observation example'),mllw=record('8518750','MLLW');
+  assert.match(kept.sharedInputs([msl,mllw])[0],/same station and product.*8518750.*MSL, MLLW/);
+  assert.deepEqual(kept.sharedInputs([msl,record('other','MSL'),record('8518750','MSL','Station directory')]),[]);
+  assert.deepEqual(kept.sharedInputs([item,item]),[]);
+});
+
+test('legacy observation cards explain the actual provider fields and preserve the stored facts',()=>{
+  const rows=[['QC flags','0'],['Trace','0'],['Presumed zero','0'],['Multi-day reports','1'],['H-flagged zero with unknown amount','0'],['Time convention','GMT / UTC']];
+  assert.deepEqual(kept.observationFacts(product,rows),[['Time convention','UTC']]);
+  assert.equal(rows.at(-1)[1],'GMT / UTC');
+  const snow=Object.fromEntries(kept.observationFacts('ghcn_daily',[...rows,['Series ID','SNOW']]));
+  assert.equal(snow['Multi-day reports'],'1');assert.equal(snow['Rows with a GHCN quality flag'],'0');assert.equal(snow['H-flagged zero with unknown amount'],undefined);
+  const guide=(productId,fields)=>kept.flagGuide({productId,facts:Object.entries(fields)}).text;
+  const flags={'Sampling product':'water_level','Provider flag counts':'quality=v (480), dataFlags=1,0,0,0 (6)'};
+  assert.match(guide(product,flags),/verified six-minute.*inferred/);
+  assert.match(guide(product,{...flags,'Provider flag counts':'quality=p (1), dataFlags=2,0,0,0 (1)'}),/one-second samples/);
+  assert.doesNotMatch(guide(product,{...flags,'Sampling product':'hourly_height'}),/six-minute|flat/);
+  assert.match(guide('ghcn_daily',{'Provider flag counts':'sourceFlag=X (2)','Peak flags':'{"observationTime":"2400"}'}),/DSI-3210.*reporting day/);
+});

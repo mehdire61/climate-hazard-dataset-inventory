@@ -5,16 +5,16 @@
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#173331;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 .75rem}h2{font-size:1.35rem;margin:2rem 0 .6rem}header{border-bottom:2px solid #71938b;padding-bottom:1.4rem}p{margin:.5rem 0 1rem}a{color:#086456;text-underline-offset:.15em;overflow-wrap:anywhere}.open{display:inline-block;background:#145e52;color:white;padding:.65rem 1rem;border-radius:.35rem;text-decoration:none;font-weight:700}a:focus-visible,summary:focus-visible{outline:3px solid #b96320;outline-offset:3px}th,td{padding:.55rem .55rem .55rem 0;border-bottom:1px solid #c8d6d0;text-align:left;vertical-align:top}table{width:100%;border-collapse:collapse}td:last-child,th:last-child{text-align:right}li{margin:.7rem 0}ol,ul{padding-left:1.4rem}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eff2ed}summary{cursor:pointer;font-weight:650}footer{margin-top:2rem;color:#465c57} @media print{.open{color:#145e52;background:none;padding:0}main{max-width:none;padding:0}}
 </style></head><body><main>
 <header><p>Climate-Hazard Dataset Inventory · v0.3</p><h1>Review project screening and scientific handoffs</h1>
-<p>This package addresses the live availability review of commit <code>701f08bb</code>. It includes the application, source, reference data, automated tests and the results of independent provider checks.</p>
-<a class="open" href="index.html#site-check">Open Site check</a></header>
-<h2>Verify the latest changes</h2>
+<p>This November 25, 2026 guide records the verification of <code>e6d98728</code> following the live availability review of <code>701f08bb</code>. It includes the application, source, reference data, automated tests and the results of independent provider checks.</p>
+<a class="open" href="../index.html#site-check">Open Site check</a></header>
+<h2>Verify the November 25 changes</h2>
 <ol>
 <li>In Washington, DC, screen precipitation for July 1–3, 2020. Check availability, switch to Flood &amp; coast, then repeat the checks in the opposite order in a fresh tab. Compare the starting points across the page, brief, CSV and JSON.</li>
 <li>Compare a Lower Rock Creek flood project with The Battery during October 29–30, 2012. Examine which selections measure discharge, flood extent and coastal water level. Choose design rainfall at The Battery and compare the NOAA duration guidance in Seattle.</li>
 <li>Screen Mexico for July 2020 precipitation. Inspect the coverage and dates of each candidate. Try the temperature measurement choices, and search the inventory for “tide gauge” or “intensity duration frequency”.</li>
 <li>Open a shared comparison on a phone-sized screen, tab through the point fields, and upload a named polygon. Extract the complete folder to exercise saved boundaries and the overview map offline.</li>
 </ol>
-<p><a href="docs/evidence/availability-review/validation.json">Availability review results, provider checks, release size and verification limits</a></p>
+<p><a href="evidence/availability-review/validation.json">Availability review results, provider checks, release size and verification limits</a></p>
 <h2>Earlier scientific and geographic checks</h2>
 <ol>
 <li>Compare Atlas 14 in Seattle and Washington, DC. Compare the Atlas 15 Montana pilot at Billings with Yellowstone in Wyoming. The result should state the applicable geographic limit before asking for design inputs.</li>
@@ -23,7 +23,7 @@
 <li>Compare daily rainfall in Nairobi and Houston, and screen Washington, DC for November 20–24, 2026. Inspect the checked dates on the proposed drought records. Compare Puerto Rico Stage IV coverage at Vieques and Culebra with a date before April 2017.</li>
 <li>Select Leman near Geneva, then type another search. Check the current selection and cursor. Try Lake Chad at its listed center with zero search radius and read which evidence matched.</li>
 </ol>
-<p><a href="docs/evidence/practitioner-followup/validation.json">Previous build, native precipitation samples, boundary round trips, geographic sweeps and validation limits</a></p>
+<p><a href="evidence/practitioner-followup/validation.json">Previous build, native precipitation samples, boundary round trips, geographic sweeps and validation limits</a></p>
 <h2>Earlier practitioner review cases</h2>
 <ul>
 <li>Screen Arizona, Hawaii and Puerto Rico for drought. The shortlist includes the weekly U.S. Drought Monitor. Read the coverage qualifications, then compare the Mississippi and Columbia basins. For precipitation, compare El Paso with Ciudad Juárez.</li>
@@ -32,7 +32,7 @@
 <li>Open lake water level in Geneva and at 42°N, 50°E in the Caspian Sea. Compare the project matches with the full lake directory. A matching lake still needs an altimeter observation for the dates.</li>
 <li>Keep a result and try refreshing the page before downloading the project. Try a KML polygon with a hole and a mainland NAD83 GeoJSON. Inspect the source and processing notes in the handoff.</li>
 </ul>
-<p><a href="docs/evidence/practitioner-review/validation.json">Prior build’s provider checks, nationwide tests and international controls</a></p>
+<p><a href="evidence/practitioner-review/validation.json">Prior build’s provider checks, nationwide tests and international controls</a></p>
 <h2>Scientific handoff workflows</h2>
 <ol>
 <li><strong>Recover both tide-gauge results offline.</strong> Open the CO-OPS example at The Battery. Retrieve six-minute observations for October 29–30, 2012 in MSL and MLLW. Use <strong>Keep this result</strong> after each retrieval. Download the project file and open it in a fresh offline session. The recorded maxima are 3.501 m MSL and 4.284 m MLLW, both at 01:24 UTC on October 30. Expand each result to inspect the request and raw-response hash. The brief and screening CSV carry both.</li>
@@ -40,9 +40,9 @@
 <li><strong>Check the evidence type.</strong> Keep an Ahr GFM file reference to inspect its scene, asset and acquisition time. Keep a prepared JRC depth tile for the Mississippi to inspect its request status. Keep CHIRPS v3 SAT and RNL in the same project to see their shared five-day rainfall input.</li>
 <li><strong>Search the Inventory.</strong> Enter <em>snow cover</em> or <em>snow-cover</em>. Both find IMS and MODIS. Site check retains their individual geographic limits.</li>
 </ol>
-<p><a href="docs/evidence/scientific-handoff/validation.json">Previous scientific-handoff baseline and sampled observation checks</a></p>
+<p><a href="evidence/scientific-handoff/validation.json">Previous scientific-handoff baseline and sampled observation checks</a></p>
 <h2>Previous Round 2 checks</h2>
-<p>Compare these cases with the reviewed commit <code>b69c7c0d</code>. Use July 1–31, 2020 with a zero buffer for the shortlist comparisons. The two audits cover all 520 GRDC basins. <a href="docs/evidence/global-basins/round2-review.json">Finding-by-finding results</a> · <a href="docs/evidence/global-basins/round2-basin-audit.json">Before and after for every basin</a></p>
+<p>Compare these cases with the reviewed commit <code>b69c7c0d</code>. Use July 1–31, 2020 with a zero buffer for the shortlist comparisons. The two audits cover all 520 GRDC basins. <a href="evidence/global-basins/round2-review.json">Finding-by-finding results</a> · <a href="evidence/global-basins/round2-basin-audit.json">Before and after for every basin</a></p>
 <ul>
 <li><strong>U.S. coastal basins.</strong> Select the Potomac (4230) and choose Drought. The U.S. Drought Monitor ranks first and the coastal mask note reports less than 0.01% of the area. Check Sacramento (4421) for a combined lake and coast note. Compare Maryland with its Chesapeake Bay overlap and the cross-border Mississippi, Columbia and St. Lawrence for the U.S. extent caution. Alaska’s Kobuk (4121) fits the U.S. Drought Monitor. CONUS-only products retain their geographic limits.</li>
 <li><strong>Which surface triggered the warning.</strong> Read the Amazon record for an example with only a coastline mismatch and the Rhine record for one with only mapped inland water. On the Nile (1229), ESA CCI soil moisture appears in the drought shortlist. The result, brief and CSV retain the partial-coverage warning for 2.55% of the basin. The 1% partial-coverage threshold still applies to all hazards. The drought ranking gives usual priority to otherwise eligible indicators with a combined mask below 5% when lakes on mapped land account for most of the overlap and less than 1% lies outside the land outline.</li>
@@ -53,7 +53,7 @@
 <details><summary>Round 1 findings verified on b69c7c0d</summary>
 <ul>
 <li><strong>Land and lake masks.</strong> A mapped lake or coastline mismatch affected 292 of 520 GRDC basins. In 225, their combined share was below 1% and now produces a cell-mask advisory. The other 67 retain a partial land-coverage finding. The 1% threshold is an inventory convention for generalized map layers. Actual cell coverage depends on the provider grid. Dataset latitude, regional and date limits remain visible in the site check, brief and CSV.</li>
-<li><strong>Drought shortlists.</strong> For July 2020, using catalog evidence and a zero buffer, the top-three membership changed in 229 of 520 basins. ESA CCI soil moisture now appears on the Rhine, Amazon and Mississippi shortlists. The audit records both ordered lists and independently measured mask shares for every basin. <a href="docs/evidence/global-basins/basin-mask-audit.json">Per-basin comparisons</a></li>
+<li><strong>Drought shortlists.</strong> For July 2020, using catalog evidence and a zero buffer, the top-three membership changed in 229 of 520 basins. ESA CCI soil moisture now appears on the Rhine, Amazon and Mississippi shortlists. The audit records both ordered lists and independently measured mask shares for every basin. <a href="evidence/global-basins/basin-mask-audit.json">Per-basin comparisons</a></li>
 <li><strong>Boundary discovery.</strong> Choose a point and switch from U.S. HUC to GRDC or BasinATLAS to reuse its coordinates. A map click or coordinate lookup searches all countries. Country browsing identifies entries with no indexed basins in that layer. Point lookup also reaches units without a country tag. Try <em>St. Lawrence</em>, <em>Tigris</em>, <em>Euphrates</em> or <em>Darling</em>. Related-river matches identify the full GRDC footprint. Same-named basins such as Churchill show their provider areas alongside their IDs.</li>
 <li><strong>Scientific handoff.</strong> Open BasinATLAS <strong>5050081550</strong> or <strong>5060081550</strong> in Fiji. The provider reports 175,335.2 km² for the local unit. The outline used for scale screening measures 19,007.7 km². The summary, brief and CSV explain the difference. Eight other tiny units agree once rounded to the provider’s 0.1 km² precision. Human-readable GRDC tables and exports round floating-point tails while project files retain the recorded values.</li>
 <li><strong>Layout and labels.</strong> Open <strong>Browse or filter</strong> under Flood and inspect the provider names at phone and desktop widths. Names wrap inside the cards. HUC source links have visible spacing, rectangle and saved-project sources have readable labels, and the local-unit search field fits its desktop column.</li>
@@ -71,7 +71,7 @@
 <tr><td>BasinATLAS v1.0 standard sub-basins, Pfafstetter level 5</td><td>4,734</td></tr>
 <tr><td>BasinATLAS v1.0 standard sub-basins, Pfafstetter level 6</td><td>16,397</td></tr>
 </tbody></table>
-<p>The GRDC list covers selected named basins. BasinATLAS coverage follows its land hydrography and excludes Antarctica. Country filters use generalized boundaries for discovery. Every selection uses its mapped cross-border footprint. Coastal groups can have several outlets. Internal drainage flags and the coarser elevation source north of 60°N appear with the affected boundaries. <a href="basins/v1/NOTICE.txt">Provider acknowledgments and terms</a> · <a href="basins/v1/sources.json">Provider file hashes</a></p>
+<p>The GRDC list covers selected named basins. BasinATLAS coverage follows its land hydrography and excludes Antarctica. Country filters use generalized boundaries for discovery. Every selection uses its mapped cross-border footprint. Coastal groups can have several outlets. Internal drainage flags and the coarser elevation source north of 60°N appear with the affected boundaries. <a href="../basins/v1/NOTICE.txt">Provider acknowledgments and terms</a> · <a href="../basins/v1/sources.json">Provider file hashes</a></p>
 <h2>What was verified</h2>
 <ul>
 <li>Every packaged polygon passed the application's topology validator and decoded to the prepared coordinates. An independent GEOS comparison found 21,644 equal polygonal footprints. Seven features needed a meridian alignment, with measured outline deviations below 1.01 × 10<sup>−10</sup> degrees. The two Fiji units also preserve the portions across the dateline.</li>
@@ -79,7 +79,7 @@
 <li>The live USGS matrix covered Alabama, Maryland and Hawaii, HUC2 through HUC12, and both detail settings. In Maryland, the full Mid Atlantic Region and Anacostia River exceeded the existing 100,000-vertex limit. Both retained the accepted screening boundary and explained the limit.</li>
 <li>Chrome, Edge and Firefox exercised map and coordinate lookup, cross-border selection, downloads, compact links, unavailable assets, checksum mismatch and retry. The expanded catalog was checked at 320, 375, 390, 768, 1015 and 1280 pixels. The large-basin tests included the largest polygon in each layer. Browser timings are specific to the review machine. Dataset screening describes documented fit. A station record or grid cell still requires provider verification.</li>
 </ul>
-<p><a href="docs/evidence/global-basins/validation.json">Prior basin release validation, browser versions and timings</a> · <a href="docs/evidence/global-basins/hydrology-review.json">Round 1 evidence</a> · <a href="docs/evidence/global-basins/us-huc.json">Earlier USGS requests and outcomes</a></p>
+<p><a href="evidence/global-basins/validation.json">Prior basin release validation, browser versions and timings</a> · <a href="evidence/global-basins/hydrology-review.json">Round 1 evidence</a> · <a href="evidence/global-basins/us-huc.json">Earlier USGS requests and outcomes</a></p>
 <details><summary>Reproduce the checks</summary>
 <p>In the extracted folder, Python 3.11 or newer can verify the index and geometry files and rebuild the page. Node 24 runs the unit suite.</p>
 <pre>python scripts/check_basin_assets.py

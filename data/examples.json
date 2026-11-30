@@ -5768,7 +5768,7 @@
               "unit": "m"
             }
           ],
-          "timeConvention": "GMT / UTC",
+          "timeConvention": "UTC",
           "datum": "MSL (Mean Sea Level)",
           "datumCode": "MSL",
           "coopsAvailability": {

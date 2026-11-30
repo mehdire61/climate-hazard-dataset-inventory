@@ -312,6 +312,21 @@ async function checkOffline(browser) {
     const filtered = await context.newPage();
     await filtered.goto(new URL('#inventory?group=snow',entry).href);
     assert.deepEqual((await cards(filtered)).sort(),[...groups.find(g => g.id === 'snow').products].sort());
+    await page.goto(new URL('#site-check',entry).href);
+    await page.getByRole('button',{name:'CO-OPS water level',exact:true}).click();
+    await page.locator('#sc-keep-result').click();
+    await page.getByRole('heading',{name:'Kept results (1)'}).waitFor();
+    await page.locator('.sc-project-tools summary').click();
+    const project=await downloadBytes(page,page.getByRole('button',{name:'Download project file'}));
+    await filtered.goto(new URL('#site-check',entry).href);
+    await filtered.locator('#sc-project-file').setInputFiles({name:'battery.json',mimeType:'application/json',buffer:project});
+    const kept=filtered.locator('#sc-kept-results');
+    await kept.locator('summary').filter({hasText:/8518750.*MSL/}).click();
+    assert.match(await kept.innerText(),/3\.501/);
+    assert.match(await kept.innerText(),/verified six-minute/);
+    assert.doesNotMatch(await kept.innerText(),/Presumed zero/);
+    const saved=JSON.parse(await downloadBytes(filtered,filtered.getByRole('button',{name:'Download full JSON'})));
+    assert.deepEqual(saved.keptResults,JSON.parse(project).keptResults);
   } finally {
     await context.close();
   }
@@ -546,15 +561,17 @@ async function checkHydrologicUnit(context) {
     await page.getByLabel('Choose area source').selectOption('upload');
     await page.locator('#sc-project-file').setInputFiles({name:'region.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(restoredRegion))});
     await page.locator('.sc-area-selection').getByText(/Saved project reports HUC4 0207/).waitFor();
+    assert.match(await page.locator('.sc-area-selection').innerText(),/does not match its recorded checksum/);
     assert.equal(await level.inputValue(),'huc4');
     assert.equal(await unitCode.inputValue(),'0207');
     assert.match(await detail.locator('option:checked').textContent(),/0\.003°/);
     await page.locator('#sc-project-file').setInputFiles({name:'reopen.json',mimeType:'application/json',buffer:projectBytes});
-    await page.locator('.sc-area-selection').getByText(/saved polygon is used exactly as supplied/i).waitFor();
+    await page.locator('.sc-area-selection').getByText(/match an independently verified USGS WBD geometry/i).waitFor();
     const reopened = JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Download project file'})));
     assert.deepEqual(reopened.query.geometry,project.query.geometry);
     assert.equal(reopened.query.areaSource.hucKind,'huc12');
     assert.equal(reopened.query.areaSource.kind,'project-link');
+    assert.equal(reopened.query.areaSource.footprintVerified,true);
     assert.equal(await level.inputValue(),'huc12');
     assert.equal(await unitCode.inputValue(),attrs.huc12);
     assert.equal(await page.locator('#sc-huc-lat').inputValue(),'');

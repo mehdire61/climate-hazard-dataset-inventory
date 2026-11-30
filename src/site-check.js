@@ -268,7 +268,7 @@
     node('div',{class:'sc-project-actions'},recentSelect,button('Open selected project',openRecent),button('Clear recent projects',clearRecent)),projectMessage);
   const bottom = node('div', {class: 'sc-bottom-note'},briefExport,scopedExport,summaryExport,button('Screening definitions ↑',()=>{guide.open=true;reveal(guide.querySelector('summary'));}));
   const workspace = node('div', {class: 'sc-workspace'}, catalog, panel);
-  const keptSection=node('section',{id:'sc-kept-results',hidden:'','aria-label':'Kept results'});
+  const keptSection=node('section',{id:'sc-kept-results',hidden:'',tabindex:'-1','aria-label':'Kept results'});
   host.append(intro, form, projectTools, exampleBar, hazardChoice, overview, workspace, keptSection, bottom, announce);
   remember.addEventListener('change',()=>{if(remember.checked)saveRecent();else clearRecent();});
   projectFile.addEventListener('change',async()=>{
@@ -468,23 +468,39 @@
     const shapes=Object.fromEntries([...hashes].filter(h=>h!==current).map(h=>[h,keptFootprints[h]]));
     return {keptResults,...(Object.keys(shapes).length?{keptFootprints:shapes}:{}),sharedInputs:SiteKeptResults.sharedInputs(keptResults)};
   }
-  function keptDetails(item){
-    return node('details',{class:'sc-disclosure'},node('summary',{},item.kind+' · '+item.productName),
+  const creditLabel='Source citation and acknowledgments';
+  function boundaryCredits(){
+    return [...new Set(keptResults.flatMap(item=>item.facts.filter(([key])=>key===creditLabel).map(([,text])=>text)))];
+  }
+  function renderCredits(credits,print){
+    return credits.map((text,i)=>{
+      const details=node('details',{class:'sc-disclosure'},node('summary',{},'Boundary credit '+(i+1)+' · source citation and acknowledgments'),p(text));
+      details.open=print;return details;
+    });
+  }
+  function keptDetails(item,credits){
+    const f=Object.fromEntries(item.facts),guide=SiteKeptResults.flagGuide(item);
+    const rows=SiteKeptResults.observationFacts(item.productId,item.facts);
+    return node('details',{class:'sc-disclosure'},node('summary',{},[item.kind,item.productName,f['Station ID'],f.Datum].filter(Boolean).join(' · ')),
       p('Recorded for '+SiteKeptResults.scopeLabel(item.scope)),p('Kept '+item.keptAt+' · '+item.edition+' · '+item.build),
-      item.note?p(item.note):null,node('dl',{class:'sc-facts'},item.facts.map(([key,value])=>fact(key,value))),
+      item.note?p(item.note):null,node('dl',{class:'sc-facts'},rows.map(([key,value])=>
+        key===creditLabel?fact('Boundary credit','See boundary credit '+(credits.indexOf(value)+1)+' below.'):fact(key,value))),
+      guide?node('p',{},guide.text?guide.text+' ':'',link(guide.url,'Provider flag definitions')):null,
       node('div',{class:'sc-source-links'},item.sources.map((url,i)=>link(url,'Source '+(i+1)+' · '+new URL(url).hostname))));
   }
   function renderKept(){
     keptSection.hidden=!keptResults.length;
+    const credits=boundaryCredits(),notes=SiteKeptResults.sharedInputs(keptResults);
     keptSection.replaceChildren(node('h2',{},'Kept results ('+keptResults.length+')'),
       p(unsavedKept?'Unsaved kept results. Download the project file before refreshing, closing this page or opening another project. Recent projects and share links save inputs only.':'Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
-      ...keptResults.map((item,i)=>node('div',{},keptDetails(item),button('Remove',()=>{
+      ...(notes.length?[node('h3',{},'Shared inputs'),...notes.map(text=>p(text,'sc-callout'))]:[]),
+      ...keptResults.map((item,i)=>node('div',{},keptDetails(item,credits),button('Remove',()=>{
         keptResults.splice(i,1);keptChanged(keptResults.length>0);
         const hash=item.scope.geometrySha256;
         if(hash&&!keptResults.some(r=>r.scope.geometrySha256===hash))delete keptFootprints[hash];
         renderKept();announce.textContent='Removed kept result.';
       },'btn small',{'aria-label':'Remove kept result '+(i+1)}))),
-      ...SiteKeptResults.sharedInputs(keptResults).map(text=>p(text,'sc-callout')));
+      ...renderCredits(credits,false));
   }
   async function keepResult(file,noteInput){
     if(dirty)return;
@@ -546,6 +562,7 @@
       if(station&&selectedId==='noaa_coops_water_level')facts.push(['Requested datum',coopsStatus(station).selectedDatum],['Sampling product',coopsProduct]);
       sources.push(...(discovery.requests||[]).map(x=>x.url));
     }
+    if(kind==='Catalog screening')facts.push(['Variable',v.variable],['Units',v.units],['Spatial support',v.spatial_support],['Time support',v.temporal_support]);
     const item={schema:SiteKeptResults.schema,productId:selectedId,productName:v.product_name,edition:v.version,build:buildIdentity.id,keptAt:stamp,kind,
       note:(noteInput?.value||'').trim(),facts:SiteKeptResults.facts(facts),sources:[...new Set(sources.map(SiteKeptResults.sourceUrl).filter(Boolean))]};
     try{
@@ -603,6 +620,7 @@
     restoringProject=true;
     try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query);selectScopedRecord();app.setHazardGroup(hazardFilter||'');renderSummary();renderList();renderOverview();renderPanel();}
     finally{restoringProject=false;}
+    if(keptResults.length){mapTools.open=false;reveal(keptSection);}
     updateSharedProject();saveRecent();return true;
   }
   async function restoreHash(event){
@@ -1268,7 +1286,7 @@
     if (submitted) explicitSelection = false;
     cancelAreaLookup(); clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
     dirty = false; dirtyNotice.hidden = true; inputError.hidden = true;
-    draftMode = query.mode;if(draftMode==='area')showProjectMap();
+    draftMode = query.mode;if(draftMode==='area'&&!(restoringProject&&keptResults.length))showProjectMap();
     if (query.mode === 'area') {draftArea = {name: query.areaName, geometry: query.geometry, source: query.areaSource}; draftBufferKm = query.bufferKm;}
     else draftPoint = {...query};
     renderGeometryControls();
@@ -2961,9 +2979,10 @@
       @page{size:auto;margin:15mm}*{box-sizing:border-box}body{max-width:46rem;margin:2rem auto;padding:0 1rem;color:#162d34;font:15px/1.45 system-ui,Arial,sans-serif;overflow-wrap:anywhere}
       h1{font-size:1.85rem;margin:.3rem 0}h2{font-size:1.1rem;margin:1.2rem 0 .3rem}p{margin:.3rem 0}a{color:#15554d}header{border-bottom:2px solid #315c59;padding-bottom:.7rem}table{width:100%;border-collapse:collapse}td,th{padding:.32rem .4rem;border-bottom:1px solid #cad7d6;text-align:left;vertical-align:top}th{font-size:.85em}
       footer{border-top:1px solid #829894;margin-top:1rem;padding-top:.4rem;font-size:.85em}.print{float:right;padding:.4rem .7rem}a:focus,button:focus{outline:2px solid #2563eb}
+      details{margin:.6rem 0}summary{font-weight:650}dl{margin:.6rem 0}dl>div{display:grid;grid-template-columns:minmax(8rem,30%) 1fr;gap:.6rem;padding:.2rem 0;border-bottom:1px solid #e4e9e8}dt{font-weight:600}dd{margin:0}.sc-source-links a{display:block}
       @media print{body{width:auto;max-width:none;margin:0;padding:0;font:10pt/1.3 Arial,sans-serif}h1{font-size:19pt}h2{font-size:12pt;margin:8pt 0 2pt}p{margin:2pt 0}td,th{padding:3pt}.print{display:none}a{color:inherit}header,table,tr,footer{break-inside:avoid}}`));
     const group = data.hazard_groups.find(g=>g.id===hazardFilter)?.label || 'All hazard groups';
-    const source = query.areaSource, ids = [...shortlistIds(scoped)];
+    const source = query.areaSource, ids = [...shortlistIds(scoped)],credits=boundaryCredits();
     const fits = scoped.filter(r=>r.status==='possible').length, outside = scoped.filter(r=>r.status==='excluded').length;
     const printButton = node('button',{type:'button',class:'print'},'Print / Save PDF');
     printButton.setAttribute('onclick','window.print()');
@@ -2980,7 +2999,7 @@
       if (source?.hucKind||source?.censusKind) doc.body.append(node('p',{},source.note));
       if(source?.kind==='global-basin'){
         doc.body.append(node('table',{'aria-label':'Global basin provenance'},node('tbody',{},SiteGlobalBasins.facts(source).map(([key,value])=>
-          node('tr',{},node('th',{scope:'row'},key),node('td',{},String(value??'Unavailable')))))));
+          node('tr',{},node('th',{scope:'row'},key),node('td',{},key===creditLabel&&credits.includes(value)?'See boundary credit '+(credits.indexOf(value)+1)+' below.':String(value??'Unavailable')))))));
       }
     }
     if(measurementChoice())doc.body.append(node('h2',{},'Requested measurement'),p(measurementChoice()[1]),p(measurementChoice()[3]));
@@ -2989,8 +3008,10 @@
     if (observation) doc.body.append(observation);
     if(keptResults.length){
       doc.body.append(node('h2',{},'Kept historical results'),p('Each entry describes the scope and source recorded when it was kept.'));
-      for(const item of keptResults){const details=keptDetails(item);details.open=true;doc.body.append(details);}
-      for(const note of SiteKeptResults.sharedInputs(keptResults))doc.body.append(p(note));
+      const notes=SiteKeptResults.sharedInputs(keptResults);
+      if(notes.length)doc.body.append(node('h3',{},'Shared inputs'),...notes.map(note=>p(note)));
+      for(const item of keptResults){const details=keptDetails(item,credits);details.open=true;doc.body.append(details);}
+      doc.body.append(...renderCredits(credits,true));
     }
     doc.body.append(node('h2',{},'Screening results'),node('p',{},scoped.length+' datasets screened. '+fits+' potential fits, '+(scoped.length-fits-outside)+' requiring follow-up, '+outside+' outside documented dates or area.'),
       node('table',{},node('thead',{},node('tr',{},node('th',{},'Dataset and provider documentation'),node('th',{},'Catalog finding'))),

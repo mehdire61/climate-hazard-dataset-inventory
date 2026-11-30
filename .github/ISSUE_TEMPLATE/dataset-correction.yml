@@ -1,0 +1,22 @@
+name: Dataset correction
+description: Report a catalog or screening correction with supporting evidence.
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Product ID or record link
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What needs correcting?
+      description: Identify the field or screening result and the change supported by your source.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Supporting provider or publication URL
+    validations:
+      required: true
