@@ -104,6 +104,7 @@
 .sc-sample-stamp{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.6}
 .sc-series-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 14px}
 .sc-series-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:5px;font-size:12px;padding:6px 9px}
+.sc-series-tab small{display:block;margin-top:2px;font-size:12px;font-weight:400}
 .sc-series-tab[aria-pressed=true]{background:var(--teal-soft);color:var(--teal);border-color:#a1bfae;font-weight:650}
 .sc-value-count{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 12px}.sc-value-count strong{color:var(--ink);font-weight:650}
 .sc-chart{margin:0;padding:13px 10px 9px;background:#fafcf8;border:1px solid var(--line-soft);border-radius:8px;overflow:hidden}

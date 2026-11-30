@@ -84,19 +84,30 @@ async function checkTemperaturePreview(page){
   await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(project)),url).href);
   await page.locator('[data-hazard-group="temperature"][aria-pressed="true"]').waitFor();
   await page.evaluate(()=>{
-    const station={id:'US1GABE0003',name:'Rain-only test station',lat:31.4,lon:-83.2,distanceKm:0,start:'2020-07-01',end:'2020-07-03',variables:[{key:'PRCP',start:'2020-07-01',end:'2020-07-03'}]};
+    const station={id:'US1GABE0003',name:'Station without temperature reports',lat:31.4,lon:-83.2,distanceKm:0,start:'2020-07-01',end:'2020-07-03',variables:[{key:'PRCP',start:'2020-07-01',end:'2020-07-03'}]};
     SiteProviders.discover=async()=>({stations:[station],requests:[],complete:true});
   });
   let requests=0;
   await page.route('**/access/services/data/v1?*',route=>{
     requests++;
-    return route.fulfill({json:[{STATION:'US1GABE0003',DATE:'2020-07-01',PRCP:34.8}]});
+    return route.fulfill({json:[
+      {STATION:'US1GABE0003',DATE:'2020-07-01',PRCP:34.8,SNOW:0},
+      {STATION:'US1GABE0003',DATE:'2020-07-02',PRCP:0,PRCP_ATTRIBUTES:'T,,N,0700'},
+      {STATION:'US1GABE0003',DATE:'2020-07-03',MDPR:6,DAPR:2}
+    ]});
   });
   await page.getByRole('button',{name:'Find station candidates',exact:true}).click();
   await page.getByRole('button',{name:/Retrieve .*day preview/i}).click();
-  const sample=page.locator('.sc-sample'),active=sample.locator('.sc-series-tab[aria-pressed="true"]');
-  await active.waitFor();
-  assert.equal(await active.innerText(),'Daily maximum temperature');
+  const sample=page.locator('.sc-sample');
+  const variable=name=>sample.getByRole('button',{name,exact:true});
+  const max=variable('Daily maximum temperature'),min=variable('Daily minimum temperature'),prcp=variable('Daily precipitation');
+  await max.waitFor();
+  assert.equal(await max.getAttribute('aria-pressed'),'true');
+  for(const [tab,expected] of [[max,'0 of 3 days reported'],[min,'0 of 3 days reported'],[prcp,'2 of 3 days reported · 1 multi-day total'],[variable('Daily snowfall'),'1 of 3 days reported']]){
+    const description=page.locator('#'+await tab.getAttribute('aria-describedby'));
+    assert(await description.isVisible());
+    assert.equal(await description.innerText(),expected);
+  }
   assert.match(await sample.innerText(),/No daily maximum or minimum temperature/);
   assert.match(await sample.locator('.sc-workflow-status').textContent(),/No numeric daily temperature values/);
   const temperature=await fullReport(page);
@@ -106,7 +117,7 @@ async function checkTemperaturePreview(page){
   assert.equal((await fullReport(page)).keptResults.at(-1).kind,'Station observation check');
   await sample.getByRole('button',{name:'Choose another station'}).click();
   assert(await page.locator('.sc-candidate-drawer').evaluate(el=>el.open));
-  await sample.getByRole('button',{name:'Daily precipitation',exact:true}).click();
+  await prcp.click();
   assert.match(await sample.innerText(),/34\.8 mm/);
   await sample.locator('.sc-observation-source>summary').click();
   const source=await fullReport(page,'Download sources and request details');
@@ -114,15 +125,29 @@ async function checkTemperaturePreview(page){
   await page.locator('#sc-keep-result').click();
   const rainFacts=Object.fromEntries((await fullReport(page)).keptResults.at(-1).facts);
   assert.equal(rainFacts['Series ID'],'PRCP');assert.equal(rainFacts['Measurement fit'],source.measurementFit);
+  assert.equal(rainFacts['Trace'],'1');assert.equal(rainFacts['Multi-day reports'],'1');
   assert.match(source.measurementFit,/Daily precipitation.*temperature/);
   await page.locator('[data-hazard-group="precipitation"]').click();
-  assert.equal(await active.innerText(),'Daily precipitation');
+  assert.equal(await prcp.getAttribute('aria-pressed'),'true');
   const rain=(await fullReport(page)).availability.ghcn_daily;
   assert.deepEqual(rain.observationDays,['2020-07-01']);
   assert.equal(rain.checkedAt,temperature.observationPreview.result.requests.at(-1).retrievedAt);
+  await min.click();
+  assert.equal(await min.getAttribute('aria-pressed'),'true');
+  const warning=page.locator('#sc-detail .sc-callout').filter({hasText:/displayed variable.*TMIN.*project requests precipitation/i});
+  assert(await warning.isVisible());
+  await page.locator('#sc-keep-result').click();
+  const offScope=await fullReport(page),kept=offScope.keptResults.at(-1),facts=Object.fromEntries(kept.facts);
+  assert.equal(kept.kind,'Station observation check');assert.equal(facts['Series ID'],'TMIN');
+  assert.equal(facts.Hazard,'precipitation');assert.equal(facts['Measurement fit'],await warning.innerText());
+  assert.match(facts.Outcome,/No numeric values for Daily minimum temperature/);
+  assert.deepEqual(offScope.availability.ghcn_daily,rain);
+  await prcp.click();
+  assert.equal(await prcp.getAttribute('aria-pressed'),'true');assert.equal(await warning.count(),0);
+  assert.equal(await page.locator('[data-hazard-group="precipitation"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-hazard-group="temperature"]').click();
-  assert.equal(await active.innerText(),'Daily maximum temperature');
-  assert.equal(requests,1,'switching hazards reuses the station response');
+  assert.equal(await max.getAttribute('aria-pressed'),'true');
+  assert.equal(requests,1,'switching variables and hazards reuses the station response');
 }
 async function checkSelectionAndAccess(page){
   const query={mode:'point',lat:38.9,lon:-77.04,radiusKm:25,start:'2000-07-01',end:'2000-07-03'};

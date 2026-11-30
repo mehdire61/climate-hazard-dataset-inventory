@@ -1389,31 +1389,30 @@
     pointChosen = next.mode !== 'area' && source !== 'initial';
     projectImportGeneration++;invalidateShare();
     const boundary = next.areaSource;
-    const previousBasinPoint=submitted && boundary?.kind==='global-basin' && lastLookupPoint;
-    clearAreaSearch();
-    if(previousBasinPoint){
-      lastLookupPoint=previousBasinPoint;setHucCoordinates(previousBasinPoint);
-      hucLocation.open=areaMethod.value==='atlas';
-    }
-    if(next.mode==='area' && boundary?.kind==='global-basin' && (!submitted || globalMode())){
-      areaMethod.value=boundary.layer==='mrb'?'mrb':'atlas';previousMethod=areaMethod.value;
-      if(boundary.layer!=='mrb')basinLevel.value=boundary.layer;
-      if(!submitted){areaText.value=boundary.id;basinCountry.value='';}
-      showAreaMethod();
-    }
-    const hucKind = boundary?.hucKind || boundary?.kind;
-    if (next.mode === 'area' && /^huc(2|4|6|8|10|12)$/.test(hucKind) && (!submitted || areaMethod.value === 'huc')) {
-      areaMethod.value = 'huc'; previousMethod='huc'; hucLevel.value = hucKind;
-      hucDetail.value = boundary.maxAllowableOffsetDegrees === 0 ? 'full' : 'screening';
-      if (!submitted) areaText.value = boundary.id;
-      hucDetailTarget = {kind:hucKind,id:boundary.id};
-      updateHucDetailLabel(); showAreaMethod();
+    if (submitted) {
+      // Applying the draft keeps the current search, page and provider receipts available for the next selection.
+      mapApi?.cancelDrawing();
+    } else {
+      clearAreaSearch();
+      const hucKind = boundary?.hucKind || boundary?.kind;
+      if (next.mode === 'area' && boundary?.kind === 'global-basin') {
+        areaMethod.value=boundary.layer==='mrb'?'mrb':'atlas';previousMethod=areaMethod.value;
+        if(boundary.layer!=='mrb')basinLevel.value=boundary.layer;
+        areaText.value=boundary.id;basinCountry.value='';
+        showAreaMethod();
+      } else if (next.mode === 'area' && /^huc(2|4|6|8|10|12)$/.test(hucKind)) {
+        areaMethod.value = 'huc'; previousMethod='huc'; hucLevel.value = hucKind;
+        hucDetail.value = boundary.maxAllowableOffsetDegrees === 0 ? 'full' : 'screening';
+        areaText.value = boundary.id;
+        hucDetailTarget = {kind:hucKind,id:boundary.id};
+        updateHucDetailLabel(); showAreaMethod();
+      }
     }
     const applyCurrent = submitted || (!dirty && draftMode===next.mode);
     if (applyCurrent && results.length && ['mode','lat','lon','radiusKm','bufferKm','start','end','areaName'].every(key=>(next[key]??null)===(query[key]??null)) && JSON.stringify(next.geometry||null)===JSON.stringify(query.geometry||null) && JSON.stringify(next.areaSource||null)===JSON.stringify(query.areaSource||null)) {dirty=false;updateCheckGuidance();inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
     cancelAvailability();projectEvidence.clear();projectFileSearches.clear();
     if (submitted) explicitSelection = false;
-    cancelAreaLookup(); clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
+    clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
     dirty = false; updateCheckGuidance(); inputError.hidden = true;
     draftMode = query.mode;if(draftMode==='area'&&!(restoringProject&&keptResults.length))showProjectMap();
     if (query.mode === 'area') {draftArea = {name: query.areaName, geometry: query.geometry, source: query.areaSource}; draftBufferKm = query.bufferKm;}
@@ -2663,7 +2662,18 @@
       const tabs = node('div', {role: 'group', class: 'sc-series-tabs', 'aria-label': 'Preview variable'});
       series.forEach((s, i) => {
         const duplicate = series.filter(other => other.label === s.label).length > 1;
-        tabs.append(button(s.label + (duplicate ? ' · series ' + (i + 1) : ''), () => {activeSeries = i; renderPanel(); panel.querySelector('.sc-series-tab[aria-pressed="true"]')?.focus({preventScroll: true});}, 'sc-series-tab', {'aria-pressed': String(i === activeSeries), title: s.key + ' · ' + displayUnit(s.unit)}));
+        const label = s.label + (duplicate ? ' · series ' + (i + 1) : '');
+        const tab = button(label, () => {activeSeries = i; renderPanel(); panel.querySelector('.sc-series-tab[aria-pressed="true"]')?.focus({preventScroll: true});}, 'sc-series-tab', {'aria-pressed': String(i === activeSeries), title: s.key + ' · ' + displayUnit(s.unit)});
+        if (selectedId === 'ghcn_daily') {
+          const {numeric, expected, multiDay} = SiteObservationChart.model(s, sample.window, selectedId);
+          const reports = expected === null ? 'Daily values returned · ' + numeric.length : numeric.length + ' of ' + expected + (expected === 1 ? ' day' : ' days') + ' reported';
+          const totals = multiDay.length ? ' · ' + multiDay.length + ' multi-day total' + (multiDay.length === 1 ? '' : 's') : '';
+          const coverage = node('small', {id: 'sc-variable-coverage-' + i}, reports + totals);
+          tab.append(coverage);
+          tab.setAttribute('aria-label', label);
+          tab.setAttribute('aria-describedby', coverage.id);
+        }
+        tabs.append(tab);
       });
       box.append(tabs);
     }

@@ -376,19 +376,30 @@ async function checkObservationGap(page) {
 async function checkHucDirectory(context) {
   const page = await context.newPage();
   const units = [['06030006','Bear'],['03140104','Blackwater'],['03160103','Buttahatchee'],
-    ['03150202','Cahaba'],['03130012','Chipola'],['03140305','Escambia'],['03170008','Escatawpa']];
-  const requests = [];
+    ['03150202','Cahaba'],['03130012','Chipola'],['03140305','Escambia'],['03170008','Escatawpa'],
+    ['03150204','Lower Alabama'],['03150203','Middle Alabama']];
+  const requests = [], geometryRequests = [];
+  const alabama = "states LIKE '%AL%'", prefixSearch = "huc8 LIKE '03%' AND " + alabama;
+  const geometryFor = id => {
+    const west = id === '03150204' ? -87.7 : -87.1;
+    return require('../src/geometry.js').rectangle(west,32,west+.1,32.1);
+  };
   let failNext = true;
   let releaseFirstPage;
   const firstPage=new Promise(resolve=>{releaseFirstPage=resolve;});
   try {
     await page.route('https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?*', async route => {
       const q = new URL(route.request().url()).searchParams;
+      if (q.get('returnGeometry') === 'true') {
+        const [huc8,name] = units.find(([id]) => q.get('where') === "huc8='" + id + "'");
+        geometryRequests.push(huc8);
+        return route.fulfill({json:{type:'FeatureCollection',features:[{type:'Feature',properties:{huc8,name,states:'AL'},geometry:geometryFor(huc8)}]}});
+      }
       requests.push(q);
       if(requests.length===1)await firstPage;
       const offset = Number(q.get('resultOffset')), limit = Number(q.get('resultRecordCount'));
       if (offset && failNext) {failNext = false; return route.fulfill({status:503,body:'Service unavailable'});}
-      const matches = q.get('where') === "states LIKE '%AL%'" ? units : [];
+      const matches = q.get('where') === alabama ? units : q.get('where') === prefixSearch ? units.filter(([id]) => id.startsWith('03')) : [];
       const features = matches.slice(offset,offset+limit).map(([huc8,name]) => ({attributes:{huc8,name,states:'AL'}}));
       return route.fulfill({json:{features,exceededTransferLimit:matches.length>offset+limit}});
     });
@@ -419,11 +430,40 @@ async function checkHucDirectory(context) {
     await page.getByRole('button',{name:'Find boundaries'}).click();
     await list.getByRole('button',{name:/Bear.*06030006/}).waitFor();
     assert.equal(requests.filter(q=>q.get('resultOffset')==='0').length,2,'An expired listing is requested again');
+    const text = page.getByLabel('Hydrologic unit name or code'), level = page.getByLabel('Hydrologic unit level');
+    await text.fill('03'); await text.press('Enter');
+    await list.getByRole('button',{name:/Blackwater/}).waitFor();
+    await next.click();
+    const pageCodes = ['03150204','03150203'];
+    await list.locator('[data-huc="03150204"]').waitFor();
+    const listingCount = requests.length;
+    for (const id of pageCodes) {
+      await list.locator('[data-huc="'+id+'"]').click();
+      await page.getByText('Boundary accepted. Check site to apply it.',{exact:true}).waitFor();
+      await page.locator('#sc-run').click();
+      await page.getByText('Boundary applied to this site check.',{exact:true}).waitFor();
+      assert(await list.isVisible(),'Check site must keep the current HUC search results available for another selection');
+      assert.deepEqual(await list.getByRole('button').evaluateAll(rows => rows.map(row=>row.dataset.huc)),pageCodes);
+      assert.equal(await list.locator('[aria-current="true"]').getAttribute('data-huc'),id);
+      assert.equal(await page.locator('.sc-huc-pager span').innerText(),'Page 2');
+      assert.equal(await text.inputValue(),'03');
+      assert.equal(await level.inputValue(),'huc8');
+      assert.equal(await page.locator('#sc-area-state option:checked').innerText(),'Alabama');
+      const menu = page.locator('.sc-project-tools');
+      if (!await menu.evaluate(el=>el.open)) await menu.locator('summary').click();
+      const {query} = JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Download project file'})));
+      assert.equal(query.areaSource.id,id);
+      assert.deepEqual(query.geometry,geometryFor(id),'The applied project must contain the selected basin polygon');
+      const listing = new URL(query.areaSource.searchRequests[0].url).searchParams;
+      assert.equal(listing.get('where'),prefixSearch);
+      assert.equal(listing.get('resultOffset'),'6');
+    }
+    assert.equal(requests.length,listingCount,'Applying either HUC reuses the displayed page');
+    assert.deepEqual(geometryRequests,pageCodes,'Each chosen boundary was loaded once');
     await page.locator('#sc-area-state').selectOption({label:'Maryland'});
     assert.equal(await list.count(),0);
     await page.getByLabel('Hydrologic unit name or code').press('Enter');
     await page.getByText(/HUC8 · Maryland.*USGS returned no matches/).waitFor();
-    const text = page.getByLabel('Hydrologic unit name or code'), level = page.getByLabel('Hydrologic unit level');
     await text.fill('03150202'); await page.locator('#sc-area-state').selectOption({label:'Alabama'});
     assert.equal(await text.inputValue(),'');
     await text.fill('0315'); await level.selectOption('huc10');
