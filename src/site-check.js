@@ -17,6 +17,8 @@
   let draftMode = 'point', draftPoint = {...query}, draftArea = null, draftBufferKm = 0;
   let pointChosen = false, rectangleEdited = false;
   let mapApi = null, areaController = null, areaGeneration = 0, areaLookup = null, hucDetailTarget = null;
+  let pendingBoundary = null, boundaryCheckError = '', activeHucSearch = null, pickingLocation = false;
+  const recentHucPages = new Map(), recentNamedAreas = new Map();
   const grdc = {catalogue:null,query:null,stations:[],selected:'',page:0,generation:0,busy:false,error:''};
   const grdcPageSize=8;
   let stationSearch = '', stationRelation = 'all', stationPage = 0, candidateDrawerOpen = false, stationChoiceRequired = false;
@@ -284,7 +286,7 @@
   host.append(intro, form, projectTools, exampleBar, hazardChoice, overview, workspace, keptSection, bottom, announce);
   remember.addEventListener('change',()=>{if(remember.checked)saveRecent();else clearRecent();});
   projectFile.addEventListener('change',async()=>{
-    const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;invalidateShare();
+    const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;cancelAreaLookup();invalidateShare();
     let state;
     try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;}
     catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
@@ -308,6 +310,12 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (runSite.disabled) return;
+    if (pendingBoundary) {
+      pendingBoundary.requested = true;
+      updateCheckGuidance();
+      return;
+    }
+    if(boundaryCheckError){boundaryCheckError='';updateCheckGuidance();}
     const next = draftQuery();
     const errors = draftErrors(next);
     if (errors.length) {
@@ -317,18 +325,17 @@
     }
     if(next.mode==='area'){
       const generation=projectImportGeneration,areaToken=areaGeneration;
-      runSite.setAttribute('aria-busy','true');runSite.textContent='Screening footprint…';setCheckDisabled(true);
+      runSite.setAttribute('aria-busy','true');updateCheckGuidance();
       announce.textContent='Screening the selected footprint.';
       // Give the browser a paint before polygon overlays occupy the main thread.
       await new Promise(resolve=>{const fallback=setTimeout(resolve,100);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(fallback);resolve();},0));});
       if(generation!==projectImportGeneration||areaToken!==areaGeneration){
-        runSite.removeAttribute('aria-busy');runSite.textContent='Check site →';
-        if(areaToken===areaGeneration)setCheckDisabled(false);
+        runSite.removeAttribute('aria-busy');updateCheckGuidance();
         return;
       }
     }
     try{setQuery(next, 'submit');}
-    finally{runSite.removeAttribute('aria-busy');runSite.textContent='Check site →';setCheckDisabled(false);}
+    finally{runSite.removeAttribute('aria-busy');updateCheckGuidance();}
     checkOnHazardChoice=!hazardFilter;
     if(hazardFilter) checkSubmittedAvailability();
     showProjectMap();
@@ -376,7 +383,7 @@
     }
   }
   function resetAreaSearch() {
-    rectangleEdited=false;
+    if(rectangleEdited){rectangleEdited=false;updateCheckGuidance();}
     cancelAreaLookup(); mapApi?.cancelDrawing(); areaLookup = null; hucDetailTarget = null; areaMatches.replaceChildren(); areaStatus.textContent = '';
   }
   function clearAreaSearch() {
@@ -420,16 +427,15 @@
   basinLevel.addEventListener('change',()=>searchAreas(lastLookupPoint || lookupCoordinates()));
   showAreaMethod();
   savedArea.addEventListener('change', async () => {
-    cancelAreaLookup();
-    const id=savedArea.value,token=areaGeneration;
-    if(!id)return;
-    setCheckDisabled(true);
+    const id=savedArea.value;
+    if(!id){cancelAreaLookup();return;}
+    const token=beginBoundaryLoad(savedArea.selectedOptions[0].textContent);
     try{
       geography.examples=await app.loadReference('saved-areas');
       const area=geography.examples.find(a=>a.id===id);
-      if(area&&token===areaGeneration&&areaMethod.value==='saved')acceptArea(area);
+      if(area&&token===areaGeneration&&areaMethod.value==='saved')acceptArea(area,token);
     }catch(error){if(token===areaGeneration){savedArea.value='';geometryError(userError(error));}}
-    finally{if(token===areaGeneration)setCheckDisabled(false);}
+    finally{finishBoundaryLoad(token);}
   });
   areaKind.addEventListener('change', () => {resetAreaSearch(); showAreaMethod();});
   function updateHucDetailLabel() {
@@ -472,7 +478,11 @@
           if(i>=0){grdc.selected=id;grdc.page=Math.floor(i/grdcPageSize);renderPanel();}
         } else chooseStation(id,true);
       },
-      onNotice(text) {mapNotice.textContent = text;updateCheckGuidance();},
+      onNotice(text) {
+        mapNotice.textContent = text;
+        const picking=mapContainer.classList.contains('sc-map-picking');
+        if(picking!==pickingLocation){pickingLocation=picking;updateCheckGuidance();}
+      },
       onLegend(text) {mapLegend.textContent = text;},
       onStationSummary(info) {mapStationSummary.textContent = info.loaded ? info.loaded + ' loaded candidates' + (info.grouped ? ' · represented by ' + info.markers + ' marks; zoom or use list' : ' · all plotted; some may overlap') : 'No candidate stations loaded';}
     });
@@ -663,6 +673,7 @@
         let current;try{current=SiteProjectState.fragment(projectState());}catch{/* The open project requires a file. */}
         if(hash===current)return;
       }
+      cancelAreaLookup();
       const compact=saved.includes('"schema":"climate-inventory-huc-link/1"');
       const basinLink=saved.includes('"schema":"climate-inventory-basin-link/1"');
       if(compact){projectTools.open=true;projectMessage.textContent='Retrieving the shared HUC boundary from USGS…';}
@@ -750,7 +761,7 @@
   }
   function checkSubmittedAvailability() {
     checkOnHazardChoice=false;
-    if(location.protocol==='file:' || !navigator.onLine || !hazardFilter || availabilityController || grdc.catalogue) return;
+    if(location.protocol==='file:' || !navigator.onLine || !hazardFilter || pendingBoundary || availabilityController || grdc.catalogue) return;
     const scoped=scopedResults(), recommended=shortlistIds(scoped);
     const sources=searchableSources(scoped).filter(r=>recommended.has(r.productId)||supported.has(r.productId));
     if(sources.length) checkAvailability(sources);
@@ -821,7 +832,7 @@
     catalogToggle.textContent='Browse or filter '+scopedResults().length+' sources';
     for (const section of [summary, guide, overview, workspace, bottom]) section.hidden = !chosen;
     for (const control of [summaryExport,briefExport,scopedExport]) control.disabled = dirty || !chosen;
-    resultsJump.hidden = dirty || !chosen;
+    resultsJump.hidden = dirty || !!pendingBoundary || !chosen;
   }
   function selectScopedRecord() {
     const scoped = scopedResults();
@@ -1029,23 +1040,30 @@
     return errors;
   }
   function updateCheckGuidance() {
-    let ready=false,message='';
-    if(runSite.disabled){
-      if(!runSite.hasAttribute('aria-busy'))message='Loading the selected boundary…';
-    }else if(dirty){
+    const screening=runSite.hasAttribute('aria-busy');
+    const requested=!!pendingBoundary?.requested;
+    runSite.disabled=screening || requested;
+    resultsJump.hidden=dirty || !!pendingBoundary || hazardFilter===null;
+    let label='Check site →',ready=false,message=boundaryCheckError;
+    if(screening){
+      label='Screening footprint…';
+    }else if(pendingBoundary){
+      label=requested?'Check requested':'Check when ready →';
+      message=requested?'Your check will run when '+pendingBoundary.name+' is ready.':'Loading '+pendingBoundary.name+'…';
+    }else if(!message && dirty){
       const [issue]=draftErrors(draftQuery());
       ready=!issue;
       message=issue||'Ready to check '+(draftMode==='area'?draftArea.name:'this point')+'.';
     }
+    if(runSite.textContent!==label)runSite.textContent=label;
     checkActions.classList.toggle('sc-ready',ready);
+    checkActions.classList.toggle('sc-loading-boundary',!!pendingBoundary);
     if(checkGuidance.textContent!==message)checkGuidance.textContent=message;
-  }
-  function setCheckDisabled(disabled) {
-    runSite.disabled=disabled;
-    updateCheckGuidance();
   }
   function markDirty() {
     cancelAvailability();
+    if(pendingBoundary)pendingBoundary.requested=false;
+    boundaryCheckError='';
     projectImportGeneration++;invalidateShare();
     dirty = true; updateCheckGuidance(); resultsJump.hidden = true; inputError.hidden = true;
     const check=document.getElementById('sc-check-availability');if(check)check.disabled=true;
@@ -1114,12 +1132,15 @@
     queryHint.textContent=draftPoint.radiusKm>=1000?'Wide station search ('+draftPoint.radiusKm.toLocaleString()+' km). Distant stations can enter the results and provider listings may be incomplete. The product footprint is still checked at the project point.':'WGS84 coordinates · the radius sets the station search area';
   }
   function geometryError(message) {inputError.replaceChildren(node('p', {}, message)); inputError.hidden = false; announce.textContent = message;}
-  function acceptArea(area) {
-    try {
-      const geometry = window.SiteGeometry.normalize(area.geometry);
-      rectangleEdited=false;cancelAreaLookup(); draftArea = {name: area.name || 'Project area', geometry, source: area.source || {kind: 'user-provided'}}; draftMode = 'area';
-      renderGeometryControls(); markDirty(); updateDraftMap(true);
-    } catch (error) {geometryError(userError(error));}
+  function acceptArea(area,loadToken) {
+    const geometry = window.SiteGeometry.normalize(area.geometry);
+    const requested=loadToken===areaGeneration && pendingBoundary?.requested;
+    rectangleEdited=false;cancelAreaLookup(); draftArea = {name: area.name || 'Project area', geometry, source: area.source || {kind: 'user-provided'}}; draftMode = 'area';
+    renderGeometryControls(); markDirty(); updateDraftMap(true);
+    if(requested){
+      const token=areaGeneration, generation=projectImportGeneration;
+      queueMicrotask(()=>{if(token===areaGeneration && generation===projectImportGeneration)form.requestSubmit(runSite);});
+    }
   }
   function useRectangle(origin = 'entered') {
     try {
@@ -1131,8 +1152,7 @@
   async function uploadArea() {
     const file = uploadInput.files[0]; if (!file) return;
     uploadError.hidden=true;uploadError.textContent='';
-    cancelAreaLookup(); const token = areaGeneration;
-    setCheckDisabled(true);
+    const token=beginBoundaryLoad(file.name);
     try {
       if(/\.(?:shp|shx|dbf|prj|zip|kmz)$/i.test(file.name))throw Error('Open the layer in GIS, choose its polygon features, and export WGS84 longitude/latitude GeoJSON. For a shapefile, keep its .shp, .shx, .dbf and .prj together.');
       if (file.size > 8 * 1024 * 1024) throw new Error('Upload exceeds 8 MB. Use a smaller explicitly prepared GeoJSON; the tool will not silently simplify it.');
@@ -1147,14 +1167,40 @@
       if (token !== areaGeneration) return;
       const feature=input.type==='FeatureCollection'&&input.features.length===1?input.features[0]:input;
       const name=[feature.properties?.name,feature.properties?.NAME,input.name].find(s=>typeof s==='string'&&s.trim());
-      acceptArea({name: name?.trim() || file.name, geometry, source: {kind: 'user-upload', name: file.name, bytes: file.size, loadedAt: new Date().toISOString(), coordinateSystem: 'WGS84 / EPSG:4326', ...(operation?{operation}:{}),rawSha256, geometrySha256, processing:normalizationNotes.join(' ')||'Longitude and latitude coordinates unchanged.', hashStatus: rawSha256 && geometrySha256 ? 'SHA-256 recorded' : 'Web Crypto hashing unavailable'}});
+      acceptArea({name: name?.trim() || file.name, geometry, source: {kind: 'user-upload', name: file.name, bytes: file.size, loadedAt: new Date().toISOString(), coordinateSystem: 'WGS84 / EPSG:4326', ...(operation?{operation}:{}),rawSha256, geometrySha256, processing:normalizationNotes.join(' ')||'Longitude and latitude coordinates unchanged.', hashStatus: rawSha256 && geometrySha256 ? 'SHA-256 recorded' : 'Web Crypto hashing unavailable'}},token);
     } catch (error) {if (token === areaGeneration){
       uploadInput.value='';
       const message='Boundary file could not be accepted: '+userError(error)+(draftArea?' The selected footprint is still '+draftArea.name+'.':'');
       inputError.hidden=true;uploadError.textContent=message;uploadError.hidden=false;
-    }}finally{if(token===areaGeneration)setCheckDisabled(false);}
+    }}finally{finishBoundaryLoad(token);}
   }
-  function cancelAreaLookup() {areaGeneration++; areaController?.abort(); areaController = null; setCheckDisabled(false);}
+  function cancelAreaLookup() {
+    areaGeneration++; areaController?.abort(); areaController=null; activeHucSearch=null;
+    if(pendingBoundary || boundaryCheckError){pendingBoundary=null;boundaryCheckError='';updateCheckGuidance();}
+  }
+  function beginBoundaryLoad(name,key) {
+    cancelAreaLookup();
+    pendingBoundary={name,key,requested:false};
+    updateCheckGuidance();
+    return areaGeneration;
+  }
+  function finishBoundaryLoad(token) {
+    if(token!==areaGeneration || !pendingBoundary)return;
+    if(pendingBoundary.requested)boundaryCheckError='Check did not run. '+pendingBoundary.name+' could not be loaded.'+(draftArea?' The selected area is still '+draftArea.name+'.':'');
+    pendingBoundary=null;areaController=null;updateCheckGuidance();
+  }
+  async function recentBoundaryResult(cache,key,limit,signal,load) {
+    // Short-lived picker results retain the original provider receipt. An aborted request must never populate the cache.
+    const hit=cache.get(key);
+    if(hit && Date.now()-hit.time<10*60*1000)return hit.value;
+    const value=await load();
+    if(!signal.aborted){
+      cache.delete(key);
+      cache.set(key,{value,time:Date.now()});
+      if(cache.size>limit)cache.delete(cache.keys().next().value);
+    }
+    return value;
+  }
   function isExactHuc(term) {return /^\d+$/.test(term) && term.length === Number(hucLevel.value.slice(3));}
   function showHucMatches(result, point, page, scope) {
     const {items, complete} = result, pageNumber = page ?? 0;
@@ -1193,20 +1239,24 @@
   async function searchAreas(point, page) {
     if(globalMode())return searchGlobalAreas(point,page);
     const huc = areaMethod.value === 'huc', text = areaText.value.trim();
+    const input={kind:huc?hucLevel.value:areaKind.value,text,state:areaState.value||undefined,point,page:page??0};
+    const exactHuc=huc && isExactHuc(text);
+    const key=huc?JSON.stringify([input.kind,point?[point.lon,point.lat]:text.toUpperCase(),(point||exactHuc)?null:input.state,input.page]):null;
+    if(huc && activeHucSearch===key)return;
     if(huc){if(point)lastLookupPoint=point;else clearLookupCoordinates();}
     if (page === undefined) resetAreaSearch();
     else {cancelAreaLookup(); hucDetailTarget = null;}
     if (!huc && !text) {areaStatus.textContent = 'Enter a boundary name.'; return;}
     const location = point ? ' at '+point.lat+'°, '+point.lon+'°' : '';
-    const exactHuc = isExactHuc(text);
     const stateScope = exactHuc ? 'exact code' : areaState.selectedOptions[0].textContent;
     const scope = hucLevel.value.toUpperCase() + (point ? location : ' · '+stateScope);
     if (point) mapApi?.showHucPoint(point);
-    areaController = new AbortController(); const token = areaGeneration;
-    areaStatus.textContent = huc ? 'Looking up '+scope+'…' : 'Finding named boundaries…';
+    areaController = new AbortController(); const token = areaGeneration, signal=areaController.signal;
+    activeHucSearch=key;
+    areaStatus.textContent = huc ? 'Looking up '+scope+' at USGS…' : 'Finding named boundaries…';
     try {
-      const result = await window.SiteAreas.search({kind:huc ? hucLevel.value : areaKind.value, text,
-        state:areaState.value || undefined, point, page}, {signal: areaController.signal});
+      const search=()=>window.SiteAreas.search(input,{signal});
+      const result=huc?await recentBoundaryResult(recentHucPages,key,24,signal,search):await search();
       if (token !== areaGeneration) return;
       areaLookup = result;
       if (huc) {showHucMatches(result, point, page, scope); return;}
@@ -1228,7 +1278,7 @@
         ? ' Try the complete HUC code or choose a location on the map.' : '';
       areaStatus.textContent = error.name === 'AbortError' ? 'Boundary search cancelled.' : userError(error) + retry;
     }}
-    finally {if (token === areaGeneration) areaController = null;}
+    finally {if (token === areaGeneration){areaController=null;activeHucSearch=null;}}
   }
   async function searchGlobalAreas(point,page=0) {
     resetAreaSearch();areaController=new AbortController();const token=areaGeneration;
@@ -1274,28 +1324,34 @@
     }
   }
   async function loadGlobalArea(item) {
-    cancelAreaLookup();areaController=new AbortController();const token=areaGeneration;
-    setCheckDisabled(true);areaStatus.textContent='Loading and verifying the basin boundary…';
+    const key=item.layer+'/'+item.id;
+    if(pendingBoundary?.key===key)return;
+    const token=beginBoundaryLoad(item.name||'basin '+item.id,key);areaController=new AbortController();
+    areaStatus.textContent='Loading and verifying the basin boundary…';
     try{
       const area=await SiteGlobalBasins.load(item.layer,item.id,{signal:areaController.signal});
       if(token!==areaGeneration)return;
-      acceptArea(area);areaStatus.textContent='Boundary accepted. Check site to apply it.';
+      acceptArea(area,token);areaStatus.textContent='Boundary accepted. Check site to apply it.';
       for(const row of areaMatches.querySelectorAll('[data-basin]')) {
         if(row.dataset.basin===item.id)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current');
       }
     }catch(error){if(token===areaGeneration)areaStatus.textContent='Boundary not loaded. '+userError(error);}
-    finally{if(token===areaGeneration)setCheckDisabled(false);}
+    finally{finishBoundaryLoad(token);}
   }
   async function loadNamedArea(item) {
-    cancelAreaLookup(); areaController = new AbortController(); const token = areaGeneration;
+    const detail=item.kind===hucLevel.value?hucDetail.value:undefined;
+    const key=[item.kind,item.id,item.layer,detail].join('/');
+    if(pendingBoundary?.key===key)return;
+    const token=beginBoundaryLoad(item.name||item.kind.toUpperCase()+' '+item.id,key);
+    areaController=new AbortController();const {signal}=areaController;
     hucDetailTarget = item.kind === hucLevel.value ? item : null;
-    setCheckDisabled(true); areaStatus.textContent = 'Loading and validating the selected boundary…';
+    areaStatus.textContent = 'Loading and validating the selected boundary…';
     try {
-      const area = await window.SiteAreas.load(item, {signal: areaController.signal, wbdDetail:hucDetail.value});
+      const area=await recentBoundaryResult(recentNamedAreas,key,2,signal,()=>window.SiteAreas.load(item,{signal,wbdDetail:detail}));
       if (token !== areaGeneration) return;
       const prior = draftArea?.source;
       const searchRequests = areaLookup?.requests || (prior?.kind === item.kind && prior.id === item.id ? prior.searchRequests : null) || [];
-      acceptArea({...area, source: {...area.source, searchRequests}}); markCurrentHuc(); areaStatus.textContent = 'Boundary accepted. Check site to apply it.';
+      acceptArea({...area, source: {...area.source, searchRequests}},token); markCurrentHuc(); areaStatus.textContent = 'Boundary accepted. Check site to apply it.';
     } catch (error) {if (token === areaGeneration) {
       let retry = '';
       if (hucDetailTarget && hucDetail.value === 'full' && /limit|vertices|validation budget|too complex|timed out|self-intersection|repeats a vertex|touching/i.test(error.message)) retry = ' Select USGS screening geometry to request a generalized boundary.';
@@ -1311,7 +1367,7 @@
       areaStatus.textContent = error.name === 'AbortError' ? 'Boundary loading cancelled.' : 'Boundary not loaded. '+userError(error)+retry+(retained ? retained+'.' : '');
       if (error.sourceGeometryUrl) areaStatus.append(' ',link(error.sourceGeometryUrl,'Open Census source GeoJSON'));
     }}
-    finally {if (token === areaGeneration) {areaController = null; setCheckDisabled(false);}}
+    finally {finishBoundaryLoad(token);}
   }
 
   function cancelPending() {

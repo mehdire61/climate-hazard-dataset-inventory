@@ -56,15 +56,28 @@ async function checkSiteGuidance(page){
     File.prototype.arrayBuffer=async function(){await new Promise(resolve=>{window.finishBoundaryRead=resolve;});return read.call(this);};
   });
   const shape={type:'Feature',properties:{name:'Survey area'},geometry:{type:'Polygon',coordinates:[[[-77,38],[-76,38],[-76,39],[-77,39],[-77,38]]]}};
-  await page.locator('#sc-area-file').setInputFiles({name:'survey.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(shape))});
-  assert(await run.isDisabled());assert.equal(await ready.count(),0);
-  await page.locator('#sc-buffer').fill('5');await page.evaluate(()=>window.finishBoundaryRead());
+  const upload=name=>page.locator('#sc-area-file').setInputFiles({name:name+'.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify({...shape,properties:{name}}))});
+  await upload('Survey area');
+  assert(await run.isEnabled());assert.equal(await ready.count(),0);assert.match(await run.textContent(),/Check when ready/);
+  await run.click();assert.match(await status.textContent(),/will run when/);assert(await run.isDisabled());
+  await page.locator('#sc-buffer').fill('5');assert(await run.isEnabled());await page.evaluate(()=>window.finishBoundaryRead());
   await page.getByRole('status').filter({hasText:'Ready to check Survey area.'}).waitFor();
   assert.equal(await focus(),'sc-buffer');assert.equal(await page.locator('#sc-buffer').inputValue(),'5');
   await page.locator('[data-hazard-group="temperature"]').click();
-  await page.evaluate(()=>{SiteProviders.discover=async()=>({stations:[],complete:true,requests:[]});});
-  await run.click();await page.locator('#sc-overview:focus').waitFor();
-  const report=await fullReport(page);assert.equal(report.query.areaName,'Survey area');assert.equal(report.query.bufferKm,5);assert.equal(await ready.count(),0);
+  await page.evaluate(()=>{
+    SiteProviders.discover=async()=>({stations:[],complete:true,requests:[]});
+    const original=SiteScreening;window.screenedAreas=[];
+    window.SiteScreening={...original,evaluateAll(products,rules,query,...rest){window.screenedAreas.push(query.areaName);return original.evaluateAll(products,rules,query,...rest);}};
+  });
+  await upload('Superseded area');await run.click();
+  await page.evaluate(()=>{window.releaseSuperseded=window.finishBoundaryRead;});
+  await upload('Final area');await page.evaluate(()=>window.releaseSuperseded());
+  assert(await run.isEnabled());assert.match(await status.textContent(),/Loading Final area/);
+  assert.deepEqual(await page.evaluate(()=>window.screenedAreas),[]);
+  await run.click();await page.locator('.sc-query').evaluate(form=>form.requestSubmit());
+  await page.evaluate(()=>window.finishBoundaryRead());await page.locator('#sc-overview:focus').waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.screenedAreas),['Final area']);
+  const report=await fullReport(page);assert.equal(report.query.areaName,'Final area');assert.equal(report.query.bufferKm,5);assert.equal(await ready.count(),0);
 }
 async function checkTemperaturePreview(page){
   const project={schema:'climate-inventory-project/1',query:{mode:'point',lat:31.4,lon:-83.2,radiusKm:50,start:'2020-07-01',end:'2020-07-03'},hazard:'temperature',selectedId:'ghcn_daily'};

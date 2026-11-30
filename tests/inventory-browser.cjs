@@ -379,10 +379,13 @@ async function checkHucDirectory(context) {
     ['03150202','Cahaba'],['03130012','Chipola'],['03140305','Escambia'],['03170008','Escatawpa']];
   const requests = [];
   let failNext = true;
+  let releaseFirstPage;
+  const firstPage=new Promise(resolve=>{releaseFirstPage=resolve;});
   try {
     await page.route('https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/4/query?*', async route => {
       const q = new URL(route.request().url()).searchParams;
       requests.push(q);
+      if(requests.length===1)await firstPage;
       const offset = Number(q.get('resultOffset')), limit = Number(q.get('resultRecordCount'));
       if (offset && failNext) {failNext = false; return route.fulfill({status:503,body:'Service unavailable'});}
       const matches = q.get('where') === "states LIKE '%AL%'" ? units : [];
@@ -394,6 +397,8 @@ async function checkHucDirectory(context) {
     await page.getByLabel('Hydrologic unit level').selectOption('huc8');
     await page.locator('#sc-area-state').selectOption({label:'Alabama'});
     await page.getByRole('button',{name:'Find boundaries'}).click();
+    await page.getByRole('button',{name:'Find boundaries'}).click();
+    releaseFirstPage();
     const list = page.getByRole('list',{name:'Hydrologic unit results'});
     await list.getByRole('button',{name:/Cahaba.*03150202/}).waitFor();
     const first = list.getByRole('button').first(), next = page.getByRole('button',{name:'Next page of hydrologic units'});
@@ -409,6 +414,11 @@ async function checkHucDirectory(context) {
     assert.match(await page.locator(':focus').innerText(),/Escatawpa/);
     await page.getByRole('button',{name:'Previous page of hydrologic units'}).click();
     await list.getByRole('button',{name:/Bear.*06030006/}).waitFor();
+    assert.equal(requests.filter(q=>q.get('resultOffset')==='0').length,1,'Duplicates and returning to a HUC page reuse its listing');
+    await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+11*60*1000;});
+    await page.getByRole('button',{name:'Find boundaries'}).click();
+    await list.getByRole('button',{name:/Bear.*06030006/}).waitFor();
+    assert.equal(requests.filter(q=>q.get('resultOffset')==='0').length,2,'An expired listing is requested again');
     await page.locator('#sc-area-state').selectOption({label:'Maryland'});
     assert.equal(await list.count(),0);
     await page.getByLabel('Hydrologic unit name or code').press('Enter');
@@ -458,6 +468,7 @@ async function checkHydrologicUnit(context) {
   let failFullRequest;
   const firstFullResponse = new Promise(resolve => {failFullRequest = resolve;});
   let fullRequests = 0;
+  let screeningRequests = 0;
   const page = await context.newPage();
   try {
     await page.route('https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?*', async route => {
@@ -477,6 +488,7 @@ async function checkHydrologicUnit(context) {
         await firstFullResponse;
         return route.fulfill({status:503,body:'Service unavailable'});
       }
+      if(params.get('f')==='geojson' && params.has('maxAllowableOffset'))screeningRequests++;
       const body = params.get('f') === 'geojson' ? raw : JSON.stringify({features:[{attributes:attrs}]});
       return route.fulfill({contentType:'application/json',body});
     });
@@ -501,9 +513,12 @@ async function checkHydrologicUnit(context) {
     const accepted = page.getByText('Boundary accepted. Check site to apply it.',{exact:true});
     await detail.selectOption('full');
     await page.getByText('Loading and validating the selected boundary…',{exact:true}).waitFor();
-    assert.equal(await page.locator('#sc-run').isDisabled(),true);
+    const run=page.locator('#sc-run');
+    assert(await run.isEnabled());await run.click();
+    assert(await run.isDisabled());assert.match(await page.locator('#sc-check-guidance').textContent(),/will run when/);
     failFullRequest();
     await page.getByText(/Boundary not loaded.*selected boundary is still HUC12.*USGS screening geometry/).waitFor();
+    assert.match(await page.locator('#sc-check-guidance').textContent(),/Check did not run/);
     assert.equal(await detail.inputValue(),'screening');
     assert.equal(await page.locator('#sc-run').isEnabled(),true);
     await detail.selectOption('full');
@@ -516,6 +531,8 @@ async function checkHydrologicUnit(context) {
     await page.locator('.sc-project-tools summary').click();
     await detail.selectOption('screening');
     await accepted.waitFor();
+    assert.equal(fullRequests,2,'Retry a failed full-detail request');
+    assert.equal(screeningRequests,1,'Full detail and screening keep distinct verified polygons');
     await page.locator('#sc-run').click();
     await page.locator('#sc-huc-location summary').click();
     assert.equal(await page.locator('#sc-huc-lat').inputValue(),'');

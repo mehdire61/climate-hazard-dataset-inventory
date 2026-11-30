@@ -127,7 +127,10 @@
     }
     const stripped=visit(input);
     const nad83=v=>typeof v==='string'&&/^(?:EPSG:4269|urn:ogc:def:crs:EPSG::4269)$/i.test(v);
-    if(![...names].some(nad83))return {shape:geometry().normalize(input),notes:geometry().normalizationNotes(input)};
+    if(![...names].some(nad83)){
+      const shape=geometry().normalize(input);
+      return {shape,notes:geometry().normalizationNotes(shape)};
+    }
     if(![...names].every(nad83))throw Error('The file declares mixed coordinate systems. Transform all polygons to one WGS84 GeoJSON layer in GIS.');
     const shape=geometry().normalize(stripped),turf=root.turf || require('../vendor/turf.min.js');
     // Verify the whole polygon, including the space between vertices, against
@@ -140,7 +143,7 @@
       const [west,south,east,north]=turf.bbox(part);return w<east&&e>west&&s<north&&n>south;
     }).map(part=>turf.feature(part));
     if(!pieces.length||turf.difference(turf.featureCollection([turf.feature(shape),...pieces])))throw outside();
-    return {shape,operation:'EPSG:1188',notes:['NAD83 (EPSG:4269) to WGS84 using EPSG:1188, published accuracy 4 m. This operation retains horizontal longitude/latitude at screening precision.',...geometry().normalizationNotes(stripped)]};
+    return {shape,operation:'EPSG:1188',notes:['NAD83 (EPSG:4269) to WGS84 using EPSG:1188, published accuracy 4 m. This operation retains horizontal longitude/latitude at screening precision.',...geometry().normalizationNotes(shape)]};
   }
   // TIGER and WBD sometimes encode two simple rings as one walk through a shared vertex.
   // Split only at identical source coordinates. Check ring orientation, containment and area
