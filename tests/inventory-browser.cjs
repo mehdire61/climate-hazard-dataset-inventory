@@ -77,10 +77,18 @@ async function checkFilters(page) {
 }
 
 async function checkSharedInventory(browser) {
-  const page = await browser.newPage({viewport:{width:375,height:812}});
+  const page = await browser.newPage({viewport:{width:320,height:812}});
   const fresh = await browser.newPage();
   try {
     await page.goto(new URL('#inventory?group=temperature',address).href);
+    const titleClearsNavigation = await page.locator('.topbar').evaluate(header => {
+      const title = document.createRange();
+      title.selectNodeContents(header.querySelector('.brand strong'));
+      const nav = header.querySelector('nav').getBoundingClientRect();
+      const lines = [...title.getClientRects()];
+      return lines.length > 0 && lines.every(line => line.right <= nav.left || line.bottom <= nav.top || line.top >= nav.bottom);
+    });
+    assert.ok(titleClearsNavigation,'The narrow-screen navigation must leave the site title readable');
     const temperature = groups.find(g => g.id === 'temperature').products;
     assert.deepEqual((await cards(page)).sort(),[...temperature].sort());
     await page.getByLabel('Sort records').selectOption('product:-1');
