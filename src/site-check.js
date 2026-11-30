@@ -89,10 +89,19 @@
     const window = SiteProviders.previewWindow(selectedId, query, station, {allowUnverified});
     return {...window, days: window.available === false ? 0 : Math.round((Date.parse(window.end) - Date.parse(window.start)) / 86400000) + 1};
   };
-  function previewEvidenceLabel() {
-    const count=(sample?.series||[]).reduce((n,series)=>n+series.points.filter(point=>Number.isFinite(point.value)).length,0);
-    const daily=selectedId==='ghcn_daily',totals=(sample?.series||[]).reduce((n,series)=>n+series.points.filter(point=>Number.isFinite(point.multiDay?.value)).length,0);
-    return (savedLabel ? 'Saved preview · ' : '') + (count ? (daily?'Preview daily values returned':'Preview values returned') : daily?'No numeric daily values':'No numeric values returned in this preview') + (daily&&totals?'; '+totals+' multi-day total'+(totals===1?'':'s'):'') + (sample?.window ? ' · '+previewPeriod(sample.window) : '');
+  function previewCounts() {
+    const keys=scopedPreviewKeys(), series=(sample?.series||[]).filter(s=>!keys||keys.includes(s.key));
+    const count=series.reduce((n,s)=>n+s.points.filter(p=>Number.isFinite(p.value)).length,0);
+    const totals=series.reduce((n,s)=>n+s.points.filter(p=>Number.isFinite(p.multiDay?.value)).length,0);
+    return {count,totals,variable:keys?stationHazard():''};
+  }
+  function previewEvidenceLabel({count,totals,variable}=previewCounts()) {
+    const daily=selectedId==='ghcn_daily', values=daily?['daily',variable,'values'].filter(Boolean).join(' '):'values';
+    return (savedLabel ? 'Saved preview · ' : '') + (count ? 'Preview '+values+' returned' : 'No numeric '+values+(daily?'':' returned in this preview')) + (daily&&totals?'; '+totals+' multi-day total'+(totals===1?'':'s'):'') + (sample?.window ? ' · '+previewPeriod(sample.window) : '');
+  }
+  function missingPreviewMessage({count,totals,variable}) {
+    if (!variable || count || totals) return '';
+    return 'No '+(variable==='temperature'?'daily maximum or minimum temperature':'precipitation amount')+' was returned for this station in the preview period.';
   }
   const coordinate = (v, positive, negative) => Math.abs(v).toFixed(3) + '° ' + (v < 0 ? negative : positive);
   const siteLabel = q => q.mode === 'area' ? q.areaName || 'Project area' : coordinate(q.lat, 'N', 'S') + ', ' + coordinate(q.lon, 'E', 'W');
@@ -701,12 +710,13 @@
     if (!value) return;
     const key=SiteShortlist.key(id,scope.hazard,scope.measurement), old=projectEvidence.get(key);
     if (old?.level===3 && value.level<3 || old && value.level===0 && old.level!==0) return;
-    projectEvidence.set(key,{...value,checkedAt:value.savedPreview?(requests.at(-1)?.retrievedAt||null):new Date().toISOString(),source:requests.at(-1)?.url || byId.get(id).documentation_url});
+    projectEvidence.set(key,{...value,checkedAt:value.checkedAt??(value.savedPreview?null:new Date().toISOString()),source:requests.at(-1)?.url || byId.get(id).documentation_url});
   }
   function recordPreview(id,response,scope,savedPreview=false) {
     const variable=scope.measurement==='daily-rain'?'precipitation':scope.hazard;
     const evidence=SiteShortlist.previewEvidence(id,variable,response);
-    if(evidence)rememberEvidence(id,scope,savedPreview?{...evidence,savedPreview:true,label:'Saved preview · '+evidence.label}:evidence,response.requests);
+    if(evidence)rememberEvidence(id,scope,{...evidence,checkedAt:response.requests?.at(-1)?.retrievedAt||response.provenance?.retrievedAt,
+      ...(savedPreview?{savedPreview:true,label:'Saved preview · '+evidence.label}:{})},response.requests);
   }
   function recordStations(id,response,scope,save=rememberEvidence) {
     const variable=scope.measurement==='daily-rain'?'precipitation':scope.hazard;
@@ -803,7 +813,7 @@
     if (value !== null && value !== '' && !data.hazard_groups.some(g => g.id === value)) return;
     if (hazardFilter === value) return;
     cancelAvailability();projectImportGeneration++; invalidateShare(); hazardFilter = value; measurementId='';compareAllDatasets = value === '';catalog.open=false;
-    selectScopedRecord(); clearFilters(); renderOverview(); renderPanel();
+    selectScopedRecord(); alignGhcnPreview(); clearFilters(); renderOverview(); renderPanel();
     if (syncInventory) app.setHazardGroup(value || '');
     if(value && checkOnHazardChoice && syncInventory && !dirty) checkSubmittedAvailability();
     updateSharedProject(); saveRecent();
@@ -945,7 +955,7 @@
       select.value=measurementId;
       select.addEventListener('change',()=>{
         cancelAvailability();measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
-        selectScopedRecord();renderOverview();renderPanel();updateSharedProject();saveRecent();
+        selectScopedRecord();alignGhcnPreview();renderOverview();renderPanel();updateSharedProject();saveRecent();
         document.getElementById('sc-measurement')?.focus({preventScroll:true});
       });
       measurementControl=node('div',{class:'sc-field sc-measurement'},node('label',{for:select.id},'What do you need to measure?'),select,choice?p(choice[3]):null);
@@ -1370,13 +1380,13 @@
       return a;
     }));
   }
-  function stationWorkflowStatus() {
+  function stationWorkflowStatus(counts=previewCounts()) {
     if (!supported.has(selectedId) || !sample) return null;
     const stale = dirty ? ' For the last submitted project; inputs have changed.' : '';
-    const count = (sample.series || []).reduce((sum, series) => sum + (series.points || []).filter(point => Number.isFinite(point.value)).length, 0);
+    const count = counts.count;
     const datum = selectedId === 'noaa_coops_water_level' ? ' · datum ' + (sample.provenance?.datumCode || sample.provenance?.datum || 'not established') : '';
-    const days = Number.isInteger(sample.provenance?.reportingDays) ? ' on ' + sample.provenance.reportingDays + ' of ' + sample.provenance.windowDays + (sample.provenance.windowDays === 1 ? ' day' : ' days') : '';
-    return {tone: savedLabel || !count ? 'warning' : 'success', title: previewEvidenceLabel() + ' · ' + count + (selectedId==='ghcn_daily'?' numeric daily values':' numeric values'),
+    const days = !counts.variable && Number.isInteger(sample.provenance?.reportingDays) ? ' on ' + sample.provenance.reportingDays + ' of ' + sample.provenance.windowDays + (sample.provenance.windowDays === 1 ? ' day' : ' days') : '';
+    return {tone: savedLabel || !count ? 'warning' : 'success', title: previewEvidenceLabel(counts) + ' · ' + count + (selectedId==='ghcn_daily'?' numeric daily values':' numeric values'),
       detail: sample.station.name + ' [' + sample.station.id + '] · ' + previewPeriod(sample.window) + datum + (days ? ' · reports' + days : '') + '. ' + (savedLabel ? 'Saved provider response; no live request.' : '') + stale};
   }
   function renderCoverageTimeline(rule) {
@@ -2466,6 +2476,7 @@
       if (token !== generation) return;
       sample = response; candidateDrawerOpen = false; activeSeries = preferredSeries(response.series);
       recordPreview(selectedId,response,scope);
+      if (scopedPreviewKeys() && (scope.hazard!==hazardFilter || scope.measurement!==measurementId)) recordPreview(selectedId,response,evidenceScope());
       renderOverview();
       if (coops && allowUnverified) sample.coopsMetadataUnverified = true;
       discovery.stations = discovery.stations.map(candidate => candidate.id === response.station.id ? {...candidate, ...response.station,
@@ -2517,6 +2528,11 @@
     if (sample.rawFormat === 'dly') box.append(p('Source · NOAA’s original station file.', 'sc-callout'));
     const series = sample.series || [];
     if (activeSeries >= series.length) activeSeries = 0;
+    const counts = previewCounts(), missing = missingPreviewMessage(counts);
+    if (missing) box.append(node('div',{class:'sc-callout'},p(missing),button('Choose another station',()=>{
+      const drawer=panel.querySelector('.sc-candidate-drawer');
+      if (drawer) {drawer.open=true;reveal(drawer.querySelector('summary'));}
+    },'btn small')));
     if (series.length) {
       const tabs = node('div', {role: 'group', class: 'sc-series-tabs', 'aria-label': 'Preview variable'});
       series.forEach((s, i) => {
@@ -2524,6 +2540,8 @@
         tabs.append(button(s.label + (duplicate ? ' · series ' + (i + 1) : ''), () => {activeSeries = i; renderPanel(); panel.querySelector('.sc-series-tab[aria-pressed="true"]')?.focus({preventScroll: true});}, 'sc-series-tab', {'aria-pressed': String(i === activeSeries), title: s.key + ' · ' + displayUnit(s.unit)}));
       });
       box.append(tabs);
+    }
+    if (series[activeSeries]) {
       if (series.filter(other => other.label === series[activeSeries].label).length > 1) box.append(p('Separate provider series: ' + series[activeSeries].key + '. Series are not merged.', 'sc-sample-stamp'));
       box.append(renderChart(series[activeSeries]));
       const points = series[activeSeries].points || [];
@@ -2539,10 +2557,10 @@
       const references = sample.provenance && Array.isArray(sample.provenance.documentation) ? sample.provenance.documentation : [product.documentation_url];
       box.append(node('details', {class: 'sc-disclosure'}, node('summary', {}, 'Inspect ' + points.length + ' returned ' + (points.length === 1 ? 'row' : 'rows') + ' and flags'),
         p(flagNote || 'Provider flags are retained; a non-empty flag is not automatically a quality failure. Read the provider definitions before filtering.', ''), node('div', {class: 'sc-table-wrap'}, table), node('div', {class: 'sc-source-links'}, references.map((url, i) => link(url, 'Provider reference ' + (i + 1) + ' ↗')))));
-    } else box.append(p('The response contains no previewable series. Inspect the original provider response and its source details.', 'sc-callout'));
+    } else if (!missing) box.append(p('The response contains no previewable series. Inspect the original provider response and its source details.', 'sc-callout'));
     const source = node('details', {class: 'sc-disclosure sc-observation-source'}, node('summary', {}, 'Source and request details'),
       p((savedLabel ? savedLabel + ' · ' : '') + 'Retrieved ' + (retrieval ? displayTimestamp(retrieval) : 'at an unrecorded time') + '.'));
-    const workflow = stationWorkflowStatus();
+    const workflow = stationWorkflowStatus(counts);
     if (workflow) source.append(node('p', {class: 'sc-workflow-status'}, workflow.title + '. ' + workflow.detail));
     if (sample.notes?.length) source.append(node('ul', {}, sample.notes.map(note => node('li', {}, note))));
     const links = node('div', {class: 'sc-source-links'});
@@ -2607,10 +2625,25 @@
     }
     return value.toLocaleString('en-US', {maximumFractionDigits: Math.min(12, Math.max(0, 1 - Math.floor(Math.log10(step))))});
   }
-  function preferredSeries(series){
-    const wanted=hazardFilter==='temperature'?'TMAX':'PRCP';
-    const choice=wanted?series.findIndex(s=>s.key===wanted&&s.points.some(p=>Number.isFinite(p.value)||Number.isFinite(p.multiDay?.value))):-1;
-    return choice>=0?choice:Math.max(0,series.findIndex(s=>s.points.some(p=>Number.isFinite(p.value)||Number.isFinite(p.multiDay?.value))));
+  function scopedPreviewKeys() {
+    return selectedId==='ghcn_daily' && SiteShortlist.elements(stationHazard());
+  }
+  function preferredSeries(series) {
+    const hasValue=p=>Number.isFinite(p.value)||Number.isFinite(p.multiDay?.value);
+    const keys=scopedPreviewKeys();
+    if (keys) {
+      const choices=keys.map(key=>series.find(s=>s.key===key)).filter(Boolean);
+      const best=choices.find(s=>s.points.some(p=>hasValue(p)&&!failedGhcnQc(p))) ||
+        choices.find(s=>s.points.some(hasValue)) || choices[0];
+      return series.indexOf(best);
+    }
+    const rain=series.findIndex(s=>s.key==='PRCP'&&s.points.some(hasValue));
+    return rain>=0?rain:Math.max(0,series.findIndex(s=>s.points.some(hasValue)));
+  }
+  function alignGhcnPreview() {
+    if (!sample || !scopedPreviewKeys()) return;
+    activeSeries=preferredSeries(sample.series);
+    recordPreview(selectedId,sample,evidenceScope(),Boolean(savedLabel));
   }
   function chartLegend(symbols, m) {
     const missing = (m.missing?.length || 0) - m.multiDayMissing;
@@ -2953,6 +2986,8 @@
     }
     const series=sample.series?.[activeSeries], stamp=sample.requests?.at(-1)?.retrievedAt || sample.provenance?.retrievedAt;
     block.append(p([savedLabel?'Saved provider preview':'Provider preview',previewPeriod(sample.window),stamp?'retrieved '+stamp:''].filter(Boolean).join(' · ')));
+    const missing=missingPreviewMessage(previewCounts());
+    if (missing) block.append(p(missing));
     if (!series) {block.append(p('No series returned.'));return block;}
     const model=SiteObservationChart.model(series,sample.window,selectedId), unit=displayUnit(series.unit);
     const amount=v=>Number(v.toPrecision(9)).toLocaleString('en-US',{maximumFractionDigits:6})+' '+unit;

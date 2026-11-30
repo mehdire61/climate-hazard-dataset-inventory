@@ -10,6 +10,42 @@ async function fullReport(page){
   const parts=[];for await(const bytes of await file.createReadStream())parts.push(bytes);
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
+async function checkTemperaturePreview(page){
+  const project={schema:'climate-inventory-project/1',query:{mode:'point',lat:31.4,lon:-83.2,radiusKm:50,start:'2020-07-01',end:'2020-07-03'},hazard:'temperature',selectedId:'ghcn_daily'};
+  await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(project)),url).href);
+  await page.locator('[data-hazard-group="temperature"][aria-pressed="true"]').waitFor();
+  await page.evaluate(()=>{
+    const station={id:'US1GABE0003',name:'Rain-only test station',lat:31.4,lon:-83.2,distanceKm:0,start:'2020-07-01',end:'2020-07-03',variables:[{key:'PRCP',start:'2020-07-01',end:'2020-07-03'}]};
+    SiteProviders.discover=async()=>({stations:[station],requests:[],complete:true});
+  });
+  let requests=0;
+  await page.route('**/access/services/data/v1?*',route=>{
+    requests++;
+    return route.fulfill({json:[{STATION:'US1GABE0003',DATE:'2020-07-01',PRCP:34.8}]});
+  });
+  await page.getByRole('button',{name:'Find station candidates',exact:true}).click();
+  await page.getByRole('button',{name:/Retrieve .*day preview/i}).click();
+  const sample=page.locator('.sc-sample'),active=sample.locator('.sc-series-tab[aria-pressed="true"]');
+  await active.waitFor();
+  assert.equal(await active.innerText(),'Daily maximum temperature');
+  assert.match(await sample.innerText(),/No daily maximum or minimum temperature/);
+  assert.match(await sample.locator('.sc-workflow-status').textContent(),/No numeric daily temperature values/);
+  const temperature=await fullReport(page);
+  assert.equal(temperature.observationPreview.selectedSeries,'TMAX');
+  assert(!temperature.availability.ghcn_daily?.observationDays?.length);
+  await sample.getByRole('button',{name:'Choose another station'}).click();
+  assert(await page.locator('.sc-candidate-drawer').evaluate(el=>el.open));
+  await sample.getByRole('button',{name:'Daily precipitation',exact:true}).click();
+  assert.match(await sample.innerText(),/34\.8 mm/);
+  await page.locator('[data-hazard-group="precipitation"]').click();
+  assert.equal(await active.innerText(),'Daily precipitation');
+  const rain=(await fullReport(page)).availability.ghcn_daily;
+  assert.deepEqual(rain.observationDays,['2020-07-01']);
+  assert.equal(rain.checkedAt,temperature.observationPreview.result.requests.at(-1).retrievedAt);
+  await page.locator('[data-hazard-group="temperature"]').click();
+  assert.equal(await active.innerText(),'Daily maximum temperature');
+  assert.equal(requests,1,'switching hazards reuses the station response');
+}
 (async()=>{
   const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
   try{
@@ -101,7 +137,8 @@ async function fullReport(page){
     const elevation=await page.evaluate(async()=> (await InventoryApp.loadReference('station-elevations')).USW00013743);
     assert.equal(elevation,stationElevation);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await checkTemperaturePreview(page);
     assert.deepEqual(errors,[]);
-    console.log(engine+' '+(local?'file':'HTTP')+' passed shared-compare focus, aliases, mobile tab order, station radius, detailed reasons, measurements, upload geometry and all three deferred references.');
+    console.log(engine+' '+(local?'file':'HTTP')+' passed shared-compare focus, aliases, mobile tab order, station radius, hazard-specific station previews, detailed reasons, measurements, upload geometry and all three deferred references.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

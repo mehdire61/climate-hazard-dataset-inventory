@@ -29,7 +29,7 @@ function context(overrides = {}) {
     const previewWindow=(candidate,allowUnverified=false)=>SiteProviders.previewWindow(selectedId,query,candidate,{allowUnverified});
     ${chunk('const evidenceScope=', 'const shortlistLimit')}
     ${chunk('function recordPreview(', 'function recordStations(')}
-    ${chunk('function preferredSeries(', '  function renderChart(')}
+    ${chunk('function scopedPreviewKeys(', '  function renderChart(')}
     ${chunk('function userError(', '  const button =')}
     ${chunk('function cancelPending()', 'function clearProviderState()')}
     ${chunk('function coopsStatus(', 'function renderCoopsSummary(')}

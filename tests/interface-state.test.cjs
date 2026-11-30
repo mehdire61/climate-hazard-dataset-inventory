@@ -28,12 +28,12 @@ const station=(id,state='match',distanceKm=1)=>({id:String(id),name:'Fixture sta
 function scope(){
   const saved=[],copied=[];
   const access={fileCoverage:require('../src/access.js').fileCoverage,transferSummary:require('../src/access.js').transferSummary,fileScript:()=>({artifact:{name:'fixture_files.py',mime:'text/x-python',text:'# isolated fixture',role:'request'},reason:null})};
-  const context=vm.createContext({Node:FakeNode,URL,console,SiteProviders:require('../src/providers.js'),SiteObservationChart:require('../src/observation-chart.js'),SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js'),
+  const context=vm.createContext({Node:FakeNode,URL,console,SiteProviders:require('../src/providers.js'),SiteObservationChart:require('../src/observation-chart.js'),SiteShortlist:require('../src/shortlist.js'),SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js'),
     document:{createElement:tag=>new FakeElement(tag),createElementNS:(_ns,tag)=>new FakeElement(tag),createTextNode:text=>new FakeText(text),getElementById:()=>null},
     navigator:{clipboard:{writeText:async text=>copied.push(text)}},window:{SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js')}});
   context.saved=saved;context.copied=copied;
   vm.runInContext(`var query=${JSON.stringify(query)},selectedId='noaa_coops_water_level',supported=new Set(['ghcn_daily','noaa_coops_water_level','usgs_streamflow']),
-    discovery=null,sample=null,timelineFull=true,hazardFilter='',savedLabel='',selectedStationId='',dirty=false,loading='',networkError='',stationDownloadPlan=null,activeSeries=0,
+    discovery=null,sample=null,timelineFull=true,hazardFilter='',measurementId='',savedLabel='',selectedStationId='',dirty=false,loading='',networkError='',stationDownloadPlan=null,activeSeries=0,
     coopsFilter='matching',stationSearch='',stationRelation='all',stationNetwork='all',stationPage=0,candidateDrawerOpen=false,accessPlatform='windows',
     accessPlan={errors:[]},accessFileResult=null,accessLoading=false,accessError='',selectedFileKeys=new Set(),fileBatchSource=null,fileBatchPlan=null,fileSearch='',filePage=0,announce={textContent:''};
     var panel={querySelector:()=>null};function renderPanel(){} function reveal(){} function exportAccessManifest(){} function runCoopsRetry(){} function runRetrieval(){}
@@ -41,10 +41,11 @@ function scope(){
     function download(text,mime,name){saved.push({text,mime,name});}
     ${chunk('const node = ','const human = ')}
     ${chunk('const dateRange = ','const previewWindow = ')}
-    ${chunk('function previewEvidenceLabel()','const coordinate = ')}
+    ${chunk('const stationHazard=', 'const evidenceScope=')}
+    ${chunk('function previewCounts()', 'const coordinate = ')}
     ${chunk('const screeningFamily = ','const reveal = ')}
     const fact=(label,value)=>node('div',{},node('dt',{},label),node('dd',{},value||'Not established'));
-    ${chunk('function stationWorkflowStatus()','function renderPanel()')}
+    ${chunk('function stationWorkflowStatus(', 'function renderPanel()')}
     ${chunk('function coopsStatus(','function renderProvider(')}
     ${chunk('function renderCoopsStationDetails(','function chooseStation(')}
     ${chunk('function commandBlock(','function renderScriptGuide(')}
@@ -260,5 +261,24 @@ test('legend follows plotted markers for measured zero, trace, presumed zero, fa
 test('R1 trace magnitudes use subtotal wording without changing the bound or zero handling',()=>{
   const c=scope();c.selectedId='ghcn_daily';c.sample={window:{start:'2017-08-25',end:'2017-08-26'}};
   for(const value of [-1,5]){c.series={key:'PRCP',label:'Daily precipitation',unit:'mm',cadenceMs:86400000,points:[{time:'2017-08-25',value},{time:'2017-08-26',value:0,flags:{measurementFlag:'T'}}]};const chart=run(c,'renderChart(series)');assert.match(chart.textContent,/Reported subtotal/);assert.doesNotMatch(chart.textContent,/Preview-period total/);assert.equal(chart.textContent.includes('≥'),value>=0);}
+});
+
+test('GHCN temperature defaults stay within the requested elements and prefer usable readings',()=>{
+  const c=scope();
+  c.selectedId='ghcn_daily';c.hazardFilter='temperature';
+  const element=(key,value,qualityFlag='')=>({key,points:[{value,flags:{qualityFlag}}]});
+  const pick=(max,min)=>{
+    c.series=[element('PRCP',34.8),max,min].filter(Boolean);
+    return run(c,'series[preferredSeries(series)]?.key');
+  };
+  assert.equal(pick(element('TMAX',30),element('TMIN',10)),'TMAX');
+  assert.equal(pick(element('TMAX',null),element('TMIN',0)),'TMIN');
+  assert.equal(pick(element('TMAX',30,'X'),element('TMIN',10)),'TMIN');
+  assert.equal(pick(element('TMAX',null),element('TMIN',10,'X')),'TMIN');
+  assert.equal(pick(element('TMAX',null),element('TMIN',null)),'TMAX');
+  assert.equal(pick(null,null),undefined);
+  c.hazardFilter='drought';c.measurementId='daily-rain';
+  c.series=[element('TMAX',30),element('PRCP',null)];
+  assert.equal(run(c,'series[preferredSeries(series)].key'),'PRCP');
 });
 

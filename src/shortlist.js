@@ -51,7 +51,7 @@
     ]
   };
   function measurement(hazard,id){return measurements[hazard]?.find(row=>row[0]===id);}
-  function elements(hazard) {return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMIN','TMAX']:null;}
+  function elements(hazard) {return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMAX','TMIN']:null;}
   function ghcnHint(station,hazard,query) {
     const wanted=elements(hazard), span=Date.parse(query.end)-Date.parse(query.start)+86400000;
     let best=null;
@@ -228,7 +228,7 @@
     }
     return new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId));
   }
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,rank,measurements,measurement};
+  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,measurements,measurement};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
