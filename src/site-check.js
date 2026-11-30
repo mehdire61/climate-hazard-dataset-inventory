@@ -178,7 +178,8 @@
   const hucLevel = node('select', {class:'sc-select', 'aria-label':'Hydrologic unit level'},
     node('option',{value:'huc12'},'HUC12 · subwatershed'), node('option',{value:'huc10'},'HUC10 · watershed'), node('option',{value:'huc8'},'HUC8 · subbasin'),
     node('option',{value:'huc6'},'HUC6 · basin'), node('option',{value:'huc4'},'HUC4 · subregion'), node('option',{value:'huc2'},'HUC2 · region'));
-  const hucDetail = node('select', {class:'sc-select', 'aria-label':'WBD boundary detail'},
+  const hucDetailHelp = node('p', {id:'sc-huc-detail-help', class:'sc-area-help'}, 'Use screening for routine station searches. Choose full USGS geometry when your decision depends on whether a station close to the basin boundary falls inside.');
+  const hucDetail = node('select', {class:'sc-select', 'aria-label':'WBD boundary detail', 'aria-describedby':hucDetailHelp.id},
     node('option',{value:'screening'},'USGS screening · 0.00001° tolerance'), node('option',{value:'full'},'Full USGS geometry'));
   const hucPick = button('Pick location on map', () => {
     if (hucPick.getAttribute('aria-pressed') === 'true') {mapApi.cancelDrawing(); return;}
@@ -199,7 +200,7 @@
   const areaMatches = node('div', {class: 'sc-area-matches'});
   const areaStatus = p('', 'sc-area-help'); areaStatus.setAttribute('role', 'status');
   const namedAreaBox = node('div', {'data-area-method': 'named'}, node('div', {class: 'sc-area-row'}, areaKind, areaState),
-    hucLevel, hucDetail, hucHint, basinCountry, basinLevel, basinHint, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), areaStatus, areaMatches, hucLocation, hucInfo);
+    hucLevel, hucDetail, hucDetailHelp, hucHint, basinCountry, basinLevel, basinHint, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), areaStatus, areaMatches, hucLocation, hucInfo);
   const rectangleBox = node('div', {'data-area-method': 'rectangle', hidden: ''},
     node('div', {class: 'sc-rectangle-fields'}, field('sc-west', 'West', 'number', -77.3, {step: 'any'}), field('sc-south', 'South', 'number', 38.8, {step: 'any'}), field('sc-east', 'East', 'number', -76.9, {step: 'any'}), field('sc-north', 'North', 'number', 39.1, {step: 'any'})),
     node('div', {class: 'sc-area-row'}, button('Use rectangle', useRectangle, 'btn small'), button('Draw two corners', () => mapApi?.beginRectangle(), 'btn small')),
@@ -355,7 +356,7 @@
     const huc = areaMethod.value === 'huc';
     const global=globalMode(), major=areaMethod.value==='mrb';
     for (const section of areaControls.querySelectorAll('[data-area-method]')) section.hidden = section.dataset.areaMethod !== (huc || global ? 'named' : areaMethod.value);
-    for (const control of [hucLevel,hucDetail,hucHint,hucLocation,hucInfo]) control.hidden = !huc;
+    for (const control of [hucLevel,hucDetail,hucDetailHelp,hucHint,hucLocation,hucInfo]) control.hidden = !huc;
     hucLocation.hidden=!huc && !global;
     namedAreaBox.insertBefore(hucLocation,areaMethod.value==='atlas'?areaStatus:hucInfo);
     basinCountry.hidden=!global;basinHint.hidden=!global;basinLevel.hidden=areaMethod.value!=='atlas';
