@@ -200,7 +200,7 @@ async function check(browser) {
   const catalog=page.locator('.sc-catalog');
   if(!await catalog.evaluate(el=>el.open))await catalog.locator('summary').click();
   await page.locator('.sc-record .sc-provider-label').first().waitFor();
-  for(const width of [320,375,390,768,1015,1280]){
+  for(const width of [320,375,390,768,851,1015,1280]){
     await page.setViewportSize({width,height:850});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflow at '+width);
     assert(await page.locator('.sc-record .sc-provider-label').evaluateAll(labels=>labels.every(el=>
