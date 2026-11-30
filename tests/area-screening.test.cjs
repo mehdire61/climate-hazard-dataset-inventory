@@ -96,6 +96,56 @@ test('land bounding boxes never replace exact holes, part gaps, touching edges o
   }
 });
 
+test('repeated area checks reuse successful country clips for the same polygon parts and reference layers', () => {
+  const turf = require('../vendor/turf.min.js'), calls = [], ids = new WeakMap();
+  const country = (id, shape) => {
+    ids.set(shape.coordinates, id);
+    return {type:'Feature', properties:{id}, geometry:shape};
+  };
+  const inside = country('IN', geometry.rectangle(.2,.2,.3,.3));
+  const edge = country('EDGE', geometry.rectangle(1,0,2,1));
+  const data = {countryBoundaries:{features:[inside,edge]}, lakeBoundaries:{features:[]}};
+  let failNext;
+  const context = {SiteGeometry:geometry, URL, Date, InventoryApp:{data}, turf:{...turf, intersect(collection) {
+    const id = ids.get(collection.features[1].geometry.coordinates);
+    if (id) {
+      calls.push(id);
+      if (id === failNext) {failNext = null; throw new Error('Country clip temporarily unavailable');}
+    }
+    return turf.intersect(collection);
+  }}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/screening.js'), 'utf8'), context);
+  const product = require('../data/catalog.json').products.find(p => p.product_id === 'mcd64a1');
+  const rule = require('../data/screening.json').rules.mcd64a1;
+  const shape = geometry.rectangle(0,0,1,1);
+  const query = {mode:'area', geometry:shape, bufferKm:0, start:'2020-07-01', end:'2020-07-03'};
+  const check = q => context.SiteScreening.evaluate(product, rule, q, '2026-11-15').landCheck;
+  const first = check(query);
+  assert.deepEqual(Array.from(first.countryIds), ['IN','EDGE']);
+  assert.deepEqual(Array.from(first.interiorCountryIds), ['IN']);
+  assert.deepEqual(calls.splice(0), ['IN','EDGE']);
+  assert.deepEqual(check({...query, end:'2020-08-03'}), first);
+  assert.deepEqual(calls, [], 'Both positive overlap and boundary-only contact are reused');
+
+  const hole = geometry.normalize({type:'Polygon', coordinates:[shape.coordinates[0],geometry.rectangle(.1,.1,.4,.4).coordinates[0]]});
+  assert.deepEqual(Array.from(check({...query, geometry:hole}).interiorCountryIds), []);
+  assert.deepEqual(calls.splice(0), ['EDGE'], 'A hole with the same exterior gets its own check');
+  const multi = geometry.normalize({type:'MultiPolygon', coordinates:[shape.coordinates,geometry.rectangle(5,5,6,6).coordinates]});
+  for (const end of ['2020-07-05','2020-07-06']) assert.deepEqual(Array.from(check({...query, geometry:multi, end}).interiorCountryIds), ['IN']);
+  assert.deepEqual(calls.splice(0), ['IN','EDGE'], 'Disjoint parts do not add clips; the second check reuses the first');
+
+  data.countryBoundaries = {features:[inside,country('EDGE', geometry.rectangle(.8,0,2,1))]};
+  failNext = 'EDGE';
+  assert.equal(check(query).areaLandCoverage, 'unknown');
+  assert.deepEqual(calls.splice(0), ['IN','EDGE'], 'Changed reference invalidates the earlier query and both clips');
+  const recovered = check({...query});
+  assert.deepEqual(Array.from(recovered.interiorCountryIds), ['IN','EDGE']);
+  assert.equal(recovered.areaLandCoverage, 'partial');
+  assert.deepEqual(calls.splice(0), ['EDGE'], 'A failed intersection can be retried');
+  data.lakeBoundaries = {features:[{type:'Feature', properties:{name:'Added lake'}, geometry:geometry.rectangle(.22,.22,.28,.28)}]};
+  assert.ok(check(query).lakeFraction > 0, 'Replaced lake coverage is evaluated on the original query');
+});
+
 test('editing a raw area between checks cannot reuse stale validated polygons', () => {
   const screen = require('../src/screening.js');
   const products = require('../data/catalog.json').products.filter(p => p.product_id === 'chirps_v3_daily_rnl');

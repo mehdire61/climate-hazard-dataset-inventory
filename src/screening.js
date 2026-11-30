@@ -141,7 +141,6 @@
     }
     return checks;
   }
-  const landCache = new WeakMap();
   const polygonCache = new WeakMap();
   function preparedPolygons(query) {
     const normalized=geometry.normalize(query.geometry);
@@ -149,7 +148,16 @@
     if (!polygonCache.has(normalized)) polygonCache.set(normalized,normalized.type==='Polygon'?[normalized]:normalized.coordinates.map(coordinates=>geometry.normalize({type:'Polygon',coordinates})));
     return polygonCache.get(normalized);
   }
-  let landParts, lakeParts;
+  let landLayers;
+  function overlapsCountryInterior(project, country, turf) {
+    // preparedPolygons supplies immutable project geometry. Cache positive area separately from boundary contact.
+    const key = project.shape.geometry;
+    const cached = country.interiorByProject.get(key);
+    if (cached !== undefined) return cached;
+    const overlaps = Boolean(turf.intersect(turf.featureCollection([project.shape, country.shape])));
+    country.interiorByProject.set(key, overlaps);
+    return overlaps;
+  }
   const decodedPointParts=new WeakMap();
   function referencePolygon(part,turf){
     if(!decodedPointParts.has(part))decodedPointParts.set(part,turf.polygon(part[2].map(encoded=>{
@@ -210,19 +218,25 @@
   // Compare coarse-area thresholds at consistent precision, including exact 1% and 5% boundaries.
   const maskPercent=fraction=>Number((fraction*100).toFixed(10));
   function landCheck(query) {
-    if (landCache.has(query)) return landCache.get(query);
     const turf = root.turf || (typeof require === 'function' ? require('../vendor/turf.min.js') : null);
     const reference = root.InventoryApp?.data?.countryBoundaries || (typeof require === 'function' ? require('../data/country-boundaries.json') : null);
     if (!turf || !reference?.features) return {land: null, iceRegion: false};
-    if (!landParts) landParts = reference.features.flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
-      .map(coordinates => {const shape=turf.polygon(coordinates);return {shape,box:turf.bbox(shape),countryId:f.properties.id,iceRegion:['ATA','GRL'].includes(f.properties.id)};}));
+    const lakes = root.InventoryApp?.data?.lakeBoundaries || (typeof require === 'function' ? require('../data/lake-boundaries.json') : null);
+    if (!landLayers || landLayers.countries !== reference || landLayers.lakes !== lakes || landLayers.turf !== turf) {
+      const landParts = reference.features.flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(coordinates => {
+        const shape = turf.polygon(coordinates);
+        return {shape, box:turf.bbox(shape), countryId:f.properties.id, iceRegion:['ATA','GRL'].includes(f.properties.id), interiorByProject:new WeakMap()};
+      }));
+      const lakeParts = lakes ? lakes.features.map(lake => ({shape:lake, box:turf.bbox(lake)})) : [];
+      landLayers = {countries:reference, lakes, turf, landParts, lakeParts, landCache:new WeakMap()};
+    }
+    const {landParts, lakeParts, landCache} = landLayers;
+    if (landCache.has(query)) return landCache.get(query);
     const area = query.mode === 'area', shape = area ? turf.feature(query.geometry) : turf.point([query.lon,query.lat]);
     const areaParts=area?preparedPolygons(query).map(part=>{const shape=turf.feature(part);return {shape,box:turf.bbox(shape)};}):[];
     const boxesOverlap=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
-    const lakes=root.InventoryApp?.data?.lakeBoundaries || (typeof require==='function' ? require('../data/lake-boundaries.json') : null);
-    if (!lakeParts && lakes) lakeParts=lakes.features.map(lake=>({shape:lake,box:turf.bbox(lake)}));
     const footprintBoxes=area?areaParts.map(part=>part.box):[[query.lon,query.lat,query.lon,query.lat]];
-    const water=(lakeParts||[]).filter(lake=>footprintBoxes.some(box=>boxesOverlap(box,lake.box)) &&
+    const water=lakeParts.filter(lake=>footprintBoxes.some(box=>boxesOverlap(box,lake.box)) &&
       (area?areaParts.some(part=>boxesOverlap(part.box,lake.box)&&geometry.intersects(part.shape,lake.shape)):turf.booleanPointInPolygon(shape,lake.shape)));
     // A generalized coastline cannot resolve a coastal point. Include its search radius
     // and a 25 km minimum margin, using split search boxes across the date line.
@@ -252,7 +266,7 @@
           if(interiorIds.length===1)mappedCountry=interiorIds[0];
         }else if(touchedIds.length>1 || !areaParts.some(part=>exact.some(p=>turf.booleanPointInPolygon(part.shape.geometry.coordinates[0][0],p.shape,{ignoreBoundary:true})))){
           interiorIds=[...new Set(exact.filter(p=>areaParts.some(part=>boxesOverlap(part.box,p.box)&&
-            turf.intersect(turf.featureCollection([part.shape,p.shape])))).map(p=>p.countryId))];
+            overlapsCountryInterior(part,p,turf))).map(p=>p.countryId))];
         }
         const clipShape=unmatched.length===areaParts.length?shape:unmatched.length?turf.multiPolygon(unmatched.map(p=>p.shape.geometry.coordinates)):null;
         const outside=clipShape?turf.difference(turf.featureCollection([clipShape,...exact.map(p=>p.shape)])):null;
