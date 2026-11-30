@@ -30,12 +30,12 @@ In **Inventory**, search and filter records, or compare two to four editions by 
 
 Keep the whole checkout or extracted folder together. On Windows, double-click **Start preview.cmd**. On other systems with Python 3.10 or later, run `python preview.py` from this directory. You can also open `index.html` directly. The catalog, saved examples and bundled boundaries work offline. Live station checks, provider archives and optional online map detail use the network.
 
-To rebuild and run the unit checks, use Python 3.10+ and Node.js 22+.
+For the full local checks, use Python 3.11+ and Node.js 22+. The development guide includes focused tests, a comparison of hand-authored HTML, and instructions for verifying a handoff ZIP. [Development checks](docs/development.md)
 
 ```sh
 python scripts/check_basin_assets.py
 python build.py
-python -B -m unittest discover -s tests -p "build_test.py"
+python -B -m unittest discover -s tests -p "*_test.py"
 node --test "tests/*.test.cjs"
 ```
 

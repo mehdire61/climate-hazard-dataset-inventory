@@ -26,7 +26,7 @@ jobs:
           python build.py
           git diff --exit-code -- index.html data/on-demand
       - name: Test build and catalog validation
-        run: python -B -m unittest discover -s tests -p 'build_test.py'
+        run: python -B -m unittest discover -s tests -p '*_test.py'
       - name: Test application
         run: node --test "tests/*.test.cjs"
 
