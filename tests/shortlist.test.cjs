@@ -3,12 +3,20 @@ const S=require('../src/shortlist.js'),screen=require('../src/screening.js');
 const {products}=require('../data/catalog.json'),{rules}=require('../data/screening.json');
 const groups=require('../data/hazard_groups.json'),byId=new Map(products.map(p=>[p.product_id,p]));
 const point=(lat,lon,start='2017-08-24',end='2017-09-03')=>({mode:'point',lat,lon,radiusKm:25,start,end});
-function ids(hazard,query,evidence=new Map(),limit=3) {
+function ids(hazard,query,evidence=new Map(),limit=3,measurementId='') {
   const all=screen.evaluateAll(products,rules,query,'2026-11-18'), group=groups.find(g=>g.id===hazard);
   const scoped=all.filter(r=>group.products.includes(r.productId));
   const regionalRain=hazard==='precipitation' && scoped.some(r=>r.productId==='stage_iv'&&r.status==='possible'&&r.spatialRelation==='within');
-  return [...S.rank(scoped,{byId,rules,evidence,hazard,query,offshore:all.some(r=>r.landCheck?.land===false),regionalRain,limit})];
+  return [...S.rank(scoped,{byId,rules,evidence,hazard,query,offshore:all.some(r=>r.landCheck?.land===false),regionalRain,limit,measurementId})];
 }
+test('historical subdaily precipitation includes ERA5 over the ocean and ERA5-Land within its land domain and dates',()=>{
+  const atmospheric='era5_single_level_water_balance',land='era5_land_water_balance';
+  const subdaily=(lat,lon,year)=>ids('precipitation',point(lat,lon,year+'-07-01',year+'-07-03'),new Map(),20,'subdaily-rain');
+  const atlantic=subdaily(30,-45,1960),rockville=subdaily(39.084,-77.153,1960),early=subdaily(39.084,-77.153,1945);
+  assert(atlantic.includes(atmospheric));assert(!atlantic.includes(land));
+  for(const id of [atmospheric,land,'ghcnh_hourly','isd_global_hourly'])assert(rockville.includes(id),id);
+  assert(early.includes(atmospheric));assert(!early.includes(land));
+});
 test('summer drought starts with regional classification, local gauges and moisture indicators',()=>{
   for (const [lat,lon] of [[33.45,-112.07],[25.76,-80.19],[38.90,-77.04]]) {
     const q=point(lat,lon,'2020-07-01','2020-07-03');

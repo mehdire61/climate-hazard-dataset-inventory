@@ -22,7 +22,8 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       ['Nebraska','drought','groundwater',40.81,-96.68,'2020-07-01','2020-07-31',['usgs_groundwater_discrete_levels']],
       ['Germany','drought','groundwater',50.544,7.112,'2021-07-14','2021-07-18',[]],
       ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']],
-      ['Historical Pacific rainfall','precipitation','subdaily-rain',2,-145,'1999-01-01','1999-01-03',['trmm_3b42_v7','gpm_imerg_final_v07b']]
+      ['Historical Atlantic rainfall','precipitation','subdaily-rain',30,-45,'1960-07-01','1960-07-03',['era5_single_level_water_balance']],
+      ['Historical Pacific rainfall','precipitation','subdaily-rain',2,-145,'1999-01-01','1999-01-03',['trmm_3b42_v7','gpm_imerg_final_v07b','era5_single_level_water_balance']]
     ];
     for(const [name,hazard,choice,lat,lon,start,end,expected] of cases){
       // Each project exercises real downloads in its own tab. Chromium limits bursts per frame.

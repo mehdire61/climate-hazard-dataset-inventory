@@ -59,6 +59,30 @@ test('documented product pairs resolve to their own input note',()=>{
   }
 });
 
+test('PRISM radar comparisons distinguish the Stage IV blend from the MRMS weighting input',()=>{
+  const prism='prism_conus_daily_ppt', stage='stage_iv', radar='mrms_radaronly_qpe';
+  const pairs=(...ids)=>kept.sharedInputs(ids.map(productId=>({productId})));
+  const stageNotes=pairs(prism,stage), radarNotes=pairs(prism,radar);
+  assert.equal(stageNotes.length,1);
+  assert.match(stageNotes[0],/January 2002.*central and eastern U\.S\..*Stage IV.*station interpolation.*0 to 1/);
+  assert.equal(radarNotes.length,1);
+  assert.match(radarNotes[0],/July 2020.*central and eastern U\.S\..*24-hour radar-only MRMS.*12 UTC to 12 UTC.*Stage II Unbiased.*weight assigned to Stage IV/);
+  const combined=pairs(radar,stage,prism,'unmapped-product');
+  for(const note of [...stageNotes,...radarNotes])assert.ok(combined.includes(note));
+  assert.ok(combined.some(note=>/not been established/.test(note)));
+  assert.ok(!pairs(prism,'mrms_multisensor_qpe').includes(radarNotes[0]));
+});
+
+test('the PRISM catalog record links its regional radar lineage to the provider method',()=>{
+  const prism=require('../data/catalog.json').products.find(p=>p.product_id==='prism_conus_daily_ppt');
+  const origins=require('../data/discovery.json').records[prism.product_id].origin;
+  const sources=require('../data/sources.json').filter(s=>prism.evidence_ids.includes(s.evidence_id));
+  assert.deepEqual(new Set(origins),new Set(['ground','radar','model']));
+  assert.match(prism.dependence_notes,/January 2002.*central and eastern U\.S\..*Stage IV/);
+  assert.match(prism.dependence_notes,/July 2020.*radar-only MRMS.*Stage II Unbiased.*weight/);
+  assert.ok(sources.some(s=>s.url==='https://prism.oregonstate.edu/documents/PRISM_datasets.pdf#page=12'));
+});
+
 test('repeat observations identify station and datums without matching a directory or another gauge',()=>{
   const record=(id,datum,kind='Station observations')=>({...item,kind,facts:[['Station ID',id],['Station','The Battery'],['Datum',datum]]});
   const msl=record('8518750','MSL','Saved observation example'),mllw=record('8518750','MLLW');

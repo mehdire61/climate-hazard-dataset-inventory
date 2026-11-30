@@ -20,7 +20,9 @@
   const measurements={
     precipitation:[
       [dailyRain[0],dailyRain[1],['stage_iv',...dailyRain[2]],dailyRain[3]+' Stage IV also supplies 24-hour totals. Check the regional archive and ending hour.'],
-      ['subdaily-rain','Subdaily precipitation',['stage_iv','gpm_imerg_final_v07b','mrms_radaronly_qpe','mrms_multisensor_qpe','nldas2_hourly_forcing_precip','trmm_3b42_v7','ghcnh_hourly','isd_global_hourly'],'Match the accumulation interval and its end time. For MRMS MultiSensor, retain the selected pass. Integrate satellite rates over their reporting intervals. TRMM 3B42 supplies three-hourly rates for historical periods. Station accumulations can span more than one report.'],
+      ['subdaily-rain','Subdaily precipitation',['stage_iv','gpm_imerg_final_v07b','mrms_radaronly_qpe','mrms_multisensor_qpe','nldas2_hourly_forcing_precip','trmm_3b42_v7','ghcnh_hourly','isd_global_hourly','era5_single_level_water_balance','era5_land_water_balance'],
+        'Match the interval and end time. Keep the MRMS MultiSensor pass. Integrate satellite rates over each interval (three hours for historical TRMM 3B42). Station totals can span reports. '+
+        'For modeled grid-cell precipitation, ERA5 gives the preceding hour. On the ERA5-Land hourly CDS grid, use 01 UTC directly, then difference successive steps through the next 00 UTC (the 24-hour total).'],
       designRain
     ],
     temperature:[

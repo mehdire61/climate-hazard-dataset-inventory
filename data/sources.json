@@ -2162,10 +2162,10 @@
   },
   {
     "evidence_id": "PRISM_CONUS_DAILY_PPT_DOC",
-    "title": "PRISM · daily precipitation, CONUS 4 km · provider documentation",
-    "url": "https://prism.oregonstate.edu/data/",
-    "claims": "4 km CONUS grid. Local terrain and station coverage affect representativeness. Daily total for the 24 hours ending at 12 UTC on the labeled day. Compare station observation-day boundaries.",
-    "checked_date": "2026-11-23",
+    "title": "PRISM · Descriptions of PRISM Spatial Datasets for the Conterminous United States (February 2026)",
+    "url": "https://prism.oregonstate.edu/documents/PRISM_datasets.pdf#page=12",
+    "claims": "The CONUS 4 km daily precipitation grid uses a day ending at 12 UTC. Pages 12–13 describe the central and eastern U.S. blend of Stage IV and station interpolation from January 2002, and the July 2020 switch from Stage II Unbiased to 24-hour radar-only MRMS to estimate the weight.",
+    "checked_date": "2026-11-30",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
