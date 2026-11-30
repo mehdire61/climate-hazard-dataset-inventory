@@ -6,7 +6,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  unit:
+    name: Build and unit tests
     # Standard hosted runs are free for public repositories.
     if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
@@ -28,6 +29,21 @@ jobs:
         run: python -B -m unittest discover -s tests -p 'build_test.py'
       - name: Test application
         run: node --test "tests/*.test.cjs"
+
+  chromium:
+    name: Chromium browser tests
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    steps:
+      # Test the checked-in page from the same commit that the build job verifies.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Check record links, filters and downloads in Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.65.1
