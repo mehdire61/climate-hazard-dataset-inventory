@@ -10,8 +10,8 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
 (async()=>{
   const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
   try{
-    const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
-    page.on('pageerror',e=>errors.push(e.message));
+    const context=await browser.newContext({viewport:{width:390,height:844}}),errors=[];
+    context.on('weberror',e=>errors.push(e.error().message));
     const cases=[
       ['Houston','flood','annual-peak',29.7756,-95.3967,'2017-08-24','2017-08-31',['usgs_streamflow']],
       ['Ahr','flood','design-depth',50.544,7.112,'2021-07-14','2021-07-18',['jrc_glofas_rp100_depth']],
@@ -24,6 +24,8 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']]
     ];
     for(const [name,hazard,choice,lat,lon,start,end,expected] of cases){
+      // Each project exercises real downloads in its own tab. Chromium limits bursts per frame.
+      const page=await context.newPage();
       const q={mode:'point',lat,lon,radiusKm:25,start,end};
       const state={schema:'climate-inventory-project/1',query:q,hazard,selectedId:groupFirst[hazard],selectionMode:'automatic'};
       await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
@@ -44,8 +46,10 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' mobile overflow');
       console.log(name+' · '+choice+' · '+(full.shortlist.join(', ')||'no direct candidate'));
+      await page.close();
     }
     if(stage==='search'){
+      const page=await context.newPage();
       await page.goto(new URL('#inventory',url).href);
       const search=page.locator('#search');
       async function ids(term){await search.fill(term);return page.locator('#results .product-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.id));}
@@ -55,5 +59,6 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       assert((await ids('groundwater')).includes('usgs_groundwater_discrete_levels'));console.log('Snow-cover aliases · '+natural.join(', '));
     }
     assert.deepEqual(errors,[]);
+    await context.close();
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
