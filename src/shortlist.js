@@ -20,7 +20,7 @@
   const measurements={
     precipitation:[
       [dailyRain[0],dailyRain[1],['stage_iv',...dailyRain[2]],dailyRain[3]+' Stage IV also supplies 24-hour totals. Check the regional archive and ending hour.'],
-      ['subdaily-rain','Subdaily precipitation',['stage_iv','gpm_imerg_final_v07b','mrms_radaronly_qpe','nldas2_hourly_forcing_precip','ghcnh_hourly','isd_global_hourly'],'Match the accumulation interval and its end time. Satellite rates require integration. Station accumulations can span more than one report.'],
+      ['subdaily-rain','Subdaily precipitation',['stage_iv','gpm_imerg_final_v07b','mrms_radaronly_qpe','mrms_multisensor_qpe','nldas2_hourly_forcing_precip','trmm_3b42_v7','ghcnh_hourly','isd_global_hourly'],'Match the accumulation interval and its end time. For MRMS MultiSensor, retain the selected pass. Integrate satellite rates over their reporting intervals. TRMM 3B42 supplies three-hourly rates for historical periods. Station accumulations can span more than one report.'],
       designRain
     ],
     temperature:[
@@ -89,13 +89,16 @@
     return {level:0,label:'File coverage unresolved',detail:'The provider listing was incomplete or unavailable.'};
   }
   function previewEvidence(id,hazard,result) {
-    const wanted=id==='ghcn_daily' && elements(hazard), days=new Set(),ambiguousDays=new Set();
+    const wanted=id==='ghcn_daily' && elements(hazard), days=new Set(), qualifications=new Set();
     const chart=id==='ghcn_daily'&&(root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js')));
     for (const series of result.series || []) {
       if (wanted && !wanted.includes(series.key)) continue;
-      for (const p of series.points || []) {
+      const points=chart?chart.model(series,result.window,id).rows:series.points||[];
+      for (const p of points) {
         if(!Number.isFinite(p.value)||p.flags?.qualityFlag)continue;
-        if(chart&&chart.ambiguousRain(series.key,p))ambiguousDays.add(p.time.slice(0,10));
+        if(p.ambiguousRain)qualifications.add('H-flagged zero with indeterminate amount');
+        else if(p.presumedZero)qualifications.add('missing value presumed zero');
+        else if(p.trace)qualifications.add('trace below measurement precision');
         else days.add(p.time.slice(0,10));
       }
     }
@@ -110,13 +113,13 @@
       scope=productLabel+' · '+(datum?'datum '+datum:'datum unrecorded');
       waterLevelScope={product,datum};
     }
-    const detail=[result.station.id,result.window.start+' to '+result.window.end,scope,ambiguousDays.size?ambiguousDays.size+' H-flagged precipitation report(s) with indeterminate amount':''].filter(Boolean).join(' · ');
+    const detail=[result.station.id,result.window.start+' to '+result.window.end,scope,...qualifications].filter(Boolean).join(' · ');
     if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days')+(scope?' · '+result.station.id+' · '+scope:''),detail,
       ...(waterLevelScope?{waterLevelScope}:{}),
       stationId:result.station.id,observationDays:[...days].sort(),window:{start:result.window.start,end:result.window.end}};
     if (id==='ghcn_daily' && hazard==='precipitation' && result.series.some(s=>s.key==='PRCP' && s.points.some(p=>Number.isFinite(p.multiDay?.value))))
       return {level:2,label:'Multi-day precipitation reported',detail};
-    if(ambiguousDays.size)return {level:2,label:'Precipitation amount indeterminate · '+ambiguousDays.size+' H-flagged report(s)',detail,stationId:result.station.id};
+    if(qualifications.size)return {level:2,label:'No quantified daily amount · '+[...qualifications].join(' / '),detail,stationId:result.station.id};
     return null;
   }
   function rank(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query,measurementId=''}) {

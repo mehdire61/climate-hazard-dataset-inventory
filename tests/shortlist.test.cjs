@@ -120,6 +120,13 @@ test('file lists, valid zeroes, QC failures and multi-day amounts carry differen
   assert.deepEqual(S.previewEvidence('ghcn_daily','precipitation',data).observationDays,[q.start]);
   assert.equal(S.previewEvidence('ghcn_daily','temperature',data),null);
   data.series[0].points[0].flags.qualityFlag='X';assert.equal(S.previewEvidence('ghcn_daily','precipitation',data),null);
+  for(const [flag,label] of [['P','presumed zero'],['T','trace'],['H','H-flagged']]){
+    data.series[0].points=[{time:q.start,value:0,flags:{measurementFlag:flag}}];
+    const evidence=S.previewEvidence('ghcn_daily','precipitation',data);
+    assert.equal(evidence.level,2);assert.match(evidence.detail,new RegExp(label));assert.equal(evidence.observationDays,undefined);
+    data.series[0].points.push({time:q.end,value:0,flags:{}});
+    assert.deepEqual(S.previewEvidence('ghcn_daily','precipitation',data).observationDays,[q.end]);
+  }
   data.series[0].points=[{time:q.start,value:null,multiDay:{value:7.4,days:7}}];assert.equal(S.previewEvidence('ghcn_daily','precipitation',data).level,2);
   assert.equal(S.fileEvidence({spatialMode:'global'},{files:[{}]},q).label,'Files listed · global files');
   assert.equal(S.fileEvidence({},{files:[],complete:false},q).level,0);

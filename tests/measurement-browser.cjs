@@ -6,7 +6,7 @@ async function read(page,label){
   const chunks=[];for await(const chunk of await file.createReadStream())chunks.push(chunk);
   return Buffer.concat(chunks).toString();
 }
-const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usgs_streamflow'};
+const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usgs_streamflow',precipitation:'ghcn_daily'};
 (async()=>{
   const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
   try{
@@ -21,7 +21,8 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       ['Patagonia cover','snow','snow-cover',-50.34,-72.26,'2021-07-01','2021-07-07',['modis_snow_mod10a1']],
       ['Nebraska','drought','groundwater',40.81,-96.68,'2020-07-01','2020-07-31',['usgs_groundwater_discrete_levels']],
       ['Germany','drought','groundwater',50.544,7.112,'2021-07-14','2021-07-18',[]],
-      ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']]
+      ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']],
+      ['Historical Pacific rainfall','precipitation','subdaily-rain',2,-145,'1999-01-01','1999-01-03',['trmm_3b42_v7','gpm_imerg_final_v07b']]
     ];
     for(const [name,hazard,choice,lat,lon,start,end,expected] of cases){
       // Each project exercises real downloads in its own tab. Chromium limits bursts per frame.
@@ -34,7 +35,7 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       const full=JSON.parse(await read(page,'Download full JSON'));
       assert.equal(full.measurement.id,choice,name);assert.deepEqual(full.query,q,name);
       for(const id of expected)assert(full.shortlist.includes(id),name+' misses '+id+' in '+full.shortlist);
-      if(!expected.length){assert.equal(full.shortlist.length,0,name);assert(await page.locator('.sc-matrix-empty').isVisible());}
+      if(!expected.length){assert.equal(full.shortlist.length,0,name);assert.equal(full.selectedProductId,null);assert.equal(full.observationPreview,null);assert(await page.locator('.sc-matrix-empty').isVisible());}
       if(name==='Ahr')assert.equal(full.shortlist[0],'jrc_glofas_rp100_depth');
       if(name==='Patagonia cover')assert(!full.shortlist.includes('ims_snow_ice'));
       if(name==='Nile outage')assert(full.records.find(r=>r.productId===expected[0]).temporalQualifications.some(t=>/SMAP/.test(t)));

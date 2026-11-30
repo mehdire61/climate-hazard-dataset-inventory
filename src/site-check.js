@@ -93,13 +93,15 @@
     const keys=scopedPreviewKeys(), series=(sample?.series||[]).filter(s=>!keys||keys.includes(s.key));
     const count=series.reduce((n,s)=>n+s.points.filter(p=>Number.isFinite(p.value)).length,0);
     const totals=series.reduce((n,s)=>n+s.points.filter(p=>Number.isFinite(p.multiDay?.value)).length,0);
-    return {count,totals,variable:keys?stationHazard():''};
+    const quantified=selectedId==='ghcn_daily'?series.reduce((n,s)=>n+SiteObservationChart.model(s,sample.window,selectedId).quantifiedCount,0):count;
+    return {count,quantified,totals,variable:keys?stationHazard():''};
   }
   function previewEvidenceLabel({count,totals,variable}=previewCounts()) {
     const daily=selectedId==='ghcn_daily', values=daily?['daily',variable,'values'].filter(Boolean).join(' '):'values';
     return (savedLabel ? 'Saved preview · ' : '') + (count ? 'Preview '+values+' returned' : 'No numeric '+values+(daily?'':' returned in this preview')) + (daily&&totals?'; '+totals+' multi-day total'+(totals===1?'':'s'):'') + (sample?.window ? ' · '+previewPeriod(sample.window) : '');
   }
-  function missingPreviewMessage({count,totals,variable}) {
+  function missingPreviewMessage({count,quantified,totals,variable}) {
+    if(variable&&count&&!quantified)return 'The provider returned '+variable+' reports, but none has a quantified daily value that passes the displayed flag checks. Inspect the provider flags below.';
     if (!variable || count || totals) return '';
     return 'No '+(variable==='temperature'?'daily maximum or minimum temperature':'precipitation amount')+' was returned for this station in the preview period.';
   }
@@ -118,7 +120,7 @@
   const accessLabels = {station: 'Station preview & data', files: 'Provider files', request: 'Prepare a download request', external: 'Get data from the provider site'};
   function accessProfile(id, project) {
     if (supported.has(id)) return {kind: 'station', label: accessLabels.station};
-    if (window.SiteAccess) return window.SiteAccess.describe(id,project);
+    if (window.SiteAccess) return window.SiteAccess.describe(id,project,hazardFilter);
     const product = byId.get(id);
     return {kind: 'external', label: accessLabels.external, summary: 'Access-route configuration is unavailable in this build.', auth: 'See provider terms', spatialDelivery: 'Provider-specific', temporalDelivery: 'Provider-specific', verification: {label: 'Route not configured'}, docsUrl: product.documentation_url, providerUrl: product.access_url};
   }
@@ -523,7 +525,7 @@
     const q=query,epoch=keptGeneration,v=byId.get(selectedId),r=resultFor(selectedId),stamp=new Date().toISOString();
     const sources=[v.documentation_url],facts=[['Screening',r.label],['Spatial finding',r.spatial],['Temporal finding',r.temporal],
       ...[...new Set([...(r.reasons||[]),...(r.temporalQualifications||[]),...spatialFindings(r)])].map(value=>['Qualification',value]),
-      ['Shared inputs',v.dependence_notes],['Hazard',hazardFilter||'All hazard groups'],['Requested measurement',measurementChoice()?.[1]],['Terms',v.license_id]];
+      ['Shared inputs',v.dependence_notes],['Hazard',hazardFilter||'All hazard groups'],['Requested measurement',measurementChoice()?.[1]],['Measurement fit',measurementFitNote()],['Terms',v.license_id]];
     const boundary=q.areaSource;
     if(boundary?.kind==='global-basin')facts.push(...SiteGlobalBasins.facts(boundary));
     else if(boundary)facts.push(['Boundary source',boundary.dataset||boundary.kind],['Boundary feature date',boundary.featureLoadDate],['Boundary tolerance in degrees',boundary.maxAllowableOffsetDegrees],['Boundary processing',typeof boundary.processing==='string'?boundary.processing:null],['Boundary attribution',boundary.note]);
@@ -531,8 +533,10 @@
     if(measurementId==='annual-peak'&&selectedId==='usgs_streamflow')facts.push(['Peak record','Inspect the station’s annual peak record separately. The preview statistic is daily mean discharge.']);
     let kind='Catalog screening';
     if(sample){
-      kind=savedLabel?'Saved observation example':'Station observations';
-      facts.push(...SiteKeptResults.observation(sample,sample.series?.[activeSeries],selectedId));
+      const series=sample.series?.[activeSeries], hasValue=series?.points.some(p=>Number.isFinite(p.value)||Number.isFinite(p.multiDay?.value));
+      kind=hasValue?(savedLabel?'Saved observation example':'Station observations'):'Station observation check';
+      if(!hasValue)facts.push(['Outcome','No numeric values for '+(series?.label||'the selected variable')+' in this preview.'],['Preview source',savedLabel?'Saved example':'Provider response']);
+      facts.push(...SiteKeptResults.observation(sample,series,selectedId));
       sources.push(...(sample.requests||[]).map(x=>x.url));
     }else if(selectedId==='grdc_discharge'&&grdc.catalogue&&grdc.query===q){
       kind='Station directory';
@@ -541,9 +545,12 @@
         ['Station ID',station?.id],['Selected station',station?.name],['River',station?.river],
         ['Period check',station?.dateState],['Listed periods',station?JSON.stringify(station.periods):null],['Evidence','Imported catalogue metadata. Discharge values require a separate request.']);
       sources.push('https://portal.grdc.bafg.de/');
+    }else if(accessError&&!accessFileResult){
+      facts.push(['Request preparation','Request not prepared'],['Provider check',accessError],['Access options',JSON.stringify(accessOptions)]);
     }else if(accessFileResult||file){
       const listing=accessFileResult,prepared=listing.origin==='prepared';
       kind=file?(prepared?'Prepared file link':'Listed file'):(prepared?'Prepared request':'Provider file listing');
+      if(!prepared&&!listing.complete&&!listing.files.length)kind='Provider check unresolved';
       facts.push(['File check',prepared?'Prepared provider links':listing.complete?'Completed metadata search':'Incomplete metadata search'],['Files loaded',listing.files?.length||0],
         ['Search detail',(listing.notes||[]).join(' ')],['Search issue',listing.error?.message||accessError],['Access options',JSON.stringify(accessOptions)],['Contents','File metadata or prepared request only'],
         ['Metadata checked at',listing.requests?.at(-1)?.retrievedAt],['Matched items',(listing.requests||[]).length===1?listing.requests[0].numberMatched:null]);
@@ -706,6 +713,14 @@
     return SiteShortlist.rank(scoped,{byId,rules,query,evidence:projectEvidence,hazard:hazardFilter,measurementId,
       offshore:results.some(r=>r.landCheck?.land===false),regionalRain:shortRegionalRain(scoped),limit:shortlistLimit});
   }
+  function hasSelectedDataset(picks) {return explicitSelection||(picks||shortlistIds(scopedResults())).has(selectedId);}
+  function measurementFitNote() {
+    const choice=measurementChoice(),series=sample?.series?.[activeSeries],keys=scopedPreviewKeys();
+    const notes=[];
+    if(choice&&!choice[2].includes(selectedId))notes.push('Opened for comparison. This dataset is outside the catalog shortlist for “'+choice[1]+'”.');
+    if(series&&keys&&!keys.includes(series.key))notes.push('The displayed variable is '+series.label+' ('+series.key+'). The project requests '+(choice?.[1]||stationHazard())+'.');
+    return notes.join(' ');
+  }
   function evidenceFor(id) {return measurementId==='annual-peak'&&id==='usgs_streamflow'?undefined:projectEvidence.get(SiteShortlist.key(id,hazardFilter,measurementId));}
   function rememberEvidence(id,scope,value,requests=[]) {
     if (!value) return;
@@ -736,7 +751,7 @@
     if(sources.length) checkAvailability(sources);
   }
   async function checkAvailability(scoped) {
-    if (availabilityController) {cancelAvailability();renderOverview();return;}
+    if (availabilityController) {cancelAvailability();refreshAvailabilitySelection();return;}
     if (dirty || !hazardFilter) return;
     const run=new AbortController(),scope=evidenceScope();availabilityController=run;
     // Publish completed replies with the visible ranking. Cancelling retains replies received so far.
@@ -771,11 +786,16 @@
       publish();
       availabilityController=null;
       const focusedRow=document.activeElement?.dataset.overviewProduct;
-      renderOverview(true);
+      refreshAvailabilitySelection();
       if(focusedRow)(overview.querySelector('[data-overview-product="'+focusedRow+'"]:not([hidden])')||overview).focus({preventScroll:true});
       announce.textContent='Availability check complete. The shortlist reflects the provider results.';
     }
     showResults();
+  }
+  function refreshAvailabilitySelection() {
+    const previousId=selectedId,hadDetail=!!panel.querySelector('.sc-detail-head');
+    selectScopedRecord();renderOverview(true);
+    if(!explicitSelection&&(previousId!==selectedId||hadDetail!==hasSelectedDataset()))renderPanel();
   }
   function renderHazardChoice() {
     const group = data.hazard_groups.find(g => g.id === hazardFilter), chosen = hazardFilter !== null;
@@ -814,7 +834,9 @@
     if (value !== null && value !== '' && !data.hazard_groups.some(g => g.id === value)) return;
     if (hazardFilter === value) return;
     cancelAvailability();projectImportGeneration++; invalidateShare(); hazardFilter = value; measurementId='';compareAllDatasets = value === '';catalog.open=false;
-    selectScopedRecord(); alignGhcnPreview(); clearFilters(); renderOverview(); renderPanel();
+    selectScopedRecord();
+    if(selectedId==='hadex3'&&accessOptions.indexFile&&!accessProfile(selectedId,query).options[0].choices.some(c=>c.value===accessOptions.indexFile))clearAccessState();
+    alignGhcnPreview(); clearFilters(); renderOverview(); renderPanel();
     if (syncInventory) app.setHazardGroup(value || '');
     if(value && checkOnHazardChoice && syncInventory && !dirty) checkSubmittedAvailability();
     updateSharedProject(); saveRecent();
@@ -877,7 +899,7 @@
     ];
     guideGroups.replaceChildren(...families.map(([key,name,description])=>node('div',{},node('dt',{},name+' ('+scoped.filter(r=>statusGroup(r).key===key).length+')'),node('dd',{},description))));
     const choice=measurementChoice(),canExpand=scoped.length>shortlistLimit||!!choice, compact=canExpand&&!compareAllDatasets;
-    const picks=compact?shortlistIds(scoped):null;
+    const picks=shortlistIds(scoped),selected=hasSelectedDataset(picks);
     const grid=node('div',{class:'sc-matrix'+(!compact&&scoped.length>16?' sc-matrix-many':''),id:'sc-matrix-results',role:'group','aria-label':compact?'Project dataset shortlist':scoped.length+' dataset screening results in the selected hazard group'});
     const rows=node('div',{class:'sc-matrix-rows'});
     grid.append(node('div',{class:'sc-matrix-head','aria-hidden':'true'},node('span',{},'Dataset'),node('span',{},'Screening result'),node('span',{},'Date coverage')),rows);
@@ -885,7 +907,7 @@
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC',...(query.start.slice(0,4)!==query.end.slice(0,4)?{year:'numeric'}:{})});
     const projectDates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).formatRange(start,Date.parse(query.end)).replace(/\s*–\s*/g,'–');
     const order={fit:0,find:1,check:2,outside:3};
-    const ordered=compact || hazardFilter&&!canExpand?[...(picks||shortlistIds(scoped))]:[];
+    const ordered=compact || hazardFilter&&!canExpand?[...picks]:[];
     const position=id=>ordered.includes(id)?ordered.indexOf(id):Infinity;
     for(const result of [...scoped].sort((a,b)=>position(a.productId)-position(b.productId)||order[statusGroup(a).key]-order[statusGroup(b).key]||byId.get(a.productId).product_name.localeCompare(byId.get(b.productId).product_name))){
       const product=byId.get(result.productId),g=statusGroup(result),track=node('span',{class:'sc-matrix-track','aria-hidden':'true'});
@@ -904,7 +926,7 @@
           'data-day':date,style:'left:'+((ms-start)/span*100)+'%;width:'+(86400000/span*100)+'%'}));
       }
       const label=product.product_name+' · '+result.label+' · '+coverage+(result.notices?.length?' · '+result.notices.join('; '):'');
-      const control=button('',()=>{clearFilters();selectProduct(result.productId);reveal(panel);},'sc-matrix-row '+g.key,{'data-overview-product':result.productId,'aria-pressed':String(result.productId===selectedId),'aria-description':result.notices?.join('. ')||undefined,title:label});
+      const control=button('',()=>{clearFilters();selectProduct(result.productId);reveal(panel);},'sc-matrix-row '+g.key,{'data-overview-product':result.productId,'aria-pressed':String(selected&&result.productId===selectedId),'aria-description':result.notices?.join('. ')||undefined,title:label});
       const rule=rules[result.productId],extras=compact&&explicitSelection&&result.productId===selectedId&&!picks.has(selectedId);
       control.hidden=compact&&!picks.has(result.productId)&&!extras;
       const kind=rule.support_type==='grid'&&rule.domain.kind==='regional'?'Regional grid':supportLabels[rule.support_type];
@@ -1358,9 +1380,10 @@
       list.append(node('div', {class: 'sc-empty'}, node('strong', {}, 'No records match these filters'), 'Clear the filters to see this hazard group, or choose another group above.', button('Clear filters', clearFilters, 'btn small')));
       return;
     }
+    const selected=hasSelectedDataset();
     for (const r of filtered) {
       const product = byId.get(r.productId);
-      const b = button('', () => selectProduct(r.productId), 'sc-record', {'aria-pressed': String(selectedId === r.productId), 'data-product': r.productId});
+      const b = button('', () => selectProduct(r.productId), 'sc-record', {'aria-pressed':String(selected&&selectedId===r.productId),'data-product':r.productId});
       b.append(node('h3', {}, product.product_name), node('span', {class:'sc-provider-label'}, product.provider));
       list.append(b);
     }
@@ -1387,7 +1410,7 @@
     const count = counts.count;
     const datum = selectedId === 'noaa_coops_water_level' ? ' · datum ' + (sample.provenance?.datumCode || sample.provenance?.datum || 'not established') : '';
     const days = !counts.variable && Number.isInteger(sample.provenance?.reportingDays) ? ' on ' + sample.provenance.reportingDays + ' of ' + sample.provenance.windowDays + (sample.provenance.windowDays === 1 ? ' day' : ' days') : '';
-    return {tone: savedLabel || !count ? 'warning' : 'success', title: previewEvidenceLabel(counts) + ' · ' + count + (selectedId==='ghcn_daily'?' numeric daily values':' numeric values'),
+    return {tone: savedLabel || !counts.quantified ? 'warning' : 'success', title: previewEvidenceLabel(counts) + ' · ' + count + (selectedId==='ghcn_daily'?' numeric daily values':' numeric values')+(count>counts.quantified?' · '+counts.quantified+' quantified':''),
       detail: sample.station.name + ' [' + sample.station.id + '] · ' + previewPeriod(sample.window) + datum + (days ? ' · reports' + days : '') + '. ' + (savedLabel ? 'Saved provider response; no live request.' : '') + stale};
   }
   function renderCoverageTimeline(rule) {
@@ -1441,7 +1464,7 @@
     const product = byId.get(selectedId), screening = resultFor(selectedId);
     if (!product || !screening) return;
     renderList();
-    if(!explicitSelection&&!compareAllDatasets&&(measurementId||scopedResults().length>shortlistLimit)&&!shortlistIds(scopedResults()).size){
+    if(!hasSelectedDataset()){
       panel.replaceChildren(p('Choose a dataset to inspect its coverage and access route.'));
       return;
     }
@@ -1451,6 +1474,8 @@
       p(product.provider + ' · ' + siteLabel(query), 'sc-detail-provider'),
       node('div', {class: 'sc-detail-actions'}, button('View full inventory record', () => app.openRecord(selectedId), 'btn small'), link(product.access_url, 'Provider access ↗', 'btn small')));
     const body = node('div', {class: 'sc-body'});
+    const fitNote=measurementFitNote();
+    if(fitNote)body.append(p(fitNote,'sc-callout'));
     if(measurementId==='annual-peak'&&selectedId==='usgs_streamflow'){
       const station=sample?.station.id||selectedStationId,route=station&&SiteProviders.usgsStationLinks(station,query).find(x=>x.label==='Annual peak discharge');
       body.append(node('div',{class:'sc-callout'},p('The annual instantaneous peak is a separate USGS station record. A daily mean can be lower than the peak.'),
@@ -1582,10 +1607,11 @@
   function accessBlocked() {return dirty || resultFor(selectedId)?.status === 'excluded';}
   function prepareAccess(forDiscovery = false) {
     if (accessBlocked()) return false;
+    explicitSelection=true;
     cancelAccessPending(); accessError = ''; fileSearch = ''; filePage = 0; selectedFileKeys.clear();
     try {
-      accessPlan = window.SiteAccess.prepare(selectedId, query, accessOptions);
-      accessFileResult = {origin: 'prepared', files: accessPlan.files || [], notes: accessPlan.notes || [], complete: null, cursor: null, requests: []};
+      accessPlan = window.SiteAccess.prepare(selectedId, query, accessOptions,hazardFilter);
+      accessFileResult = accessPlan.errors?.length?null:{origin: 'prepared', files: accessPlan.files || [], notes: accessPlan.notes || [], complete: null, cursor: null, requests: []};
       if (accessPlan.errors?.length) accessError = accessPlan.errors.join(' ');
       announce.textContent = accessError || 'Download steps are ready. Follow the provider links or the displayed script instructions.';
     } catch (error) {accessPlan = null; accessFileResult = null; accessError = userError(error) || 'The project request could not be prepared.';}
@@ -1929,7 +1955,7 @@
     if (accessBlocked() || accessLoading || (!accessPlan && !accessFileResult)) return;
     const product = byId.get(selectedId), evidenceIds = [...new Set([...product.evidence_ids, ...(rules[selectedId]?.evidence_ids || [])])];
     const manifest = {...(accessPlan?.manifest || {}), listedFileCoverage:accessFileResult?SiteAccess.fileCoverage(selectedId,accessFileResult.files||[],query,accessFileResult):null, uiContext: {tool: 'Climate-Hazard Dataset Inventory ' + data.meta.revision, exportedAt: new Date().toISOString(),
-      catalogRevision: data.meta.revision, screeningMetadata, productId: selectedId, query, options: {...accessOptions}, accessCapability: accessProfile(selectedId), screening: resultFor(selectedId), screeningRule: rules[selectedId],
+      catalogRevision: data.meta.revision, screeningMetadata, productId: selectedId, query, hazardGroup:hazardFilter||'all',requestedMeasurement:measurementChoice()?.[1]||null,measurementFit:measurementFitNote()||null, options: {...accessOptions}, accessCapability: accessProfile(selectedId), screening: resultFor(selectedId), screeningRule: rules[selectedId],
       sourceRecord: product, referencedSources: Object.fromEntries(evidenceIds.filter(id => data.sources[id]).map(id => [id, data.sources[id]])),
       fileDiscovery: accessFileResult, selectedFileNumbers: selectedFileEntries(accessFileResult?.files || []).map(entry => entry.index + 1), artifacts: (accessPlan?.artifacts || []).map(artifact => ({name: artifact.name, mime: artifact.mime, role: artifact.role})), preparationErrors: accessPlan?.errors || [],
       qualification: 'Request preparation and provider file metadata are separate from actual site coverage, file download and scientific fitness. The manifest includes every loaded file, not just the current display page or search filter.'}};
@@ -2407,6 +2433,7 @@
     const cursor = resume ? discovery?.continuation : null;
     if (resume && !cursor) return;
     if (!resume) clearProviderState(); else {cancelPending(); networkError = '';}
+    explicitSelection=true;
     savedLabel = ''; controller = new AbortController(); const token = generation;
     loading = resume ? 'Continuing provider pages…' : 'Looking up station candidates…'; loadingKind = 'discovery'; renderPanel();
     try {
@@ -2883,12 +2910,14 @@
   }
   function exportProvenance() {
     if (!sample) return;
-    const product = byId.get(selectedId);
+    const product = byId.get(selectedId),series=sample.series?.[activeSeries];
     const evidenceIds = [...new Set([...product.evidence_ids, ...(rules[selectedId]?.evidence_ids || [])])];
     const referencedSources = Object.fromEntries(evidenceIds.filter(id => data.sources[id]).map(id => [id, data.sources[id]]));
     const manifest = {tool: 'Climate-Hazard Dataset Inventory ' + data.meta.revision, exportedAt: new Date().toISOString(), mode: savedLabel ? 'saved-real-example' : 'live-response', example: savedLabel || null,
       catalogRevision: data.meta.revision, screeningMetadata, screeningRule: rules[selectedId], referencedSources,
-      query, productId: selectedId, productName: product.product_name, screening: resultFor(selectedId), station: sample.station, candidateSearch: candidateSnapshot(false),
+      query, productId: selectedId, productName: product.product_name, hazardGroup:hazardFilter||'all',requestedMeasurement:measurementChoice()?.[1]||null,
+      selectedSeries:series?{key:series.key,label:series.label,unit:series.unit}:null,measurementFit:measurementFitNote()||null,
+      screening: resultFor(selectedId), station: sample.station, candidateSearch: candidateSnapshot(false),
       previewRequestWindow: sample.window, requestedWindow: sample.requestedWindow, requests: sample.requests, discoveryRequests: discovery ? discovery.requests : [], providerProvenance: sample.provenance,
       units: sample.series.map(s => ({variable: s.key, unit: s.unit})), returnedValueSummaries: sample.summaries || [], notes: sample.notes, scientificLimits: product.limitations, nonUses: product.non_uses,
       documentationUrl: product.documentation_url, accessUrl: product.access_url, licenseUrl: product.license_url || null, licenseNotes: product.license_notes, commercialUseStatus: product.commercial_use_status,
@@ -3024,7 +3053,7 @@
       details{margin:.6rem 0}summary{font-weight:650}dl{margin:.6rem 0}dl>div{display:grid;grid-template-columns:minmax(8rem,30%) 1fr;gap:.6rem;padding:.2rem 0;border-bottom:1px solid #e4e9e8}dt{font-weight:600}dd{margin:0}.sc-source-links a{display:block}
       @media print{body{width:auto;max-width:none;margin:0;padding:0;font:10pt/1.3 Arial,sans-serif}h1{font-size:19pt}h2{font-size:12pt;margin:8pt 0 2pt}p{margin:2pt 0}td,th{padding:3pt}.print{display:none}a{color:inherit}header,table,tr,footer{break-inside:avoid}}`));
     const group = data.hazard_groups.find(g=>g.id===hazardFilter)?.label || 'All hazard groups';
-    const source = query.areaSource, ids = [...shortlistIds(scoped)],credits=boundaryCredits();
+    const source = query.areaSource, picks=shortlistIds(scoped),ids=[...picks],credits=boundaryCredits();
     const fits = scoped.filter(r=>r.status==='possible').length, outside = scoped.filter(r=>r.status==='excluded').length;
     const printButton = node('button',{type:'button',class:'print'},'Print / Save PDF');
     printButton.setAttribute('onclick','window.print()');
@@ -3045,7 +3074,8 @@
       }
     }
     if(measurementChoice())doc.body.append(node('h2',{},'Requested measurement'),p(measurementChoice()[1]),p(measurementChoice()[3]));
-    const showSelected=!measurementId||ids.length>0||explicitSelection;
+    const showSelected=hasSelectedDataset(picks);
+    if(showSelected&&measurementFitNote())doc.body.append(p(measurementFitNote()));
     const observation=showSelected&&briefStation();
     if (observation) doc.body.append(observation);
     if(keptResults.length){
@@ -3076,10 +3106,11 @@
   function exportSummary() {
     if (dirty || hazardFilter === null) return;
     const scoped = scopedResults(), ids = new Set(scoped.flatMap(r => [...byId.get(r.productId).evidence_ids, ...(rules[r.productId]?.evidence_ids || [])]));
+    const picks=shortlistIds(scoped),selected=hasSelectedDataset(picks);
     download(JSON.stringify({tool: 'Climate-Hazard Dataset Inventory ' + data.meta.revision, exportedAt: new Date().toISOString(),
-      catalogRevision: data.meta.revision, inventoryBuild:buildIdentity, screeningMetadata, hazardGroup: hazardFilter || 'all', screeningRules: Object.fromEntries(scoped.map(r => [r.productId, rules[r.productId]])), referencedSources: hazardFilter === '' ? data.sources : Object.fromEntries([...ids].filter(id => data.sources[id]).map(id => [id, data.sources[id]])), query, candidateSearch: candidateSnapshot(),
-      ...keptExport(),...(measurementId?{measurement:{id:measurementId,label:measurementChoice()[1],guidance:measurementChoice()[3]}}:{}),shortlist:[...shortlistIds(scoped)],availability:Object.fromEntries(scoped.filter(r=>evidenceFor(r.productId)).map(r=>[r.productId,evidenceFor(r.productId)])),
-      selectedProductId:selectedId, selectedStationId:selectedStationId||null, observationPreview:sample?{source:savedLabel?'saved':'retrieved',selectedSeries:sample.series?.[activeSeries]?.key||null,result:sample}:null,
+      catalogRevision: data.meta.revision, inventoryBuild:buildIdentity, screeningMetadata, hazardGroup: hazardFilter || 'all', screeningRules: Object.fromEntries(scoped.map(r => [r.productId, rules[r.productId]])), referencedSources: hazardFilter === '' ? data.sources : Object.fromEntries([...ids].filter(id => data.sources[id]).map(id => [id, data.sources[id]])), query, candidateSearch:selected?candidateSnapshot():null,
+      ...keptExport(),...(measurementId?{measurement:{id:measurementId,label:measurementChoice()[1],guidance:measurementChoice()[3]}}:{}),shortlist:[...picks],availability:Object.fromEntries(scoped.filter(r=>evidenceFor(r.productId)).map(r=>[r.productId,evidenceFor(r.productId)])),
+      selectedProductId:selected?selectedId:null, measurementFit:selected?measurementFitNote()||null:null,selectedStationId:selected&&selectedStationId||null, observationPreview:selected&&sample?{source:savedLabel?'saved':'retrieved',selectedSeries:sample.series?.[activeSeries]?.key||null,result:sample}:null,
       scope: 'Catalog-level screening for the selected hazard group; date and area matches do not confirm actual site observations or scientific suitability. Display search and status filters do not remove records from this group export.', records: scoped.map(result => ({...result, productName: byId.get(result.productId).product_name, accessUrl: byId.get(result.productId).access_url, evidenceIds: (rules[result.productId] || {}).evidence_ids || byId.get(result.productId).evidence_ids}))}, null, 2) + '\n', 'application/json', 'site-screen_' + query.start + '_' + query.end + '.json');
   }
   window.SiteCheck = {

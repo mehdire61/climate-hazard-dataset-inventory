@@ -31,8 +31,18 @@
     choices.unshift({value:'',label:choices.length?'Choose a station…':'No matching station in the reviewed directory'});
     return [{key:'stationTriplet',label:'SNOTEL station',value:'',required:true,choices}];
   }
-  function describe(id,query) {
+  const hadexIndices={
+    precipitation:['CDD','CWD','PRCPTOT','R10mm','R20mm','R95p','R95pTOT','R99p','R99pTOT','Rx1day','Rx5day','SDII'],
+    temperature:['CSDI','WSDI','TN10p','TN90p','TX10p','TX90p','DTR','ETR','FD','GSL','ID','SU','TNn','TNx','TR','TXn','TXx']
+  };
+  function describe(id,query,hazard) {
     const profile=profileFor(id),{files,...description}=profile;
+    if(id==='hadex3'&&hadexIndices[hazard]){
+      description.options=profile.options.map(option=>({...option,choices:option.choices.filter(choice=>{
+        const index=choice.label.match(/^HadEX3_(?:(?:61-90|81-10)_)?([^_]+)_/);
+        return !choice.value||hadexIndices[hazard].includes(index?.[1]);
+      })}));
+    }
     if(profile.strategy==='grid') {
       const grid=moduleFor('SiteGridAccess','grid-access.js').describe(id);
       description.options=grid.resolutions.length>1?[{key:'resolution',label:'Grid resolution',value:grid.defaultResolution,choices:grid.resolutions.map(r=>({value:r.value,label:r.label}))}]:[];
@@ -91,9 +101,9 @@
     if(result.status==='excluded')errors.push('This project is outside the documented scope. Change the location or period before preparing access.');
     return {errors,product,result};
   }
-  function choicesFor(profile,options,query) {
+  function choicesFor(profile,options,query,hazard) {
     const chosen={},errors=[];
-    for(const option of describe(profile.productId,query).options||[]) {
+    for(const option of describe(profile.productId,query,hazard).options||[]) {
       const value=options[option.key]===undefined?option.value:String(options[option.key]);
       if(!option.choices.some(c=>String(c.value)===String(value))||(option.required&&!value))errors.push('Choose '+option.label.toLowerCase()+'.');
       chosen[option.key]=value;
@@ -310,9 +320,9 @@ raise SystemExit(130 if report.get("cancelled") else 0 if report["complete"] els
       ...(profile.relatedLinks||[]).map(l=>l.label+': '+l.url),
       '','This handoff is not a retrieved dataset or evidence of scientific suitability. No request has been sent by preparing these files.'].join('\n')+'\n';
   }
-  function prepare(id,query,options={}) {
+  function prepare(id,query,options={},hazard) {
     const profile=profileFor(id),checked=validate(id,query);
-    const selection=checked.errors.length?{errors:[]}:choicesFor(profile,options,query),errors=[...checked.errors,...selection.errors];
+    const selection=checked.errors.length?{errors:[]}:choicesFor(profile,options,query,hazard),errors=[...checked.errors,...selection.errors];
     const base={manifestName:id+'_request_manifest.json',manifest:null,files:[],artifacts:[],notes:[],errors};
     if(errors.length)return base;
     const chosen=selection.chosen,product=checked.product;

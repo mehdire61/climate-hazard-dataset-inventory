@@ -5,8 +5,8 @@ const [url,engine='chrome']=process.argv.slice(2);
 const local=new URL(url).protocol==='file:';
 const expectedAreas=require('../data/geography.json').examples;
 const stationElevation=require('../data/station-reference.json').elevationsM.USW00013743;
-async function fullReport(page){
-  const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download full JSON',exact:true}).click()]);
+async function fullReport(page,label='Download full JSON'){
+  const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:label,exact:true}).click()]);
   const parts=[];for await(const bytes of await file.createReadStream())parts.push(bytes);
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
@@ -33,10 +33,19 @@ async function checkTemperaturePreview(page){
   const temperature=await fullReport(page);
   assert.equal(temperature.observationPreview.selectedSeries,'TMAX');
   assert(!temperature.availability.ghcn_daily?.observationDays?.length);
+  await page.locator('#sc-keep-result').click();
+  assert.equal((await fullReport(page)).keptResults.at(-1).kind,'Station observation check');
   await sample.getByRole('button',{name:'Choose another station'}).click();
   assert(await page.locator('.sc-candidate-drawer').evaluate(el=>el.open));
   await sample.getByRole('button',{name:'Daily precipitation',exact:true}).click();
   assert.match(await sample.innerText(),/34\.8 mm/);
+  await sample.locator('.sc-observation-source>summary').click();
+  const source=await fullReport(page,'Download sources and request details');
+  assert.equal(source.hazardGroup,'temperature');assert.equal(source.selectedSeries.key,'PRCP');
+  await page.locator('#sc-keep-result').click();
+  const rainFacts=Object.fromEntries((await fullReport(page)).keptResults.at(-1).facts);
+  assert.equal(rainFacts['Series ID'],'PRCP');assert.equal(rainFacts['Measurement fit'],source.measurementFit);
+  assert.match(source.measurementFit,/Daily precipitation.*temperature/);
   await page.locator('[data-hazard-group="precipitation"]').click();
   assert.equal(await active.innerText(),'Daily precipitation');
   const rain=(await fullReport(page)).availability.ghcn_daily;
@@ -45,6 +54,35 @@ async function checkTemperaturePreview(page){
   await page.locator('[data-hazard-group="temperature"]').click();
   assert.equal(await active.innerText(),'Daily maximum temperature');
   assert.equal(requests,1,'switching hazards reuses the station response');
+}
+async function checkSelectionAndAccess(page){
+  const query={mode:'point',lat:38.9,lon:-77.04,radiusKm:25,start:'2000-07-01',end:'2000-07-03'};
+  async function open(hazard,selectedId,measurement='',mode='explicit'){
+    const state={schema:'climate-inventory-project/1',query,hazard,selectedId,measurement,selectionMode:mode};
+    await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
+    await page.locator('[data-hazard-group="'+hazard+'"][aria-pressed="true"]').waitFor();
+  }
+  async function kept(){await page.locator('#sc-keep-result').click();return (await fullReport(page)).keptResults.at(-1);}
+  page.on('dialog',dialog=>dialog.accept());
+  await open('precipitation','hadex3');
+  const choose=page.locator('#sc-access-option-indexFile');
+  await page.locator('#sc-prepare-access').click();
+  const missing=await kept();assert.equal(missing.kind,'Catalog screening');assert.equal(Object.fromEntries(missing.facts)['Request preparation'],'Request not prepared');
+  const rain=await choose.locator('option').evaluateAll(list=>list.find(o=>o.value.includes('Rx1day')).value);
+  await choose.selectOption(rain);await page.locator('#sc-prepare-access').click();
+  await page.locator('[data-hazard-group="temperature"]').click();
+  assert.equal(await choose.inputValue(),'');assert.equal(await choose.locator('option').evaluateAll(opts=>opts.some(o=>o.value.includes('Rx1day'))),false);
+  assert.equal(await page.getByText('Optional project records and request details',{exact:true}).count(),0);
+  await open('temperature','ghcn_daily','daily-extrema','automatic');
+  await page.evaluate(()=>{SiteProviders.discover=async()=>({stations:[],complete:true,requests:[]});});
+  await page.locator('#sc-check-availability').click();await page.locator('.sc-matrix-empty').waitFor();
+  assert.equal((await fullReport(page)).selectedProductId,null);assert.equal(await page.locator('#sc-detail h2').count(),0);
+  await page.locator('#sc-dataset-picker').selectOption('era5_t2m');await page.getByRole('button',{name:'Open dataset',exact:true}).click();
+  assert.match(Object.fromEntries((await kept()).facts)['Measurement fit'],/daily maximum or minimum/i);
+  await open('precipitation','gpm_imerg_final_v07b');
+  await page.evaluate(()=>{SiteAccess.discover=async()=>{throw Error('Provider unavailable in test');};});
+  await page.locator('#sc-prepare-access').click();await page.getByRole('alert').filter({hasText:'Provider unavailable in test'}).waitFor();
+  assert.equal((await kept()).kind,'Provider check unresolved');
 }
 (async()=>{
   const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
@@ -138,6 +176,7 @@ async function checkTemperaturePreview(page){
     assert.equal(elevation,stationElevation);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await checkTemperaturePreview(page);
+    const routes=await browser.newPage();try{await checkSelectionAndAccess(routes);}finally{await routes.close();}
     assert.deepEqual(errors,[]);
     console.log(engine+' '+(local?'file':'HTTP')+' passed shared-compare focus, aliases, mobile tab order, station radius, hazard-specific station previews, detailed reasons, measurements, upload geometry and all three deferred references.');
   }finally{await browser.close();}
