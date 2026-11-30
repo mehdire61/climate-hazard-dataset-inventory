@@ -728,7 +728,7 @@
     }
     return result;
   }
-  const api = { supported, discover, retrieve, describeStation, describeStations, requestURL, usgsStationLinks, ghcnStationFileUrl, ghcnNetwork, previewWindow, checkCoopsStations, assessCoopsStation, knownLocationConflict, nearbyLocationConflicts };
+  const api = { supported, discover, mergeStations, retrieve, describeStation, describeStations, requestURL, usgsStationLinks, ghcnStationFileUrl, ghcnNetwork, previewWindow, checkCoopsStations, assessCoopsStation, knownLocationConflict, nearbyLocationConflicts };
   root.SiteProviders = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = { ...api, _test: { dateValid, numeric, distance, boxes, checkedURL, parseGHCN, parseCOOPS, parseUSGS, makeResult } };
 })(typeof window !== 'undefined' ? window : globalThis);

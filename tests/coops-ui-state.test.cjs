@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const stationProviders = require('../src/providers.js');
 const source = fs.readFileSync(path.join(__dirname, '../src/site-check.js'), 'utf8');
 const chunk = (first, next) => source.slice(source.indexOf(first), source.indexOf(next, source.indexOf(first)));
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -15,7 +16,7 @@ const status = (state, extra = {}) => ({state, label:state, message:'Synthetic m
 const station = (id, state = 'unchecked', extra = {}) => ({id:String(id), name:'Synthetic station ' + id, lat:40.7, lon:-74,
   distanceKm:1, relation:'nearby', coopsAvailability:status(state), ...extra});
 function context(overrides = {}) {
-  const providers = {previewWindow:(_id, q, candidate, options = {}) => ({start:q.start, end:q.end,
+  const providers = {mergeStations:stationProviders.mergeStations, previewWindow:(_id, q, candidate, options = {}) => ({start:q.start, end:q.end,
     startTime:q.start + 'T00:06:00Z', endTime:q.end + 'T23:54:00Z', notes:[],
     available:['match','partial'].includes(candidate.coopsAvailability.state) ||
       options.allowUnverified === true && candidate.coopsAvailability.state === 'unresolved' && candidate.coopsAvailability.canTryPreview === true}), ...overrides};
@@ -77,6 +78,82 @@ test('CO-OPS discovery automatically reads every page before checking a bounded 
   assert.equal(scope.discovery.complete, true);
   assert.equal(scope.discovery.coopsPreflight.complete, true);
   assert.equal(scope.loading, '');
+});
+
+test('resuming a failed CO-OPS list preserves directory order, both list memberships and earlier metadata checks', async () => {
+  const historical = Array.from({length:12}, (_,i) => ({
+    id:String(7000000+i), name:'Historical '+i, lat:query.lat+(i+1)/100, lng:query.lon
+  }));
+  const active = Array.from({length:9}, (_,i) => ({
+    id:String(8000000+i), name:'Active '+i, lat:query.lat+i/100, lng:query.lon
+  }));
+  const overlap = historical[0].id;
+  active.push({...historical[0], name:'Alternate directory name'});
+  function start(failActive) {
+    const requests = [], checks = [];
+    const fetchImpl = async url => {
+      const type = new URL(url).searchParams.get('type');
+      requests.push(type);
+      if (failActive && type==='waterlevels' && requests.length===2) return Response.json({}, {status:503});
+      const stations = type==='historicwl' ? historical : active;
+      return Response.json({count:stations.length,stations});
+    };
+    const scope = context({
+      discover:(id,q,options) => stationProviders.discover(id,q,{...options,fetchImpl}),
+      checkCoopsStations:async candidates => {
+        checks.push(Array.from(candidates,s=>s.id));
+        return complete(candidates.map(s=>({...s,coopsAvailability:status('match')})));
+      }
+    });
+    return {scope,requests,checks};
+  }
+  const normal = start(false), retry = start(true);
+  await run(normal.scope,'runDiscovery()');
+  await run(retry.scope,'runDiscovery()');
+  const first = retry.scope.discovery;
+  assert.equal(first.complete,false);
+  assert.equal(first.truncated,true);
+  assert.equal(first.cancelled,false);
+  assert.equal(first.error.code,'HTTP_503');
+  assert.equal(first.continuation.boxIndex,1);
+  assert.equal(first.searchedRecordsTotal,12);
+  assert.equal(first.requests.length,1);
+  const earlierReceipt = clone(first.requests[0]);
+  const chosen = first.stations.find(s=>s.id===overlap);
+  const datumReceipt = {url: 'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/'+overlap+'/datums.json',
+    retrievedAt:'2020-07-04T00:00:00Z',httpStatus:200};
+  const explicitChoice = status('match',{explicitDatum:'STND',selectedDatum:'STND',requests:[datumReceipt]});
+  chosen.coopsAvailability = clone(explicitChoice);
+  chosen.coopsPreview = {state:'retrieved',datum:'STND'};
+  await run(retry.scope,'runDiscovery(true)');
+
+  const directoryFields = scope => read(scope,'discovery.stations.map(({coopsAvailability,coopsPreview,...record})=>record)');
+  const expected = directoryFields(normal.scope);
+  assert.deepEqual(directoryFields(retry.scope),expected);
+  assert.equal(expected.length,21);
+  assert.deepEqual(expected.find(s=>s.id===overlap).listTypes,['historicwl','waterlevels']);
+  assert.equal(expected.find(s=>s.id===overlap).name,'Historical 0');
+  assert.deepEqual(normal.checks[0], ['8000000','7000000','8000001','7000001','8000002','7000002','8000003','7000003','8000004','7000004']);
+  assert.deepEqual(retry.checks[0],historical.slice(0,10).map(s=>s.id));
+  assert.deepEqual(retry.checks[1],expected.map(s=>s.id).filter(id=>!retry.checks[0].includes(id)).slice(0,10));
+
+  const resumed = read(retry.scope,'candidateSnapshot()');
+  const retained = resumed.stations.find(s=>s.id===overlap);
+  assert.deepEqual(retained.coopsAvailability,explicitChoice);
+  assert.deepEqual(retained.coopsPreview,{state:'retrieved',datum:'STND'});
+  assert.deepEqual(normal.requests,['historicwl','waterlevels']);
+  assert.deepEqual(retry.requests,['historicwl','waterlevels','waterlevels']);
+  assert.equal(resumed.complete,true);
+  assert.equal(resumed.paginationComplete,true);
+  assert.equal(resumed.incomplete,false);
+  assert.equal(resumed.cancelled,false);
+  assert.equal(resumed.error,null);
+  assert.equal(resumed.continuation,null);
+  assert.equal(resumed.searchedRecordsTotal,22);
+  assert.deepEqual(resumed.requests.map(r=>new URL(r.url).searchParams.get('type')),normal.requests);
+  assert.deepEqual(resumed.requests[0],earlierReceipt);
+  assert.deepEqual(resumed.historicalBatches.map(b=>[b.complete,b.error?.code??null]),[[false,'HTTP_503'],[true,null]]);
+  assert.deepEqual(resumed.historicalBatches.flatMap(b=>b.requests),resumed.requests);
 });
 
 test('cancelling preflight retains successful checks and every unchecked candidate', async () => {

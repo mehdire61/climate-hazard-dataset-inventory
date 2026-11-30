@@ -2456,8 +2456,21 @@
   }
   function mergeDiscovery(response) {
     const previous = discovery || {stations: [], requests: [], notes: []};
-    const stations = new Map(previous.stations.map(station => [station.id, station]));
-    for (const station of response.stations || []) {
+    const updates = response.stations || [];
+    // A resumed CO-OPS directory must use the same list precedence and ordering as an uninterrupted lookup.
+    const stations = selectedId === 'noaa_coops_water_level' && previous.stations.length
+      ? SiteProviders.mergeStations([...previous.stations, ...updates])
+      : mergeStationUpdates(previous.stations, updates);
+    discovery = {...previous, ...response, stations, requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [],
+      batchHistory: [...(previous.batchHistory || []), {candidateCount: updates.length, notes: response.notes || [], complete: response.complete === true, cancelled: response.cancelled === true, error: response.error || null, requests: response.requests || []}],
+      complete: response.complete === true, paginationComplete: response.paginationComplete ?? response.complete === true,
+      error: response.error || null, cancelled: response.cancelled === true, continuation: response.continuation || null,
+      searchedRecordsTotal: response.searchedRecordsTotal ?? ((previous.searchedRecordsTotal || 0) + (response.searchedRecords || 0)), savedExample: false};
+    if (!stationChoiceRequired && !selectedStationId && discovery.stations.length && selectedId !== 'noaa_coops_water_level' && !stationSearch && stationRelation === 'all' && stationNetwork === 'all') selectedStationId = filteredStations()[0]?.id||'';
+  }
+  function mergeStationUpdates(previous, updates) {
+    const stations = new Map(previous.map(station => [station.id, station]));
+    for (const station of updates) {
       const existing = stations.get(station.id), merged = {...existing, ...station};
       if (existing?.name && existing.name !== existing.id && (!station.name || station.name === station.id)) merged.name = existing.name;
       for (const field of ['variables', 'seriesMetadata', 'metadataRequests']) {
@@ -2468,12 +2481,7 @@
       if (starts.length) merged.start = starts[0]; if (ends.length) merged.end = ends[ends.length - 1];
       stations.set(station.id, merged);
     }
-    discovery = {...previous, ...response, stations: [...stations.values()], requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [],
-      batchHistory: [...(previous.batchHistory || []), {candidateCount: (response.stations || []).length, notes: response.notes || [], complete: response.complete === true, cancelled: response.cancelled === true, error: response.error || null, requests: response.requests || []}],
-      complete: response.complete === true, paginationComplete: response.paginationComplete ?? response.complete === true,
-      error: response.error || null, cancelled: response.cancelled === true, continuation: response.continuation || null,
-      searchedRecordsTotal: response.searchedRecordsTotal ?? ((previous.searchedRecordsTotal || 0) + (response.searchedRecords || 0)), savedExample: false};
-    if (!stationChoiceRequired && !selectedStationId && discovery.stations.length && selectedId !== 'noaa_coops_water_level' && !stationSearch && stationRelation === 'all' && stationNetwork === 'all') selectedStationId = filteredStations()[0]?.id||'';
+    return [...stations.values()];
   }
   function cancelUserRequest() {
     if (['discovery', 'coops-preflight'].includes(loadingKind) && controller) {controller.abort(); loading = loadingKind === 'coops-preflight' ? 'Stopping metadata checks and retaining completed results…' : 'Stopping search and retaining accepted pages…'; renderPanel();}
