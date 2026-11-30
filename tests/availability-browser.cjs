@@ -10,6 +10,62 @@ async function fullReport(page,label='Download full JSON'){
   const parts=[];for await(const bytes of await file.createReadStream())parts.push(bytes);
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
+async function checkSiteGuidance(page){
+  await page.goto(new URL('#site-check',url).href);
+  const run=page.locator('#sc-run'),status=page.locator('#sc-check-guidance'),ready=page.locator('.sc-check-actions.sc-ready');
+  const focus=()=>page.evaluate(()=>document.activeElement.id);
+  const actionInView=()=>run.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.top>=0 && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  });
+  assert.equal(await page.locator('.sc-query button[type=submit]').count(),1);
+  assert.equal(await status.textContent(),'');
+  await page.locator('#sc-lat').fill('45.2');await page.locator('#sc-lon').fill('-110.5');
+  await page.locator('#sc-radius').fill('');assert.equal(await ready.count(),0);
+  await page.locator('#sc-radius').fill('0');assert.equal(await focus(),'sc-radius');assert.equal(await ready.count(),1);
+  assert(await actionInView(),'Check site should be in reach with the map collapsed');
+  await page.locator('#sc-start').fill('2020-08-01');assert.equal(await ready.count(),0);
+  await run.click();assert(await page.locator('.sc-query [role=alert]:focus').isVisible());
+  await page.locator('#sc-period').focus();await page.locator('#sc-period').selectOption('7');
+  assert.equal(await ready.count(),1);assert.equal(await focus(),'sc-period');
+  await page.locator('#sc-period').selectOption('days');await page.locator('#sc-past-days').fill('0');
+  assert.equal(await ready.count(),0);await page.locator('#sc-period').selectOption('dates');assert.equal(await ready.count(),1);
+  await run.focus();await page.keyboard.press('Enter');
+  assert(await page.locator('.sc-interests:focus').isVisible());assert.equal(await status.textContent(),'');
+
+  // A long map workflow should keep the action in reach without taking focus from the inputs.
+  await page.locator('#sc-mode').selectOption('area');assert.equal(await ready.count(),0);
+  await page.locator('#sc-area-method').selectOption('rectangle');
+  const accept=page.getByRole('button',{name:'Use rectangle',exact:true});await accept.click();
+  assert(await accept.evaluate(el=>el===document.activeElement));assert.equal(await ready.count(),1);
+  await page.locator('#sc-east').fill('-76.8');assert.equal(await ready.count(),0);assert.match(await status.textContent(),/Use rectangle/);await accept.click();
+  await page.getByRole('button',{name:'Draw two corners',exact:true}).click();
+  const map=page.locator('#sc-project-map');await map.click({position:{x:140,y:120}});assert.equal(await ready.count(),0);
+  await map.click({position:{x:180,y:145}});assert.equal(await ready.count(),1);
+  await page.locator('#sc-mode').focus();
+  for(let i=0;i<70&&await focus()!=='sc-run';i++){
+    const covered=await page.evaluate(()=>{const r=document.activeElement.getBoundingClientRect();return [.1,.5,.9].every(d=>document.elementFromPoint(r.x+r.width/2,r.y+r.height*d)?.closest('.sc-check-actions'));});
+    assert(!covered,'The pending Check site action must leave the focused control visible');await page.keyboard.press('Tab');
+  }
+  assert.equal(await focus(),'sc-run');
+  await page.locator('#sc-project-map').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  assert(await actionInView(),'Check site should be in reach beside the open map');
+  await page.locator('#sc-area-method').selectOption('upload');
+  await page.evaluate(()=>{
+    const read=File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer=async function(){await new Promise(resolve=>{window.finishBoundaryRead=resolve;});return read.call(this);};
+  });
+  const shape={type:'Feature',properties:{name:'Survey area'},geometry:{type:'Polygon',coordinates:[[[-77,38],[-76,38],[-76,39],[-77,39],[-77,38]]]}};
+  await page.locator('#sc-area-file').setInputFiles({name:'survey.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(shape))});
+  assert(await run.isDisabled());assert.equal(await ready.count(),0);
+  await page.locator('#sc-buffer').fill('5');await page.evaluate(()=>window.finishBoundaryRead());
+  await page.getByRole('status').filter({hasText:'Ready to check Survey area.'}).waitFor();
+  assert.equal(await focus(),'sc-buffer');assert.equal(await page.locator('#sc-buffer').inputValue(),'5');
+  await page.locator('[data-hazard-group="temperature"]').click();
+  await page.evaluate(()=>{SiteProviders.discover=async()=>({stations:[],complete:true,requests:[]});});
+  await run.click();await page.locator('#sc-overview:focus').waitFor();
+  const report=await fullReport(page);assert.equal(report.query.areaName,'Survey area');assert.equal(report.query.bufferKm,5);assert.equal(await ready.count(),0);
+}
 async function checkTemperaturePreview(page){
   const project={schema:'climate-inventory-project/1',query:{mode:'point',lat:31.4,lon:-83.2,radiusKm:50,start:'2020-07-01',end:'2020-07-03'},hazard:'temperature',selectedId:'ghcn_daily'};
   await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(project)),url).href);
@@ -175,9 +231,11 @@ async function checkSelectionAndAccess(page){
     const elevation=await page.evaluate(async()=> (await InventoryApp.loadReference('station-elevations')).USW00013743);
     assert.equal(elevation,stationElevation);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const guidance=await browser.newPage({viewport:{width:390,height:700},reducedMotion:'reduce'});
+    try{await checkSiteGuidance(guidance);}finally{await guidance.close();}
     await checkTemperaturePreview(page);
     const routes=await browser.newPage();try{await checkSelectionAndAccess(routes);}finally{await routes.close();}
     assert.deepEqual(errors,[]);
-    console.log(engine+' '+(local?'file':'HTTP')+' passed shared-compare focus, aliases, mobile tab order, station radius, hazard-specific station previews, detailed reasons, measurements, upload geometry and all three deferred references.');
+    console.log(engine+' '+(local?'file':'HTTP')+' passed shared-compare focus, aliases, mobile tab order, Check site guidance, station radius, hazard-specific station previews, detailed reasons, measurements, upload geometry and all three deferred references.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

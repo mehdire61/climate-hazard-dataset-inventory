@@ -15,7 +15,7 @@
   const geography = data.geography || {examples: [], states: []};
   let query = {mode: 'point', lat: 38.9, lon: -77.04, radiusKm: 100, start: '2020-07-01', end: '2020-07-03'};
   let draftMode = 'point', draftPoint = {...query}, draftArea = null, draftBufferKm = 0;
-  let pointChosen = false;
+  let pointChosen = false, rectangleEdited = false;
   let mapApi = null, areaController = null, areaGeneration = 0, areaLookup = null, hucDetailTarget = null;
   const grdc = {catalogue:null,query:null,stations:[],selected:'',page:0,generation:0,busy:false,error:''};
   const grdcPageSize=8;
@@ -146,13 +146,13 @@
   const periodNote = p('', 'sc-period-note'); periodNote.id = 'sc-period-note'; periodNote.setAttribute('role', 'status');
   const resultsJump=button('View results',()=>reveal(overview),'btn small sc-results-jump',{'aria-controls':'sc-overview',hidden:''});
   let periodError = '';
-  const runSite = node('button', {type: 'submit', class: 'btn primary', id: 'sc-run', title:'Screen the catalog and check available public listings for the selected hazard.'}, 'Check site →');
-  form.append(node('div', {class: 'sc-period'}, node('div', {class: 'sc-field'}, node('label', {for: 'sc-period'}, 'Quick period'), periodSelect), periodCount, periodNote,
-    runSite,resultsJump));
-  const dirtyNotice = node('span', {class: 'sc-input-change', hidden: ''}, 'Inputs changed — run Check site to update results.');
+  const runSite = node('button', {type: 'submit', class: 'btn primary', id: 'sc-run', 'aria-describedby':'sc-check-guidance', title:'Screen the catalog and check available public listings for the selected hazard.'}, 'Check site →');
+  form.append(node('div', {class: 'sc-period'}, node('div', {class: 'sc-field'}, node('label', {for: 'sc-period'}, 'Quick period'), periodSelect), periodCount, periodNote));
+  const checkGuidance = node('span', {id:'sc-check-guidance',role:'status'});
+  const checkActions = node('div',{class:'sc-check-actions'},checkGuidance,runSite,resultsJump);
   const queryHint = node('span', {}, 'WGS84 coordinates · west/south negative · historical dates');
-  form.append(node('div', {class: 'sc-query-foot'}, queryHint, dirtyNotice));
-  const inputError = node('div', {class: 'sc-error', role: 'alert', hidden: ''});
+  form.append(node('div', {class: 'sc-query-foot'}, queryHint));
+  const inputError = node('div', {class: 'sc-error', role: 'alert', tabindex:'-1', hidden: ''});
   form.append(inputError);
   const geographyPanel = node('div', {class: 'sc-geography'});
   const geometryControls = node('div', {class: 'sc-geometry-controls'});
@@ -226,7 +226,7 @@
   const mapFrame = node('div', {class: 'sc-map-frame'}, node('div', {class: 'sc-map-toolbar'}, mapState, node('span', {}, button('Fit project', () => mapApi?.fit(), 'sc-map-button'), button('Fit stations',()=>mapApi?.fitCandidates(),'sc-map-button'), onlineMap, expandMap)), mapContainer, mapLegend,
     node('div', {class: 'sc-map-foot'}, mapStationSummary, basemapStatus), mapNotice);
   geographyPanel.append(geometryControls, mapFrame);
-  const mapTools=node('details',{class:'sc-map-tools'},node('summary',{},'Map and boundary tools'),geographyPanel);form.append(mapTools);
+  const mapTools=node('details',{class:'sc-map-tools'},node('summary',{},'Map and boundary tools'),geographyPanel);form.append(mapTools,checkActions);
   function showProjectMap() {if (!mapUserCollapsed && !mapTools.open) mapTools.open=true;}
   mapTools.addEventListener('toggle',()=>{mapUserCollapsed=!mapTools.open;mapApi?.setVisible(mapTools.open && !host.hidden);if(mapTools.open)requestAnimationFrame(()=>{mapApi?.invalidate();if(discovery?.stations?.length)mapApi?.fitCandidates();else mapApi?.fit();});else mapApi?.cancelDrawing();});
   const exampleBar = node('div', {class: 'sc-examples'}, node('span', {}, 'Try a saved, real-data example:'));
@@ -309,32 +309,32 @@
     event.preventDefault();
     if (runSite.disabled) return;
     const next = draftQuery();
-    const errors = window.SiteScreening.validate(next);
-    if (periodError) errors.unshift(periodError);
+    const errors = draftErrors(next);
     if (errors.length) {
       inputError.replaceChildren(node('ul', {}, errors.map(error => node('li', {}, error)))); inputError.hidden = false;
-      announce.textContent = 'The site check needs corrected inputs.';
+      reveal(inputError);
       return;
     }
     if(next.mode==='area'){
       const generation=projectImportGeneration,areaToken=areaGeneration;
-      runSite.disabled=true;runSite.setAttribute('aria-busy','true');runSite.textContent='Screening footprint…';
+      runSite.setAttribute('aria-busy','true');runSite.textContent='Screening footprint…';setCheckDisabled(true);
       announce.textContent='Screening the selected footprint.';
       // Give the browser a paint before polygon overlays occupy the main thread.
       await new Promise(resolve=>{const fallback=setTimeout(resolve,100);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(fallback);resolve();},0));});
       if(generation!==projectImportGeneration||areaToken!==areaGeneration){
-        if(areaToken===areaGeneration)runSite.disabled=false;
-        runSite.removeAttribute('aria-busy');runSite.textContent='Check site →';return;
+        runSite.removeAttribute('aria-busy');runSite.textContent='Check site →';
+        if(areaToken===areaGeneration)setCheckDisabled(false);
+        return;
       }
     }
     try{setQuery(next, 'submit');}
-    finally{runSite.disabled=false;runSite.removeAttribute('aria-busy');runSite.textContent='Check site →';}
+    finally{runSite.removeAttribute('aria-busy');runSite.textContent='Check site →';setCheckDisabled(false);}
     checkOnHazardChoice=!hazardFilter;
     if(hazardFilter) checkSubmittedAvailability();
     showProjectMap();
     if (next.mode === 'area' && ['named','huc','mrb','atlas'].includes(areaMethod.value)) areaStatus.textContent = 'Boundary applied to this site check.';
     announce.textContent = hazardFilter === null ? 'Project applied. Choose a hazard group to see its datasets.' : 'Screened ' + scopedResults().length + ' datasets in your selection for ' + siteLabel(query) + ', ' + dateRange(query) + '.';
-    if (!mapTools.open && hazardFilter === null && hazardTiles.getBoundingClientRect().top >= window.innerHeight) reveal(hazardChoice);
+    reveal(hazardFilter===null?hazardChoice:overview);
   });
   periodSelect.addEventListener('change', applyRecentPeriod);
   document.getElementById('sc-past-days').addEventListener('input', applyRecentPeriod);
@@ -376,6 +376,7 @@
     }
   }
   function resetAreaSearch() {
+    rectangleEdited=false;
     cancelAreaLookup(); mapApi?.cancelDrawing(); areaLookup = null; hucDetailTarget = null; areaMatches.replaceChildren(); areaStatus.textContent = '';
   }
   function clearAreaSearch() {
@@ -419,13 +420,16 @@
   basinLevel.addEventListener('change',()=>searchAreas(lastLookupPoint || lookupCoordinates()));
   showAreaMethod();
   savedArea.addEventListener('change', async () => {
-    const id=savedArea.value,token=++areaGeneration;
+    cancelAreaLookup();
+    const id=savedArea.value,token=areaGeneration;
     if(!id)return;
+    setCheckDisabled(true);
     try{
       geography.examples=await app.loadReference('saved-areas');
       const area=geography.examples.find(a=>a.id===id);
       if(area&&token===areaGeneration&&areaMethod.value==='saved')acceptArea(area);
     }catch(error){if(token===areaGeneration){savedArea.value='';geometryError(userError(error));}}
+    finally{if(token===areaGeneration)setCheckDisabled(false);}
   });
   areaKind.addEventListener('change', () => {resetAreaSearch(); showAreaMethod();});
   function updateHucDetailLabel() {
@@ -446,6 +450,7 @@
   });
   areaText.addEventListener('keydown', event => {if (event.key === 'Enter') {event.preventDefault(); searchAreas();}});
   uploadInput.addEventListener('change', uploadArea);
+  rectangleBox.addEventListener('input',()=>{rectangleEdited=true;markDirty();});
   try {
     mapApi = window.ProjectMap.create(mapContainer, {
       onBasemapState(enabled, label, failed, polar){
@@ -467,7 +472,7 @@
           if(i>=0){grdc.selected=id;grdc.page=Math.floor(i/grdcPageSize);renderPanel();}
         } else chooseStation(id,true);
       },
-      onNotice(text) {mapNotice.textContent = text;},
+      onNotice(text) {mapNotice.textContent = text;updateCheckGuidance();},
       onLegend(text) {mapLegend.textContent = text;},
       onStationSummary(info) {mapStationSummary.textContent = info.loaded ? info.loaded + ' loaded candidates' + (info.grouped ? ' · represented by ' + info.markers + ' marks; zoom or use list' : ' · all plotted; some may overlap') : 'No candidate stations loaded';}
     });
@@ -995,7 +1000,7 @@
     periodNote.textContent = 'Shortcuts end yesterday (UTC). Provider reporting days vary; recent data may be delayed or provisional.';
   }
   function applyRecentPeriod() {
-    if (periodSelect.value === 'dates') {resetPeriod(); return;}
+    if (periodSelect.value === 'dates') {resetPeriod();updateCheckGuidance();return;}
     periodCount.hidden = periodSelect.value !== 'days';
     const days = periodSelect.value === 'days' ? numberInput('sc-past-days') : Number(periodSelect.value);
     const end = new Date(); end.setUTCHours(0, 0, 0, 0); end.setUTCDate(end.getUTCDate() - 1);
@@ -1004,20 +1009,45 @@
       : !Number.isFinite(start.getTime()) || start.getUTCFullYear() < 1 ? 'The day count would go before 0001-01-01. Choose a shorter period.' : '';
     document.getElementById('sc-past-days').setAttribute('aria-invalid', String(!!periodError));
     periodNote.classList.toggle('sc-period-invalid', !!periodError);
+    if (periodError) periodNote.textContent = periodError;
+    else {
+      document.getElementById('sc-start').value = start.toISOString().slice(0, 10);
+      document.getElementById('sc-end').value = end.toISOString().slice(0, 10);
+      periodNote.textContent = days + (days === 1 ? ' calendar day' : ' calendar days') + ', ending ' + end.toISOString().slice(0, 10) + ' (yesterday UTC when selected). Dates stay fixed. Provider reporting days vary; recent data may be delayed or provisional.';
+    }
     markDirty();
-    if (periodError) {periodNote.textContent = periodError; return;}
-    document.getElementById('sc-start').value = start.toISOString().slice(0, 10);
-    document.getElementById('sc-end').value = end.toISOString().slice(0, 10);
-    periodNote.textContent = days + (days === 1 ? ' calendar day' : ' calendar days') + ', ending ' + end.toISOString().slice(0, 10) + ' (yesterday UTC when selected). Dates stay fixed. Provider reporting days vary; recent data may be delayed or provisional.';
   }
   function draftQuery() {
     const period = {start: document.getElementById('sc-start').value, end: document.getElementById('sc-end').value};
     return draftMode === 'area' ? {mode: 'area', geometry: draftArea?.geometry || null, areaName: draftArea?.name || '', areaSource: draftArea?.source || null, bufferKm: draftBufferKm, ...period} : {mode: 'point', lat: draftPoint.lat, lon: draftPoint.lon, radiusKm: draftPoint.radiusKm, ...period};
   }
+  function draftErrors(draft) {
+    const errors=SiteScreening.validate(draft);
+    if(mapContainer.classList.contains('sc-map-picking'))errors.unshift('Finish the location selection on the map before checking the site.');
+    else if(rectangleEdited)errors.unshift('Select Use rectangle to apply the edited corners.');
+    if(periodError)errors.unshift(periodError);
+    return errors;
+  }
+  function updateCheckGuidance() {
+    let ready=false,message='';
+    if(runSite.disabled){
+      if(!runSite.hasAttribute('aria-busy'))message='Loading the selected boundary…';
+    }else if(dirty){
+      const [issue]=draftErrors(draftQuery());
+      ready=!issue;
+      message=issue||'Ready to check '+(draftMode==='area'?draftArea.name:'this point')+'.';
+    }
+    checkActions.classList.toggle('sc-ready',ready);
+    if(checkGuidance.textContent!==message)checkGuidance.textContent=message;
+  }
+  function setCheckDisabled(disabled) {
+    runSite.disabled=disabled;
+    updateCheckGuidance();
+  }
   function markDirty() {
     cancelAvailability();
     projectImportGeneration++;invalidateShare();
-    dirty = true; dirtyNotice.hidden = false; resultsJump.hidden = true; inputError.hidden = true;
+    dirty = true; updateCheckGuidance(); resultsJump.hidden = true; inputError.hidden = true;
     const check=document.getElementById('sc-check-availability');if(check)check.disabled=true;
     renderHazardChoice();
     for (const control of [summaryExport,briefExport,scopedExport]) control.disabled = true;
@@ -1032,7 +1062,9 @@
     } else {
       const areaNameButton = button(draftArea?.name || 'Choose a footprint below', () => {areaMethod.focus(); areaControls.scrollIntoView({block: 'nearest'});}, 'sc-area-name');
       locationFields.replaceChildren(node('div', {class: 'sc-field sc-area-name-field'}, node('span', {class: 'sc-label'}, 'Selected project area'), areaNameButton));
-      rangeField.replaceChildren(node('label', {for: 'sc-buffer'}, 'Outside buffer · km'), node('input', {id: 'sc-buffer', type: 'number', min: 0, step: 'any', value: draftBufferKm, required: ''}));
+      const buffer=rangeField.querySelector('#sc-buffer');
+      if(!buffer)rangeField.replaceChildren(node('label', {for: 'sc-buffer'}, 'Outside buffer · km'), node('input', {id: 'sc-buffer', type: 'number', min: 0, step: 'any', value: draftBufferKm, required: ''}));
+      else if(!Object.is(buffer.valueAsNumber,draftBufferKm))buffer.value=Number.isFinite(draftBufferKm)?draftBufferKm:'';
       queryHint.textContent = 'Area buffer defaults to 0 km; catalog screening uses the original footprint.';
     }
     areaSelection.replaceChildren();
@@ -1085,8 +1117,8 @@
   function acceptArea(area) {
     try {
       const geometry = window.SiteGeometry.normalize(area.geometry);
-      cancelAreaLookup(); draftArea = {name: area.name || 'Project area', geometry, source: area.source || {kind: 'user-provided'}}; draftMode = 'area';
-      renderGeometryControls(); markDirty(); updateDraftMap(true); announce.textContent = 'Accepted ' + draftArea.name + '. Run Check site to screen this footprint.';
+      rectangleEdited=false;cancelAreaLookup(); draftArea = {name: area.name || 'Project area', geometry, source: area.source || {kind: 'user-provided'}}; draftMode = 'area';
+      renderGeometryControls(); markDirty(); updateDraftMap(true);
     } catch (error) {geometryError(userError(error));}
   }
   function useRectangle(origin = 'entered') {
@@ -1100,6 +1132,7 @@
     const file = uploadInput.files[0]; if (!file) return;
     uploadError.hidden=true;uploadError.textContent='';
     cancelAreaLookup(); const token = areaGeneration;
+    setCheckDisabled(true);
     try {
       if(/\.(?:shp|shx|dbf|prj|zip|kmz)$/i.test(file.name))throw Error('Open the layer in GIS, choose its polygon features, and export WGS84 longitude/latitude GeoJSON. For a shapefile, keep its .shp, .shx, .dbf and .prj together.');
       if (file.size > 8 * 1024 * 1024) throw new Error('Upload exceeds 8 MB. Use a smaller explicitly prepared GeoJSON; the tool will not silently simplify it.');
@@ -1119,9 +1152,9 @@
       uploadInput.value='';
       const message='Boundary file could not be accepted: '+userError(error)+(draftArea?' The selected footprint is still '+draftArea.name+'.':'');
       inputError.hidden=true;uploadError.textContent=message;uploadError.hidden=false;
-    }}
+    }}finally{if(token===areaGeneration)setCheckDisabled(false);}
   }
-  function cancelAreaLookup() {areaGeneration++; areaController?.abort(); areaController = null; runSite.disabled = false;}
+  function cancelAreaLookup() {areaGeneration++; areaController?.abort(); areaController = null; setCheckDisabled(false);}
   function isExactHuc(term) {return /^\d+$/.test(term) && term.length === Number(hucLevel.value.slice(3));}
   function showHucMatches(result, point, page, scope) {
     const {items, complete} = result, pageNumber = page ?? 0;
@@ -1242,7 +1275,7 @@
   }
   async function loadGlobalArea(item) {
     cancelAreaLookup();areaController=new AbortController();const token=areaGeneration;
-    runSite.disabled=true;areaStatus.textContent='Loading and verifying the basin boundary…';
+    setCheckDisabled(true);areaStatus.textContent='Loading and verifying the basin boundary…';
     try{
       const area=await SiteGlobalBasins.load(item.layer,item.id,{signal:areaController.signal});
       if(token!==areaGeneration)return;
@@ -1251,12 +1284,12 @@
         if(row.dataset.basin===item.id)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current');
       }
     }catch(error){if(token===areaGeneration)areaStatus.textContent='Boundary not loaded. '+userError(error);}
-    finally{if(token===areaGeneration)runSite.disabled=false;}
+    finally{if(token===areaGeneration)setCheckDisabled(false);}
   }
   async function loadNamedArea(item) {
     cancelAreaLookup(); areaController = new AbortController(); const token = areaGeneration;
     hucDetailTarget = item.kind === hucLevel.value ? item : null;
-    runSite.disabled = true; areaStatus.textContent = 'Loading and validating the selected boundary…';
+    setCheckDisabled(true); areaStatus.textContent = 'Loading and validating the selected boundary…';
     try {
       const area = await window.SiteAreas.load(item, {signal: areaController.signal, wbdDetail:hucDetail.value});
       if (token !== areaGeneration) return;
@@ -1278,7 +1311,7 @@
       areaStatus.textContent = error.name === 'AbortError' ? 'Boundary loading cancelled.' : 'Boundary not loaded. '+userError(error)+retry+(retained ? retained+'.' : '');
       if (error.sourceGeometryUrl) areaStatus.append(' ',link(error.sourceGeometryUrl,'Open Census source GeoJSON'));
     }}
-    finally {if (token === areaGeneration) {areaController = null; runSite.disabled = false;}}
+    finally {if (token === areaGeneration) {areaController = null; setCheckDisabled(false);}}
   }
 
   function cancelPending() {
@@ -1320,11 +1353,11 @@
       updateHucDetailLabel(); showAreaMethod();
     }
     const applyCurrent = submitted || (!dirty && draftMode===next.mode);
-    if (applyCurrent && results.length && ['mode','lat','lon','radiusKm','bufferKm','start','end','areaName'].every(key=>(next[key]??null)===(query[key]??null)) && JSON.stringify(next.geometry||null)===JSON.stringify(query.geometry||null) && JSON.stringify(next.areaSource||null)===JSON.stringify(query.areaSource||null)) {dirty=false;dirtyNotice.hidden=true;inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
+    if (applyCurrent && results.length && ['mode','lat','lon','radiusKm','bufferKm','start','end','areaName'].every(key=>(next[key]??null)===(query[key]??null)) && JSON.stringify(next.geometry||null)===JSON.stringify(query.geometry||null) && JSON.stringify(next.areaSource||null)===JSON.stringify(query.areaSource||null)) {dirty=false;updateCheckGuidance();inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
     cancelAvailability();projectEvidence.clear();projectFileSearches.clear();
     if (submitted) explicitSelection = false;
     cancelAreaLookup(); clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
-    dirty = false; dirtyNotice.hidden = true; inputError.hidden = true;
+    dirty = false; updateCheckGuidance(); inputError.hidden = true;
     draftMode = query.mode;if(draftMode==='area'&&!(restoringProject&&keptResults.length))showProjectMap();
     if (query.mode === 'area') {draftArea = {name: query.areaName, geometry: query.geometry, source: query.areaSource}; draftBufferKm = query.bufferKm;}
     else draftPoint = {...query};

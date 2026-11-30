@@ -492,6 +492,7 @@ async function checkHydrologicUnit(context) {
     await page.getByRole('button',{name:'Find boundaries',exact:true}).click();
     await page.getByRole('button',{name:/Pimmit Run-Potomac River.*020700100103.*DC, MD, VA/}).click();
     await page.getByText('Boundary accepted. Check site to apply it.',{exact:true}).waitFor();
+    assert.match(await page.locator('#sc-check-guidance').textContent(),/Ready to check HUC12.*Pimmit/);
     const sourceLink=page.locator('.sc-area-selection').getByRole('link',{name:'Boundary source ↗'});
     assert(await sourceLink.evaluate(el=>el.previousElementSibling?.tagName==='A' && parseFloat(getComputedStyle(el).marginInlineStart)>0));
     await page.locator('#sc-run').click();
@@ -543,7 +544,7 @@ async function checkHydrologicUnit(context) {
     assert.equal(points.at(-1),'0,0');
     assert.equal(await page.getByRole('list',{name:'Hydrologic unit results'}).count(),0);
     assert.match(await page.locator('.sc-area-name').innerText(),/Pimmit/);
-    assert.equal(await page.locator('.sc-input-change').isVisible(),false);
+    assert.equal(await page.locator('#sc-check-guidance').textContent(),'');
     await page.getByRole('button',{name:'All datasets',exact:true}).click();
     await page.locator('.sc-project-tools summary').click();
     await page.getByRole('button',{name:'Create project link'}).click();

@@ -15,7 +15,6 @@
 .sc-field input:focus,.sc-select:focus,.sc-search:focus{border-color:var(--teal)}
 .sc-query .btn{min-height:43px;padding-inline:21px}
 .sc-query-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 20px;margin-top:10px;font-size:12px;color:var(--muted)}
-.sc-input-change{color:#8a5835;font-weight:650}
 .sc-error{border:1px solid #d9aaa0;background:#fff3f0;color:#843e30;border-radius:8px;padding:12px 15px;font-size:12.5px;margin:12px 0 0;line-height:1.6}
 .sc-error ul{margin:0;padding-left:17px}
 .sc-examples{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:13px 0 23px;font-size:12px;color:var(--muted)}
@@ -60,7 +59,7 @@
 .sc-badge.saved{color:#6b5a86;background:#f0edf5}
 .sc-live-hint{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.35px;white-space:nowrap}
 .sc-detail{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
-.sc-detail,#sc-sample-heading{scroll-margin-top:90px}
+.sc-detail,#sc-sample-heading,.sc-query .sc-error,.sc-overview{scroll-margin-top:90px}
 .sc-detail-head{padding:23px 25px 18px;border-bottom:1px solid var(--line-soft)}
 .sc-detail-topline{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:12px;color:var(--muted);margin-bottom:11px}
 .sc-detail h2{font-size:23px;font-weight:650;letter-spacing:-.65px;line-height:1.3;margin:0 0 8px}
@@ -148,7 +147,12 @@
 .sc-query-grid{grid-template-columns:minmax(110px,.9fr) minmax(220px,1.8fr) minmax(105px,.9fr) minmax(125px,1fr) minmax(125px,1fr);gap:10px}
 .sc-location-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;min-width:0}
 .sc-area-name-field{grid-column:1/-1}.sc-area-name{height:43px;width:100%;text-align:left;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:#f8fbf5;color:var(--teal);font-size:12px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-period>.btn{min-width:128px;padding-inline:15px;margin-left:auto}
+.sc-check-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px 14px;margin-top:12px;padding:8px 0 0;border-top:1px solid var(--line-soft)}
+.sc-check-actions>.btn{flex:none;min-width:112px}
+#sc-check-guidance{flex:1;min-width:0;font-size:14px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.sc-check-actions:is(.sc-ready,:has([aria-busy="true"])){position:sticky;bottom:0;z-index:2;background:#edf6f0;border-color:#a8c6b7;border-radius:7px;padding:8px 10px;box-shadow:0 -2px 8px #163d2b12}
+.sc-ready #sc-check-guidance{font-weight:650;color:#205848;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc-query :is(input,select,button,summary,a,[tabindex]){scroll-margin-bottom:5rem}
 .sc-query .sc-field label,.sc-query .sc-label{font-size:12px;letter-spacing:.65px}
 .sc-query-foot{font-size:12px;margin-top:8px;gap:4px 16px}
 .sc-period{display:flex;align-items:end;flex-wrap:wrap;gap:9px 14px;margin-top:12px}
@@ -157,12 +161,11 @@
 .sc-catalog-disclosure[open]>summary{margin-bottom:12px}
 .sc-workspace:has(>.sc-catalog-disclosure:not([open])){grid-template-columns:minmax(0,1fr)}
 @media(max-width:850px){.sc-workspace>.sc-catalog-disclosure{order:-1}}
-@media(max-width:850px){.sc-results-jump:not([hidden]){display:inline-flex;align-items:center;min-height:40px}.sc-overview{scroll-margin-top:1rem}}
+@media(max-width:850px){.sc-results-jump:not([hidden]){display:inline-flex;align-items:center;min-height:40px}}
 .sc-period>.sc-field:first-child{width:195px;max-width:100%}.sc-period-count{width:110px}
 .sc-period .sc-select,.sc-period input{min-height:34px;padding:6px 9px;font-size:12px}
 .sc-period-note{flex:1 1 230px;min-width:0;margin:0 0 3px;font-size:12px;line-height:1.5;color:var(--muted)}
 .sc-period-invalid{color:#9a3d24;font-weight:650}
-@media(max-width:580px){.sc-period>.btn{width:100%}}
 .sc-geography{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.7fr);gap:18px;border-top:1px solid #e1e8dd;margin-top:12px;padding-top:12px;align-items:start}
 .sc-geometry-controls{min-width:0;padding:2px 0}
 .sc-geometry-controls h2{font-family:inherit;font-size:13px;line-height:1.4;margin:0 0 8px;letter-spacing:-.15px;font-weight:700}
