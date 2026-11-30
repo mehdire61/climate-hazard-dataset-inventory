@@ -35,7 +35,7 @@ def verify(root, before_file, after_file):
     before, after = ({r['id']: r for r in json.loads(file.read_bytes())} for file in (before_file, after_file))
     assert len(before) == 520 and before.keys() == after.keys()
 
-    @lru_cache(maxsize=6)
+    @lru_cache(maxsize=1)
     def shard(layer, number):
         return asset(assets, f'{layer}-{number}')
 
@@ -46,7 +46,9 @@ def verify(root, before_file, after_file):
         info = dict(features=len(rows), unassigned=sum(not row['countries'] for row in rows),
                     zeroCountryOptions=sum(f['properties']['id'] not in tags for f in countries),
                     providerAreaMoreThan10Percent=[], sourceFloatTails=0)
-        for row in rows:
+        # Process each geometry shard once and keep the report in the published index order.
+        index_order = {row['id']: i for i, row in enumerate(rows)}
+        for row in sorted(rows, key=lambda row: row['shard']):
             key = row['id']
             geometry = decode(shard(layer, row['shard'])[key])
             polygon_km2 = spherical_area(geometry)
@@ -77,6 +79,9 @@ def verify(root, before_file, after_file):
                     mappedCountryContacts=contacts, limitedLakeRanking=candidate['limitedLakeRanking'],
                     previousUSDM=before[key].get('usDroughtMonitor'), currentUSDM=candidate['usDroughtMonitor'])
             details.append(detail)
+        info['providerAreaMoreThan10Percent'].sort(key=lambda item: index_order[item['id']])
+        if layer == 'mrb':
+            details.sort(key=lambda item: index_order[item['id']])
         coverage[layer] = info
     return dict(layers=coverage, basins=details)
 
