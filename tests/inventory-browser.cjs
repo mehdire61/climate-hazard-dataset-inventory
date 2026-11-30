@@ -327,6 +327,16 @@ async function checkOffline(browser) {
     assert.doesNotMatch(await kept.innerText(),/Presumed zero/);
     const saved=JSON.parse(await downloadBytes(filtered,filtered.getByRole('button',{name:'Download full JSON'})));
     assert.deepEqual(saved.keptResults,JSON.parse(project).keptResults);
+    const legacy=JSON.parse(project),era=products.find(p=>p.product_id==='era5_land_water_balance');
+    const screening={...legacy.keptResults[0],kind:'Catalog screening',productId:era.product_id,productName:era.product_name,edition:era.version,facts:[['Screening','Check date and area']]};
+    legacy.keptResults=[screening,{...screening,edition:'Different edition'}];
+    await filtered.locator('#sc-project-file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
+    await kept.getByRole('heading',{name:'Kept results (2)'}).waitFor();
+    const cards=kept.locator('details');
+    await cards.first().locator('summary').click();
+    assert.ok((await cards.first().innerText()).includes(era.units));
+    assert.equal(await cards.first().getByText('Current catalog details for this edition').count(),1);
+    assert.equal(await cards.last().getByText('Current catalog details for this edition').count(),0);
   } finally {
     await context.close();
   }

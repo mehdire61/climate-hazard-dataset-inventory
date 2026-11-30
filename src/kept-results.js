@@ -33,9 +33,9 @@
       if(counts.includes('quality=v'))notes.push('quality=v means verified.');
       if(counts.includes('quality=p'))notes.push('quality=p means preliminary.');
       if(counts.includes('dataFlags=')&&f['Sampling product']==='water_level'){
-        if(counts.includes('quality=v'))notes.push('For verified six-minute values, the first data flag marks an inferred value.');
+        if(counts.includes('quality=v'))notes.push('For verified six-minute values, a 1 in the first position marks an inferred value.');
         if(counts.includes('quality=p'))notes.push('For preliminary six-minute values, the first data flag counts one-second samples outside three standard deviations.');
-        notes.push('The next three positions mark exceeded flat, rate-of-change and expected water-level limits, in that order. A 1 marks a triggered limit.');
+        notes.push('In the next three positions, a 1 marks an exceeded flat, rate-of-change or expected water-level limit, in that order.');
       }
       if(counts.includes('dataFlags=')&&f['Sampling product']==='hourly_height')notes.push('The two hourly flags indicate an inferred value and an exceeded expected water-level limit, respectively.');
       return {text:notes.join(' '),url:'https://api.tidesandcurrents.noaa.gov/api/prod/responseHelp.html'};
@@ -131,7 +131,7 @@
       const station=stations.get(key);station.count++;if(f.Datum)station.datums.add(f.Datum);
     }
     for(const {id,name,datums,count} of stations.values())if(count>1)
-      notes.push(count+' kept observations use the same station and product at '+[name,id].filter(Boolean).join(' · ')+'. '+(datums.size>1?'Vertical datums: '+[...datums].join(', ')+'. ':'')+'Check the dates, variable and reference before counting independent observations.');
+      notes.push(count+' kept observations use the same station and product at '+[name,id].filter(Boolean).join(' · ')+'. '+(datums.size>1?'The recorded vertical datums are '+[...datums].join(' and ')+'. ':'')+'Check the dates, variable and reference before counting independent observations.');
     const ids=[...new Set(items.map(r=>r.productId))],covered=new Set();
     for(const [left,note,right=left] of inputRelationships){
       let matched=false;

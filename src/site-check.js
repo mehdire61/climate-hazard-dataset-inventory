@@ -478,13 +478,19 @@
       details.open=print;return details;
     });
   }
+  function catalogFacts(product){
+    return [['Variable',product.variable],['Units',product.units],['Spatial support',product.spatial_support],['Time support',product.temporal_support]];
+  }
   function keptDetails(item,credits){
     const f=Object.fromEntries(item.facts),guide=SiteKeptResults.flagGuide(item);
     const rows=SiteKeptResults.observationFacts(item.productId,item.facts);
+    const product=byId.get(item.productId);
+    const extra=item.kind==='Catalog screening'&&product?.version===item.edition?catalogFacts(product).filter(([key])=>!Object.hasOwn(f,key)):[];
     return node('details',{class:'sc-disclosure'},node('summary',{},[item.kind,item.productName,f['Station ID'],f.Datum].filter(Boolean).join(' · ')),
       p('Recorded for '+SiteKeptResults.scopeLabel(item.scope)),p('Kept '+item.keptAt+' · '+item.edition+' · '+item.build),
       item.note?p(item.note):null,node('dl',{class:'sc-facts'},rows.map(([key,value])=>
         key===creditLabel?fact('Boundary credit','See boundary credit '+(credits.indexOf(value)+1)+' below.'):fact(key,value))),
+      extra.length?node('div',{},node('h3',{},'Current catalog details for this edition'),node('dl',{class:'sc-facts'},extra.map(([key,value])=>fact(key,value)))):null,
       guide?node('p',{},guide.text?guide.text+' ':'',link(guide.url,'Provider flag definitions')):null,
       node('div',{class:'sc-source-links'},item.sources.map((url,i)=>link(url,'Source '+(i+1)+' · '+new URL(url).hostname))));
   }
@@ -562,7 +568,7 @@
       if(station&&selectedId==='noaa_coops_water_level')facts.push(['Requested datum',coopsStatus(station).selectedDatum],['Sampling product',coopsProduct]);
       sources.push(...(discovery.requests||[]).map(x=>x.url));
     }
-    if(kind==='Catalog screening')facts.push(['Variable',v.variable],['Units',v.units],['Spatial support',v.spatial_support],['Time support',v.temporal_support]);
+    if(kind==='Catalog screening')facts.push(...catalogFacts(v));
     const item={schema:SiteKeptResults.schema,productId:selectedId,productName:v.product_name,edition:v.version,build:buildIdentity.id,keptAt:stamp,kind,
       note:(noteInput?.value||'').trim(),facts:SiteKeptResults.facts(facts),sources:[...new Set(sources.map(SiteKeptResults.sourceUrl).filter(Boolean))]};
     try{

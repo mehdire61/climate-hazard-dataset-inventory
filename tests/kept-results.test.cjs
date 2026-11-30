@@ -62,7 +62,7 @@ test('documented product pairs resolve to their own input note',()=>{
 test('repeat observations identify station and datums without matching a directory or another gauge',()=>{
   const record=(id,datum,kind='Station observations')=>({...item,kind,facts:[['Station ID',id],['Station','The Battery'],['Datum',datum]]});
   const msl=record('8518750','MSL','Saved observation example'),mllw=record('8518750','MLLW');
-  assert.match(kept.sharedInputs([msl,mllw])[0],/same station and product.*8518750.*MSL, MLLW/);
+  assert.match(kept.sharedInputs([msl,mllw])[0],/same station and product.*8518750.*MSL and MLLW/);
   assert.deepEqual(kept.sharedInputs([msl,record('other','MSL'),record('8518750','MSL','Station directory')]),[]);
   assert.deepEqual(kept.sharedInputs([item,item]),[]);
 });
