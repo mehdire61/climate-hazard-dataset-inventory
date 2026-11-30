@@ -332,11 +332,11 @@ async function checkOffline(browser) {
     legacy.keptResults=[screening,{...screening,edition:'Different edition'}];
     await filtered.locator('#sc-project-file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
     await kept.getByRole('heading',{name:'Kept results (2)'}).waitFor();
-    const cards=kept.locator('details');
-    await cards.first().locator('summary').click();
-    assert.ok((await cards.first().innerText()).includes(era.units));
-    assert.equal(await cards.first().getByText('Current catalog details for this edition').count(),1);
-    assert.equal(await cards.last().getByText('Current catalog details for this edition').count(),0);
+    const keptCards=kept.locator('details');
+    await keptCards.first().locator('summary').click();
+    assert.ok((await keptCards.first().innerText()).includes(era.units));
+    assert.equal(await keptCards.first().getByText('Current catalog details for this edition').count(),1);
+    assert.equal(await keptCards.last().getByText('Current catalog details for this edition').count(),0);
   } finally {
     await context.close();
   }
