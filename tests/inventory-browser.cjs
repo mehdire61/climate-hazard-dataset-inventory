@@ -519,6 +519,10 @@ async function checkHydrologicUnit(context) {
     failFullRequest();
     await page.getByText(/Boundary not loaded.*selected boundary is still HUC12.*USGS screening geometry/).waitFor();
     assert.match(await page.locator('#sc-check-guidance').textContent(),/Check did not run/);
+    assert(await run.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),'Keep the outcome visible where the user requested the check');
     assert.equal(await detail.inputValue(),'screening');
     assert.equal(await page.locator('#sc-run').isEnabled(),true);
     await detail.selectOption('full');

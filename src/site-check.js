@@ -832,7 +832,7 @@
     catalogToggle.textContent='Browse or filter '+scopedResults().length+' sources';
     for (const section of [summary, guide, overview, workspace, bottom]) section.hidden = !chosen;
     for (const control of [summaryExport,briefExport,scopedExport]) control.disabled = dirty || !chosen;
-    resultsJump.hidden = dirty || !!pendingBoundary || !chosen;
+    resultsJump.hidden = dirty || !!pendingBoundary || !!boundaryCheckError || !chosen;
   }
   function selectScopedRecord() {
     const scoped = scopedResults();
@@ -1043,7 +1043,7 @@
     const screening=runSite.hasAttribute('aria-busy');
     const requested=!!pendingBoundary?.requested;
     runSite.disabled=screening || requested;
-    resultsJump.hidden=dirty || !!pendingBoundary || hazardFilter===null;
+    resultsJump.hidden=dirty || !!pendingBoundary || !!boundaryCheckError || hazardFilter===null;
     let label='Check site →',ready=false,message=boundaryCheckError;
     if(screening){
       label='Screening footprint…';
@@ -1058,6 +1058,7 @@
     if(runSite.textContent!==label)runSite.textContent=label;
     checkActions.classList.toggle('sc-ready',ready);
     checkActions.classList.toggle('sc-loading-boundary',!!pendingBoundary);
+    checkActions.classList.toggle('sc-boundary-error',!!boundaryCheckError);
     if(checkGuidance.textContent!==message)checkGuidance.textContent=message;
   }
   function markDirty() {
