@@ -907,7 +907,7 @@
       "data_nature": "satellite retrieval",
       "spatial_support": "nominal 1 km at nadir, actual scan/track footprint varies",
       "temporal_support": "Native 5-minute swath granules; detections at satellite overpass. FIRMS table cadence and NRT/standard stream depend on selection.",
-      "temporal_coverage": "Terra MOD14 Collection 6.1 starts February 24, 2000. Aqua MYD14 starts July 4, 2002. Four early gaps in the combined global file record appear in the coverage timeline. Local overpass coverage varies.",
+      "temporal_coverage": "Terra MOD14 Collection 6.1 starts February 24, 2000. Aqua MYD14 starts July 4, 2002. Four early gaps in the combined global file record appear in the coverage timeline. Local overpass coverage varies. NASA lists both standard-science Collection 6.1 swath collections as active.",
       "geographic_coverage": "Global satellite detections during MODIS overpasses; observation conditions vary",
       "supported_use_cases": [
         "active-fire detection comparison at matched overpass and footprint",
@@ -936,6 +936,7 @@
         "ATLAS_FIRE_LAADS_FIRE_DOMAIN",
         "ATLAS_FIRE_FIRMS_ARCHIVE",
         "R26_MOD14",
+        "CMR_MYD14_STATUS",
         "V03_MOD14_DAYS",
         "V03_MYD14_DAYS"
       ],
@@ -954,7 +955,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-30"
     },
     {
       "product_id": "viirs_375_active_fire",
@@ -1694,10 +1695,11 @@
       "version": "Version 3 family; pin daily archive version and source flags",
       "hazard_family": [
         "extreme_temperature",
-        "extreme_precipitation"
+        "extreme_precipitation",
+        "snow"
       ],
-      "variable": "TMAX; TMIN; PRCP and selected station variables",
-      "units": "Native .dly TMAX/TMIN tenths degC and PRCP tenths mm; other export formats may scale",
+      "variable": "Daily maximum and minimum temperature (TMAX, TMIN), precipitation (PRCP), snowfall (SNOW) and other station-dependent elements. The NOAA archive also includes snow depth (SNWD) where reported.",
+      "units": "In native .dly files, TMAX and TMIN use tenths of a degree Celsius, PRCP uses tenths of a millimetre, and SNOW and SNWD use millimetres. The in-app metric preview shows °C and mm.",
       "data_nature": "quality-controlled station observation compilation",
       "spatial_support": "Stations worldwide; variable coverage by site and time",
       "temporal_support": "Daily station summaries; local observation windows differ",
@@ -1705,7 +1707,8 @@
       "geographic_coverage": "Land stations worldwide; coverage varies by site and period",
       "supported_use_cases": [
         "Daily temperature and rainfall extremes",
-        "Index derivation with documented completeness and baseline"
+        "Index derivation with documented completeness and baseline",
+        "Daily snowfall at reporting stations. Use SNOW for new snowfall and the separate provider element SNWD for snow already on the ground."
       ],
       "non_uses": [
         "Subdaily extremes",
@@ -1738,7 +1741,7 @@
       "unresolved_questions": [
         "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
       ],
-      "last_checked_date": "2026-11-03",
+      "last_checked_date": "2026-11-30",
       "search_aliases": [
         "heat",
         "temperature",
@@ -3583,7 +3586,7 @@
       "spatial_support": "1 km Lambert conformal conic grids for continental North America, Hawaii and Puerto Rico. The regional files are distinct.",
       "temporal_support": "365 daily values per year. Leap years include February 29 and omit December 31.",
       "temporal_coverage": "Continental North America and Hawaii begin 1980. Puerto Rico begins 1950. Annual file releases; the checked catalog includes 2025.",
-      "geographic_coverage": "Continental North America, Hawaii and Puerto Rico. Project envelopes can include ocean; region files and land masks determine valid cells.",
+      "geographic_coverage": "Continental North America, Hawaii and Puerto Rico have separate grids. The Puerto Rico precipitation file envelope includes parts of the Virgin Islands and ocean. Check the native land mask for valid cells.",
       "supported_use_cases": [
         "Estimate daily precipitation for a project area with the appropriate regional grid, projected coordinates and calendar."
       ],
@@ -3599,7 +3602,8 @@
         "DAYMET_V4R1_DAILY_PRCP_DOC",
         "DAYMET_V4R1_DAILY_PRCP_ACCESS",
         "DAYMET_V4R1_DAILY_PRCP_TERMS",
-        "DAYMET_V4R1_DAILY_PRCP_CMR"
+        "DAYMET_V4R1_DAILY_PRCP_CMR",
+        "DAYMET_PR_PRCP_ENVELOPE"
       ],
       "documentation_url": "https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-daymet-daily-v4r1-2129-4.1",
       "access_url": "https://doi.org/10.3334/ORNLDAAC/2129",
@@ -3617,7 +3621,7 @@
       "unresolved_questions": [
         "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-11-30"
     },
     {
       "product_id": "gridmet_daily_precipitation",

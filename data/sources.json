@@ -228,8 +228,8 @@
     "evidence_id": "A27",
     "title": "NOAA GHCN-Daily Version 3 README: element units, flags and source formats",
     "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
-    "claims": "Defines native .dly units, source, measurement and quality flags, and daily observation semantics.",
-    "checked_date": "2026-11-03",
+    "claims": "Defines native .dly units for TMAX, TMIN, PRCP, snowfall (SNOW) and snow depth (SNWD), daily observation conventions, and measurement, quality and source flags.",
+    "checked_date": "2026-11-30",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -1528,10 +1528,10 @@
   },
   {
     "evidence_id": "R26_MOD14",
-    "title": "MOD14 collection dates",
+    "title": "NASA CMR Terra MOD14 Collection 6.1 status and dates",
     "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2271754179-LPCLOUD.umm_json",
-    "claims": "Collection 061 begins 2000-02-24.",
-    "checked_date": "2026-11-16",
+    "claims": "The Terra standard-science collection began February 24, 2000. NASA lists its collection progress as ACTIVE and its temporal extent as ongoing.",
+    "checked_date": "2026-11-30",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -2591,5 +2591,21 @@
     "claims": "The native NAD83 ASCII grid records valid and missing cells at the Northeast coast. The Battery lies in a valid cell. Other durations and probabilities require a PFDS lookup.",
     "checked_date": "2026-11-25",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "CMR_MYD14_STATUS",
+    "title": "NASA CMR Aqua MYD14 Collection 6.1 status and dates",
+    "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2278858993-LPCLOUD.umm_json",
+    "claims": "The Aqua standard-science collection began July 4, 2002. NASA lists its collection progress as ACTIVE and its temporal extent as ongoing.",
+    "checked_date": "2026-11-30",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "DAYMET_PR_PRCP_ENVELOPE",
+    "title": "NASA CMR Puerto Rico 1970 Daymet daily precipitation granule",
+    "url": "https://cmr.earthdata.nasa.gov/search/concepts/G2533273708-ORNL_CLOUD.umm_json",
+    "claims": "The geographic file envelope extends from 67.9928° W to 64.1196° W and 16.8444° N to 19.9382° N. These metadata describe the file extent. Local precipitation requires a valid cell in the native grid.",
+    "checked_date": "2026-11-30",
+    "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   }
 ]

@@ -181,7 +181,9 @@
       if (rule?.support_type==='acquisition') caption+=' · passes vary by location';
       return {id,name,caption,horizon,bands,periods};
     });
-    if (!dates.length) return {axis:null,rows};
+    const supported=style=>style==='nominal'||style==='policy';
+    const blocked=entries.filter(({rule},i)=>rule?.time?.kind!=='range'||!rows[i].bands.some(b=>supported(b.style))).map(({id})=>id);
+    if (!dates.length) return {axis:null,rows,shared:null,blocked};
     dates.sort();
     const axis = model({start:dates[0],end:dates.at(-1)},null,null,{fullRecord:true}).axis;
     const fraction = ms => Math.max(0,Math.min(1,(ms-axis.startMs)/(axis.endMs-axis.startMs)));
@@ -193,8 +195,7 @@
       if (row.horizon) row.horizon.position = fraction(boundary(row.horizon.date,true,false).ms);
     }
     let shared = null;
-    const supported=style=>style==='nominal'||style==='policy';
-    if (entries.length>1 && entries.every(({rule},i)=>rule?.time?.kind==='range' && rows[i].bands.some(b=>supported(b.style)))) {
+    if (entries.length>1 && !blocked.length) {
       // Between consecutive boundaries membership is constant, including on one-day gaps.
       const windows = rows.map(row=>row.bands.map(b=>({style:b.style,
         start:b.start?boundary(b.start,false,false).ms:-Infinity, end:b.end?boundary(b.end,true,false).ms:Infinity})));
@@ -212,7 +213,7 @@
       }
       shared=shared.map(b=>({start:day(b.startMs),end:day(b.endMs-1),left:fraction(b.startMs),right:fraction(b.endMs)}));
     }
-    return {axis,rows,shared};
+    return {axis,rows,shared,blocked};
   }
   const api={model,comparison};root.SiteCoverageTimeline=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

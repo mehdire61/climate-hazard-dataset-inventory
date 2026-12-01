@@ -116,6 +116,42 @@ test('Daymet assigns island dates to Puerto Rico and preserves mixed footprints 
   assert.equal(check(id,{...q,start:'1968-12-31',end:'1968-12-31'}).status,'excluded');
 });
 
+test('Daymet applies regional dates on foreign land and retains uncertainty within the Puerto Rico file envelope',()=>{
+  const id='daymet_v4r1_daily_prcp',early={start:'1970-06-01',end:'1970-06-30'};
+  const at=(lat,lon)=>check(id,{...harvey,lat,lon,...early});
+  for(const [lat,lon] of [[23.11,-82.37],[14.63,-90.51],[25.04,-77.35],[66.94,-53.67],[26,-72]]){
+    const r=at(lat,lon);assert.equal(r.status,'excluded');assert.deepEqual(r.temporalSegments.map(s=>s.kind),['outside']);
+  }
+  const cuba=geo.rectangle(-82.45,23.06,-82.29,23.15),stThomas=geo.rectangle(-64.96,18.33,-64.91,18.36);
+  const mixed={type:'MultiPolygon',coordinates:[stThomas.coordinates,cuba.coordinates]};
+  for(const r of [at(18.34,-64.93),at(17.45,-65.3),check(id,{...queryFor(stThomas),...early}),check(id,{...queryFor(mixed),...early})]){
+    assert.equal(r.status,'unresolved');assert.equal(r.temporal,'Regional dates need checking');
+    assert.deepEqual(r.temporalSegments.map(s=>s.kind),['uncertain']);assert.ok(!r.notices.includes('Part of dates fit'));
+    assert.match(r.reasons.join(' '),/Puerto Rico.*1950-01-01/);
+  }
+  assert.equal(at(17.45,-65.3).landCheck.land,false);
+  assert.equal(check(id,{...harvey,lon:-64.93,lat:18.34,start:'1972-12-31',end:'1972-12-31'}).status,'excluded');
+  const later=check(id,{...harvey,lon:-82.37,lat:23.11,start:'1985-06-01',end:'1985-06-30'});
+  assert.equal(later.status,'unresolved');assert.equal(later.spatialRelation,'near');assert.equal(later.temporalSegments[0].kind,'documented');
+});
+
+test('Stage IV screens the selected regional archive and leaves partly intersecting grids qualified',()=>{
+  const id='stage_iv',early={start:'2010-06-01',end:'2010-06-30'};
+  const at=(lat,lon,dates=early)=>check(id,{...harvey,lat,lon,...dates});
+  for(const [lat,lon] of [[18.49,-69.93],[18.42,-64.64],[17.45,-65.3]]){
+    const r=at(lat,lon);assert.equal(r.status,'excluded');assert.deepEqual(r.temporalSegments.map(s=>s.kind),['outside']);
+    const start=at(lat,lon,{start:'2017-03-31',end:'2017-04-01'});
+    assert.deepEqual(start.temporalSegments.map(s=>s.kind),['outside','documented']);
+    assert.equal(start.spatialRelation,'near');
+  }
+  const mixed=check(id,{...queryFor(geo.rectangle(-83,18,-66,24)),...early});
+  assert.equal(mixed.status,'unresolved');assert.deepEqual(mixed.temporalSegments.map(s=>s.kind),['uncertain']);
+  for(const [lat,lon,region] of [[43.5,-87,'CONUS'],[18.50,-66.12,'Puerto Rico'],[61.20,-150.10,'Alaska']]){
+    const r=at(lat,lon,{start:'2020-06-01',end:'2020-06-01'});
+    assert.equal(r.spatial,`Inside ${region} grid envelope`);assert.match(r.reasons.join(' '),/valid cell/);
+  }
+});
+
 test('SMAP safe mode separates the missing L3 retrievals from ongoing model-only L4 estimates',()=>{
   const l3='smap_l3_enhanced_surface_moisture',l4='smap_l4_surface_rootzone_moisture';
   const range=(id,start,end)=>check(id,{...harvey,start,end});

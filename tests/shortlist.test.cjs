@@ -32,6 +32,34 @@ test('summer drought starts with regional classification, local gauges and moist
     assert.ok(all.indexOf('openet_ensemble_monthly_v2')<all.indexOf('nohrsc_snodas_daily_swe'));
   }
 });
+test('hourly station shortlists prefer GHCNh for equal fits and preserve historical ISD evidence',()=>{
+  const current='ghcnh_hourly',archive='isd_global_hourly';
+  for(const [lat,lon] of [[51.507,-.128],[-1.286,36.818],[35.68,139.65]]){
+    const q=point(lat,lon,'2020-07-01','2020-07-31');
+    assert(ids('wind',q).includes(current));
+    for(const hazard of ['wind','temperature','precipitation']){
+      const all=ids(hazard,q,new Map(),71);
+      assert(all.includes(current)&&all.includes(archive)&&all.indexOf(current)<all.indexOf(archive),hazard);
+    }
+    assert(ids('wind',q,new Map([[S.key(current,'wind'),{level:-1}]])).includes(archive));
+  }
+});
+test('station snowfall uses new snow, distinguishes multi-day reports and requires land stations',()=>{
+  const q=point(42.94,-78.73,'2022-11-17','2022-11-20'), id='ghcn_daily';
+  assert.deepEqual(ids('snow',q,new Map(),3,'daily-snowfall'),[id]);
+  assert.deepEqual(ids('snow',{...q,lat:30,lon:-45},new Map(),3,'daily-snowfall'),[]);
+  for(const choice of ['snow-cover','measured-swe','modelled-swe'])assert(!ids('snow',q,new Map(),10,choice).includes(id));
+  const receipt={station:{id:'A'},window:q,series:[{key:'PRCP',points:[{time:q.start,value:42,flags:{}}]}]};
+  assert.equal(S.previewEvidence(id,'snow',receipt),null);
+  receipt.series.push({key:'SNOW',points:[{time:q.start,value:null,flags:{},multiDay:{element:'MDSF',value:15,days:2}}]});
+  assert.equal(S.previewEvidence(id,'snow',receipt).label,'Multi-day snowfall reported');
+  receipt.series[1].points=[{time:q.start,value:0,flags:{}}];
+  assert.deepEqual(S.previewEvidence(id,'snow',receipt).observationDays,[q.start]);
+  const station={variables:[{key:'PRCP',start:q.start,end:q.end,providerRecordCoveragePercent:99},{key:'MDSF',start:q.start,end:q.end,providerRecordCoveragePercent:90}]};
+  assert.equal(S.ghcnHint(station,'snow',q),null);
+  station.variables.push({key:'SNOW',start:q.start,end:q.end,providerRecordCoveragePercent:50});
+  assert.equal(S.ghcnHint(station,'snow',q).key,'SNOW');
+});
 test('a monitored lake center can fall in a point radius or polygon and outside a polygon hole',()=>{
   const lake='c3s_lake_water_level',q=point(37.09,88.42,'2020-07-01','2020-07-03');
   const listed=query=>ids('drought',query,new Map(),40).includes(lake);

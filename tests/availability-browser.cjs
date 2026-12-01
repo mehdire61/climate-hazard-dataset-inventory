@@ -84,7 +84,7 @@ async function checkTemperaturePreview(page){
   await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(project)),url).href);
   await page.locator('[data-hazard-group="temperature"][aria-pressed="true"]').waitFor();
   await page.evaluate(()=>{
-    const station={id:'US1GABE0003',name:'Station without temperature reports',lat:31.4,lon:-83.2,distanceKm:0,start:'2020-07-01',end:'2020-07-03',variables:[{key:'PRCP',start:'2020-07-01',end:'2020-07-03'}]};
+    const station={id:'US1GABE0003',name:'Station without temperature reports',lat:31.4,lon:-83.2,distanceKm:0,start:'2020-07-01',end:'2020-07-03',variables:['PRCP','SNOW'].map(key=>({key,start:'2020-07-01',end:'2020-07-03'}))};
     SiteProviders.discover=async()=>({stations:[station],requests:[],complete:true});
   });
   let requests=0;
@@ -147,6 +147,11 @@ async function checkTemperaturePreview(page){
   assert.equal(await page.locator('[data-hazard-group="precipitation"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-hazard-group="temperature"]').click();
   assert.equal(await max.getAttribute('aria-pressed'),'true');
+  await page.locator('[data-hazard-group="snow"]').click();
+  assert.equal(await variable('Daily snowfall').getAttribute('aria-pressed'),'true');
+  const snow=await fullReport(page);
+  assert.equal(snow.observationPreview.selectedSeries,'SNOW');
+  assert.deepEqual(snow.availability.ghcn_daily.observationDays,['2020-07-01']);
   assert.equal(requests,1,'switching variables and hazards reuses the station response');
 }
 async function checkSelectionAndAccess(page){

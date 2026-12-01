@@ -352,7 +352,7 @@
         "satellite"
       ],
       "lifecycle": [
-        "unconfirmed"
+        "maintained"
       ],
       "spatial": [
         "grid-1-10km"

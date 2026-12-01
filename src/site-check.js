@@ -105,7 +105,8 @@
   function missingPreviewMessage({count,quantified,totals,variable}) {
     if(variable&&count&&!quantified)return 'The provider returned '+variable+' reports, but none has a quantified daily value that passes the displayed flag checks. Inspect the provider flags below.';
     if (!variable || count || totals) return '';
-    return 'No '+(variable==='temperature'?'daily maximum or minimum temperature':'precipitation amount')+' was returned for this station in the preview period.';
+    const label={temperature:'daily maximum or minimum temperature',precipitation:'precipitation amount',snow:'daily snowfall'}[variable];
+    return 'No '+label+' was returned for this station in the preview period.';
   }
   const coordinate = (v, positive, negative) => Math.abs(v).toFixed(3) + '° ' + (v < 0 ? negative : positive);
   const siteLabel = q => q.mode === 'area' ? q.areaName || 'Project area' : coordinate(q.lat, 'N', 'S') + ', ' + coordinate(q.lon, 'E', 'W');
@@ -484,7 +485,11 @@
         if(picking!==pickingLocation){pickingLocation=picking;updateCheckGuidance();}
       },
       onLegend(text) {mapLegend.textContent = text;},
-      onStationSummary(info) {mapStationSummary.textContent = info.loaded ? info.loaded + ' loaded candidates' + (info.grouped ? ' · represented by ' + info.markers + ' marks; zoom or use list' : ' · all plotted; some may overlap') : 'No candidate stations loaded';}
+      onStationSummary({loaded,grouped,markers}) {
+        if (!loaded) mapStationSummary.textContent = 'No candidate stations loaded';
+        else if (loaded===1) mapStationSummary.textContent = markers ? '1 loaded candidate · plotted on map' : '1 loaded candidate · no map marker';
+        else mapStationSummary.textContent = loaded + ' loaded candidates' + (grouped ? ' · represented by ' + markers + (markers===1?' mark':' marks') + ' · zoom or use list' : ' · all plotted; some may overlap');
+      }
     });
   } catch (error) {hucPick.disabled = true; mapNotice.textContent = userError(error);}
 

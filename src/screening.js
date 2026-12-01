@@ -434,22 +434,26 @@
     const result=!!turf&&boxes.every(b=>covered(b,0));
     radarRangeCache.set(query,result);return result;
   }
-  function withinConusGrid(query,grid) {
+  function conusGridRelation(query,grid) {
     // Polar stereographic x/y extrema on a geographic box lie at its limiting
-    // latitudes and end or cardinal meridians. Reserve two cells at every edge.
+    // latitudes and end or cardinal meridians. Leave two cells of uncertainty at every edge.
     const rad=Math.PI/180;
     const project=(lon,lat)=>{
       const rho=grid.radiusKm*(1+Math.sin(60*rad))*Math.tan(Math.PI/4-lat*rad/2);
       return [rho*Math.sin((lon-grid.centralMeridian)*rad),-rho*Math.cos((lon-grid.centralMeridian)*rad)];
     };
     const [x0,y0]=project(grid.firstLon,grid.firstLat),margin=2*grid.spacingKm;
-    return geometry.searchBoxes({...query,bufferKm:0}).every(([w,s,e,n])=>{
+    const x1=x0+(grid.nx-1)*grid.spacingKm,y1=y0+(grid.ny-1)*grid.spacingKm;
+    const boxes=geometry.searchBoxes({...query,radiusKm:0,bufferKm:0}).map(([w,s,e,n])=>{
       const meridians=[w,e,...[-180,-90,0,90,180,270].map(a=>grid.centralMeridian+a).filter(a=>w<a&&a<e)];
-      return [s,n].every(lat=>meridians.every(lon=>{
-        const [x,y]=project(lon,lat);
-        return x>=x0+margin&&x<=x0+(grid.nx-1)*grid.spacingKm-margin&&y>=y0+margin&&y<=y0+(grid.ny-1)*grid.spacingKm-margin;
-      }));
+      const corners=[s,n].flatMap(lat=>meridians.map(lon=>project(lon,lat)));
+      const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);
+      const left=Math.min(...xs),right=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
+      if(right<x0-margin || left>x1+margin || top<y0-margin || bottom>y1+margin)return 'outside';
+      if(left>=x0+margin && right<=x1-margin && bottom>=y0+margin && top<=y1-margin)return 'within';
+      return 'uncertain';
     });
+    return boxes.every(r=>r==='outside')?'outside':boxes.every(r=>r==='within')?'within':'uncertain';
   }
   function stormZoneRelation(query) {
     if(stormZoneCache.has(query))return stormZoneCache.get(query);
@@ -526,13 +530,27 @@
     if (errors.length) return {status:'unresolved',label:'Check inputs',reasons:errors,spatial:'Not evaluated',spatialRelation:'unknown',temporal:'Not evaluated'};
     if (!validRule(rule) || rule.time.index_reference && rule.time.index_reference!==product.product_id) return {status:'unresolved',label:'Check screening metadata',reasons:['Screening metadata is missing or invalid. Open the cited documentation.'],spatial:'Unknown',spatialRelation:'unknown',temporal:'Unknown'};
     const domain=rule.domain, period=rule.time, snapshot=snapshotFor(period), reasons=[], decisions=[];
+    const countryRegions=domain.regions?.some(r=>r.country_ids);
     let regionCountries;
-    if (domain.regions?.some(r=>r.country_ids)) {
+    if (countryRegions) {
       const land=landCheck(query);
       regionCountries=query.mode==='area'?land.interiorCountryIds:land.countryIds?.length?land.countryIds:land.nearCountryIds;
     }
-    const localRegions=domain.regions?.filter(r=>geometry.domainRelation(query,r.bounds,true)!=='outside' &&
-      (!r.country_ids || !regionCountries?.length || regionCountries.some(id=>r.country_ids.includes(id))));
+    const intersectingRegions=domain.regions?.filter(r=>geometry.domainRelation(query,r.bounds,true)!=='outside');
+    const localRegions=regionCountries?.length?intersectingRegions.filter(r=>
+      !r.country_ids || regionCountries.some(id=>r.country_ids.includes(id))):intersectingRegions;
+    let dateRegions=localRegions,datesFromBoxes=false;
+    if(countryRegions && intersectingRegions.some(r=>r.start||r.end)){
+      const countriesInScope=regionCountries?.length && regionCountries.every(id=>domain.country_ids?.includes(id));
+      const extendsBeyondMatchedBoxes=query.mode==='area' && localRegions.length<intersectingRegions.length &&
+        !localRegions.some(r=>geometry.domainRelation(query,r.bounds)==='within');
+      if(!countriesInScope || !localRegions.length || extendsBeyondMatchedBoxes){
+        // Jurisdiction can distinguish overlapping archives. A foreign or unassigned footprint still has
+        // regional dates; broad boxes remain candidates unless the documented grid safely rules one out.
+        datesFromBoxes=true;
+        dateRegions=intersectingRegions.filter(r=>r.grid!=='conus_grid' || !domain.conus_grid || conusGridRelation(query,domain.conus_grid)!=='outside');
+      }
+    }
     let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check',maskQualification='';
     let spatialExcluded=false,timeExcluded=false,uncertain=false,uncertainOnly=false,partial=false,areaPartial=false,datesPartial=false,recent=false,confirmedThrough=null,uncheckedFrom=null,checkLabel='',landResult=null;
     let partialFromLimitedLakes=false, domesticLandAssessment=false;
@@ -585,7 +603,7 @@
       const coastalNetwork=usgs&&query.mode==='area'&&spatialRelation==='within'&&land.majorityLand&&
         countries.length&&countries.every(id=>domain.country_ids.includes(id));
       const coastalGrid=domain.conus_grid&&query.mode==='area'&&spatialRelation==='within'&&land.areaLandCoverage==='partial'&&land.majorityLand&&
-        countries.length===1&&countries[0]==='USA'&&withinConusGrid(query,domain.conus_grid);
+        countries.length===1&&countries[0]==='USA'&&conusGridRelation(query,domain.conus_grid)==='within';
       const volumeCheck=domain.regions?.find(r=>r.volume_note && geometry.domainRelation(query,r.bounds)!=='outside' &&
         (!r.state_outlines||r.state_outlines.some(code=>stateRelation(query,code)!=='outside')));
       if(volumeCheck){
@@ -597,8 +615,9 @@
         spatial='Inside a published NOAA Atlas 14 Volume 10 grid cell';
         reasons.push('NOAA’s Northeast 10-year, 24-hour grid has a valid cell here. Check the desired duration, annual exceedance probability and confidence interval in PFDS.');
       }else if(query.mode!=='area' && land.nearCoast && regionCountries?.length===1 && localRegions?.length===1 && localRegions[0].country_ids?.includes(regionCountries[0])){
-        spatial='Inside '+localRegions[0].name+' grid envelope';
-        reasons.push('The regional grid covers this coordinate. Check the land mask at this coastal cell.');
+        const name=(localRegions[0].name||'regional').replace(/ grid$/i,'');
+        spatial='Inside '+name+' grid envelope';
+        reasons.push('The coordinate is inside the regional grid envelope. Check the provider grid and mask for a valid cell at this location.');
       }else if(domesticLandAssessment && domain.mask && spatialRelation==='within' && maskPercent(land.outsideFraction)>=1){
         uncertain=true;checkLabel='Check extent edge';spatialRelation='near';spatial='Check the native land and water extent';
         decisions.push('The project includes land in the documented U.S. region and extends beyond the generalized shoreline. Check the provider mask for the portion assessed.');
@@ -726,16 +745,17 @@
         if (datesPartial) decisions.push('Documented date overlap: '+matches.map(interval=>[interval.start&&interval.start>query.start?interval.start:query.start,interval.end&&interval.end<query.end?interval.end:query.end].join(' to ')).join('; ')+(uncertainPeriods.length?'. Other requested dates include an explicitly uncertain period; inspect the source. Dates beyond both documented and uncertain periods remain outside the stated scope.':'. Other requested dates are outside these periods or in a documented gap.'));
       }
     }
-    if (!timeExcluded && localRegions?.length && localRegions.some(r=>r.start||r.end)) {
+    if (!timeExcluded && dateRegions?.some(r=>r.start||r.end)) {
       // A covering region cannot confer its dates on a different region of the project.
       // Overlapping screening boxes are ambiguous, so disagreement requires a source check.
-      const regional=localRegions.map(r=>({name:r.name||'Regional record',start:r.start||null,end:r.end||null}));
+      const regional=dateRegions.map(r=>({name:r.name||'Regional record',start:r.start||null,end:r.end||null}));
       const supported=regional.filter(r=>overlaps(query,r));
       if (!supported.length) {timeExcluded=true;temporal='Outside documented dates for this area';decisions.unshift('The selected regional archive does not overlap the requested dates. This does not exclude other historical archives.');}
       else if (!regional.every(r=>covers(query,r))) {
         uncertain=true;checkLabel='Check regional dates';
-        datesPartial=datesPartial||query.mode==='area'||supported.some(r=>!covers(query,r));partial=partial||datesPartial;
-        temporal=query.mode==='area'?'Dates partly fit across the area':'Regional dates need checking';
+        const mixedArea=query.mode==='area' && !datesFromBoxes;
+        datesPartial=datesPartial||mixedArea||(datesFromBoxes?supported.every(r=>!covers(query,r)):supported.some(r=>!covers(query,r)));partial=partial||datesPartial;
+        temporal=mixedArea?'Dates partly fit across the area':'Regional dates need checking';
         const periods=[...new Set(regional.map(r=>r.name+': '+(r.start||'start unspecified')+' to '+(r.end||'open end')))];
         decisions.unshift('Regional date support differs within the intersecting screening boxes. '+periods.join('; ')+'. Check the selected archive for each part of the project; overlapping boxes do not establish which regional record applies.');
       }
@@ -747,7 +767,9 @@
       const firstUnchecked=query.start>boundary?query.start:new Date(Date.parse(boundary+'T00:00:00Z')+86400000).toISOString().slice(0,10);
       const days=Math.round((Date.parse(query.end)-Date.parse(firstUnchecked))/86400000)+1;
       const basis=estimated?'publication-policy estimate':'checked date';
-      decisions.push((query.start<=boundary ? `The ${basis} is ${boundary}. The last ${days} requested days need checking. ` : `All ${days} requested days are after the ${basis} ${boundary} and need a current-file check. `)+message);
+      const tail=days===1?'The last requested day needs checking.':`The last ${days} requested days need checking.`;
+      const after=days===1?`The requested day is after the ${basis} ${boundary} and needs a current-file check.`:`All ${days} requested days are after the ${basis} ${boundary} and need a current-file check.`;
+      decisions.push((query.start<=boundary ? `The ${basis} is ${boundary}. ${tail}` : after)+' '+message);
     };
     const knownThrough=snapshot?.last_file_end || period.known_through;
     if (knownThrough) markRecent(knownThrough,snapshot?`Files were listed on ${snapshot.checked_on}. Newer files may exist.`:'This is the last checked date, not a permanent archive end.');
@@ -760,7 +782,7 @@
     if (period.access_route_start && query.start<period.access_route_start && !timeExcluded) {uncertain=true;checkLabel=checkLabel||'Use another archive';decisions.push(`This download archive begins ${period.access_route_start}. Earlier data require another provider archive.`);}
     if (period.access_route_end) markRecent(period.access_route_end,period.access_route_note);
     const policy=period.publication_policy;
-    if (policy && (!knownThrough || policy.kind!=='merra2_monthly') && !timeExcluded) {
+    if (policy && !knownThrough && !timeExcluded) {
       const boundary=publicationHorizon(policy,today);
       if (policy.kind==='era5_cds') {
         const stream=product.product_id==='era5_land_water_balance'?'ERA5-Land-T':'ERA5T';
@@ -830,7 +852,7 @@
     return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
       ...(partialFromLimitedLakes && status==='possible' && !datesPartial && !temporalQualifications.length?{partialFromLimitedLakes:true}:{}),
       ...(domesticLandAssessment && (status==='possible'||label==='Check extent edge') && !landResult?.withinLake && !recent && !datesPartial && !temporalQualifications.length?{domesticLandAssessment:true}:{}),
-      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,localRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
+      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,dateRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
     let normalized=query;

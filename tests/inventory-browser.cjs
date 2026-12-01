@@ -67,6 +67,16 @@ async function checkFilters(page) {
   await provider.selectOption('USDA NRCS');
   await commercial.selectOption('PERMITTED_WITH_CONDITIONS');
   assert.deepEqual(await cards(page), [snowId]);
+  const snowTile=page.locator('#tiles [data-id="snow"]');
+  await page.locator('#search').fill('SWE');
+  await snowTile.press('Enter');
+  assert.equal(await group.inputValue(),'');assert.equal(await snowTile.getAttribute('aria-pressed'),'false');
+  assert.equal(await provider.inputValue(),'USDA NRCS');assert.equal(await commercial.inputValue(),'PERMITTED_WITH_CONDITIONS');
+  assert.equal(await page.locator('#search').inputValue(),'SWE');assert.equal(await page.locator('#sort').inputValue(),'product:-1');
+  assert(await snowTile.evaluate(el=>document.activeElement===el));
+  await snowTile.press('Space');
+  assert.equal(await group.inputValue(),'snow');assert.equal(await snowTile.getAttribute('aria-pressed'),'true');
+  await page.locator('#search').fill('');
   await group.selectOption('temperature');
   assert.equal(await provider.inputValue(), '');
   await page.getByRole('searchbox').fill('no such meteorological product');
@@ -162,7 +172,10 @@ async function checkPublishedWorkflows(context) {
       await page.locator('#search').fill(sample.query);
       await page.locator('#sort').selectOption(sample.sort);
       const visible = await cards(page);
-      assert.deepEqual(originalRows(visible),sample.ids,sample.group+' legacy results');
+      // GHCN-Daily joined Snow & ice for its station snowfall reports in v0.3.
+      const expected=sample.group==='snow' && !sample.query && !sample.provider && sample.sort==='product:-1'
+        ? [...sample.ids,'ghcn_daily'] : sample.ids;
+      assert.deepEqual(originalRows(visible),expected,sample.group+' legacy results');
       assert.deepEqual((await exportedRows(page)).map(r=>r.product_id),visible,sample.group+' CSV');
       await page.reload();
       assert.deepEqual(await cards(page),visible,sample.group+' reopened view');
@@ -841,6 +854,8 @@ async function checkComparison(browser) {
     assert.deepEqual(await readRow('Shared inputs and dependence'),selected.map(p=>p.dependence_notes));
     assert.ok((await readRow('Terms of use')).every((text,i)=>text.includes(selected[i].license_notes)));
     assert.equal(await table.evaluate(el=>el.scrollWidth>el.clientWidth),true);
+    const fieldWidth=await table.evaluate(el=>el.querySelector('th').getBoundingClientRect().width/el.clientWidth);
+    assert(fieldWidth<0.30,'The field column should leave most of the mobile table for the data.');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.locator('#group').selectOption('snow');
     assert.equal(await table.locator('thead th[scope="col"]').count(),4);
@@ -859,6 +874,10 @@ async function checkComparison(browser) {
     await fresh.getByRole('dialog').getByRole('button',{name:'Close record details'}).click();
     await fresh.waitForURL(url);
     assert.equal(await fresh.locator('#compare-table tbody tr').count()>0,true);
+    await fresh.goto(new URL('#inventory?compare=mcd64a1,ghcn_daily',address).href);
+    const blocked=fresh.locator('#compare-periods .period-shared-note');
+    assert.match(await blocked.innerText(),/GHCN-Daily.*selected station/);
+    assert.doesNotMatch(await blocked.innerText(),/MODIS|release|end date/);
     await fresh.goto(new URL('#inventory?compare=psmsl_rlr,jrc_glofas_rp100_depth,psmsl_rlr,unlisted',address).href);
     assert.equal(await fresh.locator('#compare-periods .period-track').count(),0);
     assert.match(await fresh.locator('#compare-periods').innerText(),/100-year flood scenario/);

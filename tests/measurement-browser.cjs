@@ -17,6 +17,7 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       ['Ahr','flood','design-depth',50.544,7.112,'2021-07-14','2021-07-18',['jrc_glofas_rp100_depth']],
       ['Brundage','snow','measured-swe',45.08,-116.13,'2024-04-01','2024-04-03',['nrcs_snotel_daily_swe']],
       ['Brundage cover','snow','snow-cover',45.08,-116.13,'2024-04-01','2024-04-03',['modis_snow_mod10a1','ims_snow_ice']],
+      ['Buffalo snowfall','snow','daily-snowfall',42.94,-78.73,'2022-11-17','2022-11-20',['ghcn_daily']],
       ['Patagonia','snow','measured-swe',-50.34,-72.26,'2021-07-01','2021-07-07',[]],
       ['Patagonia cover','snow','snow-cover',-50.34,-72.26,'2021-07-01','2021-07-07',['modis_snow_mod10a1']],
       ['Nebraska','drought','groundwater',40.81,-96.68,'2020-07-01','2020-07-31',['usgs_groundwater_discrete_levels']],
@@ -59,6 +60,19 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       for(const input of ['snow-cover','snow‑cover','snowcover','SNOW COVER'])assert.deepEqual(await ids(input),natural,input);
       assert((await ids('IMS')).includes('ims_snow_ice'));assert((await ids('rain gauge')).includes('ghcn_daily'));
       assert((await ids('groundwater')).includes('usgs_groundwater_discrete_levels'));console.log('Snow-cover aliases · '+natural.join(', '));
+      for(const id of ['era5_single_level_water_balance','era5_land_water_balance'])assert((await ids('reanalysis')).includes(id));
+      const gauges=await ids('streamgauge');
+      assert.deepEqual([...gauges].sort(),['grdc_discharge','gsim_indices','usgs_streamflow']);assert.deepEqual(await ids('streamgage'),gauges);
+      assert.deepEqual(await ids('USGS stream gauge'),['usgs_streamflow']);
+      assert.deepEqual((await ids('surge')).sort(),['gesla3','gesla41','noaa_coops_water_level']);
+      assert.deepEqual(await ids('surge'),await ids('storm surge'));
+      const extreme=await ids('extreme precipitation');
+      assert.deepEqual(await ids('extreme rainfall'),extreme);
+      for(const id of ['hadex3','noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot','stage_iv','mrms_multisensor_qpe','gpm_imerg_final_v07b','ghcn_daily'])assert(extreme.includes(id));
+      const pack=await ids('snowpack');
+      for(const id of ['nrcs_snotel_daily_swe','nohrsc_snodas_daily_swe','era5_single_level_water_balance','era5_land_water_balance'])assert(pack.includes(id));
+      assert(!pack.includes('ims_snow_ice'));assert(!pack.includes('modis_snow_mod10a1'));
+      const lakes=await ids('lakes');assert(lakes.includes('c3s_lake_water_level'));assert(lakes.includes('swot_raster_d'));assert(!lakes.includes('swot_riversp_d'));
     }
     assert.deepEqual(errors,[]);
     await context.close();

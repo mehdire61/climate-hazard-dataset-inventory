@@ -42,7 +42,8 @@
     snow:[
       ['snow-cover','Mapped snow cover',['modis_snow_mod10a1','ims_snow_ice'],'Check MODIS cloud and quality flags or the IMS daily snow/ice class and grid edition.'],
       ['measured-swe','Station-measured snow water equivalent',['nrcs_snotel_daily_swe'],'The reviewed NRCS directory supplies candidate stations. Retrieve daily WTEQ and its flags.'],
-      ['modelled-swe','Modelled snow water equivalent',['nohrsc_snodas_daily_swe','era5_single_level_water_balance','era5_land_water_balance'],'Use modelled SWE. ERA5 calls the water-equivalent state snow_depth and ERA5-Land calls it snow_depth_water_equivalent.']
+      ['modelled-swe','Modelled snow water equivalent',['nohrsc_snodas_daily_swe','era5_single_level_water_balance','era5_land_water_balance'],'Use modelled SWE. ERA5 calls the water-equivalent state snow_depth and ERA5-Land calls it snow_depth_water_equivalent.'],
+      ['daily-snowfall','Station daily snowfall',['ghcn_daily'],'Use GHCN-Daily SNOW for new snowfall depth in millimetres. Check reporting dates and flags. A multi-day total cannot establish each day’s snowfall. Snow depth on the ground (SNWD) is available separately from NOAA where reported.']
     ],
     drought:[
       ['groundwater','Measured depth to groundwater',['usgs_groundwater_discrete_levels'],'Check the well, reference surface, units and discrete measurement date.'],
@@ -53,12 +54,15 @@
     ]
   };
   function measurement(hazard,id){return measurements[hazard]?.find(row=>row[0]===id);}
-  function elements(hazard) {return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMAX','TMIN']:null;}
+  function elements(hazard) {
+    if(hazard==='snow')return ['SNOW','MDSF'];
+    return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMAX','TMIN']:null;
+  }
   function ghcnHint(station,hazard,query) {
     const wanted=elements(hazard), span=Date.parse(query.end)-Date.parse(query.start)+86400000;
     let best=null;
     for(const v of station.variables||[]) {
-      if(v.key==='MDPR' || (wanted&&!wanted.includes(v.key)) || !v.start) continue;
+      if(v.key==='MDPR' || v.key==='MDSF' || (wanted&&!wanted.includes(v.key)) || !v.start) continue;
       const overlap=Math.max(0,Math.min(Date.parse(v.end||query.end),Date.parse(query.end))-Math.max(Date.parse(v.start),Date.parse(query.start))+86400000);
       const percent=v.providerRecordCoveragePercent;
       if(!overlap || !Number.isFinite(percent) || percent<0 || percent>100) continue;
@@ -119,8 +123,8 @@
     if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days')+(scope?' · '+result.station.id+' · '+scope:''),detail,
       ...(waterLevelScope?{waterLevelScope}:{}),
       stationId:result.station.id,observationDays:[...days].sort(),window:{start:result.window.start,end:result.window.end}};
-    if (id==='ghcn_daily' && hazard==='precipitation' && result.series.some(s=>s.key==='PRCP' && s.points.some(p=>Number.isFinite(p.multiDay?.value))))
-      return {level:2,label:'Multi-day precipitation reported',detail};
+    if (wanted && ['precipitation','snow'].includes(hazard) && result.series.some(s=>s.key===wanted[0] && s.points.some(p=>Number.isFinite(p.multiDay?.value))))
+      return {level:2,label:hazard==='snow'?'Multi-day snowfall reported':'Multi-day precipitation reported',detail};
     if(qualifications.size)return {level:2,label:'No quantified daily amount · '+[...qualifications].join(' / '),detail,stationId:result.station.id};
     return null;
   }

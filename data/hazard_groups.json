@@ -83,12 +83,12 @@
       "chirps_v3_daily_rnl",
       "chirps_v3_daily_sat",
       "ghcn_daily",
+      "ghcnh_hourly",
       "isd_global_hourly",
       "hadex3",
       "mrms_radaronly_qpe",
       "mrms_multisensor_qpe",
       "stage_iv",
-      "ghcnh_hourly",
       "noaa_atlas14_precip_frequency",
       "noaa_atlas15_montana_v1_pilot",
       "era5_single_level_water_balance",
@@ -108,9 +108,9 @@
       "era5_t2m",
       "era5_t2m_interval_extrema",
       "ghcn_daily",
+      "ghcnh_hourly",
       "isd_global_hourly",
-      "hadex3",
-      "ghcnh_hourly"
+      "hadex3"
     ]
   },
   {
@@ -121,11 +121,11 @@
     "products": [
       "era5_wind10",
       "era5_gust10",
+      "ghcnh_hourly",
       "isd_global_hourly",
       "ibtracs_v04r01",
       "hurdat2",
       "merra2_wind10",
-      "ghcnh_hourly",
       "ncei_storm_events_thunderstorm_wind"
     ]
   },
@@ -154,7 +154,8 @@
       "nrcs_snotel_daily_swe",
       "nohrsc_snodas_daily_swe",
       "era5_single_level_water_balance",
-      "era5_land_water_balance"
+      "era5_land_water_balance",
+      "ghcn_daily"
     ]
   },
   {

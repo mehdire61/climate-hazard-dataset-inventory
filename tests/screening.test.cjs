@@ -321,14 +321,15 @@ test('MERRA-2 monthly release guidance handles month/year transitions and remain
   assert.equal(actual.confirmedThrough,'2026-10-01');assert.equal(actual.label,'Check recent files');
 });
 
-test('MCD64A1 current calendar month needs access verification without a fabricated release deadline',()=>{
+test('MCD64A1 uses its monthly publication guidance when there is no verified file endpoint',()=>{
   const id='mcd64a1';
+  const noListing={...rules[id],time:{...rules[id].time,known_through:null}};
   for(const [today,start,end] of [['2026-11-14','2026-11-11','2026-11-13'],['2026-11-14','2026-10-20','2026-11-02'],['2026-01-01','2026-01-01','2026-01-01'],['2024-02-29','2024-02-01','2024-02-29']]){
-    const r=screen.evaluate(products[id],rules[id],{...base,start,end},today);
+    const r=screen.evaluate(products[id],noListing,{...base,start,end},today);
     assert.equal(r.status,'unresolved');assert.equal(r.label,start<=r.confirmedThrough?'Latest dates unchecked':'Check recent files');assert.ok(r.confirmedThrough<end);assert.match(r.reasons.join(' '),/current monthly burned-area product/);
   }
   for(const [today,start,end]of [['2026-11-14','2026-09-01','2026-09-30'],['2026-01-01','2025-12-01','2025-12-31'],['2024-03-01','2024-02-01','2024-02-29']]){
-    const r=screen.evaluate(products[id],rules[id],{...base,start,end},today);
+    const r=screen.evaluate(products[id],noListing,{...base,start,end},today);
     assert.equal(r.status,'possible');assert.match(r.reasons.join(' '),/data presence has not been checked/);
   }
   assert.equal(screen.evaluate(products[id],rules[id],{...base,start:'1999-01-01',end:'1999-01-02'},'2026-11-14').status,'excluded');
@@ -336,6 +337,22 @@ test('MCD64A1 current calendar month needs access verification without a fabrica
   assert.equal(later.status,'unresolved');assert.equal(later.label,'Check recent files');assert.equal(later.temporal,'Recent dates need checking');
   assert.match(later.reasons.join(' '),/last checked date/);
   assert.equal(rules[id].time.intervals[0].end,null);
+});
+
+test('a verified burned-area endpoint produces one current-file warning and matches the date bar',()=>{
+  const id='mcd64a1',run=(start,end)=>screen.evaluate(products[id],rules[id],{...base,start,end},'2026-11-30');
+  for(const [start,end,warning,kinds] of [
+    ['2026-10-15','2026-11-15',/^All 32 requested days are after the checked date 2026-09-30/,['unchecked']],
+    ['2026-10-01','2026-10-01',/^The requested day is after the checked date 2026-09-30/,['unchecked']],
+    ['2026-09-30','2026-10-01',/The last requested day needs checking\./,['documented','unchecked']],
+    ['2026-09-29','2026-10-02',/The last 2 requested days need checking\./,['documented','unchecked']]
+  ]){
+    const r=run(start,end),warnings=r.reasons.filter(reason=>/current-file check|requested days? need/.test(reason));
+    assert.equal(r.confirmedThrough,'2026-09-30');assert.equal(warnings.length,1);assert.match(warnings[0],warning);
+    assert.doesNotMatch(r.reasons.join(' '),/publication-policy estimate/);
+    assert.deepEqual(r.temporalSegments.map(s=>s.kind),kinds);
+  }
+  const checked=run('2026-09-30','2026-09-30');assert.equal(checked.status,'possible');assert.equal(checked.temporalSegments[0].kind,'documented');
 });
 
 test('partial nominal area/time support receives a distinct label without changing the status enum',()=>{

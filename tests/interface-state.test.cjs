@@ -282,3 +282,13 @@ test('GHCN temperature defaults stay within the requested elements and prefer us
   assert.equal(run(c,'series[preferredSeries(series)].key'),'PRCP');
 });
 
+test('GHCN snowfall opens its own series and reports a snowfall-specific gap when only rain was returned',()=>{
+  const c=scope();
+  c.selectedId='ghcn_daily';c.hazardFilter='snow';c.measurementId='daily-snowfall';
+  c.series=[{key:'PRCP',points:[{value:15,flags:{}}]}];
+  assert.equal(run(c,'preferredSeries(series)'),-1);
+  assert.match(run(c,"missingPreviewMessage({count:0,totals:0,variable:'snow'})"),/No daily snowfall/);
+  c.series.push({key:'SNOW',points:[{value:0,flags:{}}]});
+  assert.equal(run(c,'series[preferredSeries(series)].key'),'SNOW');
+});
+

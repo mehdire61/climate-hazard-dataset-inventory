@@ -137,6 +137,18 @@ test('shared dates exclude uncertain edges, internal gap days and unverified ope
   assert.deepEqual(compare(spei,rules.era5_t2m).map(({start,end})=>[start,end]),[['1983-01-01','2020-12-31']]);
 });
 
+test('only records without a comparable period block shared dates',()=>{
+  const compare=(...ids)=>T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-11-30');
+  for(const id of ['mcd64a1','merra2_wind10','era5_t2m','trmm_3b42_v7']){
+    const m=compare(id,'ghcn_daily');
+    assert.equal(m.shared,null);assert.deepEqual(m.blocked,['ghcn_daily']);
+  }
+  assert.deepEqual(compare('psmsl_rlr','jrc_glofas_rp100_depth').blocked,['psmsl_rlr','jrc_glofas_rp100_depth']);
+  assert.deepEqual(compare('trmm_3b42_v7','swot_raster_d').blocked,['swot_raster_d']);
+  const disjoint=T.comparison(['2000','2020'].map(year=>({id:year,rule:rule([{start:year+'-05-01',end:year+'-05-02'}])})),'2026-11-30');
+  assert.deepEqual(disjoint.shared,[]);assert.deepEqual(disjoint.blocked,[]);
+});
+
 test('forcing comparisons show dated precipitation endpoints, shared dates and the early Daymet region',()=>{
   const ids=['prism_conus_daily_ppt','gridmet_daily_precipitation','daymet_v4r1_daily_prcp','nldas2_hourly_forcing_precip'];
   const {rows,shared}=T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-11-24');

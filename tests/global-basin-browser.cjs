@@ -200,9 +200,19 @@ async function check(browser) {
   const catalog=page.locator('.sc-catalog');
   if(!await catalog.evaluate(el=>el.open))await catalog.locator('summary').click();
   await page.locator('.sc-record .sc-provider-label').first().waitFor();
+  const identifiers=page.locator('.sc-area-selection details').filter({has:page.getByText('Basin identifiers, areas and preparation',{exact:true})});
+  await identifiers.locator('summary').click();
+  const checksum=identifiers.getByText(local.q.areaSource.geometrySha256,{exact:true});
+  assert.equal(await checksum.textContent(),local.q.areaSource.geometrySha256);
   for(const width of [320,375,390,768,851,1015,1280]){
     await page.setViewportSize({width,height:850});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflow at '+width);
+    assert(await identifiers.locator('dl').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Basin provenance overflows its column at '+width);
+    assert(await checksum.evaluate(el=>{
+      const range=document.createRange();range.selectNodeContents(el);
+      const column=el.getBoundingClientRect();
+      return Array.from(range.getClientRects()).every(rect=>rect.left>=column.left-1&&rect.right<=column.right+1);
+    }),'Basin checksum is clipped at '+width);
     assert(await page.locator('.sc-record .sc-provider-label').evaluateAll(labels=>labels.every(el=>
       el.getBoundingClientRect().right<=el.closest('button').getBoundingClientRect().right+1 && el.scrollWidth<=el.clientWidth+1)),'Provider overflows card at '+width);
   }
