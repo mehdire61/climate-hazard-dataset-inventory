@@ -43,7 +43,7 @@ The repository includes sample-file inspections for [SNOTEL](docs/evidence/snote
 
 ## Sources, attribution and corrections
 
-Licensing for the project's original code and catalog prose is pending an ownership review.
+Reuse terms for the project's original code and catalog prose are pending.
 
 Each provider sets the terms for its datasets and linked files. Bundled libraries, map tiles, basin geometry, station extracts and upstream text retain their source terms. The reference map uses OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. The monitored lake outlines credit HydroLAKES v1.0, Messager et al. (2016), under CC BY 4.0. [Map credits](docs/BASEMAP.md) · [Map data license](data/offline-basemap-LICENSE.txt) · [Monitored lake sources](data/monitored-lake-outlines.json) · [Basin notices](basins/v1/NOTICE.txt) · [Bundled libraries](vendor/)
 

@@ -8,9 +8,6 @@ Thumbs.db
 .playwright-cli/
 output/
 outputs/
-.claude/
-.codex/
-CLAUDE.md
 AGENTS.md
 *.zip
 *.mp4
