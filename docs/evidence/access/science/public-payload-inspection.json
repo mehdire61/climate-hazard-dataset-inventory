@@ -71,30 +71,13 @@
         "bytes": 581
       }
     ],
-    "properties": {
-      "dfo_centroid_y": -15.782624,
-      "dfo_main_cause": "Tropical cyclone",
-      "gfd_country_name": "['MADAGASCAR']",
-      "dfo_centroid_x": 47.29567,
-      "glide_index": "NA",
-      "slope_threshold": 5,
-      "dfo_severity": 1,
-      "threshold_b1b2": 1.056,
-      "otsu_sample_res": 231.66,
-      "dfo_displaced": 800000,
-      "id": 1587,
-      "cc": "MDG",
-      "began": "2000-02-17",
-      "dfo_validation_type": "News",
-      "composite_type": "3Day",
-      "dfo_country": "Madagascar",
-      "countries": "Madagascar",
-      "dfo_other_country": "NA",
-      "dfo_dead": 200,
-      "gfd_country_code": "['MA']",
-      "ended": "2000-03-11",
-      "threshold_type": "otsu",
-      "threshold_b7": 839.16
+    "propertiesReceipt": {
+      "archiveUrl": "https://storage.googleapis.com/gfd_v1_4/DFO_1587_From_20000217_to_20000311.zip?generation=1688159099068680",
+      "archiveReceipt": "DFO_1587_From_20000217_to_20000311.zip-receipt.json",
+      "member": "DFO_1587_properties.json",
+      "bytes": 581,
+      "sha256": "395e69c3db284f09b327c62c1b9f5a5d6964c5151fa1a424e0d1b128d6821399",
+      "fieldCount": 23
     }
   },
   "ims2020183_00UTC_4km_v1.3.asc.gz": {

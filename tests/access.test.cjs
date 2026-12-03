@@ -1,5 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
 const fs=require('node:fs');
 const access=require('../src/access.js');
 const catalog=require('../data/catalog.json').products;
@@ -51,6 +52,38 @@ test('SNODAS selects dated masked archives, preserves documented SWE gaps and di
 });
 test('Three existing station routes are retained and have no new automatic discovery mode',()=>{
  for(const id of ['ghcn_daily','noaa_coops_water_level','usgs_streamflow'])assert.equal(access.describe(id).kind,'station');
+});
+test('GFD preserves all dated downloads and stores verification receipts for provider data',()=>{
+  const id='gfd_modis_v1';
+  const files=require('../data/access.json').profiles[id].files;
+  const listing=require('../docs/evidence/access/science/gfd-all-files.json');
+  const events=require('../docs/evidence/access/science/gfd-events.json');
+  const zip=require('../docs/evidence/access/science/public-payload-inspection.json')['DFO_1587_From_20000217_to_20000311.zip'];
+  for(const receipt of [events,listing]){
+    assert.equal(Object.hasOwn(receipt,'rawText'),false);
+    assert.equal(receipt.credit.sourceDataLicense,'https://creativecommons.org/licenses/by-nc/4.0/');
+    assert.match(receipt.sha256,/^[a-f0-9]{64}$/);
+  }
+  assert.equal(Object.hasOwn(zip,'properties'),false);
+  assert.equal(zip.propertiesReceipt.bytes,581);
+  assert.equal(zip.propertiesReceipt.fieldCount,23);
+  assert.equal(events.dataRows,913);
+  assert.equal(events.uniqueEventIds,913);
+  assert.equal(listing.eventZipCount,913);
+  assert.equal(files.length,listing.eventZipCount);
+  const manifest=files.map(f=>[f.name,f.generation,f.sizeBytes,f.md5Base64].join('\t')).sort().join('\n')+'\n';
+  assert.equal(createHash('sha256').update(manifest).digest('hex'),listing.downloadIndexSha256);
+  for(const file of files){
+    const encoded='DFO_'+file.eventId+'_From_'+file.start.replaceAll('-','')+'_to_'+file.end.replaceAll('-','')+'.zip';
+    assert.equal(file.name,encoded);
+    assert.equal(file.id,file.url);
+    assert.equal(file.url,'https://storage.googleapis.com/gfd_v1_4/'+file.name+'?generation='+file.generation);
+  }
+  const sample=files.find(f=>f.eventId==='1587');
+  const plan=access.prepare(id,{...point,start:sample.start,end:sample.start});
+  assert.deepEqual(plan.errors,[]);
+  assert.ok(plan.files.some(f=>f.url===sample.url));
+  assert.ok(plan.files.every(f=>f.start<=sample.start && f.end>=sample.start));
 });
 test('JRC selects raw RP100 footprint tiles independently of dates and station buffers',()=>{
  const id='jrc_glofas_rp100_depth',receipt=require('../docs/evidence/jrc-flood/receipt.json');

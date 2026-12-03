@@ -3148,7 +3148,7 @@
           "https://storage.googleapis.com/gfd_metadata/README_GFD.pdf",
           "https://storage.googleapis.com/gfd_v1_4/DFO_1587_From_20000217_to_20000311.zip"
         ],
-        "scope": "Checked the producer's band guide and nine native raster windows in the downloadable event 1587 GeoTIFF. Paired clear_views and clear_perc values included 15 and 0.9375, and 16 and 1.0. Other event files and the Earth Engine encoding require separate checks."
+        "scope": "Checked the producer's band guide and nine native raster windows in the downloadable event 1587 GeoTIFF. Comparing the clear_views count with clear_perc showed that this file stores the share of clear views as a fraction. Other event files and the Earth Engine encoding require separate checks."
       }
     },
     "dfo_event_archive": {

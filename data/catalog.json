@@ -485,7 +485,7 @@
         "flood_extent"
       ],
       "variable": "Event maximum surface-water or flood extent; inundation duration; observation quality indicators",
-      "units": "Binary water class and duration in days. The provider describes clear_perc as percent. The downloadable GeoTIFF for event 1587 stores a fraction (0.9375 means 93.75% clear). Verify the scale of the selected asset before applying a cloud threshold.",
+      "units": "Binary water class and duration in days. The provider describes clear_perc as a percentage. The downloadable event 1587 GeoTIFF stores it as a fraction. Multiply that fraction by 100 to express it as a percentage. Verify the scale of the selected asset before applying a cloud threshold.",
       "data_nature": "satellite_derived_classification",
       "spatial_support": "250 m MODIS water classification; the Earth Engine catalog lists a 30 m asset grid, so inspect the selected asset's projection",
       "temporal_support": "Event products constructed from three-day MODIS composites",
