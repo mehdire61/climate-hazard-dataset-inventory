@@ -1,10 +1,12 @@
 [
   {
     "file": "turf.min.js",
-    "url": "https://unpkg.com/@turf/turf@7.4.0/turf.min.js",
-    "sha256": "5db5dda50210fa0f25394672383ba4a2e6fcde3c9e95ae0e21d62d327fc66d05",
-    "license": "MIT",
-    "runtime": "embedded locally in index.html; no CDN request"
+    "url": "https://registry.npmjs.org/@turf/turf/-/turf-7.4.0.tgz",
+    "upstream_url": "https://unpkg.com/@turf/turf@7.4.0/turf.min.js",
+    "upstream_sha256": "5db5dda50210fa0f25394672383ba4a2e6fcde3c9e95ae0e21d62d327fc66d05",
+    "sha256": "82d3deb5a5028ed5944f4f4ea70e9c72e5c2bd42819c68b3319b561ff935b519",
+    "license": "MIT (Turf); third-party component terms in TURF-DEPENDENCY-LICENSES.txt",
+    "runtime": "scripts/prepare_turf_vendor.py removes the unused kinks and booleanConcave exports and the private kinks helper from package/turf.min.js in the Turf 7.4.0 publisher archive."
   },
   {
     "file": "TURF-LICENSE.txt",
@@ -12,6 +14,13 @@
     "sha256": "f9b32b82fd5a1d3a990526d86da97f42fb805d9f4d9f978125c4679b674fce44",
     "license": "MIT",
     "runtime": "embedded locally in index.html; no CDN request"
+  },
+  {
+    "file": "TURF-DEPENDENCY-LICENSES.txt",
+    "url": "https://github.com/Turfjs/turf/blob/22acbd806adb80eece91b7fc43589d5d7788e815/pnpm-lock.yaml",
+    "sha256": "cee68e024d55d9cb6cd78b31902cf3d624a0d464c226913e6bb4c1903245c1ed",
+    "license": "Multiple, by component",
+    "runtime": "Compiled from the pinned Turf workspaces, published dependency archives, and the upstream sources identified per notice in this file."
   },
   {
     "file": "leaflet.js",
@@ -49,6 +58,13 @@
     "runtime": "Local vector basemap renderer"
   },
   {
+    "file": "BASEMAP-DEPENDENCY-LICENSES.txt",
+    "url": "https://raw.githubusercontent.com/mehdire61/climate-hazard-dataset-inventory/32d9395ca1216f2302c1b320df55b77d4cb9f8bf/vendor/BASEMAP-DEPENDENCY-LICENSES.txt",
+    "sha256": "802e55c70e0cd03aa85092924f420f08dfc0e96d73ab61e651333f3d717a47f0",
+    "license": "Multiple, by component",
+    "runtime": "Existing map-renderer dependency notices from the v0.2 distribution, including Mapbox, Protomaps, Tilezen, color2k, pbf, pmtiles, potpack, quickselect and rbush."
+  },
+  {
     "file": "hyparquet-ghcn.min.js",
     "url": "https://registry.npmjs.org/hyparquet/-/hyparquet-1.33.1.tgz",
     "sha256": "469b11f1cb9be8bd1befc4b6f01fd123735a5e59813a4185d57c83527ad6d772",
@@ -73,8 +89,15 @@
     "file": "PAKO-LICENSE.txt",
     "url": "https://registry.npmjs.org/pako/-/pako-3.0.3.tgz",
     "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539",
-    "license": "MIT AND Zlib",
-    "runtime": "Local pako 3.0.3 gzip decoder for NOAA multi-member station archives."
+    "license": "MIT",
+    "runtime": "Package MIT notice for the pako wrapper; PAKO-ZLIB-LICENSE.txt covers its zlib port."
+  },
+  {
+    "file": "PAKO-ZLIB-LICENSE.txt",
+    "url": "https://github.com/nodeca/pako/blob/d0101a9cf08e5260d962e47d1a095f530231e61d/src/zlib/inflate.mjs",
+    "sha256": "beb6f18c227a960a5fe5262b64e1654b0d2fa05d84a29ccc52954d4f48a117b3",
+    "license": "Zlib",
+    "runtime": "Zlib notice shared by the pako 3.0.3 inflate bundle's mapped src/zlib modules. Comment delimiters removed for display."
   },
   {
     "file": "jsts.min.js",

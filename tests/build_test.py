@@ -1,6 +1,7 @@
 """Build and catalog-preservation checks; uses only the standard library."""
 import base64
 import hashlib
+from html import unescape
 import json
 from pathlib import Path
 import re
@@ -71,6 +72,29 @@ class BuildChecks(unittest.TestCase):
         for product in payload["products"]:
             for key, value in product.items():
                 self.assertEqual(value, original[product["product_id"]][key])
+
+    def test_offline_notices_cover_the_shipped_libraries_and_filtered_map(self):
+        page = (self.folder / "index.html").read_text(encoding="utf-8")
+        blocks = re.findall(r'<pre id="bundled-notices">(.*?)</pre>', page, re.S)
+        self.assertEqual(len(blocks), 1)
+        self.assertNotIn("<", blocks[0])
+        text = unescape(blocks[0])
+        paths = [self.folder / "data/offline-basemap-LICENSE.txt", *sorted((self.folder / "vendor").glob("*.txt"))]
+        for path in paths:
+            content = path.read_text(encoding="utf-8").rstrip()
+            self.assertIn(path.relative_to(self.folder).as_posix() + "\n" + content, text)
+        self.assertIn("data/map-tiles", text)
+        self.assertIn("data/offline-basemap.json", text)
+
+    def test_grdc_discharge_terms_follow_the_station_provider(self):
+        catalog = json.loads((self.folder / "data/catalog.json").read_bytes())
+        product = next(p for p in catalog["products"] if p["product_id"] == "grdc_discharge")
+        sources = json.loads((self.folder / "data/sources.json").read_bytes())
+        policy = next(s for s in sources if s["evidence_id"] == "GRDC_POLICY")
+        self.assertIn(policy["evidence_id"], product["evidence_ids"])
+        self.assertEqual(product["commercial_use_status"], "RECORD_SPECIFIC")
+        self.assertEqual(product["redistribution_status"], "RECORD_SPECIFIC")
+        self.assertEqual(product["license_url"], policy["url"])
 
     def test_deferred_reference_files_reproduce_the_sources_and_pinned_hashes(self):
         directory = self.folder / "data/on-demand"

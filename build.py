@@ -11,6 +11,7 @@ import json
 import base64
 import copy
 import hashlib
+from html import escape
 import math
 import re
 import sys
@@ -680,6 +681,19 @@ def main():
         page, count = pattern.subn(lambda m: f"{m.group(1)}\n{content.rstrip()}\n{m.group(2)}", page)
         if count != 1:
             sys.exit(f"index.html was not changed: missing or duplicate {asset_id} block")
+    vendor = ROOT / "vendor"
+    vendor_manifest = json.loads((vendor / "manifest.json").read_text(encoding="utf-8"))
+    notice_files = [ROOT / "data/offline-basemap-LICENSE.txt"] + sorted(
+        vendor / item["file"] for item in vendor_manifest if item["file"].endswith(".txt")
+    )
+    notices = "\n\n".join(
+        path.relative_to(ROOT).as_posix() + "\n" + path.read_text(encoding="utf-8").rstrip()
+        for path in notice_files
+    )
+    page, count = re.subn(r'(<pre id="bundled-notices">).*?(</pre>)',
+                          lambda m: m[1] + escape(notices, quote=False) + m[2], page, flags=re.S)
+    if count != 1:
+        sys.exit("index.html was not changed: missing or duplicate bundled notices")
     # Compute the content identifier before inserting it into the page.
     if page.count("__INVENTORY_BUILD_ID__") != 1:
         sys.exit("index.html was not changed: invalid build identity placeholder")

@@ -513,8 +513,8 @@
     "evidence_id": "F01",
     "title": "GRDC Data Portal and Terms of Use",
     "url": "https://grdc.bafg.de/data/data_portal/",
-    "claims": "The web portal supplies original discharge data for research. Attributed analysis and statistical products are permitted. Portal terms restrict redistribution.",
-    "checked_date": "2026-11-17",
+    "claims": "The portal provides original station discharge data by request and sets general research-use terms. It allows attributed analysis and statistical products. For rights to use or redistribute the original observations, also check the contributing provider’s licence under GRDC’s data policy.",
+    "checked_date": "2026-12-03",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -1728,10 +1728,10 @@
   },
   {
     "evidence_id": "GRDC_POLICY",
-    "title": "GRDC policy guidelines for data dissemination, sections 2.3–2.4",
-    "url": "https://grdc.bafg.de/downloads/policy_guidelines.pdf",
-    "claims": "Commercial use requires prior consent of contributing providers, requested through GRDC. Third-party transfer requires written GRDC consent.",
-    "checked_date": "2026-11-17",
+    "title": "GRDC data policy and country or provider licences for discharge observations",
+    "url": "https://grdc.bafg.de/about/data_policy/index.html",
+    "claims": "An applicable provider licence can give users commercial or redistribution rights. For observations without broader rights, the general GRDC policy limits use to noncommercial purposes and requires prior authorization for redistribution. GRDC links its general guidelines and country licence register.",
+    "checked_date": "2026-12-03",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {

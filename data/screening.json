@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "review_date": "2026-11-30",
-  "catalog_revision": "v0.3 | 2026-11-30 | Catalog snapshot",
+  "review_date": "2026-12-03",
+  "catalog_revision": "v0.3 | 2026-12-03 | Catalog snapshot",
   "scope": "Documented dates and extents for dataset discovery; actual files or station observations require a separate check.",
   "date_policy": "Historical inclusive calendar dates, ending no later than today in UTC. Monthly/annual/event/scenario support remains explicit; dates are not converted into daily availability.",
   "spatial_policy": "WGS84 longitude/latitude. Regional boxes are conservative screening bounds. A generalized Natural Earth country layer provides a coarse land check only; a possible mask conflict is never a firm no-data finding.",
@@ -1563,8 +1563,8 @@
         "F01",
         "GRDC_POLICY"
       ],
-      "curation_reviewed_on": "2026-11-17",
-      "catalog_documentation_checked_on": "2026-11-17",
+      "curation_reviewed_on": "2026-12-03",
+      "catalog_documentation_checked_on": "2026-12-03",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Review GRDC access and use conditions; a station record is not globally complete coverage."
     },
@@ -12980,7 +12980,7 @@
           {
             "start": null,
             "end": "1749-12-31",
-            "reason": "NOAA collection summary says 1750, but a kept Cambridge station file contains temperature and wind observations from December 1742. Earlier dates require station/element lookup; a universal first year is not established."
+            "reason": "NOAA collection summary says 1750, but NOAA’s Cambridge station file contains temperature and wind observations from December 1742. Earlier dates require station/element lookup; a universal first year is not established."
           }
         ],
         "known_through": null,
@@ -12989,7 +12989,7 @@
         "recent_window_days": 90
       },
       "access_requirement": "provider_terms",
-      "access_note": "Provider access remains external. The retained December 1742 Cambridge payload was independently inspected; other station/element files remain unverified.",
+      "access_note": "Provider access remains external. A verification receipt identifies the inspected December 1742 Cambridge station file. Check other station and element files with the provider.",
       "evidence_ids": [
         "ATLAS_ATM_S01",
         "ATLAS_ATM_S02",

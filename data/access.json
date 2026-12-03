@@ -6364,7 +6364,7 @@
       "kind": "external",
       "strategy": "portal",
       "summary": "Prepare a station-selection request for the GRDC portal.",
-      "auth": "Research access via the GRDC portal. For commercial use of original data, request provider consent through GRDC.",
+      "auth": "Check the licence for the selected station’s discharge. Follow the applicable national or provider licence if it expressly permits the intended commercial use or redistribution. Otherwise obtain GRDC’s written consent before redistribution or the provider’s consent through GRDC before commercial use.",
       "providerUrl": "https://portal.grdc.bafg.de/",
       "docsUrl": "https://grdc.bafg.de/data/data_portal/",
       "spatialDelivery": "Provider selection required; project geometry is supplied separately.",
@@ -6385,7 +6385,7 @@
       "requiredSelections": [
         "Station IDs",
         "Daily versus monthly support",
-        "Permission for the intended use"
+        "Applicable licence or consent for the intended use"
       ],
       "catalogEvidenceIds": [
         "F01",
@@ -9234,11 +9234,10 @@
       "summary": "Prepare a product-specific selection handoff for the provider workflow.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "kept Cambridge USU00001168 December 1742 file inspected on 2026-11-14; numeric temperature/wind counts checked. Other stations, dates, quality and homogeneity remain unverified.",
+        "label": "NOAA’s December 1742 Cambridge station file (USU00001168) was checked on 2026-11-14. The receipt records its digest and temperature and wind counts. Other stations, dates, quality and homogeneity remain unverified.",
         "checkedAt": "2026-11-14",
         "evidenceFiles": [
-          "docs/evidence/ghcnh/ghcnh_1742_temperature_summary.json",
-          "docs/evidence/ghcnh/GHCNh_USU00001168_1742.psv"
+          "docs/evidence/ghcnh/ghcnh_1742_temperature_summary.json"
         ]
       },
       "notes": [],
@@ -23130,7 +23129,7 @@
       "temporalDelivery": "One file per provider calendar day; t0 preserves observation time. Dates are not silently trimmed.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "2020 directory and complete 2020-07-01 file checked. NetCDF variables, units, fill values and 720x1440 grid inspected. Other generated filenames need execution to confirm existence.",
+        "label": "The CEDA listing contained 366 daily files in 2020. The 2020-07-01 download was checked for NetCDF variables, units, fill values and a 720x1440 grid. Each other download still needs verification.",
         "checkedAt": "2026-11-14T04:02:58.537Z",
         "evidenceFiles": [
           "docs/evidence/access/science/cci-index.json",

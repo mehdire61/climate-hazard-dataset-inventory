@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-ELEMENT = re.compile(r'(<(script|style)\b[^>]*>).*?(</\2>)', re.DOTALL)
+ELEMENT = re.compile(r'(<(script|style|pre)\b[^>]*>).*?(</\2>)', re.DOTALL)
 ELEMENT_ID = re.compile(r'\s+id="([^"]+)"')
 
 
@@ -19,7 +19,7 @@ def page_shell(page, builder):
     if declaration is None:
         return page
     tags = {key: entry[0] for key, entry in ast.literal_eval(declaration.value).items()}
-    tags.update({"inventory-data": "script", "reference-map-data": "script"})
+    tags.update({"inventory-data": "script", "reference-map-data": "script", "bundled-notices": "pre"})
 
     def keep_shell(match):
         element_id = ELEMENT_ID.search(match[1])

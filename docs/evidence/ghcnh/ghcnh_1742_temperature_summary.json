@@ -2,138 +2,53 @@
   "url": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/1742/psv/GHCNh_USU00001168_1742.psv",
   "retrieved_at": "2026-11-14T23:25:48.460289+00:00",
   "status": 200,
+  "credit": {
+    "archive": "NOAA National Centers for Environmental Information, Global Historical Climatology Network hourly (GHCNh)",
+    "product": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
+    "sourceList": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-source-list.pdf"
+  },
   "sha256": "5dd0521e1590b456c8673454d0ab90049b00b7745cdde8f877c23a63cdce4633",
   "size": 37143,
+  "format": "Pipe-delimited UTF-8 station-year table with one header row",
+  "columns": 329,
   "rows": 60,
+  "station_id": "USU00001168",
   "station": "CAMBRIDGE",
-  "coordinates": [
-    {
-      "coordinates": [
-        -71.11,
-        42.374
-      ],
-      "type": "point"
-    }
-  ],
+  "first_report_date": "1742-12-11",
+  "last_report_date": "1742-12-31",
   "fields": {
     "temperature": {
       "count": 60,
       "quality_codes": {
         "": 60
-      },
-      "examples": [
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-11T14:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "temperature": "-8.9",
-          "temperature_Measurement_Code": "",
-          "temperature_Quality_Code": "",
-          "temperature_Source_Code": "404"
-        },
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-11T21:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "temperature": "-6.0",
-          "temperature_Measurement_Code": "",
-          "temperature_Quality_Code": "",
-          "temperature_Source_Code": "404"
-        },
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-12T03:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "temperature": "-0.9",
-          "temperature_Measurement_Code": "",
-          "temperature_Quality_Code": "",
-          "temperature_Source_Code": "404"
-        }
-      ]
+      }
     },
     "wind_speed": {
       "count": 59,
       "quality_codes": {
         "": 59
-      },
-      "examples": [
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-11T14:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "wind_speed": "0.8",
-          "wind_speed_Measurement_Code": "",
-          "wind_speed_Quality_Code": "",
-          "wind_speed_Source_Code": "404"
-        },
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-11T21:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "wind_speed": "0.8",
-          "wind_speed_Measurement_Code": "",
-          "wind_speed_Quality_Code": "",
-          "wind_speed_Source_Code": "404"
-        },
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-12T03:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "wind_speed": "2.4",
-          "wind_speed_Measurement_Code": "",
-          "wind_speed_Quality_Code": "",
-          "wind_speed_Source_Code": "404"
-        }
-      ]
+      }
     },
     "wind_direction": {
       "count": 55,
       "quality_codes": {
         "": 55
-      },
-      "examples": [
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-11T14:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "wind_direction": "11",
-          "wind_direction_Measurement_Code": "",
-          "wind_direction_Quality_Code": "",
-          "wind_direction_Source_Code": "404"
-        },
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-11T21:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "wind_direction": "11",
-          "wind_direction_Measurement_Code": "",
-          "wind_direction_Quality_Code": "",
-          "wind_direction_Source_Code": "404"
-        },
-        {
-          "STATION": "USU00001168",
-          "DATE": "1742-12-12T03:00:00",
-          "LATITUDE": "42.374",
-          "LONGITUDE": "-71.11",
-          "wind_direction": "101",
-          "wind_direction_Measurement_Code": "",
-          "wind_direction_Quality_Code": "",
-          "wind_direction_Source_Code": "404"
-        }
-      ]
+      }
     },
     "precipitation": {
       "count": 0,
-      "quality_codes": {},
-      "examples": []
+      "quality_codes": {}
+    },
+    "station_level_pressure": {
+      "count": 60,
+      "quality_codes": {
+        "": 60
+      }
     }
-  }
+  },
+  "element_source_code_counts": {
+    "404": 234
+  },
+  "method": "The size and SHA-256 describe the original file bytes. Count rows after the header, then count numeric entries and their quality codes for each listed column. An empty quality code is counted as stored. Source-code counts cover all nonblank *_Source_Code fields across the table.",
+  "source_note": "NCEI distributes this station file. Its published GHCNh source list did not identify a policy for element source code 404 when checked on 2026-12-03."
 }

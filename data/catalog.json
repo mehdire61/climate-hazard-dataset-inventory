@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.3 | 2026-11-30 | Catalog snapshot",
+  "catalog_revision": "v0.3 | 2026-12-03 | Catalog snapshot",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -163,11 +163,11 @@
       "documentation_url": "https://grdc.bafg.de/data/data_portal/",
       "access_url": "https://grdc.bafg.de/data/data_portal/",
       "access_method": "Select stations, complete a form, accept the terms, and receive an emailed download link",
-      "license_id": "GRDC_RESEARCH_TERMS",
-      "license_url": "https://grdc.bafg.de/downloads/policy_guidelines.pdf",
-      "license_notes": "Portal downloads are for research. For commercial use of original discharge data, ask GRDC to obtain prior consent from the contributing providers. Sharing original data with third parties requires written GRDC consent. The portal permits attributed analysis and statistical products.",
-      "commercial_use_status": "PROHIBITED_WITHOUT_PERMISSION",
-      "redistribution_status": "RESTRICTED",
+      "license_id": "PROVIDER_SPECIFIC_MIXED",
+      "license_url": "https://grdc.bafg.de/about/data_policy/index.html",
+      "license_notes": "Check the national or contributing provider’s licence for the selected station. It may permit commercial use or redistribution. Where the applicable licence grants no broader rights, GRDC’s general research-use terms apply. Commercial use requires provider consent through GRDC, and redistribution requires written GRDC consent. The portal permits attributed analysis and statistical products.",
+      "commercial_use_status": "RECORD_SPECIFIC",
+      "redistribution_status": "RECORD_SPECIFIC",
       "formats": [
         "ASCII",
         "CSV statistics",
@@ -177,9 +177,9 @@
         "GeoJSON catchments"
       ],
       "unresolved_questions": [
-        "Permission for the intended workflow"
+        "Which national or provider licence covers the selected station and intended use?"
       ],
-      "last_checked_date": "2026-11-17",
+      "last_checked_date": "2026-12-03",
       "search_aliases": [
         "streamflow",
         "stream flow"

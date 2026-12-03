@@ -32,3 +32,7 @@ https://www.naturalearthdata.com/about/terms-of-use/
 The packaged data and build_offline_basemap.py provide the machine-readable
 extract and the instructions to reproduce it. The upstream archive is
 published independently of the public OpenFreeMap tile service.
+
+Download this edition of the filtered database under ODbL 1.0:
+Overview tiles and regional shard index: https://raw.githubusercontent.com/mehdire61/climate-hazard-dataset-inventory/d9f5a6300672f41255457bdffeca416272df9ced/data/offline-basemap.json
+Regional tile files: https://github.com/mehdire61/climate-hazard-dataset-inventory/tree/d9f5a6300672f41255457bdffeca416272df9ced/data/map-tiles

@@ -20,6 +20,8 @@ class DevelopmentTools(unittest.TestCase):
         self.assertEqual(page_shell(page.replace("first build", "second build"), builder), expected)
         self.assertIn("aria-label", page_shell(page.replace('id="app"', 'id="app" aria-label="tools"'), builder))
         self.assertIn("Apply", page_shell(page.replace("Check site", "Apply"), builder))
+        notices = '<pre id="bundled-notices">one &amp; two</pre><pre>authored</pre>'
+        self.assertEqual(page_shell(notices, builder), '<pre id="bundled-notices"></pre><pre>authored</pre>')
         self.assertEqual(page_shell(page, "OLD_BUILD = True"), page)
 
     def test_handoff_checks_commit_file_list_and_blobs_with_or_without_a_prefix(self):

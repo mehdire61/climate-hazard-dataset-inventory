@@ -1603,7 +1603,7 @@
       }
     }
     else {
-      if(selectedId==='grdc_discharge') renderGrdcCatalogue(body);
+      if(selectedId==='grdc_discharge') renderGrdcCatalogue(body, product);
       renderAccess(body, product, screening);
     }
     const timeline = renderCoverageTimeline(rule);
@@ -1629,7 +1629,7 @@
       else mapApi?.setStations(discovery?.stations || (sample ? [sample.station] : []), selectedStationId);
     }
   }
-  function renderGrdcCatalogue(body) {
+  function renderGrdcCatalogue(body, product) {
     const card=node('section',{class:'sc-access-route','aria-label':'GRDC station catalogue'},node('h3',{},'Check GRDC stations'));
     const picker=node('input',{type:'file',id:'sc-grdc-file',accept:'.html,.htm,.xlsx,.csv,.tsv,.txt'});
     picker.disabled=dirty;
@@ -1688,7 +1688,7 @@
         card.append(p('Paste the numbers in “Station Name or Number” to inspect discharge. Catalogue years can include gaps.', 'sc-access-output-note'));
       }else card.append(p('No stations in this file meet the submitted distance or boundary.','sc-access-output-note'));
     }
-    card.append(p('Portal downloads are for research. Commercial use of original discharge requires provider consent via GRDC.','sc-access-output-note'));
+    card.append(p(product.license_notes,'sc-access-output-note'));
     body.append(card);
   }
   function cancelAccessPending() {
