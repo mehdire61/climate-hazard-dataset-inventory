@@ -128,6 +128,9 @@
     if(qualifications.size)return {level:2,label:'No quantified daily amount · '+[...qualifications].join(' / '),detail,stationId:result.station.id};
     return null;
   }
+  function isObservationLookup(result,rule) {
+    return /^Find /.test(result.label) || (!!rule?.station_lookup_label && result.label===rule.station_lookup_label);
+  }
   function rank(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query,measurementId=''}) {
     const choice=measurement(hazard,measurementId);
     if(choice)scoped=scoped.filter(r=>choice[2].includes(r.productId));
@@ -146,7 +149,7 @@
     const regionalConcern=r=>(r.landCheck?.withinLake && !r.landCheck.lakeShore && state(r)<3) ||
         !(state(r)>=3||state(r)===2&&rules[r.productId].support_type==='station') && (r.spatialRelation==='unknown'||r.spatialRelation==='near'&&!nationalRiver(r)&&!droughtMonitor(r));
     const regionalStorm=r=>regionalRain && (!choice||measurementId==='subdaily-rain') && r.status==='possible' ? (r.productId==='stage_iv'?2:r.productId==='gpm_imerg_final_v07b'?1:0) : 0;
-    const fit=r=>r.status==='possible'||state(r)>=2&&rules[r.productId].support_type==='station'?2:/^Find /.test(r.label)?1:0;
+    const fit=r=>r.status==='possible'||state(r)>=2&&rules[r.productId].support_type==='station'?2:isObservationLookup(r,rules[r.productId])?1:0;
     const documented=r=>r.temporalSegments?.some(s=>s.kind==='documented');
     const snowWater=r=>hazard==='snow' && ((r.productId==='nrcs_snotel_daily_swe' && r.networkInScope) ||
       (r.productId==='nohrsc_snodas_daily_swe' && r.status==='possible' && r.spatialRelation==='within'));
@@ -237,7 +240,7 @@
     }
     return new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId));
   }
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,measurements,measurement};
+  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,measurements,measurement,isObservationLookup};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

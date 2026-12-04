@@ -9185,8 +9185,8 @@
     "ghcnh_hourly": {
       "id": "ghcnh_hourly",
       "method": "request",
-      "endpoint": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/index.html",
-      "auth": "Public NCEI object-store files; no credentials",
+      "endpoint": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/index.html#hourly/",
+      "auth": "Public NOAA station search and hourly files. No account is required.",
       "format": "PSV or Parquet",
       "spatialDelivery": "One selected station or provider partition; no regional averaging or representative-site ranking.",
       "temporalDelivery": "Provider annual/location partitions or whole station record. Retain observation timestamps and variable-specific reporting intervals.",
@@ -9223,15 +9223,15 @@
       "preserveCatalogCaveats": true,
       "requiredChoices": [
         "station",
-        "element",
-        "PSV/Parquet partition"
+        "variable and dates",
+        "PSV or Parquet file for bulk downloads"
       ],
       "productId": "ghcnh_hourly",
       "kind": "external",
       "strategy": "portal",
-      "providerUrl": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/index.html",
+      "providerUrl": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/",
       "docsUrl": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
-      "summary": "Prepare a product-specific selection handoff for the provider workflow.",
+      "summary": "Enter your location, dates and variable in NOAA Dataset Search to find hourly station records.",
       "verification": {
         "status": "sample-payload-checked",
         "label": "NOAA’s December 1742 Cambridge station file (USU00001168) was checked on 2026-11-14. The receipt records its digest and temperature and wind counts. Other stations, dates, quality and homogeneity remain unverified.",
@@ -9245,13 +9245,13 @@
       "options": [],
       "requiredSelections": [
         "station",
-        "element",
-        "PSV/Parquet partition"
+        "variable and dates",
+        "PSV or Parquet file for bulk downloads"
       ],
       "steps": [
-        "Use the supplied project geometry and dates when selecting the product in the provider workflow.",
-        "Confirm the required selections listed below and the exact archive version/format.",
-        "Download the original provider files and retain their metadata, flags and terms."
+        "Enter the project location and dates in NOAA Dataset Search and choose the variable you need.",
+        "Inspect each candidate station’s available data types and reporting period. A listed station or file alone does not confirm readings for your dates.",
+        "For bulk downloads, browse the hourly archive by station or year. Retain the observation timestamps, reporting intervals and quality flags."
       ]
     },
     "mrms_radaronly_qpe": {

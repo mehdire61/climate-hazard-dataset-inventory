@@ -244,8 +244,8 @@
     "evidence_id": "ATLAS_ATM_S02",
     "title": "NOAA NCEI GHCNh product page",
     "url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
-    "claims": "Describes GHCNh as hourly and synoptic observations from fixed land stations, replacing ISD with essentially the same sources plus more than 100 others. Lists its variables and PSV and Parquet bulk formats.",
-    "checked_date": "2026-11-04",
+    "claims": "Describes GHCNh as hourly and synoptic observations from fixed land stations, replacing ISD with essentially the same sources plus more than 100 others. Lists its variables and PSV and Parquet bulk formats. NOAA links a station and variable search and a separate bulk archive organized by station or year.",
+    "checked_date": "2026-12-04",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {

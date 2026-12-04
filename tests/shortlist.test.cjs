@@ -44,6 +44,22 @@ test('hourly station shortlists prefer GHCNh for equal fits and preserve histori
     assert(ids('wind',q,new Map([[S.key(current,'wind'),{level:-1}]])).includes(archive));
   }
 });
+test('the external GHCNh lookup keeps its station screening status and shortlist position',()=>{
+  const query=point(39.084,-77.153,'2020-07-01','2020-07-03');
+  const results=screen.evaluateAll(products,rules,query,'2026-12-04');
+  const hourly=results.find(r=>r.productId==='ghcnh_hourly');
+  assert.equal(hourly.status,'unresolved');
+  assert.equal(hourly.label,'Look up station at NOAA');
+  assert(S.isObservationLookup(hourly,rules.ghcnh_hourly));
+  assert.equal(results.find(r=>r.productId==='ghcn_daily').label,'Find a station');
+  for(const hazard of ['temperature','precipitation','wind']){
+    const ids=groups.find(g=>g.id===hazard).products;
+    const selected=results.filter(r=>ids.includes(r.productId));
+    const previous=selected.map(r=>r===hourly?{...r,label:'Find a station'}:r);
+    const options={byId,rules,hazard,query,evidence:new Map(),limit:selected.length};
+    assert.deepEqual([...S.rank(selected,options)],[...S.rank(previous,options)]);
+  }
+});
 test('station snowfall uses new snow, distinguishes multi-day reports and requires land stations',()=>{
   const q=point(42.94,-78.73,'2022-11-17','2022-11-20'), id='ghcn_daily';
   assert.deepEqual(ids('snow',q,new Map(),3,'daily-snowfall'),[id]);

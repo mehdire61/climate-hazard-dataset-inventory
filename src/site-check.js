@@ -714,7 +714,7 @@
   function statusGroup(result){
     if(result.status==='excluded')return {key:'outside',icon:'×',label:'Outside'};
     if(result.status==='possible')return {key:'fit',icon:'✓',label:'Potential fit'};
-    if(/^Find /.test(result.label))return {key:'find',icon:'⌖',label:'Find observations'};
+    if(SiteShortlist.isObservationLookup(result,rules[result.productId]))return {key:'find',icon:'⌖',label:'Find observations'};
     return {key:'check',icon:'?',label:'Check support'};
   }
   function scopedResults() {
@@ -1566,7 +1566,8 @@
     const canPreview = supported.has(selectedId);
     const head = node('div', {class: 'sc-detail-head'}, node('h2', {}, product.product_name),
       p(product.provider + ' · ' + siteLabel(query), 'sc-detail-provider'),
-      node('div', {class: 'sc-detail-actions'}, button('View full inventory record', () => app.openRecord(selectedId), 'btn small'), link(product.access_url, 'Provider access ↗', 'btn small')));
+      node('div', {class: 'sc-detail-actions'}, button('View full inventory record', () => app.openRecord(selectedId), 'btn small'),
+        link(product.access_url, (rule.station_lookup_label || 'Provider access')+' ↗', 'btn small')));
     const body = node('div', {class: 'sc-body'});
     const fitNote=measurementFitNote();
     if(fitNote)body.append(p(fitNote,'sc-callout'));
@@ -1869,8 +1870,10 @@
     const project='Project: '+(query.mode==='area'?(query.areaName||'Project area')+' (original footprint retained in project GeoJSON)':query.lat+', '+query.lon)+'\nRequested dates: '+query.start+' through '+query.end;
     const section=node('section',{class:'sc-access-output sc-next-steps','aria-label':'How to get the data'},node('h4',{id:'sc-access-output-title',tabindex:'-1'},guide.title),p(project,'sc-project-context'));
     if(guide.external){
+      const providerAction=rules[profile.productId]?.station_lookup_label || 'Open provider workflow';
       section.append(p('Enter these selections at the provider.','sc-access-output-note'),
-        link(guide.providerUrl,'Open provider workflow ↗','btn primary small'),node('ol',{},guide.steps.map(s=>node('li',{},s))));
+        link(guide.providerUrl,providerAction+' ↗','btn primary small'),
+        ...guide.links.map(l=>link(l.url,l.label+' ↗','btn small')),node('ol',{},guide.steps.map(s=>node('li',{},s))));
       if(guide.remainingChoices.length)section.append(node('strong',{},'Still to select with the provider'),node('ul',{},guide.remainingChoices.map(s=>node('li',{},s))));
       const geometry=accessPlan.artifacts.find(a=>a.role==='geometry');if(geometry)section.append(artifactDownload(geometry,'Save project GeoJSON',blocked));
       section.append(p(guide.result));

@@ -810,7 +810,11 @@
     if (spatialExcluded || timeExcluded) {status='excluded';label=spatialExcluded&&timeExcluded?'Outside area and dates':spatialExcluded?'Outside documented area':'Outside documented dates';}
     else if (period.kind==='scenario') {status=uncertain&&checkLabel?'unresolved':'special';label=status==='unresolved'?checkLabel:period.return_period_years ? period.return_period_years+'-year scenario' : period.frequency_estimate ? 'Choose duration and probability' : 'Choose a scenario';}
     else if (uncertainOnly) {status='unresolved';label='Check documented dates';}
-    else if (rule.support_type==='station') {status='unresolved';label=well&&!networkInScope?'Check USGS well coverage':'Find a station';temporal='Check each station and variable period';}
+    else if (rule.support_type==='station') {
+      status='unresolved';
+      label=well&&!networkInScope?'Check USGS well coverage':(rule.station_lookup_label || 'Find a station');
+      temporal='Check each station and variable period';
+    }
     else if (product.product_id==='c3s_lake_water_level') {status='unresolved';label='Choose a monitored lake';}
     else if (['event','track','acquisition'].includes(rule.support_type)) {status=rule.support_type==='acquisition'?'unresolved':'event';label=rule.support_type==='acquisition'?'Find a satellite pass':'Find an event';}
     else if (recent) {status='unresolved';label=query.start<=confirmedThrough?'Latest dates unchecked':'Check recent files';}

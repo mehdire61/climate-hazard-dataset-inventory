@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.3 | 2026-12-03 | Catalog snapshot",
+  "catalog_revision": "v0.3 | 2026-12-04 | Catalog snapshot",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -2717,8 +2717,8 @@
         "ATLAS_ATM_S04"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
-      "access_url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
-      "access_method": "Provider product page and documented distribution access methods; actual files not acquired",
+      "access_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/",
+      "access_method": "Use NOAA Dataset Search to choose a station, variable and dates. Bulk hourly files are also available by station or year in PSV or Parquet format.",
       "license_id": "SOURCE_SPECIFIC_TERMS_UNRESOLVED",
       "license_notes": "Selected source-country and release terms remain unresolved. Public availability and NOAA hosting do not establish blanket redistribution rights.",
       "commercial_use_status": "UNKNOWN",
@@ -2730,7 +2730,7 @@
       "unresolved_questions": [
         "Check the selected station’s reporting history, continuity, exposure and reuse rights."
       ],
-      "last_checked_date": "2026-11-04",
+      "last_checked_date": "2026-12-04",
       "search_aliases": [
         "heat",
         "rain gauge"

@@ -182,6 +182,26 @@ async function checkSelectionAndAccess(page){
   await page.evaluate(()=>{SiteAccess.discover=async()=>{throw Error('Provider unavailable in test');};});
   await page.locator('#sc-prepare-access').click();await page.getByRole('alert').filter({hasText:'Provider unavailable in test'}).waitFor();
   assert.equal((await kept()).kind,'Provider check unresolved');
+
+  const noaaRequests=[];
+  await page.route('https://www.ncei.noaa.gov/**',route=>{noaaRequests.push(route.request().url());return route.abort();});
+  await open('temperature','era5_t2m');
+  await page.getByRole('button',{name:/^Compare all \d+$/}).click();
+  const detail=page.locator('#sc-detail');
+  await page.locator('[data-overview-product="ghcn_daily"]').click();
+  const candidates=detail.getByRole('button',{name:'Find station candidates',exact:true});
+  assert(await candidates.isVisible());
+
+  const hourly=page.locator('[data-overview-product="ghcnh_hourly"]');
+  assert(await hourly.getByText('Look up station at NOAA',{exact:true}).isVisible());
+  await hourly.click();
+  const lookup=detail.locator('.sc-detail-head').getByRole('link',{name:/^Look up station at NOAA(?: ↗)?$/});
+  assert.equal(await lookup.getAttribute('href'),'https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/');
+  assert.equal(await candidates.count(),0);
+  await detail.getByRole('button',{name:'Show provider steps',exact:true}).click();
+  const archive=detail.getByRole('region',{name:'How to get the data'}).getByRole('link',{name:/^Browse hourly files at NOAA(?: ↗)?$/});
+  assert.equal(await archive.getAttribute('href'),'https://www.ncei.noaa.gov/oa/global-historical-climatology-network/index.html#hourly/');
+  assert.deepEqual(noaaRequests,[]);
 }
 (async()=>{
   const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
