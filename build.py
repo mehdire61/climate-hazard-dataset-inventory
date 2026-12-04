@@ -579,7 +579,6 @@ def dataset_files(products, groups):
     catalog = {"@type": "DataCatalog", "@id": directory_url + "#catalog", "name": CATALOG_NAME, "url": directory_url}
     products_by_id = {p["product_id"]: p for p in products}
     files = {}
-    records = []
     for pid, p in products_by_id.items():
         filename = pid + ".html"
         url = directory_url + filename
@@ -587,7 +586,7 @@ def dataset_files(products, groups):
         description = f"{name} from {provider}. {variable.rstrip('.')}. {p['geographic_coverage']}"
         metadata = {
             "@type": "Dataset", "@id": url + "#dataset", "url": url, "name": name,
-            "description": description, "variableMeasured": variable, "provider": {"name": provider},
+            "description": description, "variableMeasured": variable, "creditText": provider,
             "includedInDataCatalog": catalog,
             "subjectOf": {"@type": "CreativeWork", "url": p["documentation_url"]},
         }
@@ -616,7 +615,6 @@ def dataset_files(products, groups):
 <p>{escape(p["license_notes"])}</p>
 <ul>{source_links}</ul>"""
         files["datasets/" + filename] = dataset_page(name, description, url, metadata, body)
-        records.append({"@id": metadata["@id"]})
 
     sections = []
     jump_links = []
@@ -629,8 +627,8 @@ def dataset_files(products, groups):
         sections.append(f'<section><h2 id="{anchor}">{label}</h2><ul class="records">\n{links}\n</ul></section>')
     description = (f"Explore {len(products)} climate and water datasets across {len(groups)} overlapping hazard groups. "
                    "Each record describes the measurement, coverage, limitations and original data provider.")
-    metadata = {**catalog, "description": description, "creator": {"@type": "Person", "name": CURATOR},
-                "dataset": records}
+    # Search engines read each complete Dataset on its own linked record page.
+    metadata = {**catalog, "description": description, "creator": {"@type": "Person", "name": CURATOR}}
     body = (f"<h1>Climate and water dataset directory</h1>\n<p>{description}</p>\n"
             '<nav class="groups" aria-label="Jump to a hazard group">' + "\n".join(jump_links) + "</nav>\n"
             + "\n".join(sections))

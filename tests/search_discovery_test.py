@@ -86,6 +86,9 @@ class SearchDiscovery(unittest.TestCase):
         home = Page((ROOT / "index.html").read_text(encoding="utf-8"))
         self.assert_indexable(home, HOME)
         self.assertIn(CURATOR, " ".join(home.visible))
+        homepage = home.schema("CollectionPage")
+        self.assertEqual(homepage["author"]["name"], CURATOR)
+        self.assertEqual(homepage["mainEntity"]["@id"], DIRECTORY + "#catalog")
         self.assertTrue({DIRECTORY, DIRECTORY + "index.html"} & {urljoin(HOME, link) for link in home.links})
 
         directory = Page((ROOT / "datasets/index.html").read_text(encoding="utf-8"))
@@ -93,9 +96,10 @@ class SearchDiscovery(unittest.TestCase):
         self.assertIn(CURATOR, " ".join(directory.visible))
         catalog = directory.schema("DataCatalog")
         self.assertEqual(catalog["creator"]["name"], CURATOR)
-        self.assertCountEqual([entry["@id"] for entry in catalog["dataset"]],
-                              {url + "#dataset" for url in self.records})
-        self.assertTrue(self.records.issubset({urljoin(DIRECTORY, link) for link in directory.links}))
+        self.assertNotIn("dataset", catalog, "Individual Dataset metadata belongs on each record page.")
+        local_links = {urljoin(DIRECTORY, link) for link in directory.links}
+        record_links = {url for url in local_links if url.startswith(DIRECTORY) and url.endswith(".html")}
+        self.assertEqual(record_links - {DIRECTORY + "index.html"}, self.records)
 
     def test_every_record_is_readable_and_links_to_the_same_source_and_app_record(self):
         for product in self.products:
@@ -119,7 +123,10 @@ class SearchDiscovery(unittest.TestCase):
                 dataset = page.schema("Dataset")
                 self.assertEqual(dataset["name"], product["product_name"])
                 self.assertEqual(dataset["url"], canonical)
-                self.assertEqual(dataset["provider"]["name"], product["provider"])
+                self.assertEqual(dataset["creditText"], product["provider"])
+                self.assertIn(product["provider"], dataset["description"])
+                if "provider" in dataset:
+                    self.assertIn(dataset["provider"]["@type"], ("Person", "Organization"))
                 self.assertNotIn(CURATOR, json.dumps(dataset.get("creator")))
                 description_length = len(dataset["description"].strip())
                 self.assertGreaterEqual(description_length, 50)
