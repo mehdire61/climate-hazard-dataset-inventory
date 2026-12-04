@@ -558,6 +558,7 @@ def dataset_page(title, description, url, metadata, body):
 <title>{escape(title)} · {CATALOG_NAME}</title>
 <meta name="description" content="{escape(description)}">
 <link rel="canonical" href="{escape(url)}">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="catalog.css">
 <script type="application/ld+json">{structured}</script>
 </head>
