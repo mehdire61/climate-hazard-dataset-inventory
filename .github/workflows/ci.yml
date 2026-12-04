@@ -24,7 +24,8 @@ jobs:
         run: |
           python scripts/check_basin_assets.py
           python build.py
-          git diff --exit-code -- index.html data/on-demand
+          git diff --exit-code -- index.html data/on-demand datasets sitemap.xml
+          test -z "$(git ls-files --others --exclude-standard -- datasets/ sitemap.xml)"
       - name: Test build and catalog validation
         run: python -B -m unittest discover -s tests -p '*_test.py'
       - name: Test application

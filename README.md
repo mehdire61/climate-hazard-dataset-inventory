@@ -2,6 +2,8 @@
 
 Find historical climate and water datasets for a project location, period and measurement. The inventory contains **71 records in nine overlapping hazard groups** and 315 linked evidence entries. Each record describes what the product measures, its coverage, its limitations and how to obtain it. [Open the public inventory](https://mehdire61.github.io/climate-hazard-dataset-inventory/)
 
+Mehdi Rezaeianzadeh created and maintains the inventory. The dataset directory lists the original providers and gives each catalog record a public page you can find and share. [Browse the dataset directory](https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/) · [Sitemap](https://mehdire61.github.io/climate-hazard-dataset-inventory/sitemap.xml)
+
 ## Screen a site
 
 1. Choose **Site check**, enter project dates and select a point, a named boundary or a polygon you upload.
@@ -13,7 +15,7 @@ For U.S. watersheds, the app offers USGS hydrologic units from HUC2 through HUC1
 
 ## Browse, compare and hand off
 
-In **Inventory**, search and filter records, or compare two to four editions by measurement, scale, source dependence and terms. Public links open the version published on GitHub Pages. During development review the page asks search engines to omit it from search results. Anyone with the address can open it. Use the local instructions below to review this branch’s exact build.
+In **Inventory**, search and filter records, or compare two to four editions by measurement, scale, source dependence and terms. Public links open the version published on GitHub Pages.
 
 - [Open the GHCN-Daily record](https://mehdire61.github.io/climate-hazard-dataset-inventory/#inventory?record=ghcn_daily)
 - [Compare CHIRPS, IMERG and GPCC](https://mehdire61.github.io/climate-hazard-dataset-inventory/#inventory?compare=chirps_v3_daily_rnl,gpm_imerg_final_v07b,gpcc_monthly_v2025)

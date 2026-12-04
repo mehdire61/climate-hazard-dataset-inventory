@@ -1,0 +1,15 @@
+html{color:#173733;background:#fafbf8;font:100%/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+body{max-width:62rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
+a{color:#105e50;text-underline-offset:.16em}
+a:focus-visible{outline:3px solid #a44e19;outline-offset:3px}
+.skip{position:absolute;top:-8rem;background:white;padding:.5rem}.skip:focus{top:.5rem}
+header,footer{padding:1rem 0}header{border-bottom:1px solid #cbd9d2}
+header nav,.groups{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem}
+header nav{justify-content:space-between}header a:first-child{font-weight:700}
+main{margin:2.5rem 0;max-width:52rem}h1,h2,h3{line-height:1.22;text-wrap:balance}
+h1{font:600 clamp(1.9rem,4vw,3rem)/1.12 Georgia,serif;margin:.5rem 0}h2{margin:2rem 0 .65rem;font-size:1.4rem}
+h3{margin:1.4rem 0 .4rem;font-size:1.09rem}.byline,small,footer{color:#455e58}
+dl{margin:0}dt{font-weight:650}dd{margin:0 0 .75rem}ul{padding-left:1.4rem}
+.action{font-weight:650}.groups{margin:1.5rem 0}.records{list-style:none;padding:0;margin:0}
+.records li{padding:.55rem 0;border-bottom:1px solid #dbe4df}.records small{display:block}
+footer{border-top:1px solid #cbd9d2}
