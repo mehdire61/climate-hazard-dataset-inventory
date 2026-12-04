@@ -21,6 +21,7 @@
     }
     if(external){
       guide.steps=[...(profile.steps||[])];
+      if(id==='ghcnh_hourly')guide.links.push({label:'Browse hourly files at NOAA',url:profile.endpoint});
       if(id==='fathom_gfm3')guide.steps[2]='Use your licensed provider account or contact to request the chosen layer and project area. The saved JSON is for your records; it is not a provider submission format.';
       guide.requirements=[profile.auth];
       guide.result='The selected provider files or a submitted provider request. This tool cannot confirm completion inside the provider website.';
