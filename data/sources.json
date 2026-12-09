@@ -2607,5 +2607,54 @@
     "claims": "The geographic file envelope extends from 67.9928° W to 64.1196° W and 16.8444° N to 19.9382° N. These metadata describe the file extent. Local precipitation requires a valid cell in the native grid.",
     "checked_date": "2026-11-30",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
+  },
+  {
+    "evidence_id": "SPEI_GD_V2_DEPOSIT",
+    "title": "Liu, X. SPEI-GD version 2, 1982–2025 (Zenodo record 24197933)",
+    "url": "https://zenodo.org/api/records/24197933",
+    "doi": "10.5281/zenodo.24197933",
+    "claims": "Versioned deposit is open under CC BY 4.0. Its 25 archives cover five accumulation windows and five date blocks. The provider identifies ERA5 precipitation and Singer hPET and reports corrections in v2.",
+    "checked_date": "2026-12-08",
+    "verification": "PROVIDER_DISTRIBUTION_METADATA_REVIEWED"
+  },
+  {
+    "evidence_id": "SPEI_GD_V2_NATIVE",
+    "title": "SPEI-GD v2 native 30-day files from the 1982–1991 and 2022–2025 archives",
+    "url": "https://zenodo.org/records/24197933",
+    "claims": "Bounded native reads checked annual time coordinates for 1982, 2022, 2024 and 2025, local proleptic Gregorian dates, Float32 dimensionless values and NaN fill. Seven reference cells in 1982, 2022 and 2025 were decoded. The sampled metadata leave the fitting reference unspecified. Range receipts are in docs/evidence/spei/v2-sample.json.",
+    "checked_date": "2026-12-08",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "SPEI_V1_RESTRICTED_20261208",
+    "title": "SPEI-GD v1 anonymous file access, 8 December 2026",
+    "url": "https://zenodo.org/api/records/8060268",
+    "claims": "The public record reported restricted access and listed zero anonymous files. A bounded anonymous GET for the previously named 30days.zip returned HTTP 403. See docs/evidence/spei/v2-sample.json.",
+    "checked_date": "2026-12-08",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "JPL_MASCON_REFERENCE",
+    "title": "JPL GRACE Tellus global mascon processing and reference period",
+    "url": "https://grace.jpl.nasa.gov/data/get-data/jpl_global_mascons/",
+    "claims": "The JPL mascon guide describes the 2004–2009 time mean, 3-degree mascon support, 0.5-degree posting and spatial dependence. Its detailed processing subsection is headed RL06.1Mv03. Verify the selected v04 file reference and any rebaselining.",
+    "checked_date": "2026-12-08",
+    "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
+  },
+  {
+    "evidence_id": "COOPS_BATTERY_REFERENCE",
+    "title": "NOAA CO-OPS six-minute water levels, The Battery (8518750), October 29–30, 2012",
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&station=8518750&begin_date=20121029&end_date=20121030&datum=MLLW&time_zone=gmt&units=metric&format=json",
+    "claims": "The bounded metric MLLW/GMT response returned 480 six-minute records spanning October 29 00:00 to October 30 23:54. All rows had quality code v. Response SHA-256 170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4.",
+    "checked_date": "2026-12-08",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "GFM_AHR_REFERENCE",
+    "title": "EODC GFM STAC item, Ahr, July 18, 2021 at 17:24:54 UTC",
+    "url": "https://stac.eodc.eu/api/v1/collections/GFM/items/ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3",
+    "claims": "The parent item records GFM v3.1.0 and links ensemble flood/water extent, likelihood, reference water, exclusion and advisory assets. This inspection concerns item metadata. No site-specific class was decoded.",
+    "checked_date": "2026-12-08",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
   }
 ]

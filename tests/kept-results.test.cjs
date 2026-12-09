@@ -104,3 +104,152 @@ test('legacy observation cards explain the actual provider fields and preserve t
   assert.doesNotMatch(guide(product,{...flags,'Sampling product':'hourly_height'}),/six-minute|flat/);
   assert.match(guide('ghcn_daily',{'Provider flag counts':'sourceFlag=X (2)','Peak flags':'{"observationTime":"2400"}'}),/DSI-3210.*reporting day/);
 });
+
+const productsById=new Map(require('../data/catalog.json').products.map(p=>[p.product_id,p]));
+const daymet='daymet_v4r1_daily_prcp',ghcn='ghcn_daily',other='stage_iv';
+function catalogResult(productId){
+  const p=productsById.get(productId);
+  return {...item,productId,productName:p.product_name,edition:p.version,kind:'Catalog screening',facts:[['Status','Possible coverage']],sources:[kept.sourceUrl(p.documentation_url)]};
+}
+const pair=[catalogResult(daymet),catalogResult(ghcn)];
+const handoff={...base,selectedId:daymet,keptResults:pair};
+const reopen=doc=>state.openFile(typeof doc==='string'?doc:JSON.stringify(doc),[daymet,ghcn,other],['flood']);
+const freshExport=()=>({...handoff,...kept.lineageExport(pair)});
+
+test('a new project records method, product editions and scope in an offline, repeatable handoff',async()=>{
+  const view=kept.lineageView(pair),doc=freshExport(),opened=await reopen(doc);
+  assert.deepEqual(view.recorded,view.current);
+  assert.equal(view.changed,false);
+  const [row]=view.current;
+  assert.match(row.text,/Daymet V4 R1.*GHCN-Daily/);
+  assert.deepEqual(new Map(row.products.map(p=>[p.productId,p.edition])),new Map(pair.map(p=>[p.productId,p.edition])));
+  assert.match(row.variable,/precipitation/);assert.match(row.period,/production year/);assert.match(row.basis,/station inputs/);
+  assert.ok(row.sources.includes('https://doi.org/10.3334/ORNLDAAC/2132'));
+  assert.ok(row.sources.every(url=>url===kept.sourceUrl(url)));
+  assert.equal(doc.sharedInputEvidence.schema,'climate-inventory-shared-inputs/1');
+  assert.deepEqual(doc.sharedInputs,[row.text]);
+  const [saved]=doc.sharedInputEvidence.snapshots;
+  assert.deepEqual(saved.records,[row]);assert.equal(saved.selection.length,2);
+  assert.ok(saved.selection.every(s=>s.start===query.start&&s.end===query.end&&s.footprint.includes('25 km radius')));
+  assert.deepEqual(opened.sharedInputs,doc.sharedInputs);
+  assert.equal(kept.lineageView(pair,opened.keptLineage).changed,false);
+  assert.deepEqual(JSON.parse(state.serialize(opened)).sharedInputEvidence,doc.sharedInputEvidence);
+  assert.equal(JSON.parse(state.serialize(opened)).keptLineage,undefined);
+  const link=await state.openLink(JSON.stringify(doc),[daymet,ghcn],['flood']);
+  assert.equal(link.sharedInputs,undefined);assert.equal(link.keptLineage,undefined);
+  assert.doesNotMatch(decodeURIComponent(state.fragment(doc)),/sharedInput|keptLineage|keptResults/);
+});
+
+test('legacy lists retain their literal wording and distinguish an explicitly empty list from no record',async()=>{
+  for(const original of [['Saved wording from the older build.'],[],undefined]){
+    const doc={...handoff,...(original===undefined?{}:{sharedInputs:original})};
+    const opened=await reopen(doc),view=kept.lineageView(opened.keptResults,opened.keptLineage);
+    assert.deepEqual(view.recorded,original?.map(text=>({text}))??null);
+    assert.deepEqual(opened.sharedInputs,original);
+    assert.equal(view.selectionChanged,false);assert.equal(view.changed,true);assert.deepEqual(view.added,view.current);
+    assert.deepEqual(view.removed,original?.map(text=>({text}))??[]);
+    const exported=JSON.parse(state.serialize(opened)),again=await reopen(exported);
+    assert.equal(Object.hasOwn(exported,'sharedInputs'),original!==undefined);
+    assert.deepEqual(exported.sharedInputs,original);
+    assert.deepEqual(exported.sharedInputEvidence.currentAtExport,view.current);
+    assert.deepEqual(again.keptLineage,opened.keptLineage);
+    assert.equal(JSON.stringify(doc).includes('sharedInputEvidence'),false);
+  }
+  const same=await reopen({...handoff,sharedInputs:kept.sharedInputs(pair)});
+  const sameView=kept.lineageView(pair,same.keptLineage);
+  assert.equal(sameView.changed,false);
+  assert.equal(sameView.recorded[0].sources,undefined);
+  assert.ok(sameView.current[0].sources.length);
+});
+
+test('source and applicability changes are visible even when the saved text is unchanged',async()=>{
+  for(const update of [{period:'Earlier documented archive period'},{sources:['https://example.org/older-method']}]){
+    const doc=freshExport(),saved=doc.sharedInputEvidence.snapshots[0].records[0];
+    Object.assign(saved,update);
+    const opened=await reopen(doc),view=kept.lineageView(pair,opened.keptLineage);
+    assert.equal(view.changed,true);assert.equal(view.selectionChanged,false);
+    assert.deepEqual(view.removed,[saved]);assert.deepEqual(view.added,view.current);
+    assert.equal(view.recorded[0].text,view.current[0].text);
+    const exported=JSON.parse(state.serialize(opened)).sharedInputEvidence;
+    assert.deepEqual(exported.snapshots,doc.sharedInputEvidence.snapshots);
+    assert.deepEqual(exported.currentAtExport,view.current);
+  }
+});
+
+test('edited handoffs associate old warnings with only their original kept selection',async()=>{
+  const original=['Original station-input warning'],opened=await reopen({...handoff,sharedInputs:original});
+  const before=JSON.stringify(opened.keptLineage);
+  const notes=pair.map(p=>({...p,note:'A different user note'})).reverse();
+  assert.equal(kept.lineageView(notes,opened.keptLineage).selectionChanged,false);
+  const changed=[pair[0],catalogResult(other)];
+  const view=kept.lineageView(changed,opened.keptLineage);
+  assert.equal(view.selectionChanged,true);
+  assert.deepEqual(view.recorded,[{text:original[0]}]);assert.match(view.current[0].text,/not been established/);
+  assert.ok(view.recordedSelection.some(s=>s.productId===ghcn));
+  assert.ok(!view.selection.some(s=>s.productId===ghcn));
+  const exported=JSON.parse(state.serialize({...opened,keptResults:changed}));
+  assert.deepEqual(exported.sharedInputs,view.current.map(r=>r.text));
+  assert.deepEqual(exported.sharedInputEvidence.snapshots[1].records,view.recorded);
+  assert.deepEqual(exported.sharedInputEvidence.snapshots[1].selection,view.recordedSelection);
+  const next=await reopen(exported),again=kept.lineageView(changed,next.keptLineage);
+  assert.equal(again.changed,false);assert.deepEqual(again.earlierSelections[0].records,view.recorded);
+  assert.deepEqual(JSON.parse(state.serialize(next)).sharedInputEvidence,exported.sharedInputEvidence);
+  assert.deepEqual(kept.lineageExport(pair,next.keptLineage).sharedInputs,original);
+  assert.equal(kept.lineageExport(pair,next.keptLineage).sharedInputEvidence.snapshots.length,2);
+  assert.equal(JSON.stringify(opened.keptLineage),before);
+  for(const revised of [[pair[0]],[...pair,catalogResult(other)],[{...pair[0],scope:{...pair[0].scope,end:'2012-11-01'}},pair[1]]]){
+    assert.equal(kept.lineageView(revised,opened.keptLineage).selectionChanged,true);
+  }
+  assert.deepEqual(kept.lineageExport([],opened.keptLineage),{});
+});
+
+test('new relationships distinguish sensor, run, edition and documented inputs',()=>{
+  const cases=[
+    ['chirps_v3_daily_sat','gpm_imerg_final_v07b',/Late V07.*Final V07B.*unverified/],
+    ['chirps_v3_daily_rnl','era5_single_level_water_balance',/daily partitioning/],
+    ['nldas2_hourly_forcing_precip','stage_iv',/Stage II radar.*Stage IV.*unverified/],
+    ['gpm_imerg_final_v07b','gpcc_monthly_v2025',/V2022.*v2025.*unverified/],
+    ['gleam_v4_2a_actual_evaporation','era5_wind10',/ERA5 wind/],
+    ['gleam_v4_2a_actual_evaporation','esa_cci_sm_combined_v09_2',/exact relationship.*v09.2.*unresolved/],
+    ['esa_cci_sm_combined_v09_2','smap_l3_enhanced_surface_moisture',/SMAP radiometer.*sensor bitmask.*L3 product is unverified/],
+    ['spei_gd_v2','era5_land_water_balance',/ERA5 precipitation and Singer hPET derived from ERA5-Land/],
+  ];
+  for(const [a,b,pattern] of cases){
+    const rows=kept.lineageView([a,b].map(productId=>({productId}))).current;
+    assert.equal(rows.length,1,a+' / '+b);assert.match(rows[0].text,pattern);
+    assert.ok(rows[0].sources.length&&rows[0].period&&rows[0].variable&&rows[0].basis);
+    assert.deepEqual(rows[0].products.map(p=>p.productId).sort(),[a,b].sort());
+  }
+  const unfamiliar=kept.lineageView([{...pair[0],edition:'Unreviewed edition'},pair[1]]).current;
+  assert.equal(unfamiliar.length,1);assert.match(unfamiliar[0].text,/not been established/);
+});
+
+test('a catalog update under the same ID needs its own edition review',()=>{
+  const l3='smap_l3_enhanced_surface_moisture',cci='esa_cci_sm_combined_v09_2';
+  const original=global.InventoryApp;
+  try{
+    const updated=[productsById.get(cci),{...productsById.get(l3),version:'A future unreviewed edition'}];
+    global.InventoryApp={data:{products:updated}};
+    const [warning]=kept.lineageView([{productId:cci},{productId:l3}]).current;
+    assert.equal(warning.basis,'Relationship unverified');
+    assert.doesNotMatch(warning.text,/share SMAP radiometer/);
+  }finally{if(original===undefined)delete global.InventoryApp;else global.InventoryApp=original;}
+});
+
+test('import validates a structured warning before using its selection, sources or compatibility text',async()=>{
+  const invalid=[
+    doc=>{doc.sharedInputs={text:'A string field was expected'};},
+    doc=>{doc.sharedInputs=['Contradicts the historical row'];},
+    doc=>{doc.sharedInputEvidence.snapshots[0].records[0].sources=['javascript:void(0)'];},
+    doc=>{doc.sharedInputEvidence.snapshots[0].records[0].sources=['https://example.org/?token=private'];},
+    doc=>{doc.sharedInputEvidence.snapshots[0].records[0].products[0].productId=other;},
+    doc=>{doc.sharedInputEvidence.currentAtExport=[{...doc.sharedInputEvidence.snapshots[0].records[0],sources:['https://example.org/?token=private']}];},
+    doc=>{doc.sharedInputEvidence.snapshots[0].selection[0].start='2001-01-01';},
+    doc=>{doc.sharedInputEvidence.snapshots.push(doc.sharedInputEvidence.snapshots[0]);},
+  ];
+  for(const mutate of invalid){
+    const doc=structuredClone(freshExport());mutate(doc);
+    await assert.rejects(reopen(doc),/invalid saved shared-input evidence/);
+    assert.equal((await state.openLink(JSON.stringify(doc),[daymet,ghcn],['flood'])).keptLineage,undefined);
+  }
+});

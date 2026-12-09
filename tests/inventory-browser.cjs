@@ -346,14 +346,15 @@ async function checkOffline(browser) {
     assert.match(await kept.innerText(),/3\.501/);
     assert.match(await kept.innerText(),/verified six-minute/);
     assert.doesNotMatch(await kept.innerText(),/Presumed zero/);
-    const saved=JSON.parse(await downloadBytes(filtered,filtered.getByRole('button',{name:'Download full JSON'})));
+    const saved=JSON.parse(await downloadBytes(filtered,filtered.getByRole('button',{name:'Export screening evidence (JSON)'})));
     assert.deepEqual(saved.keptResults,JSON.parse(project).keptResults);
     const legacy=JSON.parse(project),era=products.find(p=>p.product_id==='era5_land_water_balance');
+    delete legacy.sharedInputEvidence; // v0.3 project files carried the plain sharedInputs list.
     const screening={...legacy.keptResults[0],kind:'Catalog screening',productId:era.product_id,productName:era.product_name,edition:era.version,facts:[['Screening','Check date and area']]};
     legacy.keptResults=[screening,{...screening,edition:'Different edition'}];
     await filtered.locator('#sc-project-file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
     await kept.getByRole('heading',{name:'Kept results (2)'}).waitFor();
-    const keptCards=kept.locator('details');
+    const keptCards=kept.locator('.sc-kept-item');
     await keptCards.first().locator('summary').click();
     assert.ok((await keptCards.first().innerText()).includes(era.units));
     assert.equal(await keptCards.first().getByText('Current catalog details for this edition').count(),1);
@@ -869,6 +870,8 @@ async function checkComparison(browser) {
     const url=await page.locator('#comparison').getByRole('textbox',{name:'Comparison URL to copy'}).inputValue();
     assert.deepEqual([...new URLSearchParams(new URL(url).hash.split('?')[1]).keys()],['compare']);
     await fresh.goto(url);
+    assert.match(await fresh.locator('#compare-lineage').innerText(),/GPCC.*V2022/i);
+    assert(await fresh.locator('#compare-lineage a[href^="https://"]').count()>0);
     assert.deepEqual(await fresh.locator('#compare-table thead a').allTextContents(),selected.map(p=>p.product_name));
     await fresh.locator('#compare-table thead a').first().click();
     await fresh.getByRole('dialog').getByRole('button',{name:'Close record details'}).click();
@@ -916,6 +919,9 @@ async function main() {
     await checkPublishedWorkflows(context);
     await checkDiscoveryFilters(browser);
     await checkComparison(browser);
+    await require('./gfm-scenes-browser.cjs')(browser,address);
+    await require('./gauge-area-browser.cjs')(browser,address,downloadBytes);
+    await require('./project-handoff-browser.cjs')(browser,address);
     await require('./review-workflows.cjs')(context,address,downloadBytes);
     const chartPage=await context.newPage();
     await chartPage.goto(new URL('#site-check',address).href);

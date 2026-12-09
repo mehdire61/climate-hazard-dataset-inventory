@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "review_date": "2026-12-04",
-  "catalog_revision": "v0.3 | 2026-12-04 | Catalog snapshot",
+  "review_date": "2026-12-08",
+  "catalog_revision": "v0.4 | 2026-12-08 | Core candidate",
   "scope": "Documented dates and extents for dataset discovery; actual files or station observations require a separate check.",
   "date_policy": "Historical inclusive calendar dates, ending no later than today in UTC. Monthly/annual/event/scenario support remains explicit; dates are not converted into daily availability.",
   "spatial_policy": "WGS84 longitude/latitude. Regional boxes are conservative screening bounds. A generalized Natural Earth country layer provides a coarse land check only; a possible mask conflict is never a firm no-data finding.",
@@ -3012,10 +3012,11 @@
         "F08",
         "F09",
         "V024_COOPS_URL_BUILDER",
-        "R26_COOPS"
+        "R26_COOPS",
+        "COOPS_BATTERY_REFERENCE"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-08",
+      "catalog_documentation_checked_on": "2026-12-08",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Total water level is not storm-surge residual or overland flood depth. Match vertical datum and time zone."
     },
@@ -3260,18 +3261,20 @@
         "HPET_DATA",
         "ERA5LAND_DOC",
         "R26_LICENSE_spei_gd_v1",
-        "PRO26_SPEI_ACCESS"
+        "PRO26_SPEI_ACCESS",
+        "SPEI_V1_RESTRICTED_20261208"
       ],
-      "curation_reviewed_on": "2026-11-16",
-      "catalog_documentation_checked_on": "2026-11-16",
+      "curation_reviewed_on": "2026-12-08",
+      "catalog_documentation_checked_on": "2026-12-08",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Daily dimensionless index with 5-, 30-, 90-, 180- or 360-day accumulation support; select the intended window. The legacy v1 files currently require provider access permission.",
       "web_recheck": {
-        "date": "2026-11-13",
+        "date": "2026-12-08",
         "urls": [
-          "https://zenodo.org/records/8060268"
+          "https://zenodo.org/records/8060268",
+          "https://zenodo.org/api/records/8060268/files/30days.zip/content"
         ],
-        "scope": "Documentation only; no gridded/event file contents inspected."
+        "scope": "Public metadata reports restricted access. Bounded anonymous GET for the v1 30-day file returned HTTP 403."
       }
     },
     "esa_cci_sm_combined_v09_2": {
@@ -5021,10 +5024,11 @@
         "R26_GRACE_LICENSE",
         "R26_GRACE_CURRENT_GRANULE",
         "JPL_RL06_SOLUTION_MONTHS",
-        "JPL_CRI_V4_TIME_AXIS"
+        "JPL_CRI_V4_TIME_AXIS",
+        "JPL_MASCON_REFERENCE"
       ],
-      "curation_reviewed_on": "2026-11-17",
-      "catalog_documentation_checked_on": "2026-11-17",
+      "curation_reviewed_on": "2026-12-08",
+      "catalog_documentation_checked_on": "2026-12-08",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Displayed grid spacing is not independent measurement resolution; no single-site water-storage truth is implied."
     },
@@ -12540,10 +12544,11 @@
         "OBS07",
         "OBS09",
         "REV021_SUPPORT_GFM_ARCHIVE",
-        "R26_GFM"
+        "R26_GFM",
+        "GFM_AHR_REFERENCE"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-02",
+      "curation_reviewed_on": "2026-12-08",
+      "catalog_documentation_checked_on": "2026-12-08",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "This is not activation-based Rapid Mapping. Acquisition overlap alone is not a valid flood classification at the site."
     },
@@ -14600,6 +14605,50 @@
       "catalog_documentation_checked_on": "2026-11-24",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Depth below local land surface cannot be subtracted across wells to infer a hydraulic gradient without surveyed elevations and consistent datums."
+    },
+    "spei_gd_v2": {
+      "support_type": "grid",
+      "time_step": "daily_index",
+      "domain": {
+        "kind": "global",
+        "bounds": null,
+        "hard_bounds": true,
+        "mask": "land_or_valid_retrieval",
+        "note": "The global native grid contains missing cells. Check the selected window and local dates."
+      },
+      "time": {
+        "kind": "range",
+        "intervals": [
+          {
+            "start": "1982-01-01",
+            "end": "2025-12-31"
+          }
+        ],
+        "uncertain_windows": [],
+        "known_through": null,
+        "note": "Versioned archive date blocks and sampled 30-day coordinates. Nominal dates include fill at some cells."
+      },
+      "access_requirement": "provider_terms",
+      "access_note": "Anonymous global ZIPs on Zenodo. Select an accumulation window and a date block. A bounded sample decoded native cells in two 30-day archives.",
+      "evidence_ids": [
+        "SPEI_GD_V2_DEPOSIT",
+        "SPEI_GD_V2_NATIVE",
+        "SPEI_PAPER",
+        "HPET_PAPER",
+        "HPET_DATA"
+      ],
+      "curation_reviewed_on": "2026-12-08",
+      "catalog_documentation_checked_on": "2026-12-08",
+      "basis": "Versioned Zenodo metadata and bounded native checks of two 30-day archives. These reference cells do not establish project coverage.",
+      "note": "Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar.",
+      "web_recheck": {
+        "date": "2026-12-08",
+        "urls": [
+          "https://zenodo.org/records/24197933",
+          "https://zenodo.org/api/records/24197933"
+        ],
+        "scope": "Open v2 deposit and directory plus two 30-day native ZIP range samples."
+      }
     }
   },
   "storm_reporting_zones": {

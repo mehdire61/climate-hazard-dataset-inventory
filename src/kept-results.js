@@ -97,53 +97,396 @@
     }
     return {schema,productId:v.productId,productName:v.productName,edition:v.edition,build:v.build,keptAt:v.keptAt,kind:v.kind,scope,facts:v.facts.map(f=>[...f]),sources:[...v.sources],note:v.note};
   }
-  const era5Water=['era5_single_level_water_balance','era5_land_water_balance'];
-  // A single group covers pairs within it. Two groups cover only pairs across them.
+  // A single group applies within it. Separate groups apply only across them.
   const inputRelationships=[
-    [['chirps_v3_daily_sat','chirps_v3_daily_rnl'],'CHIRPS v3 Final SAT and RNL share the five-day rainfall total. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute that total across days.'],
-    [['chirps_v3_daily_rnl'],'CHIRPS v3 RNL uses ERA5 precipitation for daily partitioning. ERA5 also supplies atmospheric forcing to ERA5-Land.',era5Water],
-    [['chirps_v3_daily_sat'],'CHIRPS v3 SAT uses historical ERA5 gap filling where satellite inputs were missing. Its daily partitioning uses IMERG Late V07. ERA5-Land also draws on ERA5 forcing.',era5Water],
-    [era5Water,'ERA5-Land uses ERA5 atmospheric forcing. Agreement between their water-balance fields can reflect this common input.'],
-    [['spei_gd_v1'],'SPEI-GD uses ERA5 precipitation and potential evapotranspiration calculated from ERA5-Land meteorology.',era5Water],
-    [['smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'],'SMAP L3 and L4 share SMAP radiometer information when observations are available. L4 also uses a land model and meteorological forcing.'],
-    [['nrcs_snotel_daily_swe','nohrsc_snodas_daily_swe'],'SNODAS can incorporate SNOTEL snow observations. Check whether the selected station and date contributed to the analysis.'],
-    [['prism_conus_daily_ppt','gridmet_daily_precipitation','nldas2_hourly_forcing_precip'],'gridMET uses PRISM spatial information and NLDAS-2 inputs. NLDAS-2 CONUS precipitation uses CPC gauge analyses adjusted with PRISM climatology. Gauge and spatial signals can overlap.'],
-    [['prism_conus_daily_ppt','stage_iv'],'From January 2002 in the central and eastern U.S., PRISM daily precipitation can include Stage IV blended with climatologically aided station interpolation. The Stage IV weight varies by grid cell from 0 to 1.'],
-    [['prism_conus_daily_ppt','mrms_radaronly_qpe'],'From July 2020 in the central and eastern U.S., PRISM uses 24-hour radar-only MRMS precipitation (12 UTC to 12 UTC) in place of Stage II Unbiased to estimate the weight assigned to Stage IV. Check the MRMS accumulation and dates for your comparison.'],
-    [['openet_ensemble_monthly_v2','gridmet_daily_precipitation'],'OpenET ensemble members use shared meteorological inputs including gridMET. Check which forcing the selected member used.'],
-    [['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],'NOAA Atlas 14 and the Atlas 15 Montana pilot can share historical precipitation gauges within their overlapping coverage.'],
-    [['gesla3','gesla41','noaa_coops_water_level','psmsl_rlr'],'Sea-level archives can contain observations from the same original tide gauge. Match station, period, datum and aggregation before treating records as independent.'],
-    [['swot_raster_d','swot_riversp_d'],'SWOT Raster and RiverSP share SWOT pixel-cloud retrievals. River reaches and raster cells represent different spatial supports.'],
-    [['dfo_event_archive','gfd_modis_v1'],'The Global Flood Database used Dartmouth Flood Observatory events to select floods for MODIS mapping. Their event coverage is linked.'],
-    [['ibtracs_v04r01','hurdat2'],'IBTrACS incorporates NHC best tracks also reported in HURDAT2. Check the storm, basin and source agency.'],
-    [['mrms_radaronly_qpe','mrms_multisensor_qpe'],'MRMS RadarOnly and MultiSensor share radar inputs. MultiSensor can also use gauges and other adjustments.'],
-    [['ghcnh_hourly','isd_global_hourly','ghcn_daily'],'GHCNh incorporates ISD holdings. These NOAA hourly and daily archives can share stations and source reports. Match the observation and its reporting period.'],
-    [['grdc_discharge','gsim_indices'],'GSIM indices can derive from discharge records held by GRDC. Match the original gauge and record period.'],
-    [['modis_active_fire_standard','mcd64a1','gfed_5_1','gfed4_1s_legacy'],'MODIS active-fire and burned-area observations contribute to this product family. GFED versions also model fuel consumption and emissions. Input overlap depends on edition and period.'],
-    [['ncei_storm_events_hail','ncei_storm_events_tornado','ncei_storm_events_thunderstorm_wind'],'The selected NOAA Storm Events views draw from one NWS Storm Data reporting collection.']
+    {
+      left:['chirps_v3_daily_sat','chirps_v3_daily_rnl'],
+      variable:'Precipitation, pentad totals and daily timing', period:'Dates with both SAT and RNL files. The daily README starts SAT in 1998, an earlier guide in 2001.',
+      basis:'Common precipitation total', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt'],
+      text:'CHIRPS v3 Final SAT and RNL share the five-day rainfall total. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute that total across days.'
+    },
+    {
+      left:['chirps_v3_daily_rnl'], right:['era5_single_level_water_balance','era5_land_water_balance'],
+      variable:'Daily precipitation and atmospheric forcing', period:'RNL from 1981, during overlap with the selected ERA5 field.',
+      basis:'Daily disaggregation', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt'],
+      text:'CHIRPS v3 RNL uses ERA5 precipitation for daily partitioning. ERA5 also supplies atmospheric forcing to ERA5-Land.'
+    },
+    {
+      left:['chirps_v3_daily_sat'], right:['era5_single_level_water_balance','era5_land_water_balance'],
+      variable:'Precipitation and atmospheric forcing', period:'Dates and locations where the CHIRPS reconstruction used ERA5 gap filling. Confirm SAT file availability.',
+      basis:'Historical gap filling', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt'],
+      text:'CHIRPS v3 SAT uses historical ERA5 gap filling where satellite inputs were missing. Its daily partitioning uses IMERG Late V07. ERA5-Land also draws on ERA5 forcing.'
+    },
+    {
+      left:['era5_single_level_water_balance','era5_land_water_balance'],
+      variable:'Water-balance forcing fields', period:'Dates and variables covered by both reanalyses.',
+      basis:'Shared atmospheric forcing',
+      text:'ERA5-Land uses ERA5 atmospheric forcing. Agreement between their water-balance fields can reflect this common input.'
+    },
+    {
+      left:['spei_gd_v1'], right:['era5_single_level_water_balance','era5_land_water_balance'],
+      variable:'Precipitation and potential evapotranspiration', period:'v1 production period. Verify dates against the specific file.',
+      basis:'Documented climate inputs', sources:['https://www.nature.com/articles/s41597-024-03047-z'],
+      text:'SPEI-GD uses ERA5 precipitation and potential evapotranspiration calculated from ERA5-Land meteorology.'
+    },
+    {
+      left:['smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'],
+      variable:'Surface soil moisture', period:'During SMAP operations from 2015, for times with usable radiometer observations.',
+      basis:'Shared sensor family',
+      text:'SMAP L3 and L4 share SMAP radiometer information when observations are available. L4 also uses a land model and meteorological forcing.'
+    },
+    {
+      left:['nrcs_snotel_daily_swe','nohrsc_snodas_daily_swe'],
+      variable:'Snow water equivalent', period:'When the selected gauge, reporting date and snow observation contributed to the analysis.',
+      basis:'Possible station contribution',
+      text:'SNODAS can incorporate SNOTEL snow observations. Check whether the selected station and date contributed to the analysis.'
+    },
+    {
+      left:['prism_conus_daily_ppt','gridmet_daily_precipitation','nldas2_hourly_forcing_precip'],
+      variable:'Precipitation', period:'Overlapping CONUS records. Input contributions vary with location and date.',
+      basis:'Shared gauge, climatology or forcing', sources:['https://ldas.gsfc.nasa.gov/nldas/v2/forcing'],
+      text:'gridMET uses PRISM spatial information and NLDAS-2 inputs. NLDAS-2 CONUS precipitation uses CPC gauge analyses adjusted with PRISM climatology. Gauge and spatial signals can overlap.'
+    },
+    {
+      left:['prism_conus_daily_ppt','stage_iv'],
+      variable:'Daily precipitation', period:'Central and eastern U.S. from January 2002, subject to cell-specific radar weights.',
+      basis:'Documented regional blend', sources:['https://prism.oregonstate.edu/documents/PRISM_datasets.pdf#page=12'],
+      text:'From January 2002 in the central and eastern U.S., PRISM daily precipitation can include Stage IV blended with climatologically aided station interpolation. The Stage IV weight varies by grid cell from 0 to 1.'
+    },
+    {
+      left:['prism_conus_daily_ppt','mrms_radaronly_qpe'],
+      variable:'Daily precipitation and radar weighting', period:'Central and eastern U.S. from July 2020, for the relevant 12 UTC accumulation and weight.',
+      basis:'Documented use in weight estimation', sources:['https://prism.oregonstate.edu/documents/PRISM_datasets.pdf#page=12'],
+      text:'From July 2020 in the central and eastern U.S., PRISM uses 24-hour radar-only MRMS precipitation (12 UTC to 12 UTC) in place of Stage II Unbiased to estimate the weight assigned to Stage IV. Check the MRMS accumulation and dates for your comparison.'
+    },
+    {
+      left:['openet_ensemble_monthly_v2','gridmet_daily_precipitation'],
+      variable:'Actual evapotranspiration and meteorological forcing', period:'Overlapping model runs and months in the OpenET record.',
+      basis:'Possible forcing shared by ensemble members',
+      text:'OpenET ensemble members use shared meteorological inputs including gridMET. Check which forcing the selected member used.'
+    },
+    {
+      left:['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],
+      variable:'Precipitation frequency', period:'Montana pilot overlap, subject to station identity and record years.',
+      basis:'Possible gauge-record overlap',
+      text:'NOAA Atlas 14 and the Atlas 15 Montana pilot can share historical precipitation gauges within their overlapping coverage.'
+    },
+    {
+      left:['gesla3','gesla41','noaa_coops_water_level','psmsl_rlr'],
+      variable:'Tide-gauge sea level', period:'Overlap of station, datum, aggregation and dates in the selected archives.',
+      basis:'Possible common original gauge',
+      text:'Sea-level archives can contain observations from the same original tide gauge. Match station, period, datum and aggregation before treating records as independent.'
+    },
+    {
+      left:['swot_raster_d','swot_riversp_d'],
+      variable:'Water-surface observations', period:'During overlapping SWOT coverage for the applicable cycle, pass and acquisition.',
+      basis:'Shared pixel-cloud retrievals',
+      text:'SWOT Raster and RiverSP share SWOT pixel-cloud retrievals. River reaches and raster cells represent different spatial supports.'
+    },
+    {
+      left:['dfo_event_archive','gfd_modis_v1'],
+      variable:'Flood-event sampling', period:'Events present in both archives during the period of the MODIS mapping study.',
+      basis:'Event-selection input',
+      text:'The Global Flood Database used Dartmouth Flood Observatory events to select floods for MODIS mapping. Their event coverage is linked.'
+    },
+    {
+      left:['ibtracs_v04r01','hurdat2'],
+      variable:'Tropical cyclone tracks', period:'Common storms and agency reporting periods.',
+      basis:'Documented best-track source',
+      text:'IBTrACS incorporates NHC best tracks also reported in HURDAT2. Check the storm, basin and source agency.'
+    },
+    {
+      left:['mrms_radaronly_qpe','mrms_multisensor_qpe'],
+      variable:'Precipitation', period:'Overlapping radar acquisitions and processing versions.',
+      basis:'Common radar inputs',
+      text:'MRMS RadarOnly and MultiSensor share radar inputs. MultiSensor can also use gauges and other adjustments.'
+    },
+    {
+      left:['ghcnh_hourly','isd_global_hourly','ghcn_daily'],
+      variable:'Station meteorology', period:'Match station identity, variable, reporting day and archive period.',
+      basis:'Possible original station-report overlap',
+      text:'GHCNh incorporates ISD holdings. These NOAA hourly and daily archives can share stations and source reports. Match the observation and its reporting period.'
+    },
+    {
+      left:['grdc_discharge','gsim_indices'],
+      variable:'Discharge and streamflow indices', period:'For matching original gauge records and the dates used for the index.',
+      basis:'Possible common discharge record',
+      text:'GSIM indices can derive from discharge records held by GRDC. Match the original gauge and record period.'
+    },
+    {
+      left:['modis_active_fire_standard','mcd64a1','gfed_5_1','gfed4_1s_legacy'],
+      variable:'Fire detections, burned area and emissions', period:'Periods with the relevant sensor, input edition and GFED processing method.',
+      basis:'Possible fire-observation overlap',
+      text:'MODIS active-fire and burned-area observations contribute to this product family. GFED versions also model fuel consumption and emissions. Input overlap depends on edition and period.'
+    },
+    {
+      left:['ncei_storm_events_hail','ncei_storm_events_tornado','ncei_storm_events_thunderstorm_wind'],
+      variable:'Storm reports', period:'Overlapping event dates and reporting collections.',
+      basis:'Shared NWS reporting collection',
+      text:'The selected NOAA Storm Events views draw from one NWS Storm Data reporting collection.'
+    },
+    {
+      left:['daymet_v4r1_daily_prcp','ghcn_daily'],
+      variable:'Station precipitation and gridded daily precipitation', period:'For overlapping station reporting dates and the Daymet region and production year.',
+      basis:'Production station inputs', sources:['https://doi.org/10.3334/ORNLDAAC/2132'],
+      text:'Daymet V4 R1 precipitation interpolates selected GHCN-Daily station observations. Check the station ID, precipitation element and year in the Daymet station-input archive before using the grid as independent confirmation. The archive also labels held-out predictions separately.'
+    },
+    {
+      left:['chirps_v3_daily_sat','gpm_imerg_final_v07b'],
+      variable:'Precipitation and within-pentad daily timing', period:'Overlapping archive dates. The CHIRPS daily README starts SAT in 1998, while earlier guidance starts it in 2001.',
+      basis:'Different runs of the IMERG family', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt','https://gpm.nasa.gov/sites/default/files/2023-07/IMERG_V07_ATBD_final_230712.pdf#page=11'],
+      text:'CHIRPS v3 SAT uses IMERG Late V07 to allocate pentad rain among days. The catalogued IMERG Final V07B is a different run. Shared retrievals can affect timing agreement. Direct use of these Final files is unverified.'
+    },
+    {
+      left:['nldas2_hourly_forcing_precip','stage_iv'],
+      variable:'Hourly precipitation disaggregation', period:'CONUS from 1996 where Stage II is available. CMORPH, hourly gauges and NARR are fallbacks.',
+      basis:'Different radar processing products', sources:['https://ldas.gsfc.nasa.gov/nldas/v2/forcing'],
+      text:'NLDAS-2 uses Stage II radar among the inputs that weight daily gauge precipitation across hours. The catalogued Stage IV product is a different analysis. Ingestion of this Stage IV archive is unverified.'
+    },
+    {
+      left:['gpm_imerg_final_v07b','gpcc_monthly_v2025'],
+      variable:'Monthly precipitation gauge adjustment', period:'IMERG V07 Final gauge-adjustment periods. Check Full Data or Monitoring inputs for the selected month.',
+      basis:'GPCC family with different editions', sources:['https://gpm.nasa.gov/sites/default/files/2023-07/IMERG_V07_ATBD_final_230712.pdf#page=11'],
+      text:'IMERG V07 Final documents GPCC V2022 gauge analyses for its monthly adjustment. The catalogued GPCC analysis is v2025. Shared underlying gauges are possible. Direct use of the v2025 series is unverified.'
+    },
+    {
+      left:['gleam_v4_2a_actual_evaporation','era5_wind10'],
+      variable:'Wind forcing of actual evaporation', period:'GLEAM4.2a’s 1980–2023 archive, subject to overlapping dates.',
+      basis:'Documented ERA5 wind forcing', sources:['https://zenodo.org/records/14724263/files/README_GLEAM4.2.pdf'],
+      text:'GLEAM4.2a uses ERA5 wind as a meteorological input to evaporation. Check the wind field, sampling and dates for the proposed comparison.'
+    },
+    {
+      left:['gleam_v4_2a_actual_evaporation','esa_cci_sm_combined_v09_2'],
+      variable:'Surface-soil-moisture input to evaporation', period:'Overlapping years within the GLEAM4.2a 1980–2023 archive.',
+      basis:'Input family documented, exact CCI edition unresolved', sources:['https://zenodo.org/records/14724263/files/README_GLEAM4.2.pdf'],
+      text:'GLEAM4.2a uses ESA CCI soil moisture. The release documentation establishes the input family. It leaves the exact relationship to the catalogued COMBINED v09.2 edition unresolved.'
+    },
+    {
+      left:['esa_cci_sm_combined_v09_2','smap_l3_enhanced_surface_moisture'],
+      variable:'Surface soil moisture from passive microwave observations', period:'SMAP era from March 31, 2015 during overlap with CCI v09.2, subject to native coverage and outages.',
+      basis:'Shared radiometer lineage, cell-day contribution requires native evidence', sources:['https://doi.org/10.1038/s41597-026-08559-4','https://nsidc.org/data/spl3smp_e/versions/6'],
+      text:'ESA CCI COMBINED v09.2 and SMAP L3 can share SMAP radiometer observations. Inspect the CCI native sensor bitmask for the cell and date. A sensor tag identifies a contributing instrument. Direct ingestion of NASA’s catalogued L3 product is unverified.'
+    },
+    {
+      left:['spei_gd_v2'], right:['era5_single_level_water_balance','era5_land_water_balance'],
+      variable:'Precipitation and potential evapotranspiration', period:'SPEI-GD v2 archive from 1982 through 2025, for the selected accumulation window.',
+      basis:'Documented climate inputs', sources:['https://zenodo.org/records/24197933','https://www.nature.com/articles/s41597-021-01003-9'],
+      text:'SPEI-GD v2 uses ERA5 precipitation and Singer hPET derived from ERA5-Land meteorology. Check the accumulation window and local calendar dates against the forcing before assessing agreement.'
+    }
   ];
-  function sharedInputs(items){
-    const notes=[],stations=new Map();
+  // Catalog edition labels reviewed with these methods. A new edition under the same ID needs a new review.
+  const reviewedEditions={
+    chirps_v3_daily_rnl:'3.0 Final, daily rnl',
+    chirps_v3_daily_sat:'3.0 Final, daily sat',
+    daymet_v4r1_daily_prcp:'Daymet V4 R1, ORNL DAAC 2129 · prcp',
+    dfo_event_archive:'v0.9.0, January 1985–December 2023, as listed on the current page',
+    era5_land_water_balance:'ERA5-Land hourly historical reanalysis, CDS regular grid',
+    era5_single_level_water_balance:'ERA5 hourly historical reanalysis, CDS regular grid',
+    era5_wind10:'ERA5; pin retrieval snapshot and final versus ERA5T',
+    esa_cci_sm_combined_v09_2:'09.2',
+    gesla3:'3.0, November 2021; historical pinned release',
+    gesla41:'4.1, July 2026, as listed on the official downloads page',
+    gfd_modis_v1:'v1',
+    gfed4_1s_legacy:'4 / 4.1s; pin individual files and small-fire treatment',
+    gfed_5_1:'5.1; Zenodo record 16794692 v1 (2025-10-01)',
+    ghcn_daily:'Version 3 family; pin daily archive version and source flags',
+    ghcnh_hourly:'Version 1 family; documentation version 1.1.0, updated 2026-03-10; pin actual release',
+    gleam_v4_2a_actual_evaporation:'GLEAM4.2a, frozen 1980–2023 archive (Zenodo 14724263)',
+    gpcc_monthly_v2025:'2025',
+    gpm_imerg_final_v07b:'V07B, historical Final archive; V08 availability unresolved',
+    grdc_discharge:'Station request snapshot',
+    gridmet_daily_precipitation:'gridMET (METDATA), daily pr',
+    gsim_indices:'2018 Parts 1 and 2',
+    hurdat2:'Snapshot; Atlantic and NE/NC Pacific files separately versioned',
+    ibtracs_v04r01:'v04r01; pin snapshot',
+    isd_global_hourly:'Legacy ISD snapshot; superseded by GHCN-hourly',
+    mcd64a1:'Collection 6.1 (061)',
+    modis_active_fire_standard:'Collection 6.1 (061)',
+    mrms_multisensor_qpe:'Pin required: operational algorithm, Pass1/Pass2, field, archive date and input sources',
+    mrms_radaronly_qpe:'Pin required: operational algorithm, field and archive date; the inspected official table describes v12.2',
+    ncei_storm_events_hail:'Live archive; bulk CSV structure v1.0. Pin data year, file-creation date and retrieval date.',
+    ncei_storm_events_thunderstorm_wind:'Live archive; bulk CSV structure v1.0. Pin data year, file-creation date and retrieval date.',
+    ncei_storm_events_tornado:'Live archive; bulk CSV structure v1.0. Pin data year, file-creation date and retrieval date.',
+    nldas2_hourly_forcing_precip:'NLDAS_FORA0125_H V2.0, primary forcing File A',
+    noaa_atlas14_precip_frequency:'Published regional volumes and revisions shown by PFDS',
+    noaa_atlas15_montana_v1_pilot:'Montana pilot, Volume 1 · technical report v1.1.p, March 2025',
+    noaa_coops_water_level:'API snapshot; verified historical observations are preferred',
+    nohrsc_snodas_daily_swe:'G02158 Version 1, masked CONUS analysis, variable 11034',
+    nrcs_snotel_daily_swe:'Air and Water Database (AWDB) REST v1, daily WTEQ',
+    openet_ensemble_monthly_v2:'CONUS gridMET monthly ensemble v2.0 · et_ensemble_mad',
+    prism_conus_daily_ppt:'Daily time series, 4 km AN product · ppt',
+    psmsl_rlr:'Dated extraction snapshot',
+    smap_l3_enhanced_surface_moisture:'SPL3SMP_E V006',
+    smap_l4_surface_rootzone_moisture:'SPL4SMGP V008',
+    spei_gd_v1:'v1',
+    spei_gd_v2:'v2 · Zenodo 24197933',
+    stage_iv:'NCAR archive record 1.0; Archive record version is not a common algorithm version; pin source snapshot, RFC, date and revision',
+    swot_raster_d:'D; Verified selectable collection, not an asserted latest release for every granule',
+    swot_riversp_d:'D; Verified selectable collection, not an asserted latest release for every granule',
+  };
+  const lineageSchema='climate-inventory-shared-inputs/1';
+  const productKey=p=>JSON.stringify([p.productId,p.edition]);
+  const compareText=(a,b)=>a<b?-1:a>b?1:0;
+  const sortProducts=products=>[...products].sort((a,b)=>compareText(productKey(a),productKey(b)));
+
+  function editionRef(item,byId){
+    return {productId:item.productId,edition:item.edition??byId.get(item.productId)?.version??''};
+  }
+  function currentLineage(items){
+    if(items.length<2)return [];
+    const catalog=root.InventoryApp?.data?.products||(typeof require==='function'&&require('../data/catalog.json').products)||[];
+    const byId=new Map(catalog.map(product=>[product.product_id,product]));
+    const selected=new Map(),reviewed=new Map(),stations=new Map();
     for(const item of items){
+      const product=editionRef(item,byId),key=productKey(product);
+      selected.set(key,product);
+      const catalogEdition=byId.get(product.productId)?.version;
+      if(product.edition===catalogEdition&&Object.hasOwn(reviewedEditions,product.productId)&&product.edition===reviewedEditions[product.productId])
+        reviewed.set(product.productId,product);
       if(!['Station observations','Saved observation example'].includes(item.kind))continue;
-      const f=Object.fromEntries(item.facts),id=f['Station ID'];
+      const fields=Object.fromEntries(item.facts||[]),id=fields['Station ID'];
       if(!id)continue;
-      const key=JSON.stringify([item.productId,id]);
-      if(!stations.has(key))stations.set(key,{id,name:f.Station,datums:new Set(),count:0});
-      const station=stations.get(key);station.count++;if(f.Datum)station.datums.add(f.Datum);
+      const stationKey=JSON.stringify([product.productId,id]);
+      if(!stations.has(stationKey))stations.set(stationKey,{id,names:new Set(),datums:new Set(),products:new Map(),sources:new Set(),dates:new Set(),count:0});
+      const station=stations.get(stationKey);
+      station.count++;
+      station.products.set(key,product);
+      if(fields.Station)station.names.add(fields.Station);
+      if(fields.Datum)station.datums.add(fields.Datum);
+      const period=fields['Retrieved period']||[item.scope?.start,item.scope?.end].filter(Boolean).join(' to ');
+      if(period)station.dates.add(period);
+      for(const url of item.sources||[])if(sourceUrl(url))station.sources.add(sourceUrl(url));
     }
-    for(const {id,name,datums,count} of stations.values())if(count>1)
-      notes.push(count+' kept observations use the same station and product at '+[name,id].filter(Boolean).join(' · ')+'. '+(datums.size>1?'The recorded vertical datums are '+[...datums].join(' and ')+'. ':'')+'Check the dates, variable and reference before counting independent observations.');
-    const ids=[...new Set(items.map(r=>r.productId))],covered=new Set();
-    for(const [left,note,right=left] of inputRelationships){
-      let matched=false;
-      for(const a of left)for(const b of right)if(a!==b&&ids.includes(a)&&ids.includes(b)){
-        covered.add([a,b].sort().join('|'));matched=true;
+    const records=[];
+    for(const [,s] of [...stations].sort(([a],[b])=>compareText(a,b))){
+      if(s.count<2)continue;
+      const label=[[...s.names].sort()[0],s.id].filter(Boolean).join(' · ');
+      const datums=[...s.datums].sort((a,b)=>a===b?0:a==='MSL'?-1:b==='MSL'?1:compareText(a,b));
+      const detail=datums.length>1?'The recorded vertical datums are '+datums.join(' and ')+'. ':'';
+      records.push({text:s.count+' kept observations use the same station and product at '+label+'. '+detail+'Check the dates, variable and reference before counting independent observations.',
+        products:sortProducts(s.products.values()),variable:'Station observations',period:s.dates.size===1?[...s.dates][0]:'Check the returned periods in the kept station summaries.',
+        basis:'Identical station and product IDs in the kept evidence',sources:[...s.sources].sort()});
+    }
+    const covered=new Set();
+    for(const rule of inputRelationships){
+      const matched=new Map();
+      for(const a of rule.left)for(const b of rule.right||rule.left){
+        if(a===b||!reviewed.has(a)||!reviewed.has(b))continue;
+        covered.add([a,b].sort().join('|'));
+        matched.set(a,reviewed.get(a));matched.set(b,reviewed.get(b));
       }
-      if(matched)notes.push(note);
+      if(!matched.size)continue;
+      const products=sortProducts(matched.values());
+      const urls=[...(rule.sources||[]),...products.map(p=>byId.get(p.productId)?.documentation_url)];
+      records.push({text:rule.text,products,variable:rule.variable,period:rule.period,basis:rule.basis,
+        sources:[...new Set(urls.map(sourceUrl).filter(Boolean))]});
     }
-    if(covered.size<ids.length*(ids.length-1)/2)notes.push('Other pairwise input relationships in this selection have not been established here. Review the shared-input note for each product.');
-    return notes;
+    const products=sortProducts(selected.values());
+    if(covered.size<products.length*(products.length-1)/2){
+      const unreviewed=products.length<=4?products.flatMap((a,i)=>products.slice(i+1)
+        .filter(b=>!covered.has([a.productId,b.productId].sort().join('|'))||reviewed.get(a.productId)?.edition!==a.edition||reviewed.get(b.productId)?.edition!==b.edition)
+        .map(b=>a.productId+' / '+b.productId)):[];
+      const pairs=unreviewed.length?' ('+unreviewed.join(', ')+')':'';
+      records.push({text:'Other pairwise input relationships in this selection have not been established here'+pairs+'. Review the shared-input note for each product.',
+        products,variable:'Selected variables',period:'Selected periods and editions',basis:'Relationship unverified',sources:[]});
+    }
+    return records;
+  }
+  function sharedInputs(items){return currentLineage(items).map(record=>record.text);}
+
+  // Kept evidence is immutable except for analyst notes. Use its identity and observed scope
+  // to bind a warning list to a selection without copying notes, raw rows or polygon geometry.
+  const selectionFields=['productId','edition','keptAt','kind','start','end','footprint','stationId','seriesId','datum','fileId','retrievedAt','responseDigest'];
+  function selectionFor(items){
+    return sortSelection(items.map(item=>{
+      const fields=Object.fromEntries(item.facts||[]),scope=item.scope;
+      const identity={productId:item.productId,edition:item.edition||''};
+      if(item.keptAt)identity.keptAt=item.keptAt;
+      if(item.kind)identity.kind=item.kind;
+      if(scope){
+        identity.start=scope.start;identity.end=scope.end;
+        identity.footprint=scope.mode==='area'?scope.geometrySha256+' · '+scope.bufferKm+' km buffer':scope.lat+', '+scope.lon+' · '+scope.radiusKm+' km radius';
+      }
+      for(const [key,value] of [['stationId',fields['Station ID']],['seriesId',fields['Series ID']],['datum',fields.Datum],
+        ['fileId',fields['File ID']||fields['Scene ID']],['retrievedAt',fields['Retrieved at']],
+        ['responseDigest',fields['Raw response SHA-256']||fields['Extract SHA-256']]])if(value)identity[key]=value;
+      return identity;
+    }));
+  }
+  function sortSelection(selection){
+    return selection.map(item=>[JSON.stringify(item),item]).sort(([a],[b])=>compareText(a,b)).map(([,item])=>item);
+  }
+  function invalidLineage(){throw Error('This project contains invalid saved shared-input evidence.');}
+  const lineageText=value=>typeof value==='string'; // The complete project already has a UTF-8 byte limit.
+  function readSnapshot(snapshot){
+    if(!snapshot||!Array.isArray(snapshot.selection)||!(snapshot.records===null||Array.isArray(snapshot.records)))invalidLineage();
+    const selection=sortSelection(snapshot.selection.map(item=>{
+      if(!item||!lineageText(item.productId)||!item.productId||!lineageText(item.edition))invalidLineage();
+      const identity={};
+      for(const key of selectionFields)if(Object.hasOwn(item,key)){
+        if(!lineageText(item[key]))invalidLineage();
+        identity[key]=item[key];
+      }
+      return identity;
+    }));
+    const identities=new Set(selection.map(productKey));
+    const records=snapshot.records?.map(record=>{
+      if(!record||!lineageText(record.text))invalidLineage();
+      if(Object.keys(record).length===1)return {text:record.text}; // An imported v0.3 warning has no recorded source metadata.
+      if(!Array.isArray(record.products)||!record.products.length||![record.variable,record.period,record.basis].every(lineageText)||
+        !Array.isArray(record.sources)||!record.sources.every(url=>lineageText(url)&&url&&sourceUrl(url)===url))invalidLineage();
+      const products=record.products.map(p=>{
+        if(!p||!lineageText(p.productId)||!lineageText(p.edition)||!identities.has(productKey(p)))invalidLineage();
+        return {productId:p.productId,edition:p.edition};
+      });
+      return {text:record.text,products,variable:record.variable,period:record.period,basis:record.basis,sources:[...record.sources]};
+    })??null;
+    return {selection,records};
+  }
+  function openLineage(value,items){
+    const selection=selectionFor(items);
+    const legacy=value.sharedInputs;
+    if(legacy!==undefined&&(!Array.isArray(legacy)||!legacy.every(lineageText)))invalidLineage();
+    if(value.sharedInputEvidence===undefined)return [{selection,records:legacy?.map(text=>({text}))??null}];
+    const data=value.sharedInputEvidence;
+    if(data?.schema!==lineageSchema||!Array.isArray(data.snapshots)||!data.snapshots.length)invalidLineage();
+    const snapshots=data.snapshots.map(readSnapshot),keys=snapshots.map(s=>JSON.stringify(s.selection));
+    if(keys[0]!==JSON.stringify(selection)||new Set(keys).size!==keys.length)invalidLineage();
+    if(legacy!==undefined&&JSON.stringify(snapshots[0].records?.map(r=>r.text))!==JSON.stringify(legacy))invalidLineage();
+    // This optional view describes the exporting build. Always compute current guidance locally on reopen.
+    if(data.currentAtExport!==undefined){
+      if(!Array.isArray(data.currentAtExport))invalidLineage();
+      readSnapshot({selection,records:data.currentAtExport});
+    }
+    return snapshots;
+  }
+  function recordMatches(a,b){
+    if(a.text!==b.text)return false;
+    if(!a.products||!b.products)return true; // Legacy projects can only attest to their wording.
+    return a.variable===b.variable&&a.period===b.period&&a.basis===b.basis&&
+      JSON.stringify(sortProducts(a.products))===JSON.stringify(sortProducts(b.products))&&
+      JSON.stringify([...a.sources].sort())===JSON.stringify([...b.sources].sort());
+  }
+  function lineageView(items,keptLineage=null){
+    const selection=selectionFor(items),current=currentLineage(items),key=JSON.stringify(selection);
+    const matched=keptLineage?.find(s=>JSON.stringify(s.selection)===key);
+    const snapshot=matched||keptLineage?.[0];
+    const recorded=snapshot?snapshot.records:current,selectionChanged=!!snapshot&&!matched;
+    const added=recorded===null?current:current.filter(r=>!recorded.some(old=>recordMatches(old,r)));
+    const removed=recorded?.filter(old=>!current.some(r=>recordMatches(old,r)))||[];
+    return {recorded,current,changed:selectionChanged||!!(added.length||removed.length),selectionChanged,added,removed,
+      selection,recordedSelection:snapshot?.selection||selection,earlierSelections:keptLineage?.filter(s=>s!==snapshot)||[]};
+  }
+  function lineageExport(items,keptLineage=null){
+    if(!items.length)return {};
+    const view=lineageView(items,keptLineage);
+    const records=view.selectionChanged?view.current:view.recorded;
+    const snapshots=[{selection:view.selection,records}];
+    if(view.selectionChanged)snapshots.push({selection:view.recordedSelection,records:view.recorded});
+    snapshots.push(...view.earlierSelections);
+    const evidence={schema:lineageSchema,snapshots};
+    if(!view.selectionChanged&&(view.changed||records===null))evidence.currentAtExport=view.current;
+    return {...(records===null?{}:{sharedInputs:records.map(r=>r.text)}),sharedInputEvidence:evidence};
   }
   async function open(value,query,products){
     if(value.keptResults===undefined)return {};
@@ -164,9 +507,10 @@
       }
       keptFootprints[hash]=root.SiteGeometry.normalize(raw);
     }
-    return {keptResults,keptFootprints};
+    const keptLineage=openLineage(value,keptResults),recorded=keptLineage[0].records;
+    return {keptResults,keptFootprints,keptLineage,...(recorded===null?{}:{sharedInputs:recorded.map(r=>r.text)})};
   }
-  const api={schema,facts,observation,observationFacts,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,open};
+  const api={schema,facts,observation,observationFacts,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
   root.SiteKeptResults=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

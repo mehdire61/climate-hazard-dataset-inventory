@@ -18,7 +18,7 @@ class BuildChecks(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.folder = Path(self.temp.name)
-        for name in ("build.py", "index.html"):
+        for name in ("build.py", "index.html", "LICENSE"):
             shutil.copy2(ROOT / name, self.folder / name)
         for name in ("data", "src", "vendor"):
             shutil.copytree(ROOT / name, self.folder / name)
@@ -79,7 +79,7 @@ class BuildChecks(unittest.TestCase):
         self.assertEqual(len(blocks), 1)
         self.assertNotIn("<", blocks[0])
         text = unescape(blocks[0])
-        paths = [self.folder / "data/offline-basemap-LICENSE.txt", *sorted((self.folder / "vendor").glob("*.txt"))]
+        paths = [self.folder / "LICENSE", self.folder / "data/offline-basemap-LICENSE.txt", *sorted((self.folder / "vendor").glob("*.txt"))]
         for path in paths:
             content = path.read_text(encoding="utf-8").rstrip()
             self.assertIn(path.relative_to(self.folder).as_posix() + "\n" + content, text)
@@ -167,7 +167,8 @@ class BuildChecks(unittest.TestCase):
         source.write_text(source.read_text(encoding="utf-8") + "\n// Build identity regression fixture.\n", encoding="utf-8")
         self.assertEqual(self.run_build().returncode, 0)
         after = (self.folder / "index.html").read_text(encoding="utf-8")
-        identity = r'"build_id":"(v0\.3-[a-f0-9]{16})"'
+        version = json.loads((self.folder / "data/catalog.json").read_bytes())["catalog_revision"].split("|")[0].strip()
+        identity = rf'"build_id":"({re.escape(version)}-[a-f0-9]{{16}})"'
         self.assertNotEqual(re.search(identity, before)[1], re.search(identity, after)[1])
 
     def test_missing_catalog_access_profile_rejected(self):

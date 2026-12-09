@@ -93,7 +93,7 @@ async function checkReviewCases(browser) {
     const smap=(await exportRows(page)).find(r=>r['Product ID']===smapId);
     assert.equal(smap['Screening outcome'],'Outside documented dates');assert.equal(smap['Spatial relation'],'within');
     assert.equal(smap['First screening reason'],'The selected dates do not overlap the documented periods for this dataset.');
-    const full=JSON.parse(await readDownload(page,'Download full JSON'));
+    const full=JSON.parse(await readDownload(page,'Export screening evidence (JSON)'));
     assert.match(full.records.find(r=>r.productId===smapId).maskQualification,/^Mapped inland water covers 0.35%/);
     await page.locator('#sc-start').fill('2020-07-01');await page.locator('#sc-end').fill('2020-07-31');
     await term.fill('Nile');await term.press('Enter');await apply(page,'1229');
@@ -102,6 +102,18 @@ async function checkReviewCases(browser) {
     assert(['1','2','3'].includes(soil['Shortlist rank']));assert.equal(soil['Screening outcome'],'Part of area fits');
     assert.equal(soil['Spatial relation'],'partial');assert.match(soil['First screening reason'],/2.55%/);
     assert.match((await readDownload(page,'Download screening brief (HTML)')).toString(),/2.55%/);
+    await page.locator('#sc-dataset-picker').selectOption('esa_cci_sm_combined_v09_2');
+    await page.getByRole('button',{name:'Open dataset',exact:true}).click();
+    await page.locator('#sc-keep-result').click();
+    const nileProject=JSON.parse(await readDownload(page,'Save reopenable project'));
+    const evidence=Object.fromEntries(nileProject.keptResults.at(-1).facts);
+    assert.equal(evidence['Project inspection level'],'Boundary and catalog screening');
+    assert.match(evidence['Sample inspected'],/ESA CCI COMBINED v09\.2, July 1, 2020/);
+    assert(nileProject.keptResults.at(-1).sources.some(url=>url.endsWith('20200701000000-fv09.2.nc')));
+    assert.match(evidence['Coverage check'],/native cells, quality flags and coverage/);
+    assert.equal(nileProject.keptResults.at(-1).scope.geometrySha256.length,64);
+    const nileBrief=(await readDownload(page,'Download screening brief (HTML)')).toString();
+    assert(nileBrief.includes(evidence['Earlier catalog inspection'])&&nileBrief.includes(evidence['Remaining check']));
     await method.selectOption('rectangle');await page.getByRole('button',{name:'Use rectangle'}).click();
     assert.match(await page.locator('.sc-area-selection').innerText(),/Rectangle entered by coordinates/);
     await method.selectOption('atlas');assert.equal(await lat.inputValue(),'');
@@ -180,7 +192,7 @@ async function check(browser) {
   assert.equal(first['Boundary geometry SHA-256'],local.q.areaSource.geometrySha256);
   assert.equal(first['Provider upstream area at unit outlet (km²)'],'307488.1');
   assert.equal(first['Provider local area (km²)'],'16107.5');
-  const full=JSON.parse(await readDownload(page,'Download full JSON'));
+  const full=JSON.parse(await readDownload(page,'Export screening evidence (JSON)'));
   assert.equal(full.query.areaSource.geometrySha256,digest(full.query.geometry));
   await openTools(page);
   await page.getByRole('button',{name:'Create project link'}).click();
@@ -234,7 +246,8 @@ async function check(browser) {
     }
     return out;
   });
-  assert(benchmarks.every(b=>b.records===71&&b.inputErrors===0));
+  const catalogCount=require('../data/catalog.json').products.length;
+  assert(benchmarks.every(b=>b.records===catalogCount&&b.inputErrors===0));
   console.log('Large basin checks',JSON.stringify(benchmarks));
   await large.close();
   if(!url.startsWith('file:')){

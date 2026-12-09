@@ -19,6 +19,16 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
     await page.setViewportSize({width:1180,height:900});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto(new URL('#inventory',address).href);
+    await page.locator('#group').selectOption('flood');
+    await page.locator('#search').fill('OpenET');
+    assert.equal(await page.locator('#results .product-card').count(),0);
+    const broaden=page.getByRole('button',{name:'Search all hazards for “OpenET”'});
+    await broaden.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#group').inputValue(),'');
+    assert.equal(await page.locator('#search').inputValue(),'OpenET');
+    assert.equal(await page.locator('#search').evaluate(e=>e===document.activeElement),true);
+    assert.deepEqual(await page.locator('#results .product-card').evaluateAll(cards=>cards.map(c=>c.dataset.id)),['openet_ensemble_monthly_v2']);
     for(const [term,id] of [['IDF','noaa_atlas14_precip_frequency'],['heat','era5_t2m'],['reservoir','c3s_lake_water_level'],['ET','gleam_v4_2a_actual_evaporation']]) {
       await page.locator('#search').fill(term);
       const matches=await page.locator('#results .product-card').evaluateAll(cards=>cards.map(card=>card.dataset.id));

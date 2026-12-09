@@ -9,6 +9,36 @@ function ids(hazard,query,evidence=new Map(),limit=3,measurementId='') {
   const regionalRain=hazard==='precipitation' && scoped.some(r=>r.productId==='stage_iv'&&r.status==='possible'&&r.spatialRelation==='within');
   return [...S.rank(scoped,{byId,rules,evidence,hazard,query,offshore:all.some(r=>r.landCheck?.land===false),regionalRain,limit,measurementId})];
 }
+test('drought measurements select physically compatible products with geographic and edition-specific limits',()=>{
+  const maryland=point(39,-77,'2020-07-01','2020-07-31'), kenya={...maryland,lat:-1.3,lon:36.82};
+  const shortlist=(measurement,query=maryland)=>ids('drought',query,new Map(),10,measurement);
+  assert.deepEqual(shortlist('daily-flow'),['usgs_streamflow','grdc_discharge']);
+  assert.deepEqual(shortlist('daily-flow',kenya),['grdc_discharge']);
+  assert.deepEqual(new Set(shortlist('actual-et')),new Set(['gleam_v4_2a_actual_evaporation','openet_ensemble_monthly_v2','modis_mod16a2gf_actual_et']));
+  assert(!shortlist('actual-et',kenya).includes('openet_ensemble_monthly_v2'));
+  assert.deepEqual(shortlist('storage-anomaly'),['grace_jpl_mascon_cri_rl063_v04']);
+  assert.deepEqual(shortlist('storage-anomaly',{...maryland,start:'1999-07-01',end:'1999-07-31'}),[]);
+  for(const year of ['1990','2025'])assert.deepEqual(shortlist('spei',{...maryland,start:year+'-01-01',end:year+'-12-31'}),['spei_gd_v2']);
+  assert.deepEqual(shortlist('spei',{...maryland,start:'2026-01-01',end:'2026-02-01'}),[]);
+  assert(groups.find(g=>g.id==='drought').products.includes('spei_gd_v1'));
+});
+test('drought handoff facts retain units, temporal support, access and unresolved references',()=>{
+  const facts=(id,product,...options)=>Object.fromEntries(S.measurementFacts('drought',id,product,...options));
+  assert.match(facts('daily-flow','usgs_streamflow')['Discharge statistic'],/00060.*00003/);
+  assert.match(facts('daily-flow','grdc_discharge')['Access and qualification'],/directory.*GRDC terms/);
+  assert.match(facts('actual-et','gleam_v4_2a_actual_evaporation')['Variable and support'],/mm\/day/);
+  assert.match(facts('actual-et','openet_ensemble_monthly_v2')['Variable and support'],/mm per calendar month/);
+  assert.match(facts('actual-et','modis_mod16a2gf_actual_et')['Variable and support'],/5 or 6 days/);
+  const storage=facts('storage-anomaly','grace_jpl_mascon_cri_rl063_v04');
+  assert.match(storage['Storage reference'],/2004.*2009/);
+  assert.match(storage['Spatial and time support'],/0\.5°.*3°.*leakage/);
+  for(const w of ['5','30','90','180','360'])assert.equal(facts('spei','spei_gd_v2',{window:w})['SPEI accumulation window'],w+'-day accumulation');
+  for(const w of ['',7])assert.match(facts('spei','spei_gd_v2',{window:w})['SPEI accumulation window'],/Choose/);
+  assert.match(facts('spei','spei_gd_v2')['Edition and reference'],/fitting reference unspecified/);
+  assert.deepEqual(facts('spei','spei_gd_v1'),{});
+  assert.deepEqual(facts('spei','usgs_streamflow'),{});
+  assert.deepEqual(S.measurementFacts('snow','actual-et','gleam_v4_2a_actual_evaporation'),[]);
+});
 test('historical subdaily precipitation includes ERA5 over the ocean and ERA5-Land within its land domain and dates',()=>{
   const atmospheric='era5_single_level_water_balance',land='era5_land_water_balance';
   const subdaily=(lat,lon,year)=>ids('precipitation',point(lat,lon,year+'-07-01',year+'-07-03'),new Map(),20,'subdaily-rain');

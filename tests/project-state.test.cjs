@@ -39,6 +39,25 @@ test('custom date-line polygons reopen with their original footprint and qualifi
   assert.match(saved.query.areaSource.note,/not verified/);
 });
 
+test('SPEI-GD v2 accumulation windows survive project files and input-only links',async()=>{
+  const selectedId='spei_gd_v2',products=[...productIds,selectedId];
+  const choice={...project,hazard:'drought',measurement:'spei',selectedId};
+  for(const speiWindow of ['5','30','90','180','360']){
+    const requested={...choice,speiWindow};
+    const saved=await state.openFile(state.serialize(requested),products,hazards);
+    assert.equal(saved.speiWindow,speiWindow);
+    const linked=decodeURIComponent(state.fragment(requested).split('?project=')[1]);
+    assert.equal((await state.openLink(linked,products,hazards)).speiWindow,speiWindow);
+    assert.notEqual(state.key(saved),state.key(choice));
+  }
+  for(const invalid of [{speiWindow:'31'},{speiWindow:30},{measurement:'classification',speiWindow:'30'},
+    {selectedId:project.selectedId,speiWindow:'30'},{hazard:'snow',speiWindow:'30'}]){
+    const value={...choice,...invalid};
+    assert.equal(state.parse(state.serialize(value),products,hazards).speiWindow,undefined);
+    assert.doesNotMatch(decodeURIComponent(state.fragment(value)),/speiWindow/);
+  }
+});
+
 test('legacy project validation rejects invalid edits and preserves only supported shared inputs',()=>{
   assert.throws(()=>parse({...project,query:{...project.query,lat:91}}));
   assert.throws(()=>parse({...project,query:{...project.query,start:'2020-02-30'}}));

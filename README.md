@@ -1,6 +1,6 @@
-# Climate-Hazard Dataset Inventory v0.3
+# Climate-Hazard Dataset Inventory v0.4 development
 
-Find historical climate and water datasets for a project location, period and measurement. The inventory contains **71 records in nine overlapping hazard groups** and 315 linked evidence entries. Each record describes what the product measures, its coverage, its limitations and how to obtain it. [Open the public inventory](https://mehdire61.github.io/climate-hazard-dataset-inventory/)
+Find historical climate and water datasets for a project location, period and measurement. This v0.4 branch contains **72 records in nine overlapping hazard groups** and 321 linked evidence entries. Each record describes what the product measures, its coverage, its limitations and how to obtain it. The public v0.3 release is the baseline for the practitioner trial. [Open the public inventory](https://mehdire61.github.io/climate-hazard-dataset-inventory/)
 
 Mehdi Rezaeianzadeh created and maintains the inventory. The dataset directory lists the original providers and gives each catalog record a public page you can find and share. [Browse the dataset directory](https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/) · [Sitemap](https://mehdire61.github.io/climate-hazard-dataset-inventory/sitemap.xml)
 
@@ -23,7 +23,8 @@ In **Inventory**, search and filter records, or compare two to four editions by 
 
 | Handoff | What travels with it |
 | --- | --- |
-| Project JSON | Reopen it in the app to inspect historical kept results, station flags, source links, dates and original footprints offline. |
+| Save reopenable project | Open this JSON file in Site Check to inspect historical observations, flags, source links, dates, footprints and the shared-input guidance saved with the project offline. |
+| Export screening evidence (JSON) | A machine-readable account of the current screening, its rules, provider sources and kept results. |
 | Printable HTML brief | A standalone, readable account of the project, screening results, kept evidence and shared inputs. |
 | Screening CSV | One row per screened product in the applied hazard, with structured audit data embedded as JSON. Extra rows carry kept results from outside that selection. A boundary acknowledgment can repeat across rows. |
 | Project link | The screening inputs. Send the project JSON to share kept observations and analyst notes. |
@@ -45,7 +46,9 @@ The repository includes sample-file inspections for [SNOTEL](docs/evidence/snote
 
 ## Sources, attribution and corrections
 
-Reuse terms for the project's original code and catalog prose are pending.
+The original code is licensed under MIT. Retain the copyright and license notice with copies or substantial portions of the software. [MIT license](LICENSE)
+
+The original catalog prose is licensed under CC BY 4.0. Credit **Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory**, link to the source and license, and indicate any changes when sharing or adapting the text. Project JSON and printable briefs carry this attribution. [Original catalog](https://mehdire61.github.io/climate-hazard-dataset-inventory/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 Each provider sets the terms for its datasets and linked files. Bundled libraries, map tiles, basin geometry, station extracts and upstream text retain their source terms. The reference map uses OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. The monitored lake outlines credit HydroLAKES v1.0, Messager et al. (2016), under CC BY 4.0. [Map credits](docs/BASEMAP.md) · [Map data license](data/offline-basemap-LICENSE.txt) · [Monitored lake sources](data/monitored-lake-outlines.json) · [Basin notices](basins/v1/NOTICE.txt) · [Bundled libraries](vendor/)
 

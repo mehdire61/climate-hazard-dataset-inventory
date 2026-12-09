@@ -207,10 +207,11 @@
       "temporalDelivery": "Daily dimensionless index for the selected accumulation window. Retain the v1 identity and inspect file dates if access is granted.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Current v1 landing page and API report restricted files; bounded anonymous content requests returned HTTP 403. Data payload not retrieved.",
-        "checkedAt": "2026-11-16T19:19:23.925536+00:00",
+        "label": "The v1 API reported restricted files. A bounded anonymous GET for the named 30-day archive returned HTTP 403.",
+        "checkedAt": "2026-12-08T21:58:34.644605-05:00",
         "evidenceFiles": [
-          "docs/evidence/spei/access-checks.json"
+          "docs/evidence/spei/access-checks.json",
+          "docs/evidence/spei/v2-sample.json"
         ]
       },
       "notes": [
@@ -265,7 +266,8 @@
         "HPET_PAPER",
         "HPET_DATA",
         "ERA5LAND_DOC",
-        "PRO26_SPEI_ACCESS"
+        "PRO26_SPEI_ACCESS",
+        "SPEI_V1_RESTRICTED_20261208"
       ],
       "requiredSelections": [
         "Provider permission for the restricted v1 files",
@@ -23176,6 +23178,13 @@
           "dnflag",
           "mode"
         ]
+      },
+      "referenceInspection": {
+        "level": "Native file header inspected",
+        "scope": "ESA CCI COMBINED v09.2, July 1, 2020. Archived global NetCDF header for sm and flag, each with one date on a 720 × 1,440 grid. No project cells were counted in this inspection.",
+        "checkedAt": "2026-11-14T03:47:51.652Z",
+        "source": "https://dap.ceda.ac.uk/neodc/esacci/soil_moisture/data/daily_files/COMBINED/v09.2/2020/ESACCI-SOILMOISTURE-L3S-SSMV-COMBINED-20200701000000-fv09.2.nc",
+        "flagPolicy": "Mask sm fill −9999, check the 0–1 m³/m³ valid range and interpret the separate flag bit mask. Bit 64 marks a barren-ground advisory. Record how that bit is treated in the project."
       }
     },
     "ims_snow_ice": {
@@ -30029,6 +30038,435 @@
         "Monitoring location or bounding box",
         "Visit dates and parameter 72019",
         "Well datum and qualifiers"
+      ]
+    },
+    "spei_gd_v2": {
+      "productId": "spei_gd_v2",
+      "kind": "files",
+      "strategy": "snapshot",
+      "summary": "Select a SPEI accumulation window to list the versioned v2 ZIP archives overlapping the project dates.",
+      "auth": "Anonymous file access on the versioned CC BY 4.0 deposit.",
+      "providerUrl": "https://zenodo.org/records/24197933",
+      "docsUrl": "https://zenodo.org/records/24197933",
+      "spatialDelivery": "Each ZIP contains global grids. Subset the annual NetCDF members to the project after download.",
+      "temporalDelivery": "Five fixed archive blocks cover 1982–2025 for each window. The sampled 30-day annual files have one local-date coordinate per day. Check actual cells at the beginning of the accumulation period.",
+      "verification": {
+        "status": "sample-payload-checked",
+        "label": "25 provider archive entries, sizes and MD5s checked. Bounded reads of two 30-day ZIPs decoded four annual time axes and seven reference cells. Project cells, full ZIP checksums and the v2 fitting reference remain unverified.",
+        "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+        "evidenceFiles": [
+          "docs/evidence/spei/v2-sample.json"
+        ]
+      },
+      "referenceInspection": {
+        "level": "Native cell values and time coordinates inspected",
+        "scope": "SPEI-GD v2, 30-day window. At 38.875°N, 77.125°W, January 1 and July 1, 2022 returned −1.202 and +0.301 (dimensionless, rounded). One Pacific cell (0.125°N, 145.125°W) was fill on July 1. Time axes checked for 1982, 2022, leap year 2024 and 2025.",
+        "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+        "source": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2022_2025.zip/content",
+        "flagPolicy": "The sampled Float32 spei variable uses NaN fill with no scale or offset attributes. Retain missing values. The fitting reference and project-specific coverage remain unverified."
+      },
+      "notes": [
+        "Five windows share the version DOI but represent different accumulation periods. Compare only the intended window and compatible fitting references.",
+        "The sampled 30-day files use a local calendar date with fixed hPET UTC offsets. A native file date does not specify a single global UTC accumulation interval.",
+        "The ZIP sizes and full-archive MD5s come from Zenodo. Only bounded ranges of the named 30-day archives were transferred."
+      ],
+      "steps": [
+        "Choose an accumulation window. Keep the archive names, reported MD5s and the v2 DOI.",
+        "After download, verify archive checksums, extract the selected annual members and inspect their time axis, coordinates, units and missing-value conventions.",
+        "Check finite values over the intended local dates and cells. Resolve the fitting reference before interpreting baseline-sensitive comparisons."
+      ],
+      "files": [
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_1982_1991.zip/content",
+          "name": "SPEI_5Day_1982_1991.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_1982_1991.zip/content",
+          "start": "1982-01-01",
+          "end": "1991-12-31",
+          "sizeBytes": 2447769447,
+          "checksum": "md5:ce61efce66eea5483ffa6f7e0689a115",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "5"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_1992_2001.zip/content",
+          "name": "SPEI_5Day_1992_2001.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_1992_2001.zip/content",
+          "start": "1992-01-01",
+          "end": "2001-12-31",
+          "sizeBytes": 2450130784,
+          "checksum": "md5:cdd673a14f1f666464c78ef661a7ca3f",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "5"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_2002_2011.zip/content",
+          "name": "SPEI_5Day_2002_2011.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_2002_2011.zip/content",
+          "start": "2002-01-01",
+          "end": "2011-12-31",
+          "sizeBytes": 2449351343,
+          "checksum": "md5:b4f6b146e1311522e8bc3cfc3c699dc7",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "5"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_2012_2021.zip/content",
+          "name": "SPEI_5Day_2012_2021.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_2012_2021.zip/content",
+          "start": "2012-01-01",
+          "end": "2021-12-31",
+          "sizeBytes": 2451104830,
+          "checksum": "md5:0194621def79a5bbeb37d22a300cffec",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "5"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_2022_2025.zip/content",
+          "name": "SPEI_5Day_2022_2025.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_2022_2025.zip/content",
+          "start": "2022-01-01",
+          "end": "2025-12-31",
+          "sizeBytes": 979933207,
+          "checksum": "md5:2d3e5ace73d73e3cdd8e6cb642ec710b",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "5"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_1982_1991.zip/content",
+          "name": "SPEI_30Day_1982_1991.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_1982_1991.zip/content",
+          "start": "1982-01-01",
+          "end": "1991-12-31",
+          "sizeBytes": 2445840332,
+          "checksum": "md5:2665c5a5e3f3b1dacce9539224744574",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-listed archive. Bounded native reads checked selected 30-day members and reference cells.",
+          "selection": {
+            "window": "30"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_1992_2001.zip/content",
+          "name": "SPEI_30Day_1992_2001.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_1992_2001.zip/content",
+          "start": "1992-01-01",
+          "end": "2001-12-31",
+          "sizeBytes": 2465263274,
+          "checksum": "md5:5568792af4c1aa925ba6cd9998d9b655",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "30"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2002_2011.zip/content",
+          "name": "SPEI_30Day_2002_2011.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2002_2011.zip/content",
+          "start": "2002-01-01",
+          "end": "2011-12-31",
+          "sizeBytes": 2464466720,
+          "checksum": "md5:7f0bf24d23e743710252318a83764284",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "30"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2012_2021.zip/content",
+          "name": "SPEI_30Day_2012_2021.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2012_2021.zip/content",
+          "start": "2012-01-01",
+          "end": "2021-12-31",
+          "sizeBytes": 2466605787,
+          "checksum": "md5:eec0f2f59c4db6e9590773291d1bb3d0",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "30"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2022_2025.zip/content",
+          "name": "SPEI_30Day_2022_2025.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2022_2025.zip/content",
+          "start": "2022-01-01",
+          "end": "2025-12-31",
+          "sizeBytes": 985835056,
+          "checksum": "md5:87d4defa365b3fc58b345f1c83c738ae",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-listed archive. Bounded native reads checked selected 30-day members and reference cells.",
+          "selection": {
+            "window": "30"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_1982_1991.zip/content",
+          "name": "SPEI_90Day_1982_1991.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_1982_1991.zip/content",
+          "start": "1982-01-01",
+          "end": "1991-12-31",
+          "sizeBytes": 2387442408,
+          "checksum": "md5:f8c80d9c13c344f9e5fb91c2a48244f4",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "90"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_1992_2001.zip/content",
+          "name": "SPEI_90Day_1992_2001.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_1992_2001.zip/content",
+          "start": "1992-01-01",
+          "end": "2001-12-31",
+          "sizeBytes": 2447372873,
+          "checksum": "md5:c272e0a6543d7737d179cda7912c2aed",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "90"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_2002_2011.zip/content",
+          "name": "SPEI_90Day_2002_2011.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_2002_2011.zip/content",
+          "start": "2002-01-01",
+          "end": "2011-12-31",
+          "sizeBytes": 2446088447,
+          "checksum": "md5:6d024372fbbba0e872fdc63179aa1136",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "90"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_2012_2021.zip/content",
+          "name": "SPEI_90Day_2012_2021.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_2012_2021.zip/content",
+          "start": "2012-01-01",
+          "end": "2021-12-31",
+          "sizeBytes": 2446662246,
+          "checksum": "md5:139dc82225bca6cd12e4f0b0bb1507f0",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "90"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_2022_2025.zip/content",
+          "name": "SPEI_90Day_2022_2025.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_2022_2025.zip/content",
+          "start": "2022-01-01",
+          "end": "2025-12-31",
+          "sizeBytes": 977176442,
+          "checksum": "md5:5593aa8df09cffd3b236fabb38f8cdf0",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "90"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_1982_1991.zip/content",
+          "name": "SPEI_180Day_1982_1991.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_1982_1991.zip/content",
+          "start": "1982-01-01",
+          "end": "1991-12-31",
+          "sizeBytes": 2310694691,
+          "checksum": "md5:1df6b3296d2d85dc75ef487d750036ec",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "180"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_1992_2001.zip/content",
+          "name": "SPEI_180Day_1992_2001.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_1992_2001.zip/content",
+          "start": "1992-01-01",
+          "end": "2001-12-31",
+          "sizeBytes": 2430529436,
+          "checksum": "md5:23bd0204903df86a9f73ce81fabb1950",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "180"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_2002_2011.zip/content",
+          "name": "SPEI_180Day_2002_2011.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_2002_2011.zip/content",
+          "start": "2002-01-01",
+          "end": "2011-12-31",
+          "sizeBytes": 2427655775,
+          "checksum": "md5:8527c51ccfee19b8e1635054e05081ef",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "180"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_2012_2021.zip/content",
+          "name": "SPEI_180Day_2012_2021.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_2012_2021.zip/content",
+          "start": "2012-01-01",
+          "end": "2021-12-31",
+          "sizeBytes": 2426997580,
+          "checksum": "md5:70d47c52c950ed89bf1f5cc733173138",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "180"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_2022_2025.zip/content",
+          "name": "SPEI_180Day_2022_2025.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_2022_2025.zip/content",
+          "start": "2022-01-01",
+          "end": "2025-12-31",
+          "sizeBytes": 969203081,
+          "checksum": "md5:00087611f5b2cf8e93d4abfc5440033d",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "180"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_1982_1991.zip/content",
+          "name": "SPEI_360Day_1982_1991.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_1982_1991.zip/content",
+          "start": "1982-01-01",
+          "end": "1991-12-31",
+          "sizeBytes": 2139665934,
+          "checksum": "md5:952822555ed29444b6752a72fd03a832",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "360"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_1992_2001.zip/content",
+          "name": "SPEI_360Day_1992_2001.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_1992_2001.zip/content",
+          "start": "1992-01-01",
+          "end": "2001-12-31",
+          "sizeBytes": 2372615912,
+          "checksum": "md5:c91b37a7f7cb628ae12c9cbec724030c",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "360"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_2002_2011.zip/content",
+          "name": "SPEI_360Day_2002_2011.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_2002_2011.zip/content",
+          "start": "2002-01-01",
+          "end": "2011-12-31",
+          "sizeBytes": 2369607497,
+          "checksum": "md5:4fc7667d2f97eecf611f331df35680bf",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "360"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_2012_2021.zip/content",
+          "name": "SPEI_360Day_2012_2021.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_2012_2021.zip/content",
+          "start": "2012-01-01",
+          "end": "2021-12-31",
+          "sizeBytes": 2365469593,
+          "checksum": "md5:43ab71db5d0e5475be659df27580820c",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "360"
+          }
+        },
+        {
+          "id": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_2022_2025.zip/content",
+          "name": "SPEI_360Day_2022_2025.zip",
+          "url": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_2022_2025.zip/content",
+          "start": "2022-01-01",
+          "end": "2025-12-31",
+          "sizeBytes": 943498548,
+          "checksum": "md5:27b3837fcda5bb9d7bc8c50803197afe",
+          "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "selection": {
+            "window": "360"
+          }
+        }
+      ],
+      "options": [
+        {
+          "key": "window",
+          "label": "SPEI accumulation window",
+          "value": "",
+          "required": true,
+          "choices": [
+            {
+              "value": "",
+              "label": "Choose an accumulation window…"
+            },
+            {
+              "value": "5",
+              "label": "5 days"
+            },
+            {
+              "value": "30",
+              "label": "30 days"
+            },
+            {
+              "value": "90",
+              "label": "90 days"
+            },
+            {
+              "value": "180",
+              "label": "180 days"
+            },
+            {
+              "value": "360",
+              "label": "360 days"
+            }
+          ]
+        }
+      ],
+      "catalogEvidenceIds": [
+        "SPEI_GD_V2_DEPOSIT",
+        "SPEI_GD_V2_NATIVE",
+        "SPEI_PAPER",
+        "HPET_PAPER",
+        "HPET_DATA"
       ]
     }
   },

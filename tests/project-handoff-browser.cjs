@@ -1,0 +1,176 @@
+// Offline handoff through the Site Check kept-results panel and actual download controls.
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+
+const productIds = ['daymet_v4r1_daily_prcp', 'ghcn_daily'];
+const stationArchive = 'https://doi.org/10.3334/ORNLDAAC/2132';
+const sourceSite = 'https://mehdire61.github.io/climate-hazard-dataset-inventory/';
+const ccBy = 'https://creativecommons.org/licenses/by/4.0/';
+const credit = 'Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory';
+const oldText = 'The earlier review recorded station-input overlap for this pair.';
+const query = {mode:'point', lat:39.2, lon:-76.7, radiusKm:25, start:'2020-07-01', end:'2020-07-07'};
+const project = {schema:'climate-inventory-project/1', query, hazard:'precipitation', selectedId:productIds[0]};
+
+async function download(page, label) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', {name:label, exact:true}).click()
+  ]);
+  const chunks = [];
+  for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function openProject(page, doc) {
+  await page.locator('#sc-project-file').setInputFiles({
+    name:'kept-project.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(doc))
+  });
+  await page.getByRole('heading', {name:'Kept results (' + doc.keptResults.length + ')', exact:true}).waitFor();
+}
+
+function assertCredit(reuse) {
+  assert.equal(reuse.credit, credit);
+  assert.equal(reuse.source, sourceSite);
+  assert.equal(reuse.originalCode.license, 'MIT');
+  assert.equal(reuse.originalCatalogProse.license, 'CC BY 4.0');
+  assert.equal(reuse.originalCatalogProse.url, ccBy);
+  assert.match(reuse.originalCatalogProse.conditions, /indicate any changes/i);
+  assert.match(reuse.thirdParty, /Provider observations.*retain their respective source terms/);
+}
+
+function checkPair(record, kept) {
+  assert.match(record.text, /Daymet V4 R1 precipitation.*GHCN-Daily/);
+  assert.deepEqual(new Map(record.products.map(x => [x.productId, x.edition])), new Map(kept.map(x => [x.productId, x.edition])));
+  assert.match(record.variable, /precipitation/);
+  assert.match(record.period, /production year/);
+  assert.match(record.basis, /station inputs/);
+  assert(record.sources.includes(stationArchive));
+}
+
+async function checkBrief(page, html) {
+  const brief = await page.evaluate(markup => {
+    const doc = new DOMParser().parseFromString(markup, 'text/html');
+    const section = doc.querySelector('section.sc-kept-lineage');
+    return {
+      text: doc.body.textContent,
+      links: Array.from(doc.querySelectorAll('a[href]'), a => [a.textContent, a.getAttribute('href')]),
+      methodSource: !!section?.querySelector('details[open] a[href="https://doi.org/10.3334/ORNLDAAC/2132"]'),
+      warnings: section?.textContent
+    };
+  }, html);
+  assert(brief.links.some(([label, href]) => label===credit && href===sourceSite));
+  assert(brief.links.some(([label, href]) => label==='CC BY 4.0' && href===ccBy));
+  assert.match(brief.text, /Provider observations.*retain their respective source terms/);
+  assert(brief.methodSource, 'The printed relationship should include its open method evidence and source URL');
+  return brief.warnings;
+}
+
+module.exports = async function checkProjectHandoff(browser, base) {
+  const errors = [];
+  async function offline(check, initial=project) {
+    const context = await browser.newContext({serviceWorkers:'block'});
+    try {
+      const page = await context.newPage();
+      page.on('pageerror', e => errors.push(e.message));
+      const fragment = '#site-check?project=' + encodeURIComponent(JSON.stringify(initial));
+      await page.goto(new URL(fragment, base).href);
+      await page.waitForFunction(start => document.querySelector('#sc-start')?.value===start, initial.query.start);
+      // WebKit 2336's offline emulator also blocks reading local File objects.
+      // Block every HTTP(S) request there so the browser can still open the user's disk file.
+      if (browser.browserType().name()==='webkit') {
+        await context.route(/^https?:\/\//i, route => route.abort('internetdisconnected'));
+      } else {
+        await context.setOffline(true);
+      }
+      return await check(page);
+    } finally {
+      await context.close();
+    }
+  }
+
+  const fresh = await offline(async page => {
+    await page.locator('#sc-keep-note').fill('Retain the Daymet screening scope.');
+    await page.locator('#sc-keep-result').click();
+    await page.getByRole('heading', {name:'Kept results (1)', exact:true}).waitFor();
+    await page.locator('#sc-dataset-picker').selectOption(productIds[1]);
+    await page.getByRole('button', {name:'Open dataset', exact:true}).click();
+    await page.locator('#sc-keep-note').fill('Retain the GHCN screening scope.');
+    await page.locator('#sc-keep-result').click();
+    await page.getByRole('heading', {name:'Kept results (2)', exact:true}).waitFor();
+    const guidance = page.locator('#sc-kept-results .sc-kept-lineage');
+    await guidance.getByText('Evidence for this relationship', {exact:true}).click();
+    assert.equal(await guidance.locator('a[href="' + stationArchive + '"]').count(), 1);
+
+    const saved = JSON.parse(await download(page, 'Save reopenable project'));
+    assertCredit(saved.reuse);
+    assert.deepEqual(saved.keptResults.map(x => x.productId), productIds);
+    const [record] = saved.sharedInputEvidence.snapshots[0].records;
+    checkPair(record, saved.keptResults);
+    assert.deepEqual(saved.sharedInputs, [record.text]);
+    const screening = JSON.parse(await download(page, 'Export screening evidence (JSON)'));
+    assertCredit(screening.reuse);
+    assert.deepEqual(screening.sharedInputEvidence, saved.sharedInputEvidence);
+    assert.deepEqual(screening.keptResults, saved.keptResults);
+    assert.equal(screening.observationPreview, null);
+    assert.match(await checkBrief(page, await download(page, 'Download screening brief (HTML)')), /Daymet V4 R1 precipitation/);
+
+    const csv = await download(page, 'Download screening results (CSV)');
+    const keptRows = JSON.parse(execFileSync('python', ['-c', [
+      'import csv, io, json, sys',
+      'rows=csv.DictReader(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8-sig", newline=""))',
+      'print(json.dumps([r for r in rows if r["Kept historical results (JSON)"]]))'
+    ].join('\n')], {input:csv}));
+    assert.deepEqual(keptRows.map(r => r['Product ID']).sort(), [...productIds].sort());
+    for (const row of keptRows) {
+      assert.equal(row['Relationships among kept products'], record.text);
+      checkPair(JSON.parse(row['Saved and current relationship evidence (JSON)']).current[0], saved.keptResults);
+      for (const value of [credit, ccBy, sourceSite]) assert(row['Original catalog prose attribution'].includes(value));
+    }
+    return saved;
+  });
+
+  const legacy = {...project, keptResults:fresh.keptResults.map(item => ({...item, build:'v0.3'}))};
+  for (const stored of [[oldText], [], undefined]) {
+    await offline(async page => {
+      await openProject(page, {...legacy, ...(stored===undefined?{}:{sharedInputs:stored})});
+      const guidance = page.locator('#sc-kept-results .sc-kept-lineage');
+      await guidance.getByRole('heading', {name:'As recorded in the project'}).waitFor();
+      await guidance.getByRole('heading', {name:'Current guidance for the kept selection'}).waitFor();
+      const expected = stored===undefined?'The saved project did not record shared-input guidance.'
+        : stored.length?oldText:'No relationship was recorded for this selection. Independence has not been assessed.';
+      assert.equal(await guidance.getByText(expected, {exact:true}).count(), 1);
+      const saved = JSON.parse(await download(page, 'Save reopenable project'));
+      assert.deepEqual(saved.sharedInputs, stored);
+      assert.deepEqual(saved.sharedInputEvidence.snapshots[0].records, stored?.map(text => ({text}))??null);
+      checkPair(saved.sharedInputEvidence.currentAtExport[0], fresh.keptResults);
+      if (!stored?.length) return;
+      const screening = JSON.parse(await download(page, 'Export screening evidence (JSON)'));
+      assert.deepEqual(screening.sharedInputEvidence, saved.sharedInputEvidence);
+      const report = await checkBrief(page, await download(page, 'Download screening brief (HTML)'));
+      assert(report.includes(oldText));
+      assert.match(report, /Daymet V4 R1 precipitation/);
+    });
+  }
+
+  const changed = await offline(async page => {
+    await openProject(page, {...legacy, sharedInputs:[oldText]});
+    await page.getByRole('button', {name:'Remove kept result 2'}).click();
+    await page.getByRole('heading', {name:'Kept results (1)', exact:true}).waitFor();
+    const guidance = page.locator('#sc-kept-results .sc-kept-lineage');
+    await guidance.getByRole('heading', {name:'Guidance saved for that selection'}).waitFor();
+    assert.match(await guidance.innerText(), /Earlier selection.*ghcn_daily/);
+    const saved = JSON.parse(await download(page, 'Save reopenable project'));
+    assert.deepEqual(saved.sharedInputs, []);
+    assert.deepEqual(saved.sharedInputEvidence.snapshots[0].selection.map(s => s.productId), [productIds[0]]);
+    assert.deepEqual(saved.sharedInputEvidence.snapshots[1].records, [{text:oldText}]);
+    assert.deepEqual(saved.sharedInputEvidence.snapshots[1].selection.map(s => s.productId).sort(), [...productIds].sort());
+    return saved;
+  });
+  await offline(async page => {
+    await openProject(page, changed);
+    const saved = JSON.parse(await download(page, 'Save reopenable project'));
+    assert.deepEqual(saved.sharedInputEvidence, changed.sharedInputEvidence);
+    assert.equal(await page.locator('#sc-kept-results .sc-kept-lineage').getByText(oldText, {exact:true}).count(), 1);
+  });
+  assert.deepEqual(errors, []);
+};

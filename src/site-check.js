@@ -29,11 +29,12 @@
   let compareAllDatasets = false, explicitSelection = false;
   let measurementId='';
   const measurementChoice=()=>SiteShortlist.measurement(hazardFilter,measurementId);
+  const measurementFacts=(id=selectedId)=>SiteShortlist.measurementFacts(hazardFilter,measurementId,id,id===selectedId?accessOptions:{});
   const stationHazard=()=>measurementId==='daily-rain'?'precipitation':hazardFilter;
   const evidenceScope=()=>({hazard:hazardFilter,measurement:measurementId});
   const shortlistLimit = 3;
   const projectEvidence = new Map();
-  let keptResults=[],keptFootprints={},keptGeneration=0,unsavedKept=false;
+  let keptResults=[],keptFootprints={},keptLineage=null,keptGeneration=0,unsavedKept=false;
   function warnOnLeave(event){event.preventDefault();event.returnValue='';}
   function keptChanged(dirty){
     unsavedKept=dirty;
@@ -50,6 +51,7 @@
   let stationDownloadPlan = null;
   let loading = '', loadingKind = '', networkError = '', controller = null, generation = 0, dirty = false;
   let accessPlan = null, accessFileResult = null, accessOptions = {}, accessError = '', accessLoading = false, accessController = null, accessGeneration = 0, fileSearch = '', filePage = 0;
+  const openScenes=new Set();
   const projectFileSearches = new Map();
   let lakeFilter = '', showAllLakes=false, stationSort='relevance';
   let selectedFileKeys = new Set();
@@ -262,7 +264,7 @@
     node('label', {class: 'sc-live-filter', for: 'sc-live-only'}, liveFilter, 'Preview station observations'),
     node('div', {class: 'sc-list-controls'}, search), node('div', {class: 'sc-access-filter-row'}, node('label', {for: 'sc-access-filter'}, 'How to get data'), accessFilter), caption, list);
   const announce = node('div', {class: 'visually-hidden', role: 'status', 'aria-live': 'polite'});
-  const summaryExport = button('Download full JSON', exportSummary, 'btn small', {title:'Screening evidence, selected observations and original project geometry'});
+  const summaryExport = button('Export screening evidence (JSON)', exportSummary, 'btn small', {title:'Screening evidence, selected observations and original project geometry'});
   const briefExport = button('Download screening brief (HTML)', exportScreeningBrief, 'btn primary small', {title:'Printable project and station summary'});
   const scopedExport = button('Download screening results (CSV)', exportScreeningCSV);
   const guideGroups=node('dl',{class:'sc-guide-groups'});
@@ -498,7 +500,7 @@
     const current=query.mode==='area'?keptShapeHashes.get(query.geometry):null;
     const hashes=new Set(keptResults.filter(r=>r.scope.mode==='area').map(r=>r.scope.geometrySha256));
     const shapes=Object.fromEntries([...hashes].filter(h=>h!==current).map(h=>[h,keptFootprints[h]]));
-    return {keptResults,...(Object.keys(shapes).length?{keptFootprints:shapes}:{}),sharedInputs:SiteKeptResults.sharedInputs(keptResults)};
+    return {keptResults,...(Object.keys(shapes).length?{keptFootprints:shapes}:{}),...SiteKeptResults.lineageExport(keptResults,keptLineage)};
   }
   const creditLabel='Source citation and acknowledgments';
   function boundaryCredits(){
@@ -518,7 +520,7 @@
     const rows=SiteKeptResults.observationFacts(item.productId,item.facts);
     const product=byId.get(item.productId);
     const extra=item.kind==='Catalog screening'&&product?.version===item.edition?catalogFacts(product).filter(([key])=>!Object.hasOwn(f,key)):[];
-    return node('details',{class:'sc-disclosure'},node('summary',{},[item.kind,item.productName,f['Station ID'],f.Datum].filter(Boolean).join(' · ')),
+    return node('details',{class:'sc-disclosure sc-kept-item'},node('summary',{},[item.kind,item.productName,f['Station ID'],f.Datum].filter(Boolean).join(' · ')),
       p('Recorded for '+SiteKeptResults.scopeLabel(item.scope)),p('Kept '+item.keptAt+' · '+item.edition+' · '+item.build),
       item.note?p(item.note):null,node('dl',{class:'sc-facts'},rows.map(([key,value])=>
         key===creditLabel?fact('Boundary credit','See boundary credit '+(credits.indexOf(value)+1)+' below.'):fact(key,value))),
@@ -526,26 +528,58 @@
       guide?node('p',{},guide.text?guide.text+' ':'',link(guide.url,'Provider flag definitions')):null,
       node('div',{class:'sc-source-links'},item.sources.map((url,i)=>link(url,'Source '+(i+1)+' · '+new URL(url).hostname))));
   }
+  function lineageSection(print=false){
+    const view=SiteKeptResults.lineageView(keptResults,keptLineage);
+    if(!keptLineage&&!view.current.length)return null;
+    const section=node('section',{class:'sc-kept-lineage'},node('h3',{},'Shared inputs'));
+    function records(title,entries){
+      section.append(node('h4',{},title));
+      if(entries===null){section.append(p('The saved project did not record shared-input guidance.'));return;}
+      if(!entries.length){section.append(p('No relationship was recorded for this selection. Independence has not been assessed.'));return;}
+      for(const entry of entries){
+        section.append(p(entry.text,'sc-callout'));
+        if(!entry.products?.length&&!entry.sources?.length)continue;
+        const fields=[['Products and editions',(entry.products||[]).map(x=>x.productId+' · '+x.edition).join(', ')],['Variable',entry.variable],['Period',entry.period],['Basis',entry.basis]].filter(([,v])=>v);
+        const detail=node('details',{class:'sc-disclosure'},node('summary',{},'Evidence for this relationship'),
+          node('dl',{class:'sc-facts'},fields.map(([key,value])=>fact(key,value))),
+          node('div',{class:'sc-source-links'},(entry.sources||[]).map((url,i)=>link(url,'Source '+(i+1)+' · '+new URL(url).hostname))));
+        detail.open=print;section.append(detail);
+      }
+    }
+    function earlier(selection,entries){
+      section.append(p('Earlier selection · '+selection.map(x=>[x.productId,x.edition,x.stationId,x.start,x.end].filter(Boolean).join(' · ')).join(' / ')));
+      records('Guidance saved for that selection',entries);
+    }
+    for(const prior of view.earlierSelections)earlier(prior.selection,prior.records);
+    if(view.selectionChanged)earlier(view.recordedSelection,view.recorded);
+    else if(keptLineage)records('As recorded in the project',view.recorded);
+    if(!keptLineage||view.changed||view.selectionChanged||view.recorded===null)records('Current guidance for the kept selection',view.current);
+    return section;
+  }
   function renderKept(){
-    keptSection.hidden=!keptResults.length;
-    const credits=boundaryCredits(),notes=SiteKeptResults.sharedInputs(keptResults);
+    keptSection.hidden=!keptResults.length&&!unsavedKept;
+    const credits=boundaryCredits();
     keptSection.replaceChildren(node('h2',{},'Kept results ('+keptResults.length+')'),
       p(unsavedKept?'Unsaved kept results. Download the project file before refreshing, closing this page or opening another project. Recent projects and share links save inputs only.':'Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
-      ...(notes.length?[node('h3',{},'Shared inputs'),...notes.map(text=>p(text,'sc-callout'))]:[]),
+      button('Save reopenable project',downloadProject,'btn small',{id:'sc-save-kept'}),
+      node('span',{id:'sc-save-kept-status',role:'status'}),lineageSection()||'',
       ...keptResults.map((item,i)=>node('div',{},keptDetails(item,credits),button('Remove',()=>{
-        keptResults.splice(i,1);keptChanged(keptResults.length>0);
+        keptResults.splice(i,1);keptChanged(true);
+        if(!keptResults.length)keptLineage=null;
         const hash=item.scope.geometrySha256;
         if(hash&&!keptResults.some(r=>r.scope.geometrySha256===hash))delete keptFootprints[hash];
-        renderKept();announce.textContent='Removed kept result.';
+        renderKept();
+        (keptSection.querySelectorAll('[aria-label^="Remove kept result"]')[Math.min(i,keptResults.length-1)]||document.getElementById('sc-save-kept'))?.focus();
+        announce.textContent='Removed kept result.';
       },'btn small',{'aria-label':'Remove kept result '+(i+1)}))),
       ...renderCredits(credits,false));
   }
-  async function keepResult(file,noteInput){
+  async function keepResult(file,noteInput,scene=null){
     if(dirty)return;
     const q=query,epoch=keptGeneration,v=byId.get(selectedId),r=resultFor(selectedId),stamp=new Date().toISOString();
-    const sources=[v.documentation_url],facts=[['Screening',r.label],['Spatial finding',r.spatial],['Temporal finding',r.temporal],
+    const sources=[v.documentation_url,v.license_url],facts=[['Screening',r.label],['Spatial finding',r.spatial],['Temporal finding',r.temporal],
       ...[...new Set([...(r.reasons||[]),...(r.temporalQualifications||[]),...spatialFindings(r)])].map(value=>['Qualification',value]),
-      ['Shared inputs',v.dependence_notes],['Hazard',hazardFilter||'All hazard groups'],['Requested measurement',measurementChoice()?.[1]],['Measurement fit',measurementFitNote()],['Terms',v.license_id]];
+      ['Shared inputs',v.dependence_notes],['Hazard',hazardFilter||'All hazard groups'],['Requested measurement',measurementChoice()?.[1]],['Measurement fit',measurementFitNote()],...measurementFacts(),['Terms',v.license_id]];
     const boundary=q.areaSource;
     if(boundary?.kind==='global-basin')facts.push(...SiteGlobalBasins.facts(boundary));
     else if(boundary)facts.push(['Boundary source',boundary.dataset||boundary.kind],['Boundary feature date',boundary.featureLoadDate],['Boundary tolerance in degrees',boundary.maxAllowableOffsetDegrees],['Boundary processing',typeof boundary.processing==='string'?boundary.processing:null],['Boundary attribution',boundary.note]);
@@ -570,21 +604,31 @@
     }else if(accessFileResult||file){
       const listing=accessFileResult,prepared=listing.origin==='prepared';
       kind=file?(prepared?'Prepared file link':'Listed file'):(prepared?'Prepared request':'Provider file listing');
-      if(!prepared&&!listing.complete&&!listing.files.length)kind='Provider check unresolved';
+      if(!prepared&&!listing.complete&&!listing.files.length&&!scene)kind='Provider check unresolved';
       facts.push(['File check',prepared?'Prepared provider links':listing.complete?'Completed metadata search':'Incomplete metadata search'],['Files loaded',listing.files?.length||0],
         ['Search detail',(listing.notes||[]).join(' ')],['Search issue',listing.error?.message||accessError],['Access options',JSON.stringify(accessOptions)],['Contents','File metadata or prepared request only'],
         ['Metadata checked at',listing.requests?.at(-1)?.retrievedAt],['Matched items',(listing.requests||[]).length===1?listing.requests[0].numberMatched:null]);
       sources.push(...(listing.requests||[]).map(x=>x.url||x.href));
+      if(listing.scenes&&!scene&&!file)facts.push(['Scenes listed',listing.scenes.length],
+        ['Parent processing versions',[...new Set(listing.scenes.map(s=>s.parentProcessingVersion||'Not supplied'))].join(', ')],
+        ['Missing requested layer links',listing.missingAssets]);
       if(prepared){
         const plan=accessPlan?.manifest;
         sources.push(...(plan?.requests||[]).map(x=>x.url));
         facts.push(['Station ID',plan?.station?.id],['Selected station',plan?.station?.name],['Request verification',plan?.verification?.label]);
       }
       if(file){
-        facts.push(['File',file.name],['File ID',file.id],['Scene ID',file.itemId],['Layer',file.assetKey],['Edition',file.version],
+        facts.push(['File',file.name],['File ID',file.id],['Scene ID',listing.scenes?null:file.itemId],['Layer',file.assetKey],['Edition',file.version],
           ['Asset start',file.start],['Asset end',file.end],['Associated acquisition',file.associatedAcquisitionTime],['Checked at',file.checkedAt],
           ['Verification',file.verificationLabel],['Spatial delivery',file.spatialDelivery]);
         sources.push(file.url);
+        if(file.payloadVerifiedAt)facts.push(['Earlier sample inspection',file.payloadVerifiedAt],['Inspection scope',file.payloadVerificationScope]);
+        if(listing.scenes)scene=SiteStacAccess.groupScenes(listing.scenes,listing.files).find(s=>s.itemId===file.itemId);
+      }
+      if(scene){
+        facts.push(['Listing scope','Single GFM STAC item'],...SiteStacAccess.sceneFacts(scene));
+        sources.push(scene.itemUrl,...scene.files.map(f=>f.url));
+        if(scene.processingNote)sources.push(SiteStacAccess.processingSource);
       }
     }else if(discovery?.emptyPreview?.stationId&&discovery.emptyPreview.stationId===selectedStationId){
       kind='Station observation check';
@@ -605,7 +649,24 @@
       if(station&&selectedId==='noaa_coops_water_level')facts.push(['Requested datum',coopsStatus(station).selectedDatum],['Sampling product',coopsProduct]);
       sources.push(...(discovery.requests||[]).map(x=>x.url));
     }
-    if(kind==='Catalog screening')facts.push(...catalogFacts(v));
+    if(kind==='Catalog screening'||!supported.has(selectedId))facts.push(...catalogFacts(v));
+    facts.push(['Project inspection level',kind==='Catalog screening'?(q.mode==='area'?'Boundary and catalog screening':'Point and catalog screening'):kind],
+      ['Documented limitation',v.limitations?.[0]]);
+    const inspection=accessProfile(selectedId,q).referenceInspection;
+    if(inspection){
+      facts.push(['Earlier catalog inspection',inspection.level],['Sample inspected',inspection.scope],['Sample inspection date',inspection.checkedAt],['Sample flag policy',inspection.flagPolicy]);
+      sources.push(inspection.source);
+    }
+    const station=discovery?.stations?.find(s=>s.id===selectedStationId)||sample?.station;
+    if(station)facts.push(...gaugeAreaFacts(station));
+    if(r.maskQualification)facts.push(['Coverage check','Generalized map overlay. Check native cells, quality flags and coverage for the requested dates.']);
+    if(['Catalog screening','Listed file','Prepared file link','Prepared request','Provider file listing'].includes(kind)){
+      const rule=rules[selectedId];
+      let next='Inspect native values, units, missing values and provider quality flags for the project footprint and dates.';
+      if(rule.support_type==='station')next='Check station observations for the requested period and variable.';
+      if(rule.time_step==='return_period_scenario')next='Check the selected scenario, return period, units and documented spatial coverage at the project site.';
+      facts.push(['Remaining check',next]);
+    }
     const item={schema:SiteKeptResults.schema,productId:selectedId,productName:v.product_name,edition:v.version,build:buildIdentity.id,keptAt:stamp,kind,
       note:(noteInput?.value||'').trim(),facts:SiteKeptResults.facts(facts),sources:[...new Set(sources.map(SiteKeptResults.sourceUrl).filter(Boolean))]};
     try{
@@ -621,11 +682,19 @@
       const feedback=document.getElementById('sc-keep-status');if(feedback)feedback.textContent=announce.textContent;
     }catch(error){announce.textContent=userError(error);const feedback=document.getElementById('sc-keep-status');if(feedback)feedback.textContent=announce.textContent;}
   }
-  function projectState(){return {schema:'climate-inventory-project/1',query,selectedId,hazard:hazardFilter,...(measurementId?{measurement:measurementId}:{}),...(!explicitSelection?{selectionMode:'automatic'}:{})};}
+  function projectState(){return {schema:'climate-inventory-project/1',query,selectedId,hazard:hazardFilter,...(measurementId?{measurement:measurementId}:{}),
+    ...(measurementId==='spei'&&selectedId==='spei_gd_v2'&&accessOptions.window?{speiWindow:accessOptions.window}:{}),...(!explicitSelection?{selectionMode:'automatic'}:{})};}
   function downloadProject(){
-    if(dirty){projectMessage.textContent='Run Check site before saving the changed inputs.';return;}
-    try{saveDownload(SiteProjectState.serialize({...projectState(),inventoryBuild:buildIdentity,...keptExport()}),'application/json','inventory-project.json');keptChanged(false);renderKept();}
-    catch(error){projectMessage.textContent='Project could not be saved. '+userError(error);}
+    const fromKept=document.activeElement?.id==='sc-save-kept';
+    function status(text){projectMessage.textContent=text;const local=document.getElementById('sc-save-kept-status');if(local)local.textContent=text;}
+    if(dirty){status('Run Check site before saving the changed inputs.');return;}
+    try{
+      const project={...projectState(),inventoryBuild:buildIdentity,reuse:data.meta.reuse,...keptExport()};
+      saveDownload(SiteProjectState.serialize(project),'application/json','inventory-project.json');
+      keptLineage=project.sharedInputEvidence?.snapshots||null;
+      keptChanged(false);renderKept();status('Reopenable project downloaded.');
+      if(fromKept)(keptSection.hidden?document.getElementById('sc-heading'):document.getElementById('sc-save-kept'))?.focus();
+    }catch(error){status('Project could not be saved. '+userError(error));}
   }
   function invalidateShare(){
     shareGeneration++;
@@ -656,12 +725,14 @@
     cancelAvailability();checkOnHazardChoice=false;
     measurementId=state.measurement||'';
     projectEvidence.clear();projectFileSearches.clear();
-    keptGeneration++;keptResults=state.keptResults||[];keptFootprints=state.keptFootprints||{};
+    keptGeneration++;keptResults=state.keptResults||[];keptFootprints=state.keptFootprints||{};keptLineage=state.keptLineage||null;
     for(const [hash,shape] of Object.entries(keptFootprints))keptShapeHashes.set(shape,hash);
     renderKept();
     projectImportGeneration++;invalidateShare();
     restoringProject=true;
-    try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query);selectScopedRecord();app.setHazardGroup(hazardFilter||'');renderSummary();renderList();renderOverview();renderPanel();}
+    try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query);selectScopedRecord();
+      if(state.speiWindow&&selectedId==='spei_gd_v2')accessOptions.window=state.speiWindow;
+      app.setHazardGroup(hazardFilter||'');renderSummary();renderList();renderOverview();renderPanel();}
     finally{restoringProject=false;}
     if(keptResults.length){mapTools.open=false;reveal(keptSection);}
     updateSharedProject();saveRecent();return true;
@@ -1571,6 +1642,8 @@
     const body = node('div', {class: 'sc-body'});
     const fitNote=measurementFitNote();
     if(fitNote)body.append(p(fitNote,'sc-callout'));
+    const measured=measurementFacts();
+    if(measured.length)body.append(node('dl',{class:'sc-facts sc-measurement-facts'},measured.map(([key,value])=>fact(key,value))));
     if(measurementId==='annual-peak'&&selectedId==='usgs_streamflow'){
       const station=sample?.station.id||selectedStationId,route=station&&SiteProviders.usgsStationLinks(station,query).find(x=>x.label==='Annual peak discharge');
       body.append(node('div',{class:'sc-callout'},p('The annual instantaneous peak is a separate USGS station record. A daily mean can be lower than the peak.'),
@@ -1696,14 +1769,14 @@
     accessGeneration++; accessController?.abort(); accessController = null; accessLoading = false;
   }
   function clearAccessState() {
-    cancelAccessPending(); accessPlan = null; accessFileResult = null; accessOptions = {}; accessError = ''; lakeFilter = ''; showAllLakes=false; fileSearch = ''; filePage = 0; selectedFileKeys.clear();
+    cancelAccessPending(); accessPlan = null; accessFileResult = null; accessOptions = {}; accessError = ''; lakeFilter = ''; showAllLakes=false; fileSearch = ''; filePage = 0; selectedFileKeys.clear();openScenes.clear();
     fileBatchSource = null; fileBatchPlan = null;
   }
   function accessBlocked() {return dirty || resultFor(selectedId)?.status === 'excluded';}
   function prepareAccess(forDiscovery = false) {
     if (accessBlocked()) return false;
     explicitSelection=true;
-    cancelAccessPending(); accessError = ''; fileSearch = ''; filePage = 0; selectedFileKeys.clear();
+    cancelAccessPending(); accessError = ''; fileSearch = ''; filePage = 0; selectedFileKeys.clear();openScenes.clear();
     try {
       accessPlan = window.SiteAccess.prepare(selectedId, query, accessOptions,hazardFilter);
       accessFileResult = accessPlan.errors?.length?null:{origin: 'prepared', files: accessPlan.files || [], notes: accessPlan.notes || [], complete: null, cursor: null, requests: []};
@@ -1763,6 +1836,10 @@
       : screening.partial ? 'Partial overlap. '+screening.spatial+' · '+screening.temporal+'. Check the covered intervals and footprint.'
       : lookupStatus(screening.status) ? 'Check local coverage and valid values in the provider files.'
       : 'Metadata overlap is separate from data access. Provider files can cover a broader domain or period; no polygon clipping or silent date trimming is applied here.';
+    if(profile.referenceInspection){
+      const sample=profile.referenceInspection;
+      delivery.append(node('p',{},node('strong',{},'Earlier catalog inspection · '+sample.level+'. '),sample.scope+' '+sample.flagPolicy+' ',link(sample.source,'Sample source · '+sample.checkedAt)));
+    }
     if (screening.status === 'excluded' || screening.partial || lookupStatus(screening.status)) card.append(p(scope, 'sc-access-scope'));
     else delivery.append(p(scope));
     if (Array.isArray(profile.options) && profile.options.length) {
@@ -1771,7 +1848,9 @@
         const id = 'sc-access-option-' + option.key;
         if (accessOptions[option.key] === undefined) accessOptions[option.key] = option.value;
         const select = node('select', {id, class: 'sc-select'});
-        select.addEventListener('change', () => {accessOptions[option.key] = select.value; projectFileSearches.delete(selectedId); cancelAccessPending(); accessPlan = null; accessFileResult = null; accessError = ''; filePage = 0; fileSearch = ''; selectedFileKeys.clear(); renderPanel(); document.getElementById(id)?.focus({preventScroll: true});});
+        select.addEventListener('change', () => {accessOptions[option.key] = select.value; projectFileSearches.delete(selectedId); cancelAccessPending(); accessPlan = null; accessFileResult = null; accessError = ''; filePage = 0; fileSearch = ''; selectedFileKeys.clear(); renderPanel();
+          if(selectedId==='spei_gd_v2'&&option.key==='window'){updateSharedProject();saveRecent();}
+          document.getElementById(id)?.focus({preventScroll: true});});
         if (option.key==='lakeTarget') {
           choices.append(...lakePicker(option,select));
           delivery.append(p('The project list uses a mapped lake outline when available, then provider bounds or a representative center. A match identifies a candidate lake. Verify the altimetry track and dates.'),
@@ -1941,7 +2020,9 @@
     return box;
   }
   function renderAccessFiles(profile, blocked) {
-    const files = accessFileResult.files || [], filtered = files.filter(file => !fileSearch || [file.name, file.id, file.version, file.start, file.end].join(' ').toLowerCase().includes(fileSearch.toLowerCase()));
+    const files = accessFileResult.files || [], grouped=Array.isArray(accessFileResult.scenes);
+    const filtered = grouped ? SiteStacAccess.groupScenes(accessFileResult.scenes,files,fileSearch)
+      : files.filter(file => !fileSearch || [file.name, file.id, file.version, file.start, file.end].join(' ').toLowerCase().includes(fileSearch.toLowerCase()));
     const pageSize = 20, pages = Math.max(1, Math.ceil(filtered.length / pageSize)); filePage = Math.min(filePage, pages - 1);
     const missing = [];
     if (accessFileResult.missingAssets > 0) missing.push(accessFileResult.missingAssets + ' requested layer link(s) missing');
@@ -1973,7 +2054,7 @@
     searchFiles.addEventListener('input', () => {const caret = searchFiles.selectionStart; fileSearch = searchFiles.value; filePage = 0; renderPanel(); const restored = document.getElementById('sc-file-search'); restored?.focus({preventScroll: true}); restored?.setSelectionRange(caret, caret);});
     section.append(searchFiles);
     const list = node('div', {class: 'sc-file-list'});
-    for (const file of filtered.slice(filePage * pageSize, (filePage + 1) * pageSize)) {
+    function fileRow(file) {
       const fileIndex = files.indexOf(file), key = fileSelectionKey(file), checkboxId = 'sc-file-pick-' + fileIndex;
       const checkbox = node('input', {type: 'checkbox', id: checkboxId, 'data-file-index': fileIndex + 1}); checkbox.checked = selectedFileKeys.has(key); checkbox.disabled = blocked || accessLoading;
       checkbox.addEventListener('change', () => {if (accessBlocked() || accessLoading) return; if (checkbox.checked) selectedFileKeys.add(key); else selectedFileKeys.delete(key); renderPanel(); document.getElementById(checkboxId)?.focus({preventScroll: true});});
@@ -2003,13 +2084,30 @@
       const action = singleTransfer.knownBytes >= singleTransfer.byteThreshold || singleTransfer.unknownCount
         ? node('details', {class: 'sc-large-file'}, node('summary', {}, singleTransfer.unknownCount ? 'Size unknown — show provider download link' : 'Large file — show download link (' + fileSize(file) + ')'), p('This transfers the complete provider file. Check the stated extent and size before continuing.'), open)
         : open;
-      row.append(node('div', {class: 'sc-file-actions'}, action,button('Keep file reference',()=>keepResult(file,document.getElementById('sc-keep-note')),'btn small',{disabled:blocked?'':undefined}))); list.append(row);
+      row.append(node('div', {class: 'sc-file-actions'}, action,button('Keep file reference',()=>keepResult(file,document.getElementById('sc-keep-note')),'btn small',{disabled:blocked?'':undefined})));
+      return row;
+    }
+    for(const entry of filtered.slice(filePage*pageSize,(filePage+1)*pageSize)){
+      if(!grouped){list.append(fileRow(entry));continue;}
+      const scene=node('details',{class:'sc-disclosure sc-scene','data-scene-id':entry.itemId},
+        node('summary',{},[entry.acquiredAt||'Acquisition unknown',entry.tile||'Tile unknown',entry.parentProcessingVersion||'Processing version unknown',entry.files.length+' layers'].join(' · ')),
+        p('Scene ID · '+entry.itemId));
+      scene.open=openScenes.has(entry.itemId);
+      scene.addEventListener('toggle',()=>{if(!scene.isConnected)return;if(scene.open)openScenes.add(entry.itemId);else openScenes.delete(entry.itemId);});
+      if(entry.processingNote)scene.append(node('p',{},entry.processingNote+' ',link(SiteStacAccess.processingSource,'JRC processing guidance')));
+      if(entry.sharedReferenceCount>1)scene.append(p('The reference-water file is shared by '+entry.sharedReferenceCount+' loaded scenes.'));
+      if(entry.missingAssetKeys.length)scene.append(p('Missing companion layers · '+entry.missingAssetKeys.map(SiteStacAccess.layerLabel).join(', '),'sc-callout'));
+      scene.append(button('Keep scene reference',()=>keepResult(null,document.getElementById('sc-keep-note'),entry),'btn small',{disabled:blocked?'':undefined}));
+      for(const file of entry.files){
+        const row=fileRow(file);row.prepend(node('strong',{},SiteStacAccess.layerLabel(file.assetKey)));scene.append(row);
+      }
+      list.append(scene);
     }
     if (!filtered.length) list.append(p(files.length ? 'No loaded files match this filter. Clearing it restores the full loaded list.' : accessFileResult.complete ? 'No matching file metadata were returned for this request.' : 'No provider files are loaded yet. This is not proof that no data exist.', 'sc-status-line'));
     section.append(list);
     const previous = button('← Previous', () => {filePage--; renderPanel(); document.getElementById('sc-file-page-status')?.focus({preventScroll: true});}, 'btn small'); previous.disabled = filePage === 0;
     const next = button('Next →', () => {filePage++; renderPanel(); document.getElementById('sc-file-page-status')?.focus({preventScroll: true});}, 'btn small'); next.disabled = filePage >= pages - 1;
-    section.append(node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-file-page-status', tabindex: '-1'}, filtered.length + ' matches · display page ' + (filePage + 1) + ' / ' + pages), node('span', {}, previous, next)));
+    section.append(node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-file-page-status', tabindex: '-1'}, filtered.length + (grouped?' scenes':' matches')+' · display page ' + (filePage + 1) + ' / ' + pages), node('span', {}, previous, next)));
     const actions = node('div', {class: 'sc-access-actions'});
     if (accessFileResult.cursor) {const more = button(accessError ? 'Retry / continue file search' : 'Continue file search', () => discoverAccessFiles(true), 'btn primary small'); more.disabled = blocked || accessLoading; actions.append(more);}
     const exportAll = button('Save all ' + files.length + ' file links + manifest', exportAccessManifest, 'btn small'); exportAll.disabled = blocked || accessLoading; actions.append(exportAll); section.append(actions);
@@ -2033,13 +2131,15 @@
       if (token !== accessGeneration) return;
       const previous = accessFileResult || {files: [], requests: []}, files = new Map(previous.files.map(file => [file.id || file.url, file]));
       for (const file of response.files || []) files.set(file.id || file.url, {...files.get(file.id || file.url), ...file});
+      const scenes=new Map([...(previous.scenes||[]),...(response.scenes||[])].map(scene=>[scene.itemId,scene]));
       accessFileResult = {origin: 'discovered', files: [...files.values()], complete: response.complete === true, paginationComplete: response.paginationComplete === true,
+        ...(response.scenes||previous.scenes?{scenes:[...scenes.values()]}:{}),
         missingAssets: response.missingAssets ?? null, missingLinksTotal: response.missingLinksTotal ?? null, cursor: response.cursor || null,
         requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [], error: response.error || null, cancelled: response.cancelled === true,
         historicalBatches: [...(previous.historicalBatches || []), {fileCount: (response.files || []).length, complete: response.complete === true, notes: response.notes || [], requests: response.requests || []}]};
       rememberEvidence(selectedId,scope,SiteShortlist.fileEvidence(accessProfile(selectedId),accessFileResult,query),accessFileResult.requests);
       renderOverview();accessError = response.error?.message || '';
-      if (accessFileResult.files.length || accessFileResult.complete || accessFileResult.cursor) projectFileSearches.set(selectedId,{plan:accessPlan,result:accessFileResult,options:{...accessOptions},error:accessError});
+      if (accessFileResult.files.length || accessFileResult.scenes?.length || accessFileResult.complete || accessFileResult.cursor) projectFileSearches.set(selectedId,{plan:accessPlan,result:accessFileResult,options:{...accessOptions},error:accessError});
       announce.textContent = accessFileResult.files.length + ' provider files listed. ' + (accessFileResult.complete ? 'Metadata search complete for this request.' : 'Search incomplete; inspect its continuation and scope.');
     } catch (error) {
       if (token !== accessGeneration) return;
@@ -2053,7 +2153,7 @@
     const product = byId.get(selectedId), evidenceIds = [...new Set([...product.evidence_ids, ...(rules[selectedId]?.evidence_ids || [])])];
     const manifest = {...(accessPlan?.manifest || {}), listedFileCoverage:accessFileResult?SiteAccess.fileCoverage(selectedId,accessFileResult.files||[],query,accessFileResult):null, uiContext: {tool: 'Climate-Hazard Dataset Inventory ' + data.meta.revision, exportedAt: new Date().toISOString(),
       catalogRevision: data.meta.revision, screeningMetadata, productId: selectedId, query, hazardGroup:hazardFilter||'all',requestedMeasurement:measurementChoice()?.[1]||null,measurementFit:measurementFitNote()||null, options: {...accessOptions}, accessCapability: accessProfile(selectedId), screening: resultFor(selectedId), screeningRule: rules[selectedId],
-      sourceRecord: product, referencedSources: Object.fromEntries(evidenceIds.filter(id => data.sources[id]).map(id => [id, data.sources[id]])),
+      sourceRecord: product, reuse:data.meta.reuse, referencedSources: Object.fromEntries(evidenceIds.filter(id => data.sources[id]).map(id => [id, data.sources[id]])),
       fileDiscovery: accessFileResult, selectedFileNumbers: selectedFileEntries(accessFileResult?.files || []).map(entry => entry.index + 1), artifacts: (accessPlan?.artifacts || []).map(artifact => ({name: artifact.name, mime: artifact.mime, role: artifact.role})), preparationErrors: accessPlan?.errors || [],
       qualification: 'Request preparation and provider file metadata are separate from actual site coverage, file download and scientific fitness. The manifest includes every loaded file, not just the current display page or search filter.'}};
     if (accessFileResult?.origin === 'discovered') {
@@ -2203,6 +2303,19 @@
     }
     renderPanel();
   }
+  const projectAreas=new WeakMap();
+  const areaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:5});
+  function gaugeAreaFacts(station){
+    if(selectedId!=='usgs_streamflow')return [];
+    const value=station.drainageArea;
+    const sqMiles=value!=null&&String(value).trim()!==''?Number(value):NaN;
+    const areas=[['Gauge drainage area (USGS)',Number.isFinite(sqMiles)&&sqMiles>=0?areaFormat.format(sqMiles)+' mi²':'Unavailable']];
+    if(query.mode==='area'){
+      if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/2.589988110336);
+      areas.push(['Project polygon area (unbuffered)',areaFormat.format(projectAreas.get(query.geometry))+' mi²']);
+    }
+    return areas;
+  }
   function renderStationBrowser() {
     const stations = discovery.stations, coops = selectedId === 'noaa_coops_water_level';
     const filtered = filteredStations(), pages = Math.max(1, Math.ceil(filtered.length / stationPageSize)); stationPage = Math.min(stationPage, pages - 1);
@@ -2234,9 +2347,10 @@
       const network = ghcn ? stationNetworkBadge(station.id) : null;
       const inside = query.mode==='area' && station.relation==='inside';
       rows.lastChild.append(node('span', {}, node('strong', {}, station.name || station.id), node('small', {}, station.id, network), !ghcn && station.variables?.length ? node('small', {class: 'sc-station-elements'}, 'Record elements: ' + station.variables.map(variable => variable.key).join(' · ')) : null), node('span', {class: 'sc-station-distance',title:inside?'Station coordinates lie inside or on the project boundary.':query.mode==='area'?'Shortest distance to the project boundary.':'Distance from the project point to the provider’s station coordinates.'}, node('b', {}, inside?'Inside project':distance), query.mode === 'area' && !inside ? node('small', {}, relation) : null));
-      const catchment=station.drainageArea!=null?'Drainage area: '+station.drainageArea+' mi²':'';
+      const areaFacts=gaugeAreaFacts(station);
+      if(areaFacts.length)rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-context'},areaFacts.map(([label,value])=>label+' · '+value).join(' | ')));
       const siteType=station.siteType?({ST:'Stream',ST_CA:'Canal',LK:'Lake',ES:'Estuary'}[station.siteType]||station.siteType):'';
-      const context=[catchment,siteType,station.dailyRecordUndated?'No dated daily record; values unconfirmed':'',station.adjustedRecord?'Adjusted/derived record':''].filter(Boolean).join(' · ');
+      const context=[siteType,station.dailyRecordUndated?'No dated daily record; values unconfirmed':'',station.adjustedRecord?'Adjusted/derived record':''].filter(Boolean).join(' · ');
       if(context)rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-context'},context));
       if(selectedId==='ghcn_daily'){
         const checked=station.checkedReporting?.[stationHazard()],hint=SiteShortlist.ghcnHint(station,stationHazard(),query);
@@ -2269,6 +2383,9 @@
       coops && preview.available === false ? null : p(preview.available === false ? 'No overlap with the project dates.' : 'Preview · '+previewPeriod(preview)+(metadataLimited?' · limited by NOAA station dates':preview.shifted?' · starts at the first overlapping record':''),'sc-station-note'),
       ...(preview.notes || []).filter(note => !coops || note !== coopsStatus(station).message && !note.startsWith('Preview request:')).map(note => p(note, 'sc-station-note')));
     if (ghcn && Number.isFinite(station.elevationM)) details.append(p('NOAA inventory elevation · '+station.elevationM+' m','sc-station-note'));
+    if(selectedId==='usgs_streamflow')details.append(node('p',{class:'sc-station-note'},
+      'USGS reports total upstream drainage area. Before transferring flow, check the tributary, regulation, diversions and station remarks. ',
+      link('https://waterdata.usgs.gov/monitoring-location/'+encodeURIComponent(station.id)+'/','USGS station record')));
     if (station.locationConflict) details.append(p(station.locationConflict.message,'sc-callout'),link(station.locationConflict.source,'Location conflict source ↗'));
     if (coops) renderCoopsStationDetails(details, station, preview); else details.append(retrieveButton);
     if (station.elevationNote) details.append(p(station.elevationNote,'sc-callout'),link(station.elevationCheckUrl,'USGS terrain at the NOAA coordinates ↗'));
@@ -3103,11 +3220,14 @@
       row[5]=item.productId;row[6]=item.productName;row[8]='Kept in an earlier scope. See the recorded result.';
       rows.push(row);represented.add(item.productId);
     }
-    rows[0].push('Shared inputs','Kept historical results (JSON)','Relationships among kept products','Requested measurement');
-    const relationships=SiteKeptResults.sharedInputs(keptResults);
+    rows[0].push('Shared inputs','Kept historical results (JSON)','Relationships among kept products','Requested measurement','Saved and current relationship evidence (JSON)','Measurement details (JSON)','Original catalog prose attribution');
+    const guidance=SiteKeptResults.lineageView(keptResults,keptLineage);
+    const reuse=data.meta.reuse;
     for(const row of rows.slice(1)){
       const kept=keptResults.filter(r=>r.productId===row[5]);
-      row.push(byId.get(row[5]).dependence_notes,kept.length?JSON.stringify(kept):'',kept.length?relationships.join(' '):'',measurementChoice()?.[1]||'');
+      const measured=measurementFacts(row[5]);
+      row.push(byId.get(row[5]).dependence_notes,kept.length?JSON.stringify(kept):'',kept.length?(guidance.selectionChanged?guidance.current:guidance.recorded??guidance.current).map(note=>note.text).join(' '):'',measurementChoice()?.[1]||'',
+        kept.length?JSON.stringify(guidance):'',measured.length?JSON.stringify(measured):'',[reuse.credit,reuse.source,reuse.originalCatalogProse.license,reuse.originalCatalogProse.url,reuse.originalCatalogProse.conditions,reuse.thirdParty].join(' · '));
     }
     download(app.makeCSV(rows),'text/csv;charset=utf-8','site-screen_'+query.start+'_'+query.end+'.csv');
   }
@@ -3118,6 +3238,9 @@
       Number.isFinite(station.distanceKm)?station.distanceKm.toFixed(2)+' km from the project '+(query.mode==='area'?'boundary':'point'):'';
     const block=node('section',{},node('h2',{},'Selected station'),p([station.name,station.id,location].filter(Boolean).join(' · ')));
     const coops=selectedId==='noaa_coops_water_level';
+    const areaFacts=gaugeAreaFacts(station);
+    if(areaFacts.length)block.append(node('dl',{class:'sc-facts'},areaFacts.map(([key,value])=>fact(key,value))),
+      p('USGS reports total upstream drainage area. Check upstream connectivity, diversions, regulation and station remarks before transferring flow information.'));
     if (coops) {
       const availability=coopsStatus(station);
       block.append(p('Current selection · '+SiteCoopsAvailability.productSpec({coopsProduct}).label+' · '+(availability.selectedDatum?'datum '+availability.selectedDatum:'datum unselected')));
@@ -3192,12 +3315,15 @@
     if(measurementChoice())doc.body.append(node('h2',{},'Requested measurement'),p(measurementChoice()[1]),p(measurementChoice()[3]));
     const showSelected=hasSelectedDataset(picks);
     if(showSelected&&measurementFitNote())doc.body.append(p(measurementFitNote()));
+    if(showSelected&&measurementFacts().length)doc.body.append(node('dl',{},measurementFacts().map(([key,value])=>fact(key,value))));
+    const inspected=showSelected&&accessProfile(selectedId,query).referenceInspection;
+    if(inspected)doc.body.append(node('p',{},node('strong',{},'Earlier catalog inspection · '+inspected.level+'. '),inspected.scope+' '+inspected.flagPolicy+' ',link(inspected.source,'Sample source · '+inspected.checkedAt)));
     const observation=showSelected&&briefStation();
     if (observation) doc.body.append(observation);
     if(keptResults.length){
       doc.body.append(node('h2',{},'Kept historical results'),p('Each entry describes the scope and source recorded when it was kept.'));
-      const notes=SiteKeptResults.sharedInputs(keptResults);
-      if(notes.length)doc.body.append(node('h3',{},'Shared inputs'),...notes.map(note=>p(note)));
+      const lineage=lineageSection(true);
+      if(lineage)doc.body.append(lineage);
       for(const item of keptResults){const details=keptDetails(item,credits);details.open=true;doc.body.append(details);}
       doc.body.append(...renderCredits(credits,true));
     }
@@ -3214,8 +3340,11 @@
       node('p',{},node('b',{},'Spatial support. '),product.spatial_support),node('p',{},node('b',{},'Time support. '),product.temporal_support),
       ...(selected.resolutionChecks||[]).filter(c=>c.detail!==selected.reasons?.[0]).map(c=>node('p',{},node('b',{},c.label+'. '),c.detail)),
       node('p',{},node('b',{},'Interpretation. '),product.limitations?.[0]||product.non_uses?.[0]||product.dependence_notes),node('p',{},link(product.access_url,'Open selected provider archive')));
+    const reuse=data.meta.reuse;
     doc.body.append(
       node('h2',{},'Use in a project'),node('p',{},'Catalog screening compares the submitted dates and footprint with documented coverage. Check observations or valid cells, units, quality flags and representativeness at the project scale before drawing a site conclusion.'),
+      node('h2',{},'Attribution and reuse'),node('p',{},'Original catalog prose by ',link(reuse.source,reuse.credit),'. ',link(reuse.originalCatalogProse.url,reuse.originalCatalogProse.license),'. '+reuse.originalCatalogProse.conditions),
+      node('p',{},'Original code · ',link(reuse.originalCode.url,reuse.originalCode.license),'. '+reuse.thirdParty),
       node('footer',{},'Catalog snapshot '+buildIdentity.catalogSnapshotDate+' · '+buildIdentity.id+' · Generated '+new Date().toISOString().slice(0,10)+' UTC'));
     download('<!doctype html>\n'+doc.documentElement.outerHTML,'text/html;charset=utf-8','site-screen-brief_'+query.start+'_'+query.end+'.html');
   }
@@ -3225,7 +3354,7 @@
     const picks=shortlistIds(scoped),selected=hasSelectedDataset(picks);
     download(JSON.stringify({tool: 'Climate-Hazard Dataset Inventory ' + data.meta.revision, exportedAt: new Date().toISOString(),
       catalogRevision: data.meta.revision, inventoryBuild:buildIdentity, screeningMetadata, hazardGroup: hazardFilter || 'all', screeningRules: Object.fromEntries(scoped.map(r => [r.productId, rules[r.productId]])), referencedSources: hazardFilter === '' ? data.sources : Object.fromEntries([...ids].filter(id => data.sources[id]).map(id => [id, data.sources[id]])), query, candidateSearch:selected?candidateSnapshot():null,
-      ...keptExport(),...(measurementId?{measurement:{id:measurementId,label:measurementChoice()[1],guidance:measurementChoice()[3]}}:{}),shortlist:[...picks],availability:Object.fromEntries(scoped.filter(r=>evidenceFor(r.productId)).map(r=>[r.productId,evidenceFor(r.productId)])),
+      reuse:data.meta.reuse,...keptExport(),...(measurementId?{measurement:{id:measurementId,label:measurementChoice()[1],guidance:measurementChoice()[3],selectedFacts:selected?measurementFacts():[]}}:{}),shortlist:[...picks],availability:Object.fromEntries(scoped.filter(r=>evidenceFor(r.productId)).map(r=>[r.productId,evidenceFor(r.productId)])),
       selectedProductId:selected?selectedId:null, measurementFit:selected?measurementFitNote()||null:null,selectedStationId:selected&&selectedStationId||null, observationPreview:selected&&sample?{source:savedLabel?'saved':'retrieved',selectedSeries:sample.series?.[activeSeries]?.key||null,result:sample}:null,
       scope: 'Catalog-level screening for the selected hazard group; date and area matches do not confirm actual site observations or scientific suitability. Display search and status filters do not remove records from this group export.', records: scoped.map(result => ({...result, productName: byId.get(result.productId).product_name, accessUrl: byId.get(result.productId).access_url, evidenceIds: (rules[result.productId] || {}).evidence_ids || byId.get(result.productId).evidence_ids}))}, null, 2) + '\n', 'application/json', 'site-screen_' + query.start + '_' + query.end + '.json');
   }

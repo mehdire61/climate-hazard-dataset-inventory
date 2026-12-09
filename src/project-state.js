@@ -47,6 +47,10 @@
     }
     return {areaName:query.areaName,areaSource:{kind:'project-link',note:'Boundary attribution supplied by a shared project; not verified by this build. The area name is user supplied. Re-select a named boundary to obtain source attribution.'}};
   }
+  function speiInput(value,measurement){
+    return value.hazard==='drought'&&measurement==='spei'&&value.selectedId==='spei_gd_v2'&&['5','30','90','180','360'].includes(value.speiWindow)
+      ?{speiWindow:value.speiWindow}:{};
+  }
   function validate(value,products,hazards=[]){
     if(!value||value.schema!=='climate-inventory-project/1'||!value.query)throw Error('This is not a supported inventory project file.');
     const raw=value.query,q={mode:raw.mode,start:raw.start,end:raw.end};
@@ -59,9 +63,15 @@
     const hazard=value.hazard===null?null:hazards.includes(value.hazard)?value.hazard:'';
     const shortlist=root.SiteShortlist||(typeof require==='function'&&require('./shortlist.js'));
     const selected=shortlist?.measurement(hazard,value.measurement);
-    return {schema:'climate-inventory-project/1',query:q,selectedId:value.selectedId,hazard,...(selected?{measurement:selected[0]}:{}),...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})};
+    return {schema:'climate-inventory-project/1',query:q,selectedId:value.selectedId,hazard,...(selected?{measurement:selected[0]}:{}),...speiInput(value,selected?.[0]),...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})};
   }
   function serialize(value){
+    // openFile returns the recorded selection history for display and editing.
+    if(value?.keptLineage){
+      const {keptLineage,sharedInputs,sharedInputEvidence,...project}=value;
+      const kept=root.SiteKeptResults||(typeof require==='function'&&require('./kept-results.js'));
+      value={...project,...kept.lineageExport(project.keptResults||[],keptLineage)};
+    }
     const formatted=JSON.stringify(value,null,2);
     if(byteLength(formatted)<=MAX_BYTES)return formatted;
     const compact=JSON.stringify(value);
@@ -82,7 +92,7 @@
   function key(value){
     const q=value.query;
     const query=q.mode==='area'?{mode:'area',start:q.start,end:q.end,bufferKm:q.bufferKm??0,geometry:{type:q.geometry.type,coordinates:q.geometry.coordinates}}:{mode:'point',start:q.start,end:q.end,lat:q.lat,lon:q.lon,radiusKm:q.radiusKm??100};
-    return JSON.stringify({query,selectedId:value.selectedId,hazard:value.hazard===null?null:value.hazard||'',...(value.measurement?{measurement:value.measurement}:{}),...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})});
+    return JSON.stringify({query,selectedId:value.selectedId,hazard:value.hazard===null?null:value.hazard||'',...(value.measurement?{measurement:value.measurement}:{}),...speiInput(value,value.measurement),...(value.selectionMode==='automatic'?{selectionMode:'automatic'}:{})});
   }
   const verifiedShapes=new WeakMap();
   const linkPrefix='#site-check?project=';
@@ -94,8 +104,9 @@
     if (offset!==0 && offset!==areas.screeningOffset(kind)) return null;
     return {kind,id:source.id,detail:offset===0?'full':'screening',sha256:hash};
   }
-  function fragment({schema,query,selectedId,hazard,selectionMode,measurement}) {
-    const value={schema,query,selectedId,hazard,...(selectionMode?{selectionMode}:{}),...(measurement?{measurement}:{})};
+  function fragment(project) {
+    const {schema,query,selectedId,hazard,selectionMode,measurement}=project;
+    const value={schema,query,selectedId,hazard,...(selectionMode?{selectionMode}:{}),...(measurement?{measurement}:{}),...speiInput(project,measurement)};
     const q=value.query, ref=q.mode==='area' && hucReference(q);
     const basin=q.mode==='area' && q.areaSource?.kind==='global-basin' && root.SiteGlobalBasins?.verifiedReference(q.geometry);
     if(basin && basin.id===q.areaSource.id && basin.layer===q.areaSource.layer){

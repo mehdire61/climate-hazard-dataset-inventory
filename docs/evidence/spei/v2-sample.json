@@ -1,0 +1,409 @@
+{
+  "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+  "record": "https://zenodo.org/api/records/24197933",
+  "doi": "10.5281/zenodo.24197933",
+  "version": "v2 (provider description)",
+  "access": "open",
+  "license": "cc-by-4.0",
+  "providerFileCount": 25,
+  "providerFileList": "Five accumulation windows (5, 30, 90, 180, 360 days), each split across five date blocks from 1982 to 2025. The dated access profile retains the reported URL, byte count and MD5 for all 25 ZIPs.",
+  "method": "Anonymous HTTP 206 byte ranges, checked against Content-Range and ZIP size, then ZIP central directory and HDF5 reads inside uncompressed NetCDF members. Each stored range includes a SHA-256 of the retrieved bytes. Whole ZIP MD5 values are provider-reported.",
+  "scope": "30-day archives only. Time coordinates were read in full for the four named annual members. Seven raw cells were decoded at the listed dates and coordinates. A finite value establishes coverage at that cell and date. Fill at one cell does not establish the reason or extent of a mask.",
+  "fittingReference": "The v2 deposit and sampled global, variable and time attributes do not name a fitting period. The publication describes the earlier 1982–2021 product. Its record period cannot be assigned as a v2 calibration period.",
+  "archives": [
+    {
+      "archive": "SPEI_30Day_2022_2025.zip",
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2022_2025.zip/content",
+      "archiveBytes": 985835056,
+      "providerArchiveMD5": "md5:87d4defa365b3fc58b345f1c83c738ae",
+      "bytesRead": 2532912,
+      "ranges": [
+        {
+          "start": 985792512,
+          "length": 42544,
+          "sha256": "8f021bb122fcc2f8f6d760ce2dea5a1e10bc5669110718c57fb38189512c5cf8"
+        },
+        {
+          "start": 0,
+          "length": 131072,
+          "sha256": "90a7fc3119556d57d449f7fa7cc838ea4f1d33f47e6160d171eb416e930672b4"
+        },
+        {
+          "start": 151519232,
+          "length": 131072,
+          "sha256": "02f5180bf9ee34bdae74e345ccefecd63e8621b58f84594879d937d33a99f30b"
+        },
+        {
+          "start": 84803584,
+          "length": 131072,
+          "sha256": "20262d3be18a9dac78103fb54cbb7de5b1dc73975b6efab96f16d07891ff9d78"
+        },
+        {
+          "start": 127139840,
+          "length": 131072,
+          "sha256": "2ac0d226a53f27fc5cf131760e66aa369993087ab3d62e1882a94ba3b28901c6"
+        },
+        {
+          "start": 127270912,
+          "length": 131072,
+          "sha256": "dfb7f9202f18e54f1848b4344afac453a5754a8ef519844ca94e6e2cc8f7b14a"
+        },
+        {
+          "start": 163971072,
+          "length": 131072,
+          "sha256": "c6a0d57e1375d4b0d864db610ea769f08fe2b1da32acff83219bc2a36789d851"
+        },
+        {
+          "start": 99090432,
+          "length": 131072,
+          "sha256": "410a3eda0f24308070d4691bcdd8425dc31a4a8a71b532fca75c546b745268da"
+        },
+        {
+          "start": 139853824,
+          "length": 131072,
+          "sha256": "8799a8c6f39d2c22c2b77e5719460686e3257f55ddd7a68ff5e831ec9e65cf12"
+        },
+        {
+          "start": 139984896,
+          "length": 131072,
+          "sha256": "1f586f8d9aa127bee535952c8f245e73cde1555b3461ecde7b5c4c1f2324eafd"
+        },
+        {
+          "start": 175243264,
+          "length": 131072,
+          "sha256": "3cd616d4bca4365e2acfae7fc61177ce98f028ae92be07672f6958b7e549687b"
+        },
+        {
+          "start": 492306432,
+          "length": 131072,
+          "sha256": "ba247155e875f59051bf95811793e53766dda61d01bdd421bee921e3275711f9"
+        },
+        {
+          "start": 739246080,
+          "length": 131072,
+          "sha256": "6d9d2c9e1ec92d15339d73d2beed94aedfabdad1c076cbcdae9c6d81be2daa56"
+        },
+        {
+          "start": 890765312,
+          "length": 131072,
+          "sha256": "a63a25e2258660c42f06e75254b1acda871d831f7cbf1b89b16be3cb2e810290"
+        },
+        {
+          "start": 823918592,
+          "length": 131072,
+          "sha256": "38be4e661c16ed674659f1fecb66941b960b4300b88cf55e95e77aeff80e732f"
+        },
+        {
+          "start": 866385920,
+          "length": 131072,
+          "sha256": "80ecb59490d1ce121c6cd2135e20f0846a59a0eb26d43d2084fc27c8e2912e71"
+        },
+        {
+          "start": 866516992,
+          "length": 131072,
+          "sha256": "988a2f3a3f3cb39900823631ba5321e8761cb9073879656cc54603b76c69a7d8"
+        },
+        {
+          "start": 875429888,
+          "length": 131072,
+          "sha256": "3ca4e27e2652d8771821a0fd5faae40de070888099121305c3ab46f15c388c1f"
+        },
+        {
+          "start": 869531648,
+          "length": 131072,
+          "sha256": "80c7a9d0282ebce3d0b03f6bcdd17205fdb9578a49822dda352deeff9bc9dd38"
+        },
+        {
+          "start": 887357440,
+          "length": 131072,
+          "sha256": "caec440a9146fc48fca119cee5cc3f9991503ac5ac800b1e94abba3ad0b2b3d0"
+        }
+      ],
+      "annualMembers": [
+        {
+          "member": "SPEI_30days/SPEI_30days_ERA5_hPET_2022.nc",
+          "payloadStartsAt": 91,
+          "payloadBytes": 246508825,
+          "time": {
+            "units": "days since 2022-01-01",
+            "first": "2022-01-01",
+            "last": "2022-12-31",
+            "count": 365,
+            "consecutiveDays": true,
+            "calendar": "proleptic_gregorian",
+            "basis": "Local calendar date at each cell; daily aggregation uses fixed hPET UTC offsets."
+          },
+          "variable": "spei",
+          "shape": [
+            365,
+            720,
+            1440
+          ],
+          "dtype": "float32",
+          "units": "1",
+          "fillValue": "NaN",
+          "scaleFactor": null,
+          "addOffset": null,
+          "latitudeEndpoints": [
+            89.875,
+            -89.875
+          ],
+          "longitudeEndpoints": [
+            -179.875,
+            179.875
+          ],
+          "coordinateStepDegrees": [
+            -0.25,
+            0.25
+          ],
+          "cells": [
+            {
+              "date": "2022-01-01",
+              "index": [
+                0,
+                204,
+                411
+              ],
+              "latitude": 38.875,
+              "longitude": -77.125,
+              "spei": -1.2019788026809692
+            },
+            {
+              "date": "2022-07-01",
+              "index": [
+                181,
+                204,
+                411
+              ],
+              "latitude": 38.875,
+              "longitude": -77.125,
+              "spei": 0.3014957904815674
+            },
+            {
+              "date": "2022-07-01",
+              "index": [
+                181,
+                359,
+                139
+              ],
+              "latitude": 0.125,
+              "longitude": -145.125,
+              "spei": "NaN"
+            }
+          ]
+        },
+        {
+          "member": "SPEI_30days/SPEI_30days_ERA5_hPET_2024.nc",
+          "payloadStartsAt": 492368983,
+          "payloadBytes": 246890544,
+          "time": {
+            "units": "days since 2024-01-01",
+            "first": "2024-01-01",
+            "last": "2024-12-31",
+            "count": 366,
+            "consecutiveDays": true,
+            "calendar": "proleptic_gregorian",
+            "basis": "Local calendar date at each cell; daily aggregation uses fixed hPET UTC offsets."
+          },
+          "variable": "spei",
+          "shape": [
+            366,
+            720,
+            1440
+          ],
+          "dtype": "float32",
+          "units": "1",
+          "fillValue": "NaN",
+          "scaleFactor": null,
+          "addOffset": null
+        },
+        {
+          "member": "SPEI_30days/SPEI_30days_ERA5_hPET_2025.nc",
+          "payloadStartsAt": 739259618,
+          "payloadBytes": 246575068,
+          "time": {
+            "units": "days since 2025-01-01",
+            "first": "2025-01-01",
+            "last": "2025-12-31",
+            "count": 365,
+            "consecutiveDays": true,
+            "calendar": "proleptic_gregorian",
+            "basis": "Local calendar date at each cell; daily aggregation uses fixed hPET UTC offsets."
+          },
+          "variable": "spei",
+          "shape": [
+            365,
+            720,
+            1440
+          ],
+          "dtype": "float32",
+          "units": "1",
+          "fillValue": "NaN",
+          "scaleFactor": null,
+          "addOffset": null,
+          "latitudeEndpoints": [
+            89.875,
+            -89.875
+          ],
+          "longitudeEndpoints": [
+            -179.875,
+            179.875
+          ],
+          "coordinateStepDegrees": [
+            -0.25,
+            0.25
+          ],
+          "cells": [
+            {
+              "date": "2025-01-01",
+              "index": [
+                0,
+                204,
+                411
+              ],
+              "latitude": 38.875,
+              "longitude": -77.125,
+              "spei": 0.7983357906341553
+            },
+            {
+              "date": "2025-12-31",
+              "index": [
+                364,
+                204,
+                411
+              ],
+              "latitude": 38.875,
+              "longitude": -77.125,
+              "spei": -0.8866006731987
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "archive": "SPEI_30Day_1982_1991.zip",
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_1982_1991.zip/content",
+      "archiveBytes": 2445840332,
+      "providerArchiveMD5": "md5:2665c5a5e3f3b1dacce9539224744574",
+      "bytesRead": 954316,
+      "ranges": [
+        {
+          "start": 2445803520,
+          "length": 36812,
+          "sha256": "e44a5e108fcf38264861ee1b290fa2a91da35e06e4d722a4a3a62e7b1754a245"
+        },
+        {
+          "start": 0,
+          "length": 131072,
+          "sha256": "5738899ad8f4ebb5e9514b7b903e56d804a4b7575cc9cb66b5a10dc86f8701a8"
+        },
+        {
+          "start": 139198464,
+          "length": 131072,
+          "sha256": "7b66af3cc4eb1feaadb831c5bb2da3df752ead8886d2c1d209848c38cbeaee8d"
+        },
+        {
+          "start": 76414976,
+          "length": 131072,
+          "sha256": "20b7f965849b015cf5dcbad1161b951c34cbd636f9060915f1d57e79cddde1de"
+        },
+        {
+          "start": 116391936,
+          "length": 131072,
+          "sha256": "772e9335c9a0ed1f53c763a6505bccedbd2ee36e28d6d0b660782c6a88d5c037"
+        },
+        {
+          "start": 124649472,
+          "length": 131072,
+          "sha256": "6e85179adfb5d263d25b1d2825d9e13269a3dc06708ab1250d6f66f6a482c129"
+        },
+        {
+          "start": 119144448,
+          "length": 131072,
+          "sha256": "1979daef25733704219c0dfd32159514e49b87c694ae62a57173dd95d834e8c2"
+        },
+        {
+          "start": 135921664,
+          "length": 131072,
+          "sha256": "38f2e1c515f3426516d650f8d50d1bade1a8bbee2e97089b5286bbe1bdc5a08d"
+        }
+      ],
+      "annualMembers": [
+        {
+          "member": "SPEI_30days/SPEI_30days_ERA5_hPET_1982.nc",
+          "payloadStartsAt": 91,
+          "payloadBytes": 227238100,
+          "time": {
+            "units": "days since 1982-01-01",
+            "first": "1982-01-01",
+            "last": "1982-12-31",
+            "count": 365,
+            "consecutiveDays": true,
+            "calendar": "proleptic_gregorian",
+            "basis": "Local calendar date at each cell; daily aggregation uses fixed hPET UTC offsets."
+          },
+          "variable": "spei",
+          "shape": [
+            365,
+            720,
+            1440
+          ],
+          "dtype": "float32",
+          "units": "1",
+          "fillValue": "NaN",
+          "scaleFactor": null,
+          "addOffset": null,
+          "latitudeEndpoints": [
+            89.875,
+            -89.875
+          ],
+          "longitudeEndpoints": [
+            -179.875,
+            179.875
+          ],
+          "coordinateStepDegrees": [
+            -0.25,
+            0.25
+          ],
+          "cells": [
+            {
+              "date": "1982-01-01",
+              "index": [
+                0,
+                204,
+                411
+              ],
+              "latitude": 38.875,
+              "longitude": -77.125,
+              "spei": "NaN"
+            },
+            {
+              "date": "1982-12-31",
+              "index": [
+                364,
+                204,
+                411
+              ],
+              "latitude": 38.875,
+              "longitude": -77.125,
+              "spei": -0.6281790137290955
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "legacyAccess": {
+    "checkedAt": "2026-12-08T21:58:34.644605-05:00",
+    "record": "https://zenodo.org/api/records/8060268",
+    "recordAccess": "restricted",
+    "anonymousListedFiles": 0,
+    "url": "https://zenodo.org/api/records/8060268/files/30days.zip/content",
+    "method": "anonymous GET",
+    "range": "bytes=0-15",
+    "httpStatus": 403,
+    "contentType": "application/json",
+    "responseBytes": 48,
+    "responseSHA256": "6c0aea9e4bc515388b2427c60971c378de92b611ec77a2d6d9cbc10b6517dafe"
+  }
+}

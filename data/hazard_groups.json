@@ -45,6 +45,7 @@
       "usgs_streamflow",
       "grdc_discharge",
       "gsim_indices",
+      "spei_gd_v2",
       "spei_gd_v1",
       "esa_cci_sm_combined_v09_2",
       "gpcc_monthly_v2025",

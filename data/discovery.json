@@ -1388,6 +1388,25 @@
       "geography": [
         "us"
       ]
+    },
+    "spei_gd_v2": {
+      "origin": [
+        "model",
+        "reanalysis",
+        "index"
+      ],
+      "lifecycle": [
+        "fixed"
+      ],
+      "spatial": [
+        "grid-10-100km"
+      ],
+      "frequency": [
+        "daily"
+      ],
+      "geography": [
+        "world"
+      ]
     }
   },
   "notes": {

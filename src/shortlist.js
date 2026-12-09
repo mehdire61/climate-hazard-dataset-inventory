@@ -17,6 +17,46 @@
   }
   const dailyRain=['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation','ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance','era5_land_water_balance'],'GHCN-Daily reports station PRCP for the observation day. Check flags and missing days. For gridded daily totals, check the accumulation day. Integrate valid IMERG half-hourly rates over their intervals. For ERA5 and ERA5-Land use the product-specific accumulated precipitation convention and convert metres to millimetres. Check high-latitude retrieval support.'];
   const designRain=['design-rain','Design rainfall (IDF)',['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],'Select a published precipitation-frequency depth or intensity, duration and annual exceedance probability. The Atlas 15 Montana pilot is a preliminary comparison product.'];
+  const dailyFlow=['daily-flow','Observed daily mean river discharge',['usgs_streamflow','grdc_discharge'],
+    'Select a gauge and compare daily means over the period returned. Check units, gaps, regulation and drainage area. A 7Q10 estimate needs an adequate long record and a separate low-flow frequency analysis.',{
+      usgs_streamflow:[
+        ['Discharge statistic','USGS parameter 00060, daily mean statistic 00003. Retain the station, reporting day and returned unit, usually ft³/s.'],
+        ['Access and qualification','Daily observations can be retrieved at listed USGS gauges. Retain provisional or approved qualifiers and check for gaps, diversions and regulation before deriving low-flow statistics.']
+      ],
+      grdc_discharge:[
+        ['Discharge statistic','Request daily mean discharge in m³/s. Retain the station, contributing area, units and record supplied by GRDC.'],
+        ['Access and qualification','The station directory identifies candidates. Obtain the daily series under GRDC terms and inspect missing days and regulation before deriving low-flow statistics.']
+      ]
+    }];
+  const actualET=['actual-et','Actual evapotranspiration',['gleam_v4_2a_actual_evaporation','openet_ensemble_monthly_v2','modis_mod16a2gf_actual_et'],
+    'Choose the support of the actual water loss estimate. Compare daily rates, calendar-month totals or composite totals only after matching units and dates.',{
+      gleam_v4_2a_actual_evaporation:[
+        ['Variable and support','GLEAM v4.2a E is actual land evaporation. Daily E is in mm/day. Monthly and annual aggregates have their own units and support.'],
+        ['Missing values','Inspect the selected native file. The sampled daily E header declares −999, and the sampled annual file uses NaN. Negative net evaporation can represent condensation.']
+      ],
+      openet_ensemble_monthly_v2:[
+        ['Variable and support','OpenET v2 et_ensemble_mad is actual ET in mm per calendar month. A monthly total cannot resolve individual days within the month.'],
+        ['Ensemble support','Inspect per-pixel model count and range. DisALEXI is unavailable before 2001. Smaller monthly ensemble counts change the basis for comparison.']
+      ],
+      modis_mod16a2gf_actual_et:[
+        ['Variable and support','MOD16A2GF.061 ET_500m is a gap-filled actual ET sum over each 8-day composite. The last composite covers 5 or 6 days.'],
+        ['Scale and mask','Mask fill and non-vegetated codes and inspect ET_QC_500m before applying the 0.1 scale to stored ET (mm per composite). Use actual interval length for a mean daily rate.']
+      ]
+    }];
+  const regionalStorage=['storage-anomaly','Regional terrestrial water-storage anomaly',['grace_jpl_mascon_cri_rl063_v04'],
+    'Use a monthly regional storage anomaly for a basin large enough to resolve with GRACE. The water-equivalent thickness integrates multiple stores.',{
+      grace_jpl_mascon_cri_rl063_v04:[
+        ['Storage reference','JPL describes anomalies relative to the January 2004–December 2009 mean. Record the reference used for the selected RL06.3Mv04 series and any rebaselining.'],
+        ['Spatial and time support','Monthly lwe_thickness in cm of liquid-water-equivalent thickness across terrestrial stores. The 0.5° grid posts 3° mascon estimates. Check basin size, leakage, missing months and actual solution bounds.']
+      ]
+    }];
+  const spei=['spei','Meteorological drought index (SPEI)',['spei_gd_v2'],
+    'Choose the accumulation window for the precipitation-minus-potential-evapotranspiration index. Retain the edition, local date and fitting reference when comparing values.',{
+      spei_gd_v2:[
+        ['Edition and reference','SPEI-GD v2 uses ERA5 precipitation and Singer hPET. The versioned deposit and sampled headers leave its fitting reference unspecified.'],
+        ['Date and mask','Unitless index by local calendar date using fixed hPET UTC offsets. The sampled 30-day files use a proleptic Gregorian calendar and NaN fill. Check the selected window and native cells.']
+      ]
+    }];
   const measurements={
     precipitation:[
       [dailyRain[0],dailyRain[1],['stage_iv',...dailyRain[2]],dailyRain[3]+' Stage IV also supplies 24-hour totals. Check the regional archive and ending hour.'],
@@ -31,7 +71,7 @@
       ['interval-extrema','Modelled interval maximum or minimum air temperature',['era5_t2m_interval_extrema'],'Use the ERA5 forecast extrema and retain forecast origin, step and interval bounds. A maximum of hourly instantaneous samples can miss the interval peak.']
     ],
     flood:[
-      ['daily-flow','Daily mean river discharge',['usgs_streamflow','grdc_discharge'],'Check the station’s daily series, statistic and flags.'],
+      [dailyFlow[0],'Daily mean river discharge',dailyFlow[2],'Check the station’s daily series, statistic and flags.'],
       ['annual-peak','Annual instantaneous peak discharge',['usgs_streamflow'],'Choose a USGS station and open its annual peak record. The station preview shows daily means. Check the water year, date and any peak qualifiers.'],
       ['high-water','Surveyed high-water mark elevation',['usgs_hwm_harvey_2017'],'The catalog includes the Harvey high-water mark survey. Check the mark, elevation datum and survey quality.'],
       ['flood-extent','Observed flood extent',['cems_gfm','gfd_modis_v1','cems_rapid_mapping'],'Use the observed delineation layer. Check acquisition time, observation masks and event activation.'],
@@ -46,6 +86,7 @@
       ['daily-snowfall','Station daily snowfall',['ghcn_daily'],'Use GHCN-Daily SNOW for new snowfall depth in millimetres. Check reporting dates and flags. A multi-day total cannot establish each day’s snowfall. Snow depth on the ground (SNWD) is available separately from NOAA where reported.']
     ],
     drought:[
+      dailyFlow,actualET,regionalStorage,spei,
       ['groundwater','Measured depth to groundwater',['usgs_groundwater_discrete_levels'],'Check the well, reference surface, units and discrete measurement date.'],
       ['classification','U.S. drought classification',['usdm_weekly_drought'],'Check the weekly drought category and valid date.'],
       ['soil-moisture','Satellite-retrieved surface soil moisture',['smap_l3_enhanced_surface_moisture','esa_cci_sm_combined_v09_2'],'Check the retrieval flags, sensing depth and valid land pixels.'],
@@ -54,6 +95,14 @@
     ]
   };
   function measurement(hazard,id){return measurements[hazard]?.find(row=>row[0]===id);}
+  function measurementFacts(hazard,id,productId,selection={}) {
+    const facts=measurement(hazard,id)?.[4]?.[productId]||[];
+    if (id!=='spei' || !facts.length) return facts;
+    const windowDays=String(selection?.window||'');
+    const windowNote=['5','30','90','180','360'].includes(windowDays)
+      ? windowDays+'-day accumulation' : 'Choose 5, 30, 90, 180 or 360 days in the access plan.';
+    return [['SPEI accumulation window',windowNote],...facts];
+  }
   function elements(hazard) {
     if(hazard==='snow')return ['SNOW','MDSF'];
     return hazard==='precipitation'?['PRCP','MDPR']:hazard==='temperature'?['TMAX','TMIN']:null;
@@ -158,7 +207,7 @@
     const droughtMonitor=r=>hazard==='drought' && r.productId==='usdm_weekly_drought' &&
       (r.domesticLandAssessment || recentIndicator(r) || r.status==='possible' && (r.spatialRelation==='within' || r.partialFromLimitedLakes) || r.label==='Check extent edge' &&
         r.landCheck?.nearCoast && r.landCheck.nearCountryIds?.length>0 && r.landCheck.nearCountryIds.every(id=>rules[r.productId].domain.country_ids.includes(id)));
-    const droughtIndicator=r=>hazard==='drought' && (r.status==='possible' || r.productId.startsWith('smap_')&&recentIndicator(r)) && ['spei_gd_v1','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture','esa_cci_sm_combined_v09_2'].includes(r.productId);
+    const droughtIndicator=r=>hazard==='drought' && (r.status==='possible' || r.productId.startsWith('smap_')&&recentIndicator(r)) && ['spei_gd_v2','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture','esa_cci_sm_combined_v09_2'].includes(r.productId);
     const countryFlood=hazard==='flood'&&query?.mode==='area'&&scoped.some(r=>r.landCheck?.mappedCountry);
     const localOperator=r=>snowWater(r) || droughtMonitor(r) || nationalRiver(r) || (r.productId==='noaa_coops_water_level' && r.networkInScope && !countryFlood) ||
       (r.status==='possible' && r.spatialRelation==='within' && rules[r.productId].domain.kind==='regional' && /^NOAA/.test(byId.get(r.productId).provider));
@@ -240,7 +289,7 @@
     }
     return new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId));
   }
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,measurements,measurement,isObservationLookup};
+  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,measurements,measurement,measurementFacts,isObservationLookup};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

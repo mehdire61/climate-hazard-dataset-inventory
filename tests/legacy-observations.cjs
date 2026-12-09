@@ -46,7 +46,7 @@ module.exports = async function checkLegacyObservationCharts(page, downloadBytes
     check(html.includes(c.id)&&html.includes(c.start)&&html.includes(c.end),'Brief contains the selected station and preview window');
     if(c.product==='usgs_streamflow')check(html.includes('27,600')&&html.includes('Approved, Estimated, Revised')&&html.includes('3 estimated')&&html.includes('1 missing'),'Brief retains peak approval, combined qualifiers, and missing count');
     else check(html.includes('33.4')&&html.includes('27 preliminary NWS CF6 source'),'Brief retains precipitation subtotal and preliminary source status');
-    const evidence=JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Download full JSON',exact:true})));
+    const evidence=JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Export screening evidence (JSON)',exact:true})));
     check(evidence.selectedStationId===c.id&&evidence.observationPreview.result.station.id===c.id&&evidence.observationPreview.result.rawText.length>0,'Full JSON preserves the station observation response');
     if(c.product==='usgs_streamflow'){
       const summary=await page.locator('.sc-chart-qualification').innerText();

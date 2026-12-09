@@ -5,7 +5,7 @@ const [url,engine='chrome']=process.argv.slice(2);
 const local=new URL(url).protocol==='file:';
 const expectedAreas=require('../data/geography.json').examples;
 const stationElevation=require('../data/station-reference.json').elevationsM.USW00013743;
-async function fullReport(page,label='Download full JSON'){
+async function fullReport(page,label='Export screening evidence (JSON)'){
   const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:label,exact:true}).click()]);
   const parts=[];for await(const bytes of await file.createReadStream())parts.push(bytes);
   return JSON.parse(Buffer.concat(parts).toString('utf8'));

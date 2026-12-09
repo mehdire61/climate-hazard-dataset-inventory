@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.3 | 2026-12-04 | Catalog snapshot",
+  "catalog_revision": "v0.4 | 2026-12-08 | Core candidate",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -270,7 +270,8 @@
         "F08",
         "F09",
         "V024_COOPS_URL_BUILDER",
-        "R26_COOPS"
+        "R26_COOPS",
+        "COOPS_BATTERY_REFERENCE"
       ],
       "documentation_url": "https://api.tidesandcurrents.noaa.gov/api/dev",
       "access_url": "https://tidesandcurrents.noaa.gov/api-helper/url-generator.html",
@@ -286,10 +287,10 @@
         "XML"
       ],
       "unresolved_questions": [
-        "Definition of the output of a model being evaluated",
-        "Actual sample response and quality flags"
+        "The Battery sample returned 480 verified six-minute metric MLLW levels for October 29–30, 2012 (GMT). Which station, operating interval, sampling product, datum/epoch, units and quality codes apply to the project’s requested dates?",
+        "For a surge residual, which compatible predicted tide is available for the same station, datum, interval and time basis?"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-08",
       "vertical_reference": "Relative to the datum selected for the station request, such as MLLW or MSL. NAVD 88 is available at some stations. Match the station, tidal epoch, units and benchmark relationship before combining series.",
       "vertical_reference_sources": [
         "F07",
@@ -678,7 +679,7 @@
         "large distribution archives",
         "Sparsely vegetated/barren land-cover classes are masked; inspect the selected NetCDF mask.",
         "hPET is reference-crop based but uses ERA5-Land net solar radiation, so it is not an exact fixed-albedo FAO ET0 implementation. Native ERA5-Land pev is a different open-water/pan quantity and cannot be substituted.",
-        "The v1 record is public, but its files are restricted as checked 2026-11-16. Older successful file-prefix checks do not establish current download access. A newer version is a separate product and is not substituted here."
+        "The v1 record is public. Its formerly listed 30-day file returned HTTP 403 to an anonymous request on December 8, 2026. V2 is a separate deposit."
       ],
       "dependence_notes": "ERA5 precipitation and Singer et al. (2021) hPET calculated offline from ERA5-Land meteorological fields. hPET uses a FAO Penman-Monteith based formulation with documented radiation treatment; it is not native ERA5-Land pev. Whether forcing is shared depends on the model being evaluated.",
       "evidence_ids": [
@@ -689,7 +690,8 @@
         "HPET_DATA",
         "ERA5LAND_DOC",
         "R26_LICENSE_spei_gd_v1",
-        "PRO26_SPEI_ACCESS"
+        "PRO26_SPEI_ACCESS",
+        "SPEI_V1_RESTRICTED_20261208"
       ],
       "documentation_url": "https://www.nature.com/articles/s41597-024-03047-z",
       "access_url": "https://zenodo.org/records/8060268",
@@ -707,7 +709,62 @@
         "seasonal standardization and reference period",
         "published code/release linkage"
       ],
-      "last_checked_date": "2026-11-16",
+      "last_checked_date": "2026-12-08",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_url_label": "Creative Commons Attribution 4.0"
+    },
+    {
+      "product_id": "spei_gd_v2",
+      "product_name": "SPEI-GD v2 · daily meteorological drought index",
+      "provider": "Xuebang Liu, Peking University; Zenodo",
+      "version": "v2 · Zenodo 24197933",
+      "hazard_family": [
+        "meteorological_drought"
+      ],
+      "variable": "standardized precipitation evapotranspiration index (SPEI) for a selected accumulation window",
+      "units": "1 (dimensionless)",
+      "data_nature": "reanalysis-derived standardized index",
+      "spatial_support": "0.25° latitude–longitude grid. Check valid cells within the project.",
+      "temporal_support": "Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar.",
+      "temporal_coverage": "1982–2025, versioned archive. Annual axes were checked in four 30-day files including the first and last year. Individual windows and cells can be missing.",
+      "geographic_coverage": "Global gridded land estimates with missing cells. The sampled 30-day grid spans 89.875°N to 89.875°S and 179.875°W to 179.875°E at cell centers.",
+      "supported_use_cases": [
+        "Screen historical meteorological drought using a named accumulation window and local calendar date.",
+        "Compare a dimensionless anomaly after reconciling climatic inputs, fitting period and time support."
+      ],
+      "non_uses": [
+        "Direct soil water, streamflow, terrestrial storage or agricultural impact measurement.",
+        "Direct validation independent of shared ERA5 forcing.",
+        "Assuming v1 and v2 index values are interchangeable."
+      ],
+      "limitations": [
+        "The versioned deposit and sampled native metadata leave the v2 fitting reference unspecified. The published original dataset covers 1982–2021.",
+        "A complete time axis can include missing values. The sampled 30-day cell near Washington, DC was fill on January 1, 1982 and finite on December 31, 1982.",
+        "Five global archives per accumulation window. A prepared list establishes candidate files. Project-wide coverage requires sampling the selected dates and cells."
+      ],
+      "dependence_notes": "The v2 deposit identifies ERA5 precipitation and Singer hPET. hPET is derived from ERA5-Land meteorology. Shared forcing can affect comparisons. The deposit does not identify every upstream snapshot or the v2 fitting period.",
+      "evidence_ids": [
+        "SPEI_GD_V2_DEPOSIT",
+        "SPEI_GD_V2_NATIVE",
+        "SPEI_PAPER",
+        "HPET_PAPER",
+        "HPET_DATA"
+      ],
+      "documentation_url": "https://zenodo.org/records/24197933",
+      "access_url": "https://zenodo.org/records/24197933",
+      "access_method": "Anonymous global ZIPs on Zenodo. Select an accumulation window and a date block. A bounded sample decoded native cells in two 30-day archives.",
+      "license_id": "CC-BY-4.0",
+      "license_notes": "The versioned v2 Zenodo deposit declares CC BY 4.0. Attribute Liu, cite the version DOI and identify changes.",
+      "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
+      "redistribution_status": "PERMITTED_WITH_CONDITIONS",
+      "formats": [
+        "NetCDF in ZIP"
+      ],
+      "unresolved_questions": [
+        "Which fitting reference and seasonal standardization were used for v2 and the selected window?",
+        "Which selected project cells and local dates have finite values, including the initial accumulation period?"
+      ],
+      "last_checked_date": "2026-12-08",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "license_url_label": "Creative Commons Attribution 4.0"
     },
@@ -843,7 +900,7 @@
       "units": "cm liquid water equivalent thickness anomaly",
       "data_nature": "satellite gravimetry inverse estimate with geophysical corrections and regularization",
       "spatial_support": "0.5° reporting grid; native 3° equal-area mascons (several hundred km)",
-      "temporal_support": "Approximately monthly terrestrial storage anomaly estimates with irregular sampling bounds and missing solutions.",
+      "temporal_support": "Approximately monthly terrestrial storage anomaly estimates with irregular sampling bounds and missing solutions. JPL describes the January 2004–December 2009 mean as its anomaly reference. Verify the reference in the selected file and record any rebaselining.",
       "temporal_coverage": "April 2002–September 2026 includes 261 monthly solutions and 33 missing months. Latest solution timestamp: 2026-09-16.",
       "geographic_coverage": "Global gridded product",
       "supported_use_cases": [
@@ -872,7 +929,8 @@
         "R26_GRACE_LICENSE",
         "R26_GRACE_CURRENT_GRANULE",
         "JPL_RL06_SOLUTION_MONTHS",
-        "JPL_CRI_V4_TIME_AXIS"
+        "JPL_CRI_V4_TIME_AXIS",
+        "JPL_MASCON_REFERENCE"
       ],
       "documentation_url": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_ReleaseNotes_JPL_MASCON.txt",
       "access_url": "https://podaac.jpl.nasa.gov/dataset/TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4",
@@ -891,7 +949,7 @@
         "whether gain factors appropriate and applied",
         "temporal covariance and uncertainty aggregation"
       ],
-      "last_checked_date": "2026-11-17",
+      "last_checked_date": "2026-12-08",
       "license_url_label": "Creative Commons Attribution 4.0"
     },
     {
@@ -953,7 +1011,7 @@
         "Native HDF swath or tiled products; identify exact stream"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "CMR listed representative MOD14 and MYD14 granules. At the Terra or Aqua overpass, which pixels were observed clearly, cloud-obscured or flagged as fire, and at what confidence?"
       ],
       "last_checked_date": "2026-11-30"
     },
@@ -1018,7 +1076,7 @@
         "native NetCDF4/HDF5; FIRMS vector TXT/CSV and SHP, not an ordinary raster-only product"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data.",
+        "CMR listed representative VIIRS granules. Which platform and processing stream cover the overpass, and do its confidence and cloud flags support a detection at the site?",
         "The FIRMS policy forum URL returned 404 in the 2026-11-03 direct review. Its text remains indexed, but selected-file formal terms and a durable policy source still require confirmation."
       ],
       "last_checked_date": "2026-11-03"
@@ -1070,7 +1128,7 @@
         "Service-specific subsets"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "A representative MCD64A1 granule was listed. For the requested month, inspect BurnDate, QA and the valid observation interval before assigning a burn date or an unburned class."
       ],
       "last_checked_date": "2026-11-16"
     },
@@ -1124,7 +1182,7 @@
         "GeoTIFF severity products; verify event package"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The v12 fire-occurrence point ZIP passed CRC and provider-MD5 checks. Does the selected fire have a mapped perimeter and a usable thematic burn-severity class at the project?"
       ],
       "last_checked_date": "2026-11-01"
     },
@@ -1175,7 +1233,7 @@
         "NetCDF4 within ZIP"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The provider supplied archive names and MD5s. Anonymous sample access returned HTTP 403 during the archived check. Which file, quantities and time intervals are needed for monthly burned area or modeled emissions?"
       ],
       "last_checked_date": "2026-11-01",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -1287,7 +1345,7 @@
         "Provider subsets"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "CMR listed a 3B42 V7 granule. Which three-hour rate intervals and valid cells cover the storm, and how should they be integrated across the intended reporting day?"
       ],
       "last_checked_date": "2026-11-01"
     },
@@ -1339,7 +1397,7 @@
         "NetCDF"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "One representative monthly NetCDF was inspected. Which v2 daily land cells are valid for the project, and do comparison gauges also contribute to the underlying blended estimates?"
       ],
       "last_checked_date": "2026-11-03"
     },
@@ -1398,7 +1456,7 @@
         "BIL"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "A representative RNL NetCDF was inspected. Are daily cells valid for the chosen period, and could ERA5 daily allocation or infrared-gap infilling account for agreement with the comparison data?"
       ],
       "last_checked_date": "2026-11-03"
     },
@@ -1516,7 +1574,7 @@
         "NetCDF conversion/subsets if requested"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The CDS parameter mapping was reviewed. For the chosen cell, do the hourly 2 m analysis timestamps span the intended local day, and how representative are the model elevation and land cover?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -1574,7 +1632,7 @@
         "NetCDF conversion/subsets if requested"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The forecast-extrema parameter mapping was checked. Which forecast origin, step and bounds apply to the sampled maximum or minimum, especially at a daily boundary?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -1629,7 +1687,7 @@
         "NetCDF conversion/subsets if requested"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The CDS 10 m wind-component mapping was reviewed. Do the selected u and v fields share a valid hour and cell, and does the intended speed statistic match the station exposure and averaging period?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -1684,7 +1742,7 @@
         "NetCDF conversion/subsets if requested"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The ERA5 gust route was checked against CDS documentation. Which forecast interval contains the three-second gust maximum, and what averaging interval does the comparison observation represent?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -1739,7 +1797,7 @@
         "CSV/API variants"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The station adapter can return element-specific values and flags. For this station and interval, which days contain the requested element, and do traces, multiday totals or flagged values change the interpretation?"
       ],
       "last_checked_date": "2026-11-30",
       "search_aliases": [
@@ -1800,7 +1858,7 @@
         "CSV through selected services"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "NOAA documents the legacy ISD archive and its GHCNh successor. Does the selected station file cover the dates, report the requested weather element, and retain usable quality and reporting-time information?"
       ],
       "last_checked_date": "2026-11-17",
       "search_aliases": [
@@ -1852,7 +1910,7 @@
         "NetCDF"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The official file table identifies index, baseline and frequency. Does the chosen file use the required index definition and reference period, and are valid gridded values available for the target years?"
       ],
       "last_checked_date": "2026-11-01",
       "search_aliases": [
@@ -1910,7 +1968,7 @@
         "Shapefile"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The v04r01 file list was checked. Which agency field, wind-averaging convention and observing times describe this storm, and which positions or intensities were interpolated?"
       ],
       "last_checked_date": "2026-11-01"
     },
@@ -1959,7 +2017,7 @@
         "Comma-delimited text"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The provider archive links were checked. Which basin, archive revision and best-track entries cover the event, including off-cycle landfall or intensity records?"
       ],
       "last_checked_date": "2026-11-24",
       "license_url": "https://www.weather.gov/disclaimer",
@@ -2057,7 +2115,7 @@
         "Other archived variable-specific files"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "CMR listed a legacy GFED4.1s granule. Which fields describe burned area or modeled emissions, which units and time support apply, and how does the archive treat small fires in the selected era?"
       ],
       "last_checked_date": "2026-11-01"
     },
@@ -2208,7 +2266,7 @@
         "Source-specific geospatial export"
       ],
       "unresolved_questions": [
-        "File metadata and quality flags have not been checked. For model evaluation, assess shared observations or training data."
+        "The Reports_Points sample returned GeoJSON and the date/null query was checked. Which report or event layer, date precision, trigger and location uncertainty apply to this landslide?"
       ],
       "last_checked_date": "2026-11-03"
     },
@@ -2355,7 +2413,8 @@
         "OBS07",
         "OBS09",
         "REV021_SUPPORT_GFM_ARCHIVE",
-        "R26_GFM"
+        "R26_GFM",
+        "GFM_AHR_REFERENCE"
       ],
       "documentation_url": "https://extwiki.eodc.eu/GFM/PUM/Products",
       "access_url": "https://extwiki.eodc.eu/GFM/PUM/DataAccess",
@@ -2370,10 +2429,10 @@
         "GeoJSON/JSON for some ancillary products"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
-        "For model evaluation, independence from shared observations or training data has not been assessed."
+        "The July 18, 2021 Ahr STAC item linked six extent and companion assets. Which parent processing version, scene and UTC overpass cover the project relative to the flood peak?",
+        "At the selected location, what do flood extent, reference water, likelihood, exclusion and advisory layers indicate together, including missing pixels?"
       ],
-      "last_checked_date": "2026-11-02"
+      "last_checked_date": "2026-12-08"
     },
     {
       "product_id": "swot_raster_d",
@@ -3332,7 +3391,7 @@
         "GIS frequency grids"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The NOAA access route was reviewed. Which Atlas volume, duration, return period, series type and confidence interval apply at this point, and is an areal adjustment required?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -3390,7 +3449,7 @@
         "PDF technical report and estimate figures"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "NOAA’s Montana v1 pilot report was checked. For which location, duration and frequency is the pilot being compared, and which adopted design reference governs the project?"
       ],
       "last_checked_date": "2026-11-23",
       "search_aliases": [
@@ -3452,7 +3511,7 @@
         "NetCDF"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The CDS request was dry-run. In the acquired file, which fields are preceding-hour accumulated precipitation or runoff, and which are instantaneous snow states? Check units and valid times before summing."
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -3507,7 +3566,7 @@
         "NetCDF"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The ERA5-Land CDS request was dry-run. Does the chosen hourly accumulation use the daily forecast reset, and are adjacent steps and the following 00 UTC endpoint available for the target daily total?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -3566,7 +3625,7 @@
         "ZIP"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The PRISM daily route was checked. Do the grid edition, station-supported terrain and 24-hour reporting day ending at 12 UTC match the comparison period, and is the downloaded grid provisional?"
       ],
       "last_checked_date": "2026-11-30"
     },
@@ -3619,7 +3678,7 @@
         "NetCDF"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "CMR listed a Daymet v4 R1 granule. How will the project handle the 365-day calendar, including the absent December 31 in leap years, and possible overlap with contributing precipitation gauges?"
       ],
       "last_checked_date": "2026-11-30"
     },
@@ -3670,7 +3729,7 @@
         "NetCDF"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The gridMET precipitation route was reviewed. Verify the selected daily grid’s reporting interval and missing cells, the local terrain represented by the grid, and the gauges shared with the comparison."
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -3722,7 +3781,7 @@
         "GRIB"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "CMR listed an NLDAS-2 hourly forcing granule. Which hourly precipitation accumulation and regional disaggregation inputs apply, including Stage II radar or a documented fallback for that date?"
       ],
       "last_checked_date": "2026-11-23"
     },
@@ -3774,7 +3833,7 @@
         "ZIP"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The weekly U.S. Drought Monitor route was reviewed. Which Tuesday valid date and polygon edition cover the project, and are class areas derived from mutually exclusive categories?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -3829,7 +3888,7 @@
         "HDF5"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "CMR listed an enhanced L3 granule. Which AM or PM pass, retrieval-quality bits and frozen-land or open-water conditions support use of a surface retrieval on the project dates?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -3885,7 +3944,7 @@
         "HDF5"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "CMR listed an L4 granule. Which modeled three-hour field and depth represent the selected root zone, and were contemporaneous SMAP observations available for assimilation during the period?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -3932,7 +3991,7 @@
         "raster"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The monthly OpenET route was reviewed. For the selected actual ET band and month, how many models contributed at the site and what is their spread, including the pre-2001 DisALEXI gap?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -3987,7 +4046,7 @@
         "HDF-EOS2"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "CMR listed a MOD16A2GF.061 granule. Do the actual ET values pass the fill, non-vegetated and QA checks, and does the scaled composite sum cover eight days or the shorter year-end interval?"
       ],
       "last_checked_date": "2026-11-23",
       "search_aliases": [
@@ -4043,7 +4102,7 @@
         "CSV"
       ],
       "unresolved_questions": [
-        "Project-specific sampling, quality flags and valid spatial coverage need checking in the selected provider files."
+        "The USGS discrete groundwater route was reviewed. For each visit, which well, screened interval, reference surface, measurement condition and approval code support comparing the reported water levels?"
       ],
       "last_checked_date": "2026-11-24",
       "vertical_reference": "Depth below local land-surface datum. A separate surveyed land elevation and its vertical datum are required to compute comparable groundwater elevations.",

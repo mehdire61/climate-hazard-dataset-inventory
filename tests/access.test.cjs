@@ -178,6 +178,31 @@ test('SPEI requires a deliberate accumulation-window choice for its restricted p
  const p=access.prepare('spei_gd_v1',point,{window:'30'});assert.deepEqual(p.errors,[]);assert.equal(p.files.length,0);assert.equal(p.manifest.accessCapability,'external');assert.match(p.manifest.accessProfile.auth,/restricted/i);
  assert.ok(p.notes.some(n=>/disagree/i.test(n)));assert.equal(p.manifest.selection.window,'30');
 });
+test('the v2 SPEI archive list matches the requested window and date blocks and retains its source evidence',()=>{
+ const id='spei_gd_v2',edge={...point,start:'2021-12-31',end:'2022-01-01'};
+ for(const invalid of [{},{window:'7'}])assert(access.prepare(id,edge,invalid).errors.length);
+ for(const window of ['5','30','90','180','360']){
+   const p=access.prepare(id,edge,{window});
+   assert.deepEqual(p.errors,[]);assert.equal(p.manifest.selection.window,window);
+   assert.deepEqual(p.files.map(f=>f.name),['SPEI_'+window+'Day_2012_2021.zip','SPEI_'+window+'Day_2022_2025.zip']);
+   assert(p.files.every(f=>f.url.startsWith('https://zenodo.org/api/records/24197933/')&&/^md5:[0-9a-f]{32}$/.test(f.checksum)));
+   assert.equal(p.manifest.transferSummary.knownBytes,p.files.reduce((n,f)=>n+f.sizeBytes,0));
+   assert(p.manifest.transferSummary.requiresConfirmation);
+ }
+ assert(access.prepare(id,{...point,start:'2026-01-01',end:'2026-01-02'},{window:'30'}).errors.length);
+ const {profiles}=require('../data/access.json');
+ const sample=require('../docs/evidence/spei/v2-sample.json');
+ assert.equal(profiles[id].files.length,25);assert.equal(sample.legacyAccess.httpStatus,403);
+ assert(profiles[id].verification.evidenceFiles.includes('docs/evidence/spei/v2-sample.json'));
+ const members=sample.archives.flatMap(a=>a.annualMembers);
+ const leap=members.find(m=>m.time.first==='2024-01-01');
+ assert.equal(leap.time.count,366);assert.equal(leap.time.calendar,'proleptic_gregorian');
+ const cells=members.flatMap(m=>m.cells||[]);
+ assert.equal(cells.length,7);assert(cells.some(c=>c.spei==='NaN'));
+ assert.equal(cells.find(c=>c.date==='2022-01-01'&&c.longitude===-77.125).spei,-1.2019788026809692);
+ assert(profiles[id].referenceInspection.source.includes('/24197933/'));
+ assert.match(profiles.esa_cci_sm_combined_v09_2.referenceInspection.flagPolicy,/64.*barren/);
+});
 test('HadEX3 lists only observed user-selected file and retains annual/monthly index semantics',()=>{
  const q={...point,start:'2000-01-01',end:'2000-12-31'},profile=access.describe('hadex3');
  assert.ok(access.prepare('hadex3',q).errors.length);

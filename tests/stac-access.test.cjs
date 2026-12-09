@@ -50,3 +50,121 @@ test('A missing requested quality layer stays explicit after metadata pagination
  const r=await stac.discover(profile,query,{fetchImpl:async()=>response(value)});
  assert.equal(r.paginationComplete,true);assert.equal(r.complete,false);assert.equal(r.missingAssets,1);assert.equal(r.cursor,null);assert.equal(r.files.length,1);assert.ok(r.notes.some(n=>n.includes('layer set is incomplete')));
 });
+
+const gfm=require('../data/access.json').profiles.cems_gfm;
+const ahrQuery={mode:'point',lat:50.544,lon:7.112,radiusKm:0,start:'2021-07-14',end:'2021-07-20'};
+const tile='EU020M_E045N018T3';
+const referenceUrl='https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_EU020M/E045N018T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170701T054101_20210731T171619_MONTH-_E045N018T3_EU020M_V04.tif';
+function ahrItem(time) {
+ const stamp=time.replace(/[-:]/g,'').replace(/Z$/,''),id='ENSEMBLE_FLOOD_'+stamp+'_VV_'+tile;
+ const assets=Object.fromEntries(gfm.assetKeys.map(key=>[key,{
+   href:key==='reference_water_mask'?referenceUrl:'https://data.eodc.eu/'+key+'/'+id+'.tif',roles:['data']
+ }]));
+ return {collection:'GFM',id,properties:{datetime:time,Equi7Tile:tile,'processing:version':'GFM v3.1.0'},assets};
+}
+test('Ahr scenes keep their companion links, original file objects and a separately dated shared reference',async()=>{
+ const first=ahrItem('2021-07-20T17:08:52Z'),second=ahrItem('2021-07-20T17:08:27Z');
+ const page1={...body([],2,'next-ahr'),features:[first]},page2={...body([],2),features:[second]};
+ const r1=await stac.discover(gfm,ahrQuery,{fetchImpl:async()=>response(page1)});
+ const r2=await stac.discover(gfm,ahrQuery,{cursor:r1.cursor,fetchImpl:async()=>response(page2)});
+ assert.equal(r1.paginationComplete,false);assert.equal(r2.complete,true);
+ const scenes=[...r1.scenes,...r2.scenes],files=[...r1.files,...r2.files];
+ const groups=stac.groupScenes(scenes,files);
+ assert.deepEqual(groups.map(g=>g.itemId),[second.id,first.id]);
+ assert.equal(files.length,12);assert.equal(new Set(files.map(f=>f.url)).size,11);
+ assert.deepEqual(groups.map(g=>g.sharedReferenceCount),[2,2]);
+ for(const group of groups){
+  assert.equal(group.tile,tile);assert.match(group.processingNote,/60-pixel/);
+  assert.equal(group.itemUrl,'https://stac.eodc.eu/api/v1/collections/GFM/items/'+group.itemId);
+  assert.deepEqual(group.files.map(f=>f.assetKey),gfm.assetKeys);
+  const ref=group.files.find(f=>f.assetKey==='reference_water_mask');
+  assert.equal(ref,files.find(f=>f.id===ref.id));
+  assert.equal(ref.assetVersion,'V04');assert.equal(ref.parentProcessingVersion,'GFM v3.1.0');
+  assert.deepEqual(ref.assetReferencePeriod,{start:'2017-07-01',end:'2021-07-31'});
+  const facts=Object.fromEntries(stac.sceneFacts(group));
+  assert.equal(facts['Scene acquisition (UTC)'],group.acquiredAt);
+  assert.equal(facts['Parent processing version'],'GFM v3.1.0');
+  assert.equal(facts['Reference-water asset version'],'V04');assert.equal(facts['Reference water file'],ref.name);
+  assert.equal(facts['Reference-water reuse'],'Same file linked from 2 loaded scenes');
+  assert.ok(facts['Exclusion mask file']);assert.equal(facts['Companion links'],'All requested layers listed');
+ }
+ const selected=stac.groupScenes(scenes,files,'17:08:27');
+ assert.deepEqual(selected.map(g=>g.itemId),[second.id]);assert.equal(selected[0].files.length,6);
+ assert.equal(selected[0].sharedReferenceCount,2);
+ assert.equal(stac.groupScenes(scenes,files,'Exclusion mask')[0].files.length,6);
+ assert.equal(stac.groupScenes(scenes,files,'unlisted-tile').length,0);
+});
+test('missing companions, including a scene without links, survive paging and a failed retry',async()=>{
+ const first=ahrItem('2021-07-20T17:08:52Z'),second=ahrItem('2021-07-20T17:08:27Z');
+ delete first.assets.exclusion_mask;second.assets={};
+ const r1=await stac.discover(gfm,ahrQuery,{fetchImpl:async()=>response({...body([],2,'more'),features:[first]})});
+ const failed=await stac.discover(gfm,ahrQuery,{cursor:r1.cursor,fetchImpl:async()=>({ok:false,status:503})});
+ assert.deepEqual(failed.scenes,[]);assert.equal(failed.missingAssets,1);assert.equal(failed.paginationComplete,false);
+ const r2=await stac.discover(gfm,ahrQuery,{cursor:failed.cursor,fetchImpl:async()=>response({...body([],2),features:[second]})});
+ assert.equal(r2.paginationComplete,true);assert.equal(r2.complete,false);assert.equal(r2.missingAssets,7);
+ const groups=stac.groupScenes([...r1.scenes,...r2.scenes],[...r1.files,...r2.files]);
+ assert.deepEqual(groups[0].missingAssetKeys,gfm.assetKeys);assert.equal(groups[0].files.length,0);
+ assert.equal(Object.fromEntries(stac.sceneFacts(groups[1]))['Missing companion layers'],'Exclusion mask');
+ assert.equal(stac.groupScenes(r2.scenes,r2.files,'exclusion').length,1);
+});
+test('asset-level metadata are independent from the scene, with explicit unknowns for unfamiliar filenames',async()=>{
+ const scene=ahrItem('2021-07-20T17:08:52Z');
+ scene.properties.datetime='2021-07-20T19:08:52.123456+02:00';
+ delete scene.properties.Equi7Tile;
+ scene.properties['processing:version']='GFM v5.0.0';
+ const entered=scene.assets.ensemble_flood_extent;
+ Object.assign(entered,{version:'native-r2',start_datetime:'2021-07-01T00:00:00Z',end_datetime:'2021-07-05T00:00:00Z'});
+ scene.assets.reference_water_mask.href='https://data.eodc.eu/undocumented/20210720T035300_V03.tif';
+ const one=await stac.discover(gfm,ahrQuery,{fetchImpl:async()=>response({...body([],1),features:[scene]})});
+ const [group]=stac.groupScenes(one.scenes,one.files),ref=group.files.find(f=>f.assetKey==='reference_water_mask');
+ assert.equal(group.acquiredAt,'2021-07-20T17:08:52.123456Z');assert.equal(group.tile,null);assert.equal(group.processingNote,null);
+ assert.deepEqual(group.files[0].assetReferencePeriod,{start:'2021-07-01T00:00:00Z',end:'2021-07-05T00:00:00Z'});
+ assert.equal(group.files[0].version,'native-r2');assert.equal(ref.assetVersion,null);assert.equal(ref.start,null);assert.equal(ref.end,null);
+ const [legacy]=stac.groupScenes([],one.files);assert.equal(Object.fromEntries(stac.sceneFacts(legacy))['Companion links'],'Requested layer set not recorded');
+});
+test('overlapping dateline envelopes count each item and its absent links once',async()=>{
+ const geometry=require('../src/geometry.js').rectangle(179,-1,-179,1);
+ const area={mode:'area',geometry,bufferKm:0,start:query.start,end:query.end};
+ assert.equal(stac.requestURLs(area).length,2);
+ const listing=body(['edge']);delete listing.features[0].assets.exclusion_mask;
+ const a=await stac.discover(profile,area,{fetchImpl:async()=>response(listing)});
+ const b=await stac.discover(profile,area,{cursor:a.cursor,fetchImpl:async()=>response(listing)});
+ assert.equal(a.scenes.length,1);assert.equal(b.scenes.length,0);assert.equal(b.files.length,0);
+ assert.equal(b.missingAssets,1);assert.equal(b.paginationComplete,true);assert.equal(b.complete,false);
+});
+test('a provider return count that contradicts the page keeps scenes and files unconfirmed',async()=>{
+ const result=await stac.discover(profile,query,{fetchImpl:async()=>response({...body(['one']),numberReturned:2})});
+ assert.ok(result.error);assert.equal(result.paginationComplete,false);assert.deepEqual(result.scenes,[]);assert.deepEqual(result.files,[]);
+});
+test('malformed asset metadata do not establish missing or usable companions',async()=>{
+ const badContainer=body(['one']),badRole=body(['two']);
+ badContainer.features[0].assets=[];
+ badRole.features[0].assets.exclusion_mask.roles='metadata';
+ for(const page of [badContainer,badRole]){
+  const result=await stac.discover(profile,query,{fetchImpl:async()=>response(page)});
+  assert.ok(result.error);assert.ok(result.cursor);assert.equal(result.paginationComplete,false);
+  assert.deepEqual(result.scenes,[]);assert.deepEqual(result.files,[]);
+ }
+});
+test('a stable item link encodes the provider ID even when a scene has no layer links',async()=>{
+ const page=body(['one']),id='tile/part#2?edition';
+ Object.assign(page.features[0],{id,assets:{},links:[{rel:'self',href:'https://example.org/unrelated'}]});
+ const r=await stac.discover(profile,query,{fetchImpl:async()=>response(page)});
+ const [scene]=stac.groupScenes(r.scenes,r.files);
+ assert.equal(scene.itemUrl,'https://stac.eodc.eu/api/v1/collections/GFM/items/tile%2Fpart%232%3Fedition');
+ assert.equal(scene.itemUrl,r.scenes[0].itemUrl);assert.equal(scene.files.length,0);
+});
+test('separate items at one UTC overpass retain their tiles and edition-specific interpretation',async()=>{
+ const first=ahrItem('2021-07-20T17:08:52Z'),neighbour=ahrItem('2021-07-20T17:08:52Z');
+ neighbour.id='adjacent-tile-item';
+ neighbour.properties.Equi7Tile='EU020M_E048N018T3';
+ neighbour.properties['processing:version']='GFM v4.0.0';
+ neighbour.assets.reference_water_mask.href=referenceUrl.replace(/V04\.tif$/,'V03.tif');
+ const result=await stac.discover(gfm,ahrQuery,{fetchImpl:async()=>response({...body([],2),features:[neighbour,first]})});
+ const [oldScene,newScene]=stac.groupScenes(result.scenes,result.files);
+ assert.equal(oldScene.itemId,first.id);assert.equal(newScene.itemId,neighbour.id);
+ assert.equal(oldScene.acquiredAt,newScene.acquiredAt);assert.match(oldScene.processingNote,/60-pixel/);
+ assert.match(newScene.processingNote,/removed the v3.1 ensemble-stage size filter/);
+ assert.equal(newScene.files.find(f=>f.assetKey==='reference_water_mask').assetVersion,null);
+ assert.equal(newScene.sharedReferenceCount,1);
+});

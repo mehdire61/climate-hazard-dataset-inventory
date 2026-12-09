@@ -28,7 +28,7 @@ async function download(page,label){
       await page.waitForFunction(([value,id])=>Number(document.querySelector('#sc-lat').value)===value && document.querySelector('[data-hazard-group="'+id+'"]').getAttribute('aria-pressed')==='true',[lat,hazard]);
     }
     await point(60.17,24.94,'drought','era5_single_level_water_balance','daily-rain');
-    let full=JSON.parse(await download(page,'Download full JSON'));
+    let full=JSON.parse(await download(page,'Export screening evidence (JSON)'));
     assert.equal(full.measurement.id,'daily-rain');assert(full.shortlist.length);
     assert.match(await download(page,'Download screening brief (HTML)'),/Daily precipitation/);
     await page.locator('[data-hazard-group="drought"]').click();
@@ -51,7 +51,7 @@ async function download(page,label){
     await point(42,50,'drought','c3s_lake_water_level');
     assert((await options.allTextContents()).some(s=>s.includes('Caspian')));
     await point(40.7128,-74.006,'precipitation','stage_iv');
-    full=JSON.parse(await download(page,'Download full JSON'));assert(full.shortlist.includes('stage_iv'));
+    full=JSON.parse(await download(page,'Export screening evidence (JSON)'));assert(full.shortlist.includes('stage_iv'));
     await page.locator('#sc-keep-result').click();
     await page.getByRole('heading',{name:'Kept results (1)',exact:true}).waitFor();
     assert.match(await page.locator('#sc-kept-results').innerText(),/Unsaved/);
@@ -72,7 +72,7 @@ async function download(page,label){
     }).observe(btn,{attributes:true,attributeFilter:['aria-busy']});});
     await page.locator('#sc-run').click();
     await page.waitForFunction(()=>window.sawBusy&&!document.querySelector('#sc-run').hasAttribute('aria-busy'));
-    const areaFile=JSON.parse(await download(page,'Download full JSON'));
+    const areaFile=JSON.parse(await download(page,'Export screening evidence (JSON)'));
     assert.equal(areaFile.query.geometry.coordinates.length,2);
     assert.equal(areaFile.query.areaSource.kind,'user-upload');
     assert.match(await download(page,'Download screening results (CSV)'),/KML 2.2 polygon/);

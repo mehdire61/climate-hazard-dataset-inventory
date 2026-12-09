@@ -22,6 +22,10 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       ['Patagonia cover','snow','snow-cover',-50.34,-72.26,'2021-07-01','2021-07-07',['modis_snow_mod10a1']],
       ['Nebraska','drought','groundwater',40.81,-96.68,'2020-07-01','2020-07-31',['usgs_groundwater_discrete_levels']],
       ['Germany','drought','groundwater',50.544,7.112,'2021-07-14','2021-07-18',[]],
+      ['Potomac flow','drought','daily-flow',38.95,-77.12,'2020-07-01','2020-07-31',['usgs_streamflow']],
+      ['California actual ET','drought','actual-et',36.74,-119.78,'2020-07-01','2020-07-31',['gleam_v4_2a_actual_evaporation','openet_ensemble_monthly_v2','modis_mod16a2gf_actual_et']],
+      ['Nile storage','drought','storage-anomaly',30.04,31.24,'2020-07-01','2020-07-31',['grace_jpl_mascon_cri_rl063_v04']],
+      ['Maryland SPEI','drought','spei',39,-77,'2022-07-01','2022-07-31',['spei_gd_v2']],
       ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']],
       ['Historical Atlantic rainfall','precipitation','subdaily-rain',30,-45,'1960-07-01','1960-07-03',['era5_single_level_water_balance']],
       ['Historical Pacific rainfall','precipitation','subdaily-rain',2,-145,'1999-01-01','1999-01-03',['trmm_3b42_v7','gpm_imerg_final_v07b','era5_single_level_water_balance']]
@@ -34,11 +38,31 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
       await page.waitForFunction(([lat,start,hazard])=>+document.querySelector('#sc-lat').value===lat&&document.querySelector('#sc-start').value===start&&document.querySelector('[data-hazard-group="'+hazard+'"]').getAttribute('aria-pressed')==='true',[lat,start,hazard]);
       await page.getByLabel('What do you need to measure?').selectOption(choice);
-      const full=JSON.parse(await read(page,'Download full JSON'));
+      if(choice==='spei')await page.locator('#sc-access-option-window').selectOption('90');
+      const full=JSON.parse(await read(page,'Export screening evidence (JSON)'));
       assert.equal(full.measurement.id,choice,name);assert.deepEqual(full.query,q,name);
       for(const id of expected)assert(full.shortlist.includes(id),name+' misses '+id+' in '+full.shortlist);
       if(!expected.length){assert.equal(full.shortlist.length,0,name);assert.equal(full.selectedProductId,null);assert.equal(full.observationPreview,null);assert(await page.locator('.sc-matrix-empty').isVisible());}
-      if(name==='Ahr')assert.equal(full.shortlist[0],'jrc_glofas_rp100_depth');
+      if(name==='Ahr'){
+        assert.equal(full.shortlist[0],'jrc_glofas_rp100_depth');
+        await page.locator('#sc-keep-result').click();
+        const saved=JSON.parse(await read(page,'Save reopenable project'));
+        assert.match(Object.fromEntries(saved.keptResults[0].facts)['Remaining check'],/scenario, return period/);
+      }
+      if(['daily-flow','actual-et','storage-anomaly','spei'].includes(choice)){
+        assert(full.measurement.selectedFacts.length>=2,name);
+        const brief=await read(page,'Download screening brief (HTML)');
+        for(const [,value] of full.measurement.selectedFacts)assert(brief.includes(value),name+' missing '+value);
+        if(choice==='spei'){
+          assert(full.measurement.selectedFacts.some(([,v])=>v==='90-day accumulation'));
+          await page.locator('#sc-keep-result').click();
+          const project=JSON.parse(await read(page,'Save reopenable project'));
+          assert.equal(project.speiWindow,'90');
+          assert.equal(Object.fromEntries(project.keptResults[0].facts)['SPEI accumulation window'],'90-day accumulation');
+          await page.reload();
+          assert.equal(await page.locator('#sc-access-option-window').inputValue(),'90');
+        }
+      }
       if(name==='Patagonia cover')assert(!full.shortlist.includes('ims_snow_ice'));
       if(name==='Nile outage')assert(full.records.find(r=>r.productId===expected[0]).temporalQualifications.some(t=>/SMAP/.test(t)));
       if(name==='Ahr'||name==='Patagonia'){
