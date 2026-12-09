@@ -104,6 +104,7 @@ module.exports = async function checkProjectHandoff(browser, base) {
     const saved = JSON.parse(await download(page, 'Save reopenable project'));
     assertCredit(saved.reuse);
     assert.deepEqual(saved.keptResults.map(x => x.productId), productIds);
+    assert.equal(Object.fromEntries(saved.keptResults[0].facts)['Earlier catalog inspection'], undefined);
     const [record] = saved.sharedInputEvidence.snapshots[0].records;
     checkPair(record, saved.keptResults);
     assert.deepEqual(saved.sharedInputs, [record.text]);
@@ -172,5 +173,58 @@ module.exports = async function checkProjectHandoff(browser, base) {
     assert.deepEqual(saved.sharedInputEvidence, changed.sharedInputEvidence);
     assert.equal(await page.locator('#sc-kept-results .sc-kept-lineage').getByText(oldText, {exact:true}).count(), 1);
   });
+
+  const gleamId = 'gleam_v4_2a_actual_evaporation';
+  const gleam = require('../data/access.json').profiles[gleamId];
+  const gleamProject = {...project, hazard:'drought', measurement:'actual-et', selectedId:gleamId,
+    query:{mode:'point', lat:38.95, lon:-77.05, radiusKm:0, start:'1980-01-01', end:'1980-12-31'}};
+  async function checkGleamBrief(page, historical) {
+    const html = await download(page, 'Download screening brief (HTML)');
+    const brief = await page.evaluate(({html, label, source}) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const current = [...doc.querySelectorAll('p')].find(p => p.textContent.startsWith('Current catalog guidance · earlier inspection'));
+      const kept = doc.querySelector('details.sc-kept-item[open]');
+      const section = kept?.textContent.includes(label) ? kept : current;
+      return {mentions:doc.body.textContent.split(label).length - 1, current:!!current?.textContent.includes(label),
+        historical:!!kept?.textContent.includes(label), cited:!!section && [...section.querySelectorAll('a')].some(a => a.getAttribute('href')===source)};
+    }, {html, label:gleam.verification.label, source:gleam.providerUrl});
+    assert.deepEqual(brief, {mentions:1, current:!historical, historical, cited:true});
+  }
+  const gleamSaved = await offline(async page => {
+    await checkGleamBrief(page, false);
+    await page.locator('#sc-keep-result').click();
+    await page.getByRole('heading', {name:'Kept results (1)', exact:true}).waitFor();
+    const saved = JSON.parse(await download(page, 'Save reopenable project'));
+    const [item] = saved.keptResults, fields = Object.fromEntries(item.facts);
+    assert.equal(item.kind, 'Catalog screening');
+    assert.equal(fields['Project inspection level'], 'Point and catalog screening');
+    assert.equal(fields['Earlier catalog inspection'], 'Provider sample checked');
+    assert.equal(fields['Sample inspected'], gleam.verification.label);
+    assert.match(fields['Sample inspected'], /762\.392 mm\/year/);
+    assert.equal(fields['Sample inspection date'], gleam.verification.checkedAt);
+    assert.equal(fields['Catalog inspection source'], gleam.providerUrl);
+    assert(item.sources.includes(gleam.providerUrl));
+    const exported = JSON.parse(await download(page, 'Export screening evidence (JSON)'));
+    assert.deepEqual(exported.keptResults, saved.keptResults);
+    assert.equal(exported.observationPreview, null);
+    await checkGleamBrief(page, true);
+    return saved;
+  }, gleamProject);
+  await offline(async page => {
+    await openProject(page, gleamSaved);
+    const kept = page.locator('#sc-kept-results .sc-kept-item');
+    await kept.locator('summary').click();
+    await kept.getByText(gleam.verification.label, {exact:true}).waitFor();
+    assert.deepEqual(JSON.parse(await download(page, 'Save reopenable project')).keptResults, gleamSaved.keptResults);
+    await checkGleamBrief(page, true);
+  }, gleamProject);
+  await offline(async page => {
+    const historical = {...gleamSaved.keptResults[0], build:'v0.3'};
+    historical.facts = historical.facts.filter(([key]) =>
+      !['Earlier catalog inspection','Sample inspected','Sample inspection date','Catalog inspection source'].includes(key));
+    await openProject(page, {...gleamProject, keptResults:[historical]});
+    assert.deepEqual(JSON.parse(await download(page, 'Save reopenable project')).keptResults, [historical]);
+    await checkGleamBrief(page, false);
+  }, gleamProject);
   assert.deepEqual(errors, []);
 };

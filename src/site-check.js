@@ -515,6 +515,17 @@
   function catalogFacts(product){
     return [['Variable',product.variable],['Units',product.units],['Spatial support',product.spatial_support],['Time support',product.temporal_support]];
   }
+  function catalogInspection(profile){
+    if(profile.referenceInspection)return profile.referenceInspection;
+    const verification=profile.verification;
+    if(!verification?.label||!verification.checkedAt||!['sample-payload-checked','sample-downloaded'].includes(verification.status))return null;
+    return {level:verification.status==='sample-downloaded'?'Provider sample retrieved':'Provider sample checked',
+      scope:verification.label,checkedAt:verification.checkedAt,source:profile.providerUrl,sourceLabel:'Provider record'};
+  }
+  function inspectionFacts(inspection){
+    return SiteKeptResults.facts([['Earlier catalog inspection',inspection.level],['Sample inspected',inspection.scope],
+      ['Sample inspection date',inspection.checkedAt],['Sample flag policy',inspection.flagPolicy]]);
+  }
   function keptDetails(item,credits){
     const f=Object.fromEntries(item.facts),guide=SiteKeptResults.flagGuide(item);
     const rows=SiteKeptResults.observationFacts(item.productId,item.facts);
@@ -652,9 +663,9 @@
     if(kind==='Catalog screening'||!supported.has(selectedId))facts.push(...catalogFacts(v));
     facts.push(['Project inspection level',kind==='Catalog screening'?(q.mode==='area'?'Boundary and catalog screening':'Point and catalog screening'):kind],
       ['Documented limitation',v.limitations?.[0]]);
-    const inspection=accessProfile(selectedId,q).referenceInspection;
+    const inspection=catalogInspection(accessProfile(selectedId,q));
     if(inspection){
-      facts.push(['Earlier catalog inspection',inspection.level],['Sample inspected',inspection.scope],['Sample inspection date',inspection.checkedAt],['Sample flag policy',inspection.flagPolicy]);
+      facts.push(...inspectionFacts(inspection),['Catalog inspection source',inspection.source]);
       sources.push(inspection.source);
     }
     const station=discovery?.stations?.find(s=>s.id===selectedStationId)||sample?.station;
@@ -3316,8 +3327,17 @@
     const showSelected=hasSelectedDataset(picks);
     if(showSelected&&measurementFitNote())doc.body.append(p(measurementFitNote()));
     if(showSelected&&measurementFacts().length)doc.body.append(node('dl',{},measurementFacts().map(([key,value])=>fact(key,value))));
-    const inspected=showSelected&&accessProfile(selectedId,query).referenceInspection;
-    if(inspected)doc.body.append(node('p',{},node('strong',{},'Earlier catalog inspection · '+inspected.level+'. '),inspected.scope+' '+inspected.flagPolicy+' ',link(inspected.source,'Sample source · '+inspected.checkedAt)));
+    const inspected=showSelected&&catalogInspection(accessProfile(selectedId,query));
+    if(inspected){
+      const expected=inspectionFacts(inspected);
+      const recorded=keptResults.some(item=>{
+        if(item.productId!==selectedId||item.edition!==product.version||!item.sources.includes(inspected.source))return false;
+        const historical=Object.fromEntries(item.facts);
+        return expected.every(([key,value])=>historical[key]===value);
+      });
+      if(!recorded)doc.body.append(node('p',{},node('strong',{},'Current catalog guidance · earlier inspection · '+inspected.level+'. '),
+        [inspected.scope,inspected.flagPolicy].filter(Boolean).join(' ')+' ',link(inspected.source,(inspected.sourceLabel||'Sample source')+' · '+inspected.checkedAt)));
+    }
     const observation=showSelected&&briefStation();
     if (observation) doc.body.append(observation);
     if(keptResults.length){

@@ -27,20 +27,27 @@
     return new Date(instant).toISOString().slice(0,19)+(match[2]||'')+'Z';
   }
   function assetSupport(asset,key,target){
+    const assetDatetime=utcTime(asset.datetime);
     let start=utcTime(asset.start_datetime),end=utcTime(asset.end_datetime);
-    if(!start||!end||Date.parse(start)>Date.parse(end))start=end=null;
     let version=typeof asset.version==='string' && asset.version.trim() || null;
     const notes=[];
-    if(start)notes.push('The asset metadata supply its start and end dates.');
+    if(assetDatetime)notes.push('Nominal asset timestamp (UTC) · '+assetDatetime+'.');
+    if(start&&end&&Date.parse(start)>Date.parse(end)){
+      start=end=null;
+      notes.push('The asset metadata give a start later than the end. Those bounds could not be used.');
+    }else if(start&&end)notes.push('The asset metadata supply its start and end dates.');
+    else if(start||end)notes.push('The asset metadata supply only its '+(start?'start':'end')+' date.');
     if(version)notes.push('The version was supplied on the asset.');
     // JRC GFM quality assessment, Table 18: the monthly reference filename gives its own start/end dates.
     const reference=key==='reference_water_mask'&&/^\/collections\/GFM_REFWATER\/(V\d+)\/EQUI7_[^/]+\/[^/]+\/REFERENCE_WATER_OUT_[^/]+?_(\d{8}T\d{6})_(\d{8}T\d{6})_MONTH[^/]*_(V\d+)\.tif$/i.exec(target.pathname);
     if(reference){
-      if(!start){
+      if(!start||!end){
         const dates=reference.slice(2,4).map(stamp=>utcTime(stamp.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)$/,'$1-$2-$3T$4:$5:$6Z'))?.slice(0,10));
         if(dates[0]&&dates[1]&&dates[0]<=dates[1]){
-          [start,end]=dates;
-          notes.push('The provider filename gives the date range for this monthly reference-water composite.');
+          if((!start||start.slice(0,10)===dates[0])&&(!end||end.slice(0,10)===dates[1])){
+            start??=dates[0];end??=dates[1];
+            notes.push('The provider filename gives the date range for this monthly reference-water composite.');
+          }else notes.push('The provider filename disagrees with the supplied date. The other bound remains unknown.');
         }
       }
       if(!version&&reference[1]===reference[4]){
@@ -48,7 +55,7 @@
         notes.push('The reference-water archive directory and filename both carry '+version+'.');
       }
     }
-    return {start,end,version,assetReferencePeriod:start?{start,end}:null,assetVersion:version,
+    return {start,end,version,assetDatetime,assetReferencePeriod:start||end?{start,end}:null,assetVersion:version,
       temporalSupportNote:notes.length?notes.join(' '):'The provider did not establish a separate asset period or version. The acquisition and processing version describe the parent scene.'};
   }
   function groupScenes(scenes,files,search=''){
@@ -72,7 +79,7 @@
     const includes=value=>String(value??'').toLowerCase().includes(term);
     const matches=group=>[group.itemId,group.tile,group.acquiredAt,group.parentProcessingVersion,
       ...group.missingAssetKeys.flatMap(key=>[key,layerLabel(key)])].some(includes)||
-      group.files.some(f=>[f.name,f.id,f.assetKey,layerLabel(f.assetKey),f.assetVersion,f.start,f.end].some(includes));
+      group.files.some(f=>[f.name,f.id,f.assetKey,layerLabel(f.assetKey),f.assetVersion,f.assetDatetime,f.start,f.end].some(includes));
     const ordered=[...groups.values()];
     // A UTC prefix sorts even sub-millisecond overpasses in acquisition order.
     return (term?ordered.filter(matches):ordered).sort((a,b)=>(a.acquiredAt||'').slice(0,-1).localeCompare((b.acquiredAt||'').slice(0,-1))||
@@ -84,12 +91,13 @@
     if(scene.processingNote)facts.push(['Scene processing guidance',scene.processingNote]);
     for(const file of scene.files){
       facts.push([layerLabel(file.assetKey)+' file',file.name]);
-      if(file.assetKey==='reference_water_mask'){
-        if(file.assetReferencePeriod)facts.push(['Reference-water period',file.assetReferencePeriod.start+' to '+file.assetReferencePeriod.end]);
-        if(file.assetVersion)facts.push(['Reference-water asset version',file.assetVersion]);
-        if(scene.sharedReferenceCount>1)facts.push(['Reference-water reuse','Same file linked from '+scene.sharedReferenceCount+' loaded scenes']);
-        if(file.temporalSupportNote)facts.push(['Reference-water metadata',file.temporalSupportNote]);
-      }
+      const reference=file.assetKey==='reference_water_mask',label=reference?'Reference-water':layerLabel(file.assetKey);
+      const period=file.assetReferencePeriod;
+      if(file.assetDatetime)facts.push([label+' nominal timestamp (UTC)',file.assetDatetime]);
+      if(period)facts.push([label+' period',(period.start||'Unknown start')+' to '+(period.end||'Unknown end')]);
+      if(file.assetVersion)facts.push([label+' asset version',file.assetVersion]);
+      if(reference&&scene.sharedReferenceCount>1)facts.push(['Reference-water reuse','Same file linked from '+scene.sharedReferenceCount+' loaded scenes']);
+      if(file.temporalSupportNote&&(reference||period||file.assetVersion))facts.push([label+' metadata',file.temporalSupportNote]);
     }
     if(scene.missingAssetKeys.length)facts.push(['Missing companion layers',scene.missingAssetKeys.map(layerLabel).join(', ')]);
     else facts.push(['Companion links',scene.companionsChecked===false?'Requested layer set not recorded':'All requested layers listed']);

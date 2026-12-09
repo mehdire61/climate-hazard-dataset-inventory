@@ -24,6 +24,10 @@ async function download(page, name) {
 
 module.exports = async function checkGfmScenes(browser, base) {
   const first = item('2021-07-20T17:08:52Z'), partial = item('2021-07-20T17:08:27Z');
+  Object.assign(partial.assets.exclusion_mask,{version:'mask-v2',start_datetime:'2018-01-01T00:00:00Z',end_datetime:'2019-12-31T23:59:59Z'});
+  partial.assets.ensemble_water_extent.start_datetime='2021-07-14T00:00:00Z';
+  partial.assets.ensemble_likelihood.end_datetime='2021-07-19T00:00:00Z';
+  partial.assets.ensemble_flood_extent.datetime='2021-07-18T13:00:00+02:00';
   delete partial.assets.advisory_flags;
   const earlier = Array.from({length: 19}, (_, i) => item('2021-07-15T01:' + String(i).padStart(2, '0') + ':00Z'));
   const empty = earlier[0];
@@ -68,6 +72,7 @@ module.exports = async function checkGfmScenes(browser, base) {
     await scene(partial).locator(':scope > summary').click();
     assert.match(await scene(partial).innerText(), /Missing companion layers.*Advisory flags/);
     assert.equal(await scene(partial).locator('.sc-file-row').count(), 5);
+    assert.match(await scene(partial).locator('[data-file-id="'+partial.id+'|ensemble_flood_extent"]').innerText(),/Nominal asset timestamp \(UTC\).*2021-07-18T11:00:00Z/);
     assert.equal(await refRow(partial).locator('a[href]').last().getAttribute('href'), reference);
     await refRow(partial).getByRole('checkbox').click();
     assert.match(await listing.locator('.sc-file-selection strong').first().innerText(), /2 selected links of 119 loaded · 1 unique transfer/);
@@ -80,13 +85,28 @@ module.exports = async function checkGfmScenes(browser, base) {
 
     await refRow(partial).getByRole('button', {name: 'Keep file reference'}).click();
     await page.getByRole('heading', {name: 'Kept results (1)'}).waitFor();
+    await scene(partial).getByRole('button', {name: 'Keep scene reference'}).click();
+    await page.getByRole('heading', {name: 'Kept results (2)'}).waitFor();
     await search.fill(empty.id);
     await scene(empty).locator(':scope > summary').click();
     assert.equal(await scene(empty).locator('.sc-file-row').count(), 0);
     await scene(empty).getByRole('button', {name: 'Keep scene reference'}).click();
-    await page.getByRole('heading', {name: 'Kept results (2)'}).waitFor();
+    await page.getByRole('heading', {name: 'Kept results (3)'}).waitFor();
     await page.locator('.sc-project-tools summary').click();
-    const saved = await download(page, 'Download project file'), [kept, keptEmpty] = JSON.parse(saved).keptResults;
+    const saved = await download(page, 'Download project file'), [kept, keptScene, keptEmpty] = JSON.parse(saved).keptResults;
+    const companionFacts={
+      'Observed flood extent nominal timestamp (UTC)':'2021-07-18T11:00:00Z',
+      'Exclusion mask asset version':'mask-v2',
+      'Exclusion mask period':'2018-01-01T00:00:00Z to 2019-12-31T23:59:59Z',
+      'Observed water extent period':'2021-07-14T00:00:00Z to Unknown end',
+      'Ensemble likelihood period':'Unknown start to 2021-07-19T00:00:00Z'
+    };
+    for(const item of [kept,keptScene]){
+      const values=Object.fromEntries(item.facts);
+      for(const [label,value] of Object.entries(companionFacts))assert.equal(values[label],value);
+      assert(!Object.hasOwn(values,'Observed flood extent period'));
+      assert(!Object.hasOwn(values,'Observed flood extent asset version'));
+    }
     const facts = Object.fromEntries(kept.facts);
     assert.equal(facts['Scene ID'], partial.id);
     assert.equal(facts['EQUI7 tile'], tile);
@@ -105,10 +125,17 @@ module.exports = async function checkGfmScenes(browser, base) {
     assert.ok(keptEmpty.sources.includes(endpoint + '/' + empty.id));
     assert.ok(!keptEmpty.sources.some(url => new URL(url).hostname === 'data.eodc.eu'));
     await other.locator('#sc-project-file').setInputFiles({name: 'ahr-project.json', mimeType: 'application/json', buffer: saved});
-    await other.getByRole('heading', {name: 'Kept results (2)'}).waitFor();
+    await other.getByRole('heading', {name: 'Kept results (3)'}).waitFor();
     const restored = JSON.parse(await download(other, 'Export screening evidence (JSON)'));
-    assert.deepEqual(restored.keptResults, [kept, keptEmpty]);
+    assert.deepEqual(restored.keptResults, [kept, keptScene, keptEmpty]);
     const brief = (await download(other, 'Download screening brief (HTML)')).toString('utf8');
+    const printed=await other.evaluate(html=>{
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      return [...doc.querySelectorAll('.sc-kept-item')].map(card=>Object.fromEntries(
+        [...card.querySelectorAll('dt')].map(term=>[term.textContent,term.nextElementSibling.textContent])));
+    },brief);
+    assert.equal(printed.length,3);
+    for(const entry of printed.slice(0,2))for(const [label,value] of Object.entries(companionFacts))assert.equal(entry[label],value);
     for (const text of [partial.id, tile, partial.properties.datetime, 'GFM v3.1.0', 'V04', '2017-07-01 to 2021-07-31',
       'Missing companion layers', 'Advisory flags', endpoint + '/' + empty.id, endpoint + '/' + partial.id,
       ...files]) assert.ok(brief.includes(text), 'Missing from offline GFM brief: ' + text);
