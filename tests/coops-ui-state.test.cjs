@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const {createHash} = require('node:crypto');
 const stationProviders = require('../src/providers.js');
 const source = fs.readFileSync(path.join(__dirname, '../src/site-check.js'), 'utf8');
 const chunk = (first, next) => source.slice(source.indexOf(first), source.indexOf(next, source.indexOf(first)));
@@ -44,6 +45,65 @@ const run = (scope, expression) => vm.runInContext(expression, scope);
 const read = (scope, expression) => clone(run(scope, expression));
 const complete = stations => ({stations, completed:stations.length, total:stations.length, complete:true, cancelled:false});
 const directory = (stations, extra = {}) => ({stations, requests:[], notes:[], complete:true, paginationComplete:true, continuation:null, ...extra});
+
+function exportContext() {
+  const scope = context();
+  run(scope,`
+    const buildIdentity={id:'v0.4-fixture'};
+    ${chunk('const originalBuildSuffix =', 'const products =')}
+    const data={meta:{revision:'v0.4'},sources:{}}, rules={}, screeningMetadata={};
+    const byId={get:id=>({product_name:id,evidence_ids:[]})};
+    function measurementChoice(){} function measurementFitNote(){} function resultFor(){}
+    var files=[];
+    function saveDownload(contents,mime,name){files.push({contents,name});}
+    ${chunk('function filename()', 'function saveDownload(')}
+    ${chunk('function exportProvenance()', 'function exportStationCSV()')}
+  `);
+  return scope;
+}
+
+test('NOAA original and provenance share the retrieved product, datum and build in their filename',async()=>{
+  const scope=exportContext(), id='noaa_coops_water_level';
+  const example=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/examples.json'),'utf8')).examples.find(item=>item.productId===id);
+  for(const [product,datum,value] of [['water_level','MSL','0.1'],['water_level','MLLW','0.2'],['hourly_height','MLLW','0.3']]){
+    const station={...example.station,coopsProduct:product};
+    station.coopsAvailability=stationProviders.assessCoopsStation(station,example.query,datum);
+    const body=JSON.stringify({metadata:{id:station.id},data:[{t:'2012-10-29 12:00',v:value}]},null,2)+'\n';
+    scope.sample=await stationProviders.retrieve(id,station,example.query,{fetchImpl:async url=>{
+      const params=new URL(url).searchParams;
+      assert.deepEqual(['product','datum','time_zone'].map(key=>params.get(key)),[product,datum,'gmt']);
+      return new Response(body);
+    }});
+    scope.coopsProduct=product==='water_level'?'hourly_height':'water_level';
+    run(scope,'downloadOriginalPreview(); exportProvenance();');
+    const [raw,sidecar]=scope.files.splice(0);
+    const stem=id+'_'+station.id+'_2012-10-29_2012-10-30_'+product+'_'+datum+'__v0.4-fixture';
+    assert.equal(raw.name,stem+'.json');
+    assert.equal(sidecar.name,stem+'_provenance.json');
+    assert.deepEqual(Buffer.from(raw.contents),Buffer.from(body));
+    assert.equal(JSON.parse(sidecar.contents).providerProvenance.rawSha256,createHash('sha256').update(body).digest('hex'));
+  }
+});
+
+test('older previews use recorded qualifiers when present and retain other providers’ download names',()=>{
+  const scope=exportContext(), station={id:'TEST-001'}, dates={start:query.start,end:query.end};
+  scope.sample={station,window:dates,series:[{key:'water_level'}],provenance:{datum:'MSL (Mean Sea Level)'},rawFormat:'json',rawMime:'application/json',rawText:'{}'};
+  const base='TEST-001_'+query.start+'_'+query.end;
+  assert.equal(run(scope,'filename()'),'noaa_coops_water_level_'+base+'_water_level_MSL');
+  scope.sample.series=[];scope.sample.provenance={};
+  assert.equal(run(scope,'filename()'),'noaa_coops_water_level_'+base);
+  for(const id of ['ghcn_daily','usgs_streamflow']){
+    scope.selectedId=id;
+    run(scope,'downloadOriginalPreview(); exportProvenance();');
+    const [raw,sidecar]=scope.files.splice(0);
+    assert.equal(raw.name,id+'_'+base+'__v0.4-fixture.json');
+    assert.equal(raw.contents,'{}');
+    assert.equal(sidecar.name,id+'_'+base+'_provenance.json');
+  }
+  scope.selectedId='ghcn_daily';scope.sample.rawFormat='dly';
+  run(scope,'downloadOriginalPreview()');
+  assert.equal(scope.files[0].name,'TEST-001_full_station_record__v0.4-fixture.dly');
+});
 
 test('metadata groups retain all candidates and separate live-response evidence', () => {
   const scope = context();

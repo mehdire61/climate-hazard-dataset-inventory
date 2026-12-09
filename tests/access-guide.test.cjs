@@ -5,6 +5,35 @@ const guide=(id,opts={},platform='windows')=>G.forPlan(A.describe(id),A.prepare(
 test('Direct file access leads to browser downloads with Python explicitly optional',()=>{
  const g=guide('chirps_v2_daily');assert.ok(g.direct);assert.match(g.result,/No Python or JSON/);assert.match(G.text(g,'project'),/Optional Python route/);
 });
+test('Saved CMR instructions lead to the file-link manifest or a fresh provider search',()=>{
+ for(const id of ['smap_l3_enhanced_surface_moisture','gpm_imerg_final_v07b']){
+  const plan=A.prepare(id,query),g=G.forPlan(A.describe(id),plan);
+  const saved=G.text(g,'Project with a saved metadata search');
+  assert.match(g.steps[0],/Choose a file below/);
+  assert.doesNotMatch(saved,/Choose a file below|No Python or JSON request file is needed for these links/);
+  assert.ok(saved.includes(plan.manifestName));
+  assert.match(saved,/files\[\]\.url/);
+  assert.match(saved,/Find matching provider files/);
+  assert.match(saved,/Save all … file links \+ manifest/);
+  assert.match(saved,/fileListingComplete/);
+ }
+ assert.doesNotMatch(G.text(guide('chirps_v2_daily'),'project'),/Find matching provider files/);
+});
+test('The saved ESA CCI guide identifies the direct GET URLs in its exported daily request JSON',()=>{
+ const id='esa_cci_sm_combined_v09_2',dates={...query,end:'2020-07-03'};
+ const plan=A.prepare(id,dates),g=G.forPlan(A.describe(id),plan);
+ const details=plan.artifacts.find(a=>a.role==='request'&&a.name.endsWith('.json'));
+ const saved=G.text(g,'Three-day project');
+ const {requests}=JSON.parse(details.text);
+ assert.deepEqual(requests.map(r=>r.date),['2020-07-01','2020-07-02','2020-07-03']);
+ assert.ok(requests.every(r=>r.method==='GET'&&r.url.endsWith('.nc')));
+ assert.ok(saved.includes(details.name));
+ assert.match(saved,/Save request details \(JSON\)/);
+ assert.match(saved,/requests\[\]\.url/);
+ assert.match(saved,/whole daily NetCDF/);
+ assert.ok(saved.includes(g.scriptName));
+ assert.doesNotMatch(G.text(guide('gesla41'),'project'),/whole daily NetCDF/);
+});
 test('CDS supplies prerequisites, exact self-contained script commands and expected output',()=>{
  const g=guide('era5_t2m'),requirements=g.requirements.join(' ');
  assert.match(requirements,/CDS account/);assert.match(requirements,/accept(?:ed|ance of the dataset) terms/);assert.match(requirements,/local CDS personal access token/);assert.match(g.scriptResult,/era5_t2m_data/);

@@ -5,6 +5,7 @@
   if (!app || !host || !window.SiteScreening || !window.SiteProviders || !window.SiteGeometry) return;
   const data = app.data;
   const buildIdentity = {id:data.meta.build_id,version:data.meta.revision,catalogSnapshotDate:data.meta.snapshot_date};
+  const originalBuildSuffix = '__' + buildIdentity.id;
   const products = data.products;
   const rules = data.screening.rules;
   const screeningMetadata = {schemaVersion: data.screening.schema_version, reviewDate: data.screening.review_date, catalogRevision: data.screening.catalog_revision};
@@ -139,9 +140,12 @@
   const modeSelect = node('select', {id: 'sc-mode', class: 'sc-select'}, node('option', {value: 'point'}, 'Point'), node('option', {value: 'area'}, 'Project area'));
   const locationFields = node('div', {class: 'sc-location-fields'});
   const rangeField = node('div', {class: 'sc-field'});
+  const coopsDateGuidance = 'This CO-OPS preview uses UTC dates. To cover a full local calendar day, include the previous UTC date if the station is ahead of UTC or the next UTC date if it is behind UTC.';
+  const coopsDateNote = node('p', {id:'sc-coops-date-note', class:'sc-period-note', hidden:''});
   form.append(node('div', {class: 'sc-query-grid'},
     node('div', {class: 'sc-field'}, node('label', {for: 'sc-mode'}, 'Location type'), modeSelect), locationFields, rangeField,
-    field('sc-start', 'Start date', 'date', query.start), field('sc-end', 'End date', 'date', query.end)));
+    field('sc-start', 'Start date', 'date', query.start, {'aria-describedby':coopsDateNote.id}),
+    field('sc-end', 'End date', 'date', query.end, {'aria-describedby':coopsDateNote.id})), coopsDateNote);
   const periodSelect = node('select', {id: 'sc-period', class: 'sc-select', 'aria-describedby': 'sc-period-note'},
     node('option', {value: 'dates'}, 'Custom dates'),
     ...[1, 3, 7, 10, 14, 30].map(days => node('option', {value: days}, 'Past ' + days + (days === 1 ? ' day' : ' days'))),
@@ -291,7 +295,7 @@
   projectFile.addEventListener('change',async()=>{
     const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;cancelAreaLookup();invalidateShare();
     let state;
-    try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;}
+    try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id),true,{fromFilePicker:true});if(generation!==projectImportGeneration)return;}
     catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
     projectFile.value='';if(restoreProject(state))projectMessage.textContent='Project opened. Screening refreshed with this build. '+boundaryReopenNote(state);
   });
@@ -1636,6 +1640,8 @@
   function renderPanel() {
     chartResizeObserver?.disconnect();
     chartResizeObserver = null;
+    coopsDateNote.hidden = hazardFilter === null || selectedId !== 'noaa_coops_water_level';
+    coopsDateNote.textContent = coopsDateNote.hidden ? '' : coopsDateGuidance;
     if (hazardFilter === null) {panel.replaceChildren();return;}
     const product = byId.get(selectedId), screening = resultFor(selectedId);
     if (!product || !screening) return;
@@ -2250,7 +2256,7 @@
         });
         renderPanel(); document.getElementById('sc-coops-product')?.focus({preventScroll:true});
       });
-      body.append(node('div',{class:'sc-coops-product'},node('label',{for:'sc-coops-product'},'Water-level product'),productSelect,p('Hourly heights can miss short-lived peaks. NOAA also provides monthly and daily means.','sc-station-note')));
+      body.append(node('div',{class:'sc-coops-product'},node('label',{for:'sc-coops-product'},'Water-level product'),productSelect,p('Hourly heights can miss short-lived peaks. NOAA also provides monthly and daily means.','sc-station-note'),p(coopsDateGuidance,'sc-station-note')));
     }
     const discoverButton = button(discovery ? 'Start a fresh station lookup' : 'Find station candidates', () => runDiscovery(false), 'btn primary small');
     discoverButton.disabled = !!loading || dirty || screening.status === 'excluded';
@@ -2852,7 +2858,7 @@
       source.append(p('The archive CSV uses NOAA native units: PRCP, MDPR, TMAX and TMIN are in tenths. Snowfall is in mm and durations are in days. Charts show mm and °C.'));
       if (sample.rawFormat==='csv.gz') source.append(button('Download full NOAA station archive (.csv.gz)',()=>download(sample.rawBytes,sample.rawMime,sample.station.id+'.csv.gz',true),'btn small'));
     } else {
-      exports.append(button(sample.rawFormat === 'dly' ? 'Download full NOAA station file (.dly)' : 'Download original ' + sample.rawFormat.toUpperCase(), () => download(sample.rawBytes||sample.rawText, sample.rawMime, sample.rawFormat === 'dly' ? sample.station.id + '_full_station_record.dly' : filename() + '.' + sample.rawFormat, true), 'btn primary small'));
+      exports.append(button(sample.rawFormat === 'dly' ? 'Download full NOAA station file (.dly)' : 'Download original ' + sample.rawFormat.toUpperCase(), downloadOriginalPreview, 'btn primary small'));
     }
     box.append(source,exports);
     body.append(box);
@@ -3117,9 +3123,19 @@
     return figure;
   }
 
-  function filename() {return selectedId + '_' + sample.station.id.replace(/[^A-Za-z0-9_-]/g, '-') + '_' + sample.window.start + '_' + sample.window.end;}
+  function filename() {
+    const stem = selectedId + '_' + sample.station.id.replace(/[^A-Za-z0-9_-]/g, '-') + '_' + sample.window.start + '_' + sample.window.end;
+    if (selectedId !== 'noaa_coops_water_level') return stem;
+    const product = sample.window.product || sample.series?.[0]?.key;
+    const datum = sample.provenance?.datumCode || sample.window.datum || sample.provenance?.datum?.match(/^([A-Z0-9]+)(?:\s|$)/)?.[1];
+    return [stem, product, datum].filter(Boolean).join('_');
+  }
+  function downloadOriginalPreview() {
+    const name = sample.rawFormat === 'dly' ? sample.station.id + '_full_station_record.dly' : filename() + '.' + sample.rawFormat;
+    download(sample.rawBytes || sample.rawText, sample.rawMime, name, true);
+  }
   function download(text, mime, name, original=false) {
-    if(original)name=name.replace(/(\.csv\.gz|\.[^.]+)$/i,'__'+buildIdentity.id+'$1');
+    if(original)name=name.replace(/(\.csv\.gz|\.[^.]+)$/i,originalBuildSuffix+'$1');
     else if(/json/.test(mime||''))text=JSON.stringify({...JSON.parse(text),inventoryBuild:buildIdentity},null,2)+'\n';
     else if(name.endsWith('.py')){
       const comment='# Inventory build: '+buildIdentity.id+'\n';
@@ -3166,7 +3182,8 @@
       units: sample.series.map(s => ({variable: s.key, unit: s.unit})), returnedValueSummaries: sample.summaries || [], notes: sample.notes, scientificLimits: product.limitations, nonUses: product.non_uses,
       documentationUrl: product.documentation_url, accessUrl: product.access_url, licenseUrl: product.license_url || null, licenseNotes: product.license_notes, commercialUseStatus: product.commercial_use_status,
       qualification: 'Availability screening and a bounded provider response. No claim of site representativeness, scientific accuracy, completeness outside the stated sample or fitness for purpose.'};
-    download(JSON.stringify(manifest, null, 2) + '\n', 'application/json', filename() + '_provenance.json');
+    const stem = filename() + (selectedId === 'noaa_coops_water_level' ? originalBuildSuffix : '');
+    download(JSON.stringify(manifest, null, 2) + '\n', 'application/json', stem + '_provenance.json');
   }
   function exportStationCSV() {
     if (dirty || !discovery?.stations.length) return;

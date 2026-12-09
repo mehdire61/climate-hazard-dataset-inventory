@@ -158,6 +158,9 @@
   }
   async function openFile(text,products,hazards,includeEvidence=true,options={}){
     const value=readFileValue(text),s=value?.query?.areaSource;
+    if(options?.fromFilePicker&&value?.schema!=='climate-inventory-project/1'){
+      throw Error('Choose the saved project file, usually inventory-project.json, to reopen the site and kept results. Read screening evidence, observations, provenance and provider requests separately in a text editor.');
+    }
     const app=root.InventoryApp;
     if(s?.id && app?.loadReference && app.data.geography.examples.some(a=>!a.geometry&&a.source?.id===s.id)){
       try{app.data.geography.examples=await app.loadReference('saved-areas');}

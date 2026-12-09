@@ -29,6 +29,27 @@ test('published point projects round-trip through links and preserve the selecte
   assert.notEqual(state.key(parse({...project,hazard:null})),state.key(parse({...project,hazard:''})));
 });
 
+test('the file picker explains companion exports while preserving link and project validation',async()=>{
+  const options={fromFilePicker:true};
+  const open=value=>state.openFile(JSON.stringify(value),productIds,hazards,true,options);
+  const companions=[
+    {selectedProductId:project.selectedId,query:project.query,records:[],keptResults:[]},
+    {productId:project.selectedId,query:project.query,providerProvenance:{}},
+    {productId:project.selectedId,query:project.query,requests:[]},
+    {metadata:{id:'8518750'},data:[]}
+  ];
+  for(const companion of companions){
+    await assert.rejects(open(companion),/inventory-project\.json.*screening evidence.*observations.*provenance.*provider requests.*text editor/i);
+  }
+  assert.deepEqual(await open(project),parse(project));
+  const recent=JSON.stringify(companions[0]);
+  await assert.rejects(state.openFile(recent,productIds,hazards),/This is not a supported inventory project file/);
+  await assert.rejects(state.openLink(recent,productIds,hazards),/This is not a supported inventory project file/);
+  await assert.rejects(open({...project,query:null}),/This is not a supported inventory project file/);
+  await assert.rejects(open({...project,selectedId:'unknown-record'}),/selected dataset is not in this catalog/);
+  await assert.rejects(state.openFile('{',productIds,hazards,true,options),SyntaxError);
+});
+
 test('custom date-line polygons reopen with their original footprint and qualified source attribution',()=>{
   const polygon=geometry.rectangle(170,-20,-170,-10);
   const query={mode:'area',areaName:'Fiji',geometry:polygon,bufferKm:0,start:project.query.start,end:project.query.end,

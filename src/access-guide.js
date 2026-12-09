@@ -30,7 +30,17 @@
     if(direct && !snowStation){
       guide.steps=['Choose a file below after checking its dates, size and access terms.','Use Download / open data. The provider may download the file, display it in the browser, or ask you to sign in. If displayed, use your browser’s Save as command.','Keep the original file and inspect its metadata and quality flags before using it. Whole archives and tiles still need any project-specific processing.'];
       guide.result='Original provider files in your browser’s download location. No Python or JSON request file is needed for these links.';
-      if(profile.strategy==='cmr')guide.links.push({label:'Earthdata sign-in and download help',url:'https://www.earthdata.nasa.gov/data/earthdata-login'});
+      if(profile.strategy==='cmr'){
+        guide.links.push({label:'Earthdata sign-in and download help',url:'https://www.earthdata.nasa.gov/data/earthdata-login'});
+        guide.portable={
+          steps:[
+            'If supplied, open '+(plan.manifestName||id+'_request_manifest.json')+'. The provider file links are in files[].url. Check fileListingComplete to see whether the metadata search finished.',
+            'For a fresh list, reopen the project in Site check, select this dataset and choose “Find matching provider files”. With the results loaded, choose “Save all … file links + manifest”. The number on the button is the count of loaded files.',
+            'Choose a file for the required dates and open its URL. Sign in with Earthdata if prompted.'
+          ],
+          result:'The manifest records file metadata. Check coverage, quality flags and valid measurements in the downloaded data files.'
+        };
+      }
       if(!script)return guide;
     }
     if(!script)return guide;
@@ -69,10 +79,18 @@
       :id+'_provider_files/: original provider files and transfer receipts. A .part file or failed receipt is an incomplete transfer, not usable data.';
     if(id==='c3s_lake_water_level')guide.transferNote='CDS supplies the complete record for the selected lake. The file size is unknown until delivery. Inspect the dates, height reference and uncertainty in the NetCDF file.';
     if(!direct){guide.steps=guide.scriptSteps;guide.result=guide.scriptResult;}
+    if(id==='esa_cci_sm_combined_v09_2'){
+      const details=plan.artifacts.find(a=>a.role==='request'&&a.name.endsWith('.json'));
+      if(details)guide.portable={
+        intro:'If the Python script is unavailable, open '+details.name+'. The Inventory exports it under “Optional project records and request details” → “Save request details (JSON)”. Choose the required date and open its GET URL (requests[].url). Each link requests a whole daily NetCDF file. Verify the download and check its valid cells for your project area.',
+        steps:['For the Python route, save '+script.name+' using “Download Python script” in the Inventory.',...guide.scriptSteps.slice(1)]
+      };
+    }
     return guide;
   }
   function text(guide,project){
-    return [guide.title,'',project,'',...(!guide.direct?guide.requirements:[]),...guide.steps.map((s,i)=>(i+1)+'. '+s),'',guide.result,
+    const {intro,steps=guide.steps,result=guide.result}=guide.portable||{};
+    return [guide.title,'',project,'',...(intro?[intro,'']:[]),...(!guide.direct?guide.requirements:[]),...steps.map((s,i)=>(i+1)+'. '+s),'',result,
       ...(guide.direct&&guide.scriptName?['','Optional Python route:',...guide.requirements,...guide.scriptSteps,guide.scriptResult]:[]),
       '',...guide.commands.map(c=>c.label+'\n'+c.text),...(guide.transferNote?['',guide.transferNote,'Optional explicit confirmation for one file:',guide.confirmationCommand.text,'Or confirm the full batch:',guide.confirmAllCommand.text]:[]),
       ...(guide.remainingChoices.length?['','Still to select:',...guide.remainingChoices]:[]),

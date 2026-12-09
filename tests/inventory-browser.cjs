@@ -335,11 +335,21 @@ async function checkOffline(browser) {
     assert.deepEqual((await cards(filtered)).sort(),[...groups.find(g => g.id === 'snow').products].sort());
     await page.goto(new URL('#site-check',entry).href);
     await page.getByRole('button',{name:'CO-OPS water level',exact:true}).click();
+    const utcNote=page.locator('#sc-coops-date-note');
+    assert(await utcNote.isVisible());
+    assert.match(await utcNote.innerText(),/previous UTC date.*next UTC date/i);
+    for(const field of ['#sc-start','#sc-end']){
+      assert.match(await page.locator(field).getAttribute('aria-describedby'),/\bsc-coops-date-note\b/);
+    }
     await page.locator('#sc-keep-result').click();
     await page.getByRole('heading',{name:'Kept results (1)'}).waitFor();
     await page.locator('.sc-project-tools summary').click();
     const project=await downloadBytes(page,page.getByRole('button',{name:'Download project file'}));
+    const screeningFile=await downloadBytes(page,page.getByRole('button',{name:'Export screening evidence (JSON)'}));
     await filtered.goto(new URL('#site-check',entry).href);
+    await filtered.locator('.sc-project-tools summary').click();
+    await filtered.locator('#sc-project-file').setInputFiles({name:'site-screen.json',mimeType:'application/json',buffer:screeningFile});
+    await filtered.locator('.sc-project-message').filter({hasText:/inventory-project\.json.*screening evidence/i}).waitFor();
     await filtered.locator('#sc-project-file').setInputFiles({name:'battery.json',mimeType:'application/json',buffer:project});
     const kept=filtered.locator('#sc-kept-results');
     await kept.locator('summary').filter({hasText:/8518750.*MSL/}).click();
