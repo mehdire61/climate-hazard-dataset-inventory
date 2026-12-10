@@ -67,10 +67,13 @@ async function checkContinentalScreening(browser) {
       document.querySelector('#sc-run').addEventListener('click',()=>requestAnimationFrame(check),{once:true});
     });
     await page.locator('#sc-run').click();
+    await page.waitForFunction(()=>window.areaJobs===2);
+    await page.locator('[data-hazard-group="drought"]').click();
     await page.getByText('Boundary applied to this site check.',{exact:true}).waitFor({timeout:90000});
     assert(await page.evaluate(()=>window.busyFrames>=2),'The page should continue rendering during a continental overlay');
     await openTools(page);
-    const {query}=JSON.parse(await readDownload(page,'Download project file'));
+    const {query,hazard}=JSON.parse(await readDownload(page,'Download project file'));
+    assert.equal(hazard,'drought');
     assert.equal(query.start,'2020-07-02');assert.equal(query.areaSource.id,'6202');assert.equal(digest(query.geometry),query.areaSource.geometrySha256);
     const parity=await page.evaluate(async q=>{
       const area=await SiteGlobalBasins.load('mrb','6202'),data=InventoryApp.data;

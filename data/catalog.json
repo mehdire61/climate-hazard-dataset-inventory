@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.4 | 2026-12-08 | Core candidate",
+  "catalog_revision": "v0.4 | 2026-12-10 | Core candidate",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -765,7 +765,7 @@
         "Which fitting reference and seasonal standardization were used for v2 and the selected window?",
         "Which selected project cells and local dates have finite values, including the initial accumulation period?"
       ],
-      "last_checked_date": "2026-12-08",
+      "last_checked_date": "2026-12-10",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "license_url_label": "Creative Commons Attribution 4.0"
     },
@@ -2616,7 +2616,7 @@
         "The v12.2 field table and archive prefixes were checked. Which RadarOnly GRIB2 field, algorithm revision, accumulation interval, units and valid-data mask apply to the requested file?",
         "Does the comparison use the same radar inputs, especially where beam blockage limits coverage?"
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-10",
       "search_aliases": [
         "weather radar"
       ]
@@ -2674,7 +2674,7 @@
         "The v12.2 field table and archive prefixes were checked. Confirm the MultiSensor pass, accumulation interval, units and algorithm revision for the requested file using the GRIB2 metadata and dated provider documentation.",
         "At the comparison cell, what does the source information say about radar, gauge adjustment or model gap filling? Could the evaluation gauge have contributed to the estimate?"
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-10",
       "search_aliases": [
         "weather radar"
       ]
@@ -3782,7 +3782,7 @@
       "unresolved_questions": [
         "CMR listed an NLDAS-2 hourly forcing granule. Which hourly precipitation accumulation and regional disaggregation inputs apply, including Stage II radar or a documented fallback for that date?"
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-12-10"
     },
     {
       "product_id": "usdm_weekly_drought",

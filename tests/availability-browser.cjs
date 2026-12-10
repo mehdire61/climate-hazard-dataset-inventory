@@ -68,6 +68,13 @@ async function checkSiteGuidance(page){
     SiteProviders.discover=async()=>({stations:[],complete:true,requests:[]});
     const original=SiteScreening;window.screenedAreas=[];
     window.SiteScreening={...original,evaluateAll(products,rules,query,...rest){window.screenedAreas.push(query.areaName);return original.evaluateAll(products,rules,query,...rest);}};
+    if(window.Worker){
+      const post=Worker.prototype.postMessage;
+      Worker.prototype.postMessage=function(message,...options){
+        if(message?.query?.mode==='area')window.screenedAreas.push(message.query.areaName);
+        return post.call(this,message,...options);
+      };
+    }
   });
   await upload('Superseded area');await run.click();
   await page.evaluate(()=>{window.releaseSuperseded=window.finishBoundaryRead;});

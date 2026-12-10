@@ -295,7 +295,7 @@
   host.append(intro, form, projectTools, exampleBar, hazardChoice, overview, workspace, keptSection, bottom, announce);
   remember.addEventListener('change',()=>{if(remember.checked)saveRecent();else clearRecent();});
   projectFile.addEventListener('change',async()=>{
-    const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;cancelAreaLookup();invalidateShare();
+    const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;screeningController?.abort();cancelAreaLookup();invalidateShare();
     let state;
     try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id),true,{fromFilePicker:true});if(generation!==projectImportGeneration)return;}
     catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
@@ -726,7 +726,7 @@
     }catch(error){projectMessage.textContent=error.message;}
   }
   async function restoreProject(state){
-    const prepared=state.query.mode==='area'?await screenArea(state.query):null;
+    const prepared=state.query.mode==='area'?await screenArea(state.query,projectImportGeneration):null;
     if(state.query.mode==='area'&&!prepared)return false;
     if(unsavedKept && !window.confirm('Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.')){
       projectMessage.textContent='Current project and kept results retained.';updateSharedProject();return false;
@@ -759,7 +759,7 @@
         let current;try{current=SiteProjectState.fragment(projectState());}catch{/* The open project requires a file. */}
         if(hash===current)return;
       }
-      cancelAreaLookup();
+      screeningController?.abort();cancelAreaLookup();
       const compact=saved.includes('"schema":"climate-inventory-huc-link/1"');
       const basinLink=saved.includes('"schema":"climate-inventory-basin-link/1"');
       if(compact){projectTools.open=true;projectMessage.textContent='Retrieving the shared HUC boundary from USGS…';}
@@ -789,6 +789,7 @@
   function clearRecent(){try{localStorage.removeItem(recentKey);remember.checked=false;loadRecent();projectMessage.textContent='Recent projects cleared on this browser.';}catch(_){projectMessage.textContent='Browser storage is unavailable.';}}
   async function openRecent(){
     if(recentSelect.value==='')return;
+    screeningController?.abort();
     const generation=++projectImportGeneration;
     try{const item=readRecent()?.projects[Number(recentSelect.value)];const state=await SiteProjectState.openFile(JSON.stringify(item),[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;if(await restoreProject(state))projectMessage.textContent='Recent project opened. '+boundaryReopenNote(state);}catch(error){if(generation===projectImportGeneration)projectMessage.textContent='Saved project could not open: '+error.message;}
   }
@@ -1537,11 +1538,11 @@
       }catch(error){finish(null,error);}
     });
   }
-  async function screenArea(next) {
+  async function screenArea(next,importGeneration=null) {
     screeningController?.abort();
-    const controller=new AbortController(),generation=projectImportGeneration;
-    // Browsing other boundary candidates does not replace the accepted footprint. Accepting one marks the draft dirty.
-    const current=()=>!controller.signal.aborted&&generation===projectImportGeneration;
+    const controller=new AbortController();
+    // A submitted footprint covers every hazard. Changing the displayed hazard can supersede an import, but the submitted calculation still applies.
+    const current=()=>!controller.signal.aborted&&(importGeneration===null||importGeneration===projectImportGeneration);
     screeningController=controller;
     runSite.setAttribute('aria-busy','true');updateCheckGuidance();announce.textContent='Screening the selected footprint.';
     try{
