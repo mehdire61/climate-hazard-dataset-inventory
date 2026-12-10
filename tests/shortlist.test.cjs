@@ -37,6 +37,9 @@ test('drought handoff facts retain units, temporal support, access and unresolve
   assert.match(facts('spei','spei_gd_v2')['Edition and reference'],/fitting reference unspecified/);
   assert.deepEqual(facts('spei','spei_gd_v1'),{});
   assert.deepEqual(facts('spei','usgs_streamflow'),{});
+  for(const hazard of ['drought','',null]) assert.deepEqual(S.measurementFacts(hazard,'','spei_gd_v2',{window:'90'}),[['SPEI accumulation window','90-day accumulation']]);
+  assert.deepEqual(facts('','spei_gd_v2',{window:'7'}),{});
+  assert.deepEqual(facts('','spei_gd_v1',{window:'90'}),{});
   assert.deepEqual(S.measurementFacts('snow','actual-et','gleam_v4_2a_actual_evaporation'),[]);
 });
 test('historical subdaily precipitation includes ERA5 over the ocean and ERA5-Land within its land domain and dates',()=>{

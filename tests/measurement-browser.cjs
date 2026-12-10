@@ -75,6 +75,34 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       console.log(name+' · '+choice+' · '+(full.shortlist.join(', ')||'no direct candidate'));
       await page.close();
     }
+    for(const hazard of ['drought','']){
+      const page=await context.newPage();
+      const query={mode:'point',lat:38.875,lon:-77.125,radiusKm:10,start:'2021-12-31',end:'2022-01-02'};
+      const state={schema:'climate-inventory-project/1',query,hazard,selectedId:'spei_gd_v2'};
+      await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
+      const window=page.locator('#sc-access-option-window');
+      await window.selectOption('90');
+      await page.locator('#sc-prepare-access').click();
+      const steps=await read(page,'Save these steps');
+      for(const years of ['2012_2021','2022_2025']) assert(steps.includes('https://zenodo.org/api/records/24197933/files/SPEI_90Day_'+years+'.zip/content'));
+      assert(!steps.includes('SPEI_30Day'));
+      await page.locator('#sc-keep-result').click();
+      const saved=await read(page,'Save reopenable project'), project=JSON.parse(saved);
+      assert.equal(project.speiWindow,'90');
+      assert.equal(project.measurement,undefined);
+      assert.equal(Object.fromEntries(project.keptResults[0].facts)['SPEI accumulation window'],'90-day accumulation');
+      await page.locator('.sc-project-tools summary').click();
+      await page.getByRole('button',{name:'Create project link'}).click();
+      const share=page.getByRole('textbox',{name:'Project link'});
+      await share.waitFor();
+      const reopened=await context.newPage();
+      await reopened.goto(await share.inputValue());
+      assert.equal(await reopened.locator('#sc-access-option-window').inputValue(),'90');
+      await reopened.locator('#sc-access-option-window').selectOption('5');
+      await reopened.locator('#sc-project-file').setInputFiles({name:'inventory-project.json',mimeType:'application/json',buffer:Buffer.from(saved)});
+      await reopened.waitForFunction(()=>document.querySelector('#sc-access-option-window')?.value==='90');
+      await reopened.close();await page.close();
+    }
     if(stage==='search'){
       const page=await context.newPage();
       await page.goto(new URL('#inventory',url).href);

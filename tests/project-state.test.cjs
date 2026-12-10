@@ -71,8 +71,17 @@ test('SPEI-GD v2 accumulation windows survive project files and input-only links
     assert.equal((await state.openLink(linked,products,hazards)).speiWindow,speiWindow);
     assert.notEqual(state.key(saved),state.key(choice));
   }
+  for(const hazard of ['drought','']){
+    const direct={...project,hazard,selectedId,speiWindow:'90'};
+    const saved=await state.openFile(state.serialize(direct),products,hazards);
+    const linked=decodeURIComponent(state.fragment(direct).split('?project=')[1]);
+    assert.equal(saved.speiWindow,'90');
+    assert.equal((await state.openLink(linked,products,hazards)).speiWindow,'90');
+    assert.notEqual(state.key(saved),state.key({...saved,speiWindow:'5'}));
+  }
   for(const invalid of [{speiWindow:'31'},{speiWindow:30},{measurement:'classification',speiWindow:'30'},
-    {selectedId:project.selectedId,speiWindow:'30'},{hazard:'snow',speiWindow:'30'}]){
+    {selectedId:project.selectedId,speiWindow:'30'},{hazard:'snow',speiWindow:'30'},
+    {hazard:'snow',measurement:'',speiWindow:'30'},{hazard:'',measurement:'classification',speiWindow:'30'}]){
     const value={...choice,...invalid};
     assert.equal(state.parse(state.serialize(value),products,hazards).speiWindow,undefined);
     assert.doesNotMatch(decodeURIComponent(state.fragment(value)),/speiWindow/);

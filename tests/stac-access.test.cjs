@@ -9,6 +9,29 @@ test('STAC file search excludes station radius and emits only requested data lay
  let url;const r=await stac.discover(profile,query,{fetchImpl:async u=>{url=u;return response(body(['one']));}});
  assert.equal(r.complete,true);assert.equal(r.files.length,2);assert.equal(new URL(url).searchParams.get('bbox'),'-77,39,-77,39');assert.equal(r.files[0].assetKey,'ensemble_flood_extent');
 });
+test('STAC pages must match the requested UTC dates and geographic envelope before any of their scenes are accepted',async()=>{
+ const good=item('good'),wrong=item('wrong');
+ good.properties.datetime='2024-01-03T00:59:59.999999+01:00';
+ good.bbox=[-78,38,-15,-76,40,800];
+ const read=features=>stac.discover(profile,query,{fetchImpl:async()=>response({...body([],features.length),features})});
+ const accepted=await read([good]);
+ assert.equal(accepted.complete,true);
+ assert.equal(accepted.scenes[0].acquiredAt,'2024-01-02T23:59:59.999999Z');
+ assert.match(new URL(accepted.requests[0].url).searchParams.get('datetime'),/23:59:59\.999999Z$/);
+ for(const outside of ['2024-01-02T20:00:00-04:00','2024-01-01T00:30:00+01:00']){
+  wrong.properties.datetime=outside;
+  const result=await read([good,wrong]);
+  assert.match(result.error.message,/outside the requested UTC dates/);
+  assert.equal(result.complete,false);assert.ok(result.cursor);assert.deepEqual(result.scenes,[]);assert.deepEqual(result.files,[]);
+ }
+ wrong.properties.datetime=good.properties.datetime;
+ for(const bbox of [undefined,[5,48,9,52],[179,38,-179,40],[-77,60,-77,20],[-78,38,200,-76,40,100]]){
+  wrong.bbox=bbox;
+  const result=await read([good,wrong]);
+  assert.match(result.error.message,/bounding box/);
+  assert.equal(result.complete,false);assert.ok(result.cursor);assert.deepEqual(result.scenes,[]);assert.deepEqual(result.files,[]);
+ }
+});
 test('STAC continuation traverses pages without an overall cap',async()=>{
  const first=await stac.discover(profile,query,{fetchImpl:async()=>response(body(['one'],2,'next-one'))});assert.equal(first.complete,false);
  const last=await stac.discover(profile,query,{cursor:first.cursor,fetchImpl:async()=>response(body(['two'],2))});assert.equal(last.complete,true);assert.equal(last.files[0].itemId,'two');
@@ -60,7 +83,7 @@ function ahrItem(time) {
  const assets=Object.fromEntries(gfm.assetKeys.map(key=>[key,{
    href:key==='reference_water_mask'?referenceUrl:'https://data.eodc.eu/'+key+'/'+id+'.tif',roles:['data']
  }]));
- return {collection:'GFM',id,properties:{datetime:time,Equi7Tile:tile,'processing:version':'GFM v3.1.0'},assets};
+ return {collection:'GFM',id,properties:{datetime:time,Equi7Tile:tile,'processing:version':'GFM v3.1.0'},bbox:[4.64,48.59,9.69,51.83],assets};
 }
 test('Ahr scenes keep their companion links, original file objects and a separately dated shared reference',async()=>{
  const first=ahrItem('2021-07-20T17:08:52Z'),second=ahrItem('2021-07-20T17:08:27Z');
@@ -155,11 +178,19 @@ test('overlapping dateline envelopes count each item and its absent links once',
  const geometry=require('../src/geometry.js').rectangle(179,-1,-179,1);
  const area={mode:'area',geometry,bufferKm:0,start:query.start,end:query.end};
  assert.equal(stac.requestURLs(area).length,2);
- const listing=body(['edge']);delete listing.features[0].assets.exclusion_mask;
+ const listing=body(['edge']);listing.features[0].bbox=[179.5,-1,-179.5,1];delete listing.features[0].assets.exclusion_mask;
  const a=await stac.discover(profile,area,{fetchImpl:async()=>response(listing)});
  const b=await stac.discover(profile,area,{cursor:a.cursor,fetchImpl:async()=>response(listing)});
  assert.equal(a.scenes.length,1);assert.equal(b.scenes.length,0);assert.equal(b.files.length,0);
  assert.equal(b.missingAssets,1);assert.equal(b.paginationComplete,true);assert.equal(b.complete,false);
+});
+test('GFM scenes touching the dateline may state its longitude with either sign',async()=>{
+ for(const lon of [-180,180]){
+  const listing=body(['edge']);
+  listing.features[0].bbox=lon<0?[178,-1,180,1]:[-180,-1,-178,1];
+  const result=await stac.discover(profile,{...query,lon,lat:0},{fetchImpl:async()=>response(listing)});
+  assert.equal(result.complete,true);
+ }
 });
 test('a provider return count that contradicts the page keeps scenes and files unconfirmed',async()=>{
  const result=await stac.discover(profile,query,{fetchImpl:async()=>response({...body(['one']),numberReturned:2})});

@@ -568,7 +568,7 @@
     for(const prior of view.earlierSelections)earlier(prior.selection,prior.records);
     if(view.selectionChanged)earlier(view.recordedSelection,view.recorded);
     else if(keptLineage)records('As recorded in the project',view.recorded);
-    if(!keptLineage||view.changed||view.selectionChanged||view.recorded===null)records('Current guidance for the kept selection',view.current);
+    if(!keptLineage||view.changed||view.addedDetails||view.recorded===null)records('Current guidance for the kept selection',view.current);
     return section;
   }
   function renderKept(){
@@ -698,7 +698,7 @@
     }catch(error){announce.textContent=userError(error);const feedback=document.getElementById('sc-keep-status');if(feedback)feedback.textContent=announce.textContent;}
   }
   function projectState(){return {schema:'climate-inventory-project/1',query,selectedId,hazard:hazardFilter,...(measurementId?{measurement:measurementId}:{}),
-    ...(measurementId==='spei'&&selectedId==='spei_gd_v2'&&accessOptions.window?{speiWindow:accessOptions.window}:{}),...(!explicitSelection?{selectionMode:'automatic'}:{})};}
+    ...(selectedId==='spei_gd_v2'&&(!hazardFilter||hazardFilter==='drought')&&(!measurementId||measurementId==='spei')&&accessOptions.window?{speiWindow:accessOptions.window}:{}),...(!explicitSelection?{selectionMode:'automatic'}:{})};}
   function downloadProject(){
     const fromKept=document.activeElement?.id==='sc-save-kept';
     function status(text){projectMessage.textContent=text;const local=document.getElementById('sc-save-kept-status');if(local)local.textContent=text;}
@@ -1992,14 +1992,7 @@
     const timestamp = Date.parse(value);
     return Number.isFinite(timestamp) ? new Date(timestamp).toISOString().slice(0, 10) + ' UTC' : String(value);
   }
-  function fileSize(file) {
-    const approximate = file.bytesApproximate ? 'Approx. ' : '';
-    if (!Number.isFinite(file.sizeBytes) || file.sizeBytes < 0) return file.sizeLabel ? (file.bytesApproximate && !/approx|≈/i.test(file.sizeLabel) ? approximate : '') + file.sizeLabel : 'Size not supplied';
-    if (file.sizeBytes < 1000) return approximate + file.sizeBytes + ' B';
-    const units = ['kB','MB','GB','TB']; let size = file.sizeBytes / 1000, index = 0;
-    while (size >= 1000 && index < units.length - 1) {size /= 1000; index++;}
-    return approximate + size.toLocaleString('en-US', {maximumFractionDigits: 1}) + ' ' + units[index];
-  }
+  const fileSize=SiteAccessGuide.fileSize;
   function fileSelectionKey(file) {return String(file.id || '') + '\n' + String(file.url || '');}
   function selectedFileEntries(files) {return files.map((file, index) => ({file, index})).filter(entry => selectedFileKeys.has(fileSelectionKey(entry.file)));}
   function fileSelectionCommands(script, entries, totalFiles) {
@@ -2829,7 +2822,10 @@
       table.append(tbody);
       const flagNote = {
         ghcn_daily: 'Source flags are distinct from quality flags. A nonblank quality flag indicates a failed provider quality check; the value remains visible. Daily dates follow provider observation-day conventions, not a guaranteed UTC day.',
-        noaa_coops_water_level: 'Quality v means provider verified; p means preliminary. These are provider statuses, not validation by this tool. Data flags and sigma remain attached. Times are UTC; values are metres relative to ' + (sample.provenance?.datum || (sample.station?.greatlakes ? 'IGLD' : 'MSL')) + '.',
+        noaa_coops_water_level: (series[activeSeries].key==='hourly_height'
+          ? 'Hourly heights carry two data flags in order. A 1 in the first position means NOAA inferred the height. A 1 in the second means it exceeded an expected height limit.'
+          : 'For six-minute water levels, NOAA uses v for verified and p for preliminary. Data flags and sigma remain attached.') +
+          ' Times are UTC. Heights are in metres relative to the recorded datum (' + (sample.provenance?.datumCode || sample.window?.datum || sample.provenance?.datum || 'unconfirmed') + ').',
         usgs_streamflow: 'USGS records approval separately from qualifiers. An approved daily mean can be estimated, revised, or both.'
       }[selectedId];
       const references = sample.provenance && Array.isArray(sample.provenance.documentation) ? sample.provenance.documentation : [product.documentation_url];
@@ -3241,20 +3237,21 @@
       rows.at(-1).push(...basinFacts.map(([,value])=>value??''));
       rows.at(-1).push(v.vertical_reference||'',v.license_id,v.commercial_use_status,v.redistribution_status);
     }
-    const represented=new Set(rows.slice(1).map(row=>row[5]));
+    const screened=new Set(rows.slice(1).map(row=>row[5])), historicalOnly=new Set();
     for(const item of keptResults){
-      if(represented.has(item.productId))continue;
+      if(screened.has(item.productId)||historicalOnly.has(item.productId))continue;
       const row=Array(rows[0].length).fill('');
       row[5]=item.productId;row[6]=item.productName;row[8]='Kept in an earlier scope. See the recorded result.';
-      rows.push(row);represented.add(item.productId);
+      rows.push(row);historicalOnly.add(item.productId);
     }
     rows[0].push('Shared inputs','Kept historical results (JSON)','Relationships among kept products','Requested measurement','Saved and current relationship evidence (JSON)','Measurement details (JSON)','Original catalog prose attribution');
     const guidance=SiteKeptResults.lineageView(keptResults,keptLineage);
+    const requestedMeasurement=measurementChoice()?.[1]||'';
     const reuse=data.meta.reuse;
     for(const row of rows.slice(1)){
       const kept=keptResults.filter(r=>r.productId===row[5]);
-      const measured=measurementFacts(row[5]);
-      row.push(byId.get(row[5]).dependence_notes,kept.length?JSON.stringify(kept):'',kept.length?(guidance.selectionChanged?guidance.current:guidance.recorded??guidance.current).map(note=>note.text).join(' '):'',measurementChoice()?.[1]||'',
+      const current=screened.has(row[5]), measured=current?measurementFacts(row[5]):[];
+      row.push(byId.get(row[5]).dependence_notes,kept.length?JSON.stringify(kept):'',kept.length?(guidance.selectionChanged?guidance.current:guidance.recorded??guidance.current).map(note=>note.text).join(' '):'',current?requestedMeasurement:'',
         kept.length?JSON.stringify(guidance):'',measured.length?JSON.stringify(measured):'',[reuse.credit,reuse.source,reuse.originalCatalogProse.license,reuse.originalCatalogProse.url,reuse.originalCatalogProse.conditions,reuse.thirdParty].join(' · '));
     }
     download(app.makeCSV(rows),'text/csv;charset=utf-8','site-screen_'+query.start+'_'+query.end+'.csv');

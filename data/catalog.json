@@ -57,7 +57,8 @@
         "CSV"
       ],
       "unresolved_questions": [
-        "Availability and quality at the selected site and dates"
+        "Which requested days have a daily mean discharge at the chosen gauge (USGS parameter 00060, statistic 00003)? Check returned units, approval status, estimated values and gaps.",
+        "Do the gauge drainage area, upstream connectivity and regulation support its use for the project polygon?"
       ],
       "last_checked_date": "2026-11-23",
       "vertical_reference": "The cataloged daily discharge has no elevation datum. For a separate gage-height series, identify the gauge datum and any documented changes.",
@@ -2068,7 +2069,8 @@
         "NetCDF4"
       ],
       "unresolved_questions": [
-        "The collection listing was checked. File contents, quality flags and local validity require inspection. For model evaluation, assess shared observations or training data."
+        "MERRA-2 collection and granule metadata were checked. In the selected M2I1NXASM file, confirm the processing revision, timestamps, units and fill values for both hourly 10 m wind components (U10M and V10M).",
+        "Does the comparison use observations assimilated by MERRA-2 during the selected period?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -2166,7 +2168,8 @@
         "HDF-EOS2/HDF4"
       ],
       "unresolved_questions": [
-        "The collection listing was checked. File contents, quality flags and local validity require inspection. For model evaluation, assess shared observations or training data."
+        "Terra MOD10A1 Collection 6.1 granule metadata were checked. For each requested day, does a tile cover the site? Inspect its NDSI snow-cover and quality bands for usable values, cloud, darkness and missing data.",
+        "Does the comparison product use the same Terra snow observations?"
       ],
       "last_checked_date": "2026-11-24"
     },
@@ -2369,8 +2372,8 @@
         "Selected bundle; verify vector/raster format"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
-        "For model evaluation, independence from shared observations or training data has not been assessed."
+        "Which activation, area of interest, map revision and image acquisition cover the event? Check the delivered layers for observed flood delineation, reference water, unobserved areas and any separately modeled extension.",
+        "Which imagery or reference-water layer does the proposed comparison share with this activation?"
       ],
       "last_checked_date": "2026-11-23",
       "vertical_reference": "The extent polygons carry no elevation. Where an activation includes a modeled depth layer, use its terrain model, units and activation-specific metadata.",
@@ -2485,9 +2488,8 @@
         "NetCDF-4"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
-        "For model evaluation, independence from shared observations or training data has not been assessed.",
-        "Full selected PDD field definitions and correction/vertical-reference conventions; collection version D was confirmed as available but may not be the latest"
+        "Version D raster granules were listed. Check the selected 100 m or 250 m file for acquisition time, water-surface elevation units and vertical reference, applied corrections, uncertainty and quality flags at the project cells.",
+        "If comparing with SWOT RiverSP, do the grid cells and river features come from the same SWOT pass and pixel cloud?"
       ],
       "last_checked_date": "2026-11-23",
       "license_url_label": "Creative Commons Attribution 4.0",
@@ -2552,9 +2554,8 @@
         "ESRI shapefiles for reach and node layers with metadata"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
-        "For model evaluation, independence from shared observations or training data has not been assessed.",
-        "Full selected PDD field definitions and correction/vertical-reference conventions; collection version D was confirmed as available but may not be the latest"
+        "Version D node and reach granules were listed. For the selected feature and pass, check the elevation reference, corrections, units, uncertainty and quality flags in the file and its product description.",
+        "For derived discharge, which algorithm and gauge constraints apply to this reach, and is the comparison gauge one of those constraints?"
       ],
       "last_checked_date": "2026-11-23",
       "license_url_label": "Creative Commons Attribution 4.0",
@@ -2612,9 +2613,8 @@
         "GRIB2"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
-        "For model evaluation, independence from shared observations or training data has not been assessed.",
-        "The reviewed v12.2 field table does not establish the currently deployed algorithm version."
+        "The v12.2 field table and archive prefixes were checked. Which RadarOnly GRIB2 field, algorithm revision, accumulation interval, units and valid-data mask apply to the requested file?",
+        "Does the comparison use the same radar inputs, especially where beam blockage limits coverage?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -2671,9 +2671,8 @@
         "GRIB2"
       ],
       "unresolved_questions": [
-        "Actual source files, dates, flags and units not inspected",
-        "For model evaluation, independence from shared observations or training data has not been assessed.",
-        "The reviewed v12.2 field table does not establish the currently deployed algorithm version."
+        "The v12.2 field table and archive prefixes were checked. Confirm the MultiSensor pass, accumulation interval, units and algorithm revision for the requested file using the GRIB2 metadata and dated provider documentation.",
+        "At the comparison cell, what does the source information say about radar, gauge adjustment or model gap filling? Could the evaluation gauge have contributed to the estimate?"
       ],
       "last_checked_date": "2026-11-24",
       "search_aliases": [
@@ -2731,7 +2730,7 @@
       ],
       "unresolved_questions": [
         "The 2 February 2024 NOAA Puerto Rico 24-hour source GRIB2 had valid precipitation at San Juan, Vieques, Culebra and St. Thomas. Check the requested file, accumulation, flags and cell in the selected archive.",
-        "For model evaluation, independence from shared observations or training data has not been assessed."
+        "Which regional River Forecast Center analysis and revision contributed to this Stage IV cell? Check whether its gauges or radar inputs also contribute to the comparison."
       ],
       "last_checked_date": "2026-11-25",
       "search_aliases": [

@@ -97,10 +97,11 @@
   function measurement(hazard,id){return measurements[hazard]?.find(row=>row[0]===id);}
   function measurementFacts(hazard,id,productId,selection={}) {
     const facts=measurement(hazard,id)?.[4]?.[productId]||[];
-    if (id!=='spei' || !facts.length) return facts;
     const windowDays=String(selection?.window||'');
-    const windowNote=['5','30','90','180','360'].includes(windowDays)
-      ? windowDays+'-day accumulation' : 'Choose 5, 30, 90, 180 or 360 days in the access plan.';
+    const validWindow=['5','30','90','180','360'].includes(windowDays);
+    const directChoice=!id && (!hazard || hazard==='drought') && productId==='spei_gd_v2' && validWindow;
+    if (!directChoice && (id!=='spei' || !facts.length)) return facts;
+    const windowNote=validWindow ? windowDays+'-day accumulation' : 'Choose 5, 30, 90, 180 or 360 days in the access plan.';
     return [['SPEI accumulation window',windowNote],...facts];
   }
   function elements(hazard) {

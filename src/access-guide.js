@@ -3,6 +3,14 @@
   'use strict';
   const launchers={windows:'py -3',unix:'python3',path:'python'};
   const pythonURL='https://www.python.org/downloads/';
+  function fileSize(file) {
+    const approximate = file.bytesApproximate ? 'Approx. ' : '';
+    if (!Number.isFinite(file.sizeBytes) || file.sizeBytes < 0) return file.sizeLabel ? (file.bytesApproximate && !/approx|≈/i.test(file.sizeLabel) ? approximate : '') + file.sizeLabel : 'Size not supplied';
+    if (file.sizeBytes < 1000) return approximate + file.sizeBytes + ' B';
+    const units = ['kB','MB','GB','TB']; let size = file.sizeBytes / 1000, index = 0;
+    while (size >= 1000 && index < units.length - 1) {size /= 1000; index++;}
+    return approximate + size.toLocaleString('en-US', {maximumFractionDigits: 1}) + ' ' + units[index];
+  }
   function forPlan(profile,plan,platform='windows') {
     if(!plan||plan.errors?.length)return null;
     const id=profile.productId,script=plan.artifacts?.find(a=>a.role==='request'&&a.name.endsWith('.py'));
@@ -30,16 +38,24 @@
     if(direct && !snowStation){
       guide.steps=['Choose a file below after checking its dates, size and access terms.','Use Download / open data. The provider may download the file, display it in the browser, or ask you to sign in. If displayed, use your browser’s Save as command.','Keep the original file and inspect its metadata and quality flags before using it. Whole archives and tiles still need any project-specific processing.'];
       guide.result='Original provider files in your browser’s download location. No Python or JSON request file is needed for these links.';
-      if(profile.strategy==='cmr'){
-        guide.links.push({label:'Earthdata sign-in and download help',url:'https://www.earthdata.nasa.gov/data/earthdata-login'});
+      if(profile.strategy==='cmr'||profile.strategy==='stac'){
+        if(profile.strategy==='cmr')guide.links.push({label:'Earthdata sign-in and download help',url:'https://www.earthdata.nasa.gov/data/earthdata-login'});
         guide.portable={
           steps:[
             'If supplied, open '+(plan.manifestName||id+'_request_manifest.json')+'. The provider file links are in files[].url. Check fileListingComplete to see whether the metadata search finished.',
             'For a fresh list, reopen the project in Site check, select this dataset and choose “Find matching provider files”. With the results loaded, choose “Save all … file links + manifest”. The number on the button is the count of loaded files.',
-            'Choose a file for the required dates and open its URL. Sign in with Earthdata if prompted.'
+            profile.strategy==='cmr'?'Choose a file for the required dates and open its URL. Sign in with Earthdata if prompted.'
+              :'Choose a scene for the required location and dates. Review its companion layers and transfer sizes before opening the provider URLs.'
           ],
           result:'The manifest records file metadata. Check coverage, quality flags and valid measurements in the downloaded data files.'
         };
+      }else{
+        const files=plan.files||[];
+        guide.portable={files,notes:plan.notes||[],steps:files.length?[
+          'Check the dates, complete-file sizes and provider access terms in this list, then open the required URLs in your browser.',
+          'Keep the original files and inspect their spatial coverage, units and quality flags for the project.'
+        ]:['This selection has no prepared file links. Reopen the project in Site check to review its dates and access choices, or consult the provider archive.'],
+        result:files.length?profile.spatialDelivery||guide.result:'The provider archive and documentation are listed below.'};
       }
       if(!script)return guide;
     }
@@ -68,7 +84,7 @@
       guide.confirmationCommand={label:'Only after reviewing this selection’s size and extent',text:cmd+' '+execute+' '+selection+' 1 --confirm-transfer'};
       guide.confirmAllCommand={label:'Request all selected data after reviewing the total',text:cmd+' '+execute+' --confirm-transfer'};
     }
-    guide.scriptSteps=['Download the Python script below into a folder you can find again. You do not need the optional JSON files.',
+    guide.scriptSteps=['Use “Download Python script” in the Inventory to save '+script.name+' in a folder you can find again.',
       'Open a terminal in that folder. On Windows, open the folder in File Explorer and use Open in Terminal; on macOS/Linux, open Terminal and use cd to enter the folder.',
       'Check Python and complete the setup below. Run the preview command first and inspect the product, dates and spatial extent.',
       'After the preview, choose one file/request, selected numbers, or the full batch using the download choices below. Leave the terminal open and read any provider error before retrying.'];
@@ -89,12 +105,14 @@
     return guide;
   }
   function text(guide,project){
-    const {intro,steps=guide.steps,result=guide.result}=guide.portable||{};
+    const {intro,steps=guide.steps,result=guide.result,files=[],notes=[]}=guide.portable||{};
+    const fileList=files.map(file=>[file.name,[file.start,file.end].filter(Boolean).join(' to '),fileSize(file)].filter(Boolean).join(' · ')+'\n'+file.url);
     return [guide.title,'',project,'',...(intro?[intro,'']:[]),...(!guide.direct?guide.requirements:[]),...steps.map((s,i)=>(i+1)+'. '+s),'',result,
+      ...(files.length?['',...fileList]:[]),...(notes.length?['',...notes]:[]),
       ...(guide.direct&&guide.scriptName?['','Optional Python route:',...guide.requirements,...guide.scriptSteps,guide.scriptResult]:[]),
       '',...guide.commands.map(c=>c.label+'\n'+c.text),...(guide.transferNote?['',guide.transferNote,'Optional explicit confirmation for one file:',guide.confirmationCommand.text,'Or confirm the full batch:',guide.confirmAllCommand.text]:[]),
       ...(guide.remainingChoices.length?['','Still to select:',...guide.remainingChoices]:[]),
       '',...guide.links.map(l=>l.label+': '+l.url),'Provider: '+guide.providerUrl,'Documentation: '+guide.docsUrl].join('\n')+'\n';
   }
-  root.SiteAccessGuide={forPlan,text};if(typeof module==='object'&&module.exports)module.exports=root.SiteAccessGuide;
+  root.SiteAccessGuide={forPlan,text,fileSize};if(typeof module==='object'&&module.exports)module.exports=root.SiteAccessGuide;
 })(typeof globalThis!=='undefined'?globalThis:this);

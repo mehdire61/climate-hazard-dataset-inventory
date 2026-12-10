@@ -5,6 +5,22 @@ const guide=(id,opts={},platform='windows')=>G.forPlan(A.describe(id),A.prepare(
 test('Direct file access leads to browser downloads with Python explicitly optional',()=>{
  const g=guide('chirps_v2_daily');assert.ok(g.direct);assert.match(g.result,/No Python or JSON/);assert.match(G.text(g,'project'),/Optional Python route/);
 });
+test('portable direct-file steps retain selected provider URLs, periods, transfer sizes and qualifications',()=>{
+  const id='spei_gd_v2', dates={...query,start:'2021-12-31',end:'2022-01-02'};
+  const plan=A.prepare(id,dates,{window:'30'});
+  const saved=G.text(G.forPlan(A.describe(id),plan),'Three-day project spanning archive blocks');
+  assert.deepEqual(plan.files.map(f=>f.name),['SPEI_30Day_2012_2021.zip','SPEI_30Day_2022_2025.zip']);
+  for(const file of plan.files){
+    assert(saved.includes(file.url));assert(saved.includes(file.start+' to '+file.end+' · '+G.fileSize(file)));
+  }
+  assert.match(saved,/2\.5 GB/);assert.match(saved,/985\.8 MB/);
+  assert.match(saved,/bounded ranges/);assert.match(saved,/--confirm-transfer/);
+  assert.doesNotMatch(saved,/Choose a file below|Download the Python script below|SPEI_90Day/);
+  const grid=G.text(guide('chirps_v2_daily'),'grid');
+  assert.match(grid,/Approx\. /);assert.match(grid,/https:\/\/[^\s]+\.nc/);
+  assert.match(G.text(guide('cems_gfm'),'scene'),/Find matching provider files.*Save all/s);
+  assert.doesNotMatch(G.text(guide('cems_gfm'),'scene'),/Earthdata|Choose a file below/);
+});
 test('Saved CMR instructions lead to the file-link manifest or a fresh provider search',()=>{
  for(const id of ['smap_l3_enhanced_surface_moisture','gpm_imerg_final_v07b']){
   const plan=A.prepare(id,query),g=G.forPlan(A.describe(id),plan);

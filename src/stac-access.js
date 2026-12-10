@@ -107,8 +107,17 @@
   const screening=()=>root.SiteScreening||(typeof require==='function'?require('./screening.js'):null);
   const copy=value=>JSON.parse(JSON.stringify(value));
   function scopes(query) {return geometry().searchBoxes({...query,radiusKm:0,bufferKm:0});}
+  function overlapsSearchBox(bbox,box) {
+    if(!Array.isArray(bbox)||![4,6].includes(bbox.length)||!bbox.every(Number.isFinite))return false;
+    const half=bbox.length/2,west=bbox[0],south=bbox[1],east=bbox[half],north=bbox[half+1];
+    if(Math.abs(west)>180||Math.abs(east)>180||south< -90||north>90||south>north||
+      (half===3&&bbox[2]>bbox[5])||north<box[1]||south>box[3])return false;
+    // Project envelopes are split at the dateline. A STAC bbox can cross it or touch it from the other side.
+    if((east===180&&box[0]===-180)||(west===-180&&box[2]===180))return true;
+    return west>east ? box[2]>=west||box[0]<=east : box[2]>=west&&box[0]<=east;
+  }
   function urlFor(query,box,token=null,limit=pageSize) {
-    const params=new URLSearchParams({bbox:box.join(','),datetime:query.start+'T00:00:00Z/'+query.end+'T23:59:59.999Z',limit});
+    const params=new URLSearchParams({bbox:box.join(','),datetime:query.start+'T00:00:00Z/'+query.end+'T23:59:59.999999Z',limit});
     if(token)params.set('token',token);return endpoint+'?'+params;
   }
   function fail(message) {throw new Error(message);}
@@ -155,6 +164,9 @@
         const acquiredAt=utcTime(item.properties?.datetime);
         const itemUrl=sceneUrl(item.id);
         if(item.collection!=='GFM'||!itemUrl||!item.assets||typeof item.assets!=='object'||Array.isArray(item.assets)||!acquiredAt)fail('GFM returned an invalid item or another collection.');
+        const date=acquiredAt.slice(0,10);
+        if(date<query.start||date>query.end)fail('GFM returned an acquisition outside the requested UTC dates. No scenes from this page were accepted.');
+        if(!overlapsSearchBox(item.bbox,boxes[state.scopeIndex]))fail('GFM did not supply a valid scene bounding box overlapping the requested envelope. No scenes from this page were accepted.');
         if(seen.has(item.id))fail('GFM repeated an item across pages. Completeness is unverified.');
         ids.push(item.id);seen.add(item.id);
         if(priorScopes.has(item.id))continue;

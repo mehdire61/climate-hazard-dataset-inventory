@@ -48,7 +48,8 @@
     return {areaName:query.areaName,areaSource:{kind:'project-link',note:'Boundary attribution supplied by a shared project; not verified by this build. The area name is user supplied. Re-select a named boundary to obtain source attribution.'}};
   }
   function speiInput(value,measurement){
-    return value.hazard==='drought'&&measurement==='spei'&&value.selectedId==='spei_gd_v2'&&['5','30','90','180','360'].includes(value.speiWindow)
+    const directRecord=!value.measurement&&(value.hazard==='drought'||value.hazard==='');
+    return (directRecord||value.hazard==='drought'&&measurement==='spei')&&value.selectedId==='spei_gd_v2'&&['5','30','90','180','360'].includes(value.speiWindow)
       ?{speiWindow:value.speiWindow}:{};
   }
   function validate(value,products,hazards=[]){

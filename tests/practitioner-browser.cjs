@@ -1,4 +1,4 @@
-// node tests/practitioner-browser.cjs <preview URL> [chrome|msedge|firefox]
+// node tests/practitioner-browser.cjs <preview URL> [chromium|chrome|msedge|firefox]
 const assert=require('node:assert/strict');
 const {chromium,firefox}=require('playwright-core');
 const [base,engine='chrome']=process.argv.slice(2);
@@ -8,7 +8,7 @@ async function download(page,label){
   return Buffer.concat(chunks).toString('utf8');
 }
 (async()=>{
-  const browser=engine==='firefox'?await firefox.launch():await chromium.launch({channel:engine});
+  const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
   try {
     const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -19,8 +19,13 @@ async function download(page,label){
       assert(ids.includes(id),word+' -> '+ids);
     }
     await page.locator('#search').fill('');
-    const tile=page.locator('#tiles [data-id="drought"]');await tile.click();await tile.click();
+    const tile=page.locator('#tiles [data-id="drought"]');
+    await tile.click();
     assert.equal(await tile.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#group').inputValue(),'drought');
+    await tile.click();
+    assert.equal(await tile.getAttribute('aria-pressed'),'false');
+    assert.equal(await page.locator('#group').inputValue(),'');
     async function point(lat,lon,hazard,selectedId,measurement){
       const query={mode:'point',lat,lon,radiusKm:25,start:'2020-07-01',end:'2020-07-31'};
       const state={schema:'climate-inventory-project/1',query,hazard,selectedId,...(measurement?{measurement}:{})};

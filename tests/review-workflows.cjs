@@ -143,6 +143,8 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
     }
     await page.getByRole('button',{name:'CO-OPS water level',exact:true}).click();
     const preview=page.locator('.sc-sample');
+    const rowDisclosure=preview.locator('details').filter({has:page.locator('summary').filter({hasText:/^Inspect .* returned rows and flags$/})});
+    assert.match(await rowDisclosure.locator(':scope > p').textContent(),/six-minute.*verified.*preliminary/i);
     await preview.locator('#sc-coops-product').waitFor();
     await preview.locator('#sc-coops-datum').waitFor();
     await preview.locator('#sc-coops-datum').selectOption('MLLW');
@@ -158,6 +160,20 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
       const csv=await screeningExport('Download screening results (CSV)');
       assert.match(csv,/Observations returned · 2 days · 8518750 · Six-minute water levels · datum MSL/);
     }
+    const hourlyURL='https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?**';
+    await page.route(hourlyURL,route=>{
+      const request=new URL(route.request().url());
+      assert.equal(request.searchParams.get('product'),'hourly_height');
+      return route.fulfill({json:{metadata:{id:'8518750'},data:[{t:'2012-10-29 12:00',v:'1.25',s:'0.02',f:'1,0'}]}});
+    });
+    await page.locator('#sc-coops-retrieve').click();
+    await preview.locator('.sc-data-table').waitFor({state:'attached'});
+    const flags=preview.locator('details').filter({has:page.locator('summary').filter({hasText:'Inspect 1 returned row and flags'})});
+    await flags.locator('summary').click();
+    assert.match(await flags.innerText(),/first position.*inferred.*second.*expected height limit/s);
+    assert.match(await flags.innerText(),/Data flags: 1,0/);
+    assert.doesNotMatch(await flags.innerText(),/preliminary/i);
+    await page.unroute(hourlyURL);
     await page.getByRole('button',{name:'CO-OPS water level',exact:true}).click();
     assert.equal(await preview.locator('#sc-coops-product').inputValue(),'water_level');
     assert.equal(await preview.locator('#sc-coops-datum').inputValue(),'MSL');

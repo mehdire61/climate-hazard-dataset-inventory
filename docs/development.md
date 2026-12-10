@@ -27,7 +27,7 @@ The shell comparison preserves HTML markup, inline code and styles authored in t
 
 ## Before integration
 
-Rebuild after changing an embedded source. Run the full suite on the resulting commit. The build job checks the basin asset digest, rebuilds the page and deferred assets, checks their Git diff, and runs all Python and Node unit tests. The independent Chromium job runs the inventory, global-basin, measurement and availability browser suites against the checked-in page at the same commit. Use a successful result from **both jobs** when reviewing the branch. [Validation workflow](../.github/workflows/ci.yml)
+Rebuild after changing an embedded source. Run the full suite on the resulting commit. The build job checks the basin asset digest, rebuilds the page and deferred assets, checks their Git diff, and runs all Python and Node unit tests. The independent Chromium job runs the inventory, global-basin, measurement, availability and practitioner browser suites against the checked-in page at the same commit. Use a successful result from **both jobs** when reviewing the branch. [Validation workflow](../.github/workflows/ci.yml)
 
 ## Package a handoff
 

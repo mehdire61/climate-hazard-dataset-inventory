@@ -158,8 +158,12 @@ test('legacy lists retain their literal wording and distinguish an explicitly em
   const same=await reopen({...handoff,sharedInputs:kept.sharedInputs(pair)});
   const sameView=kept.lineageView(pair,same.keptLineage);
   assert.equal(sameView.changed,false);
+  assert.equal(sameView.addedDetails,true);
   assert.equal(sameView.recorded[0].sources,undefined);
   assert.ok(sameView.current[0].sources.length);
+  const evidence=JSON.parse(state.serialize(same)).sharedInputEvidence;
+  assert.deepEqual(evidence.snapshots[0].records,sameView.recorded);
+  assert.deepEqual(evidence.currentAtExport,sameView.current);
 });
 
 test('source and applicability changes are visible even when the saved text is unchanged',async()=>{

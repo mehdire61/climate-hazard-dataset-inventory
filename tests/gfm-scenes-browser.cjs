@@ -12,7 +12,7 @@ function item(time) {
   const assets = Object.fromEntries(assetKeys.map(key => [key, {
     roles: ['data'], href: key === 'reference_water_mask' ? reference : 'https://data.eodc.eu/' + key + '_' + stamp + '.tif'
   }]));
-  return {type: 'Feature', collection: 'GFM', id, properties: {datetime: time, Equi7Tile: tile, 'processing:version': 'GFM v3.1.0'}, assets};
+  return {type: 'Feature', collection: 'GFM', id, properties: {datetime: time, Equi7Tile: tile, 'processing:version': 'GFM v3.1.0'}, bbox: [4.64, 48.59, 9.69, 51.83], assets};
 }
 
 async function download(page, name) {
@@ -40,7 +40,9 @@ module.exports = async function checkGfmScenes(browser, base) {
     await page.route(url => url.origin + url.pathname === endpoint, async route => {
       const params = new URL(route.request().url()).searchParams, token = params.get('token');
       requests.push({token, bbox: params.get('bbox')});
-      const features = token === 'next-ahr' ? [...earlier, partial] : [first];
+      const stale = item('2021-07-21T17:08:27Z');
+      const last = requests.length === 2 ? stale : partial;
+      const features = token === 'next-ahr' ? [...earlier, last] : [first];
       const links = token ? [] : [{rel: 'next', href: endpoint + '?token=next-ahr'}];
       await route.fulfill({json: {type: 'FeatureCollection', numberMatched: 21, numberReturned: features.length, features, links},
         headers: {'access-control-allow-origin': '*'}});
@@ -60,8 +62,12 @@ module.exports = async function checkGfmScenes(browser, base) {
     await refRow(first).getByRole('checkbox').click();
     assert.ok(await refRow(first).getByRole('checkbox').isChecked());
     await listing.getByRole('button', {name: 'Continue file search'}).click();
+    await page.getByRole('alert').filter({hasText: 'outside the requested UTC dates'}).waitFor();
+    assert.equal(await listing.locator('[data-scene-id]').count(), 1);
+    assert.ok(await refRow(first).getByRole('checkbox').isChecked());
+    await listing.getByRole('button', {name: 'Retry / continue file search'}).click();
     await page.locator('#sc-file-page-status').getByText('21 scenes · display page 1 / 2').waitFor();
-    assert.deepEqual(requests, [{token: null, bbox: '7.112,50.544,7.112,50.544'}, {token: 'next-ahr', bbox: '7.112,50.544,7.112,50.544'}]);
+    assert.deepEqual(requests, [null, 'next-ahr', 'next-ahr'].map(token => ({token, bbox: '7.112,50.544,7.112,50.544'})));
     assert.equal(await scene(first).count(), 0);
     await listing.getByRole('button', {name: 'Next →'}).click();
     assert.ok(await refRow(first).getByRole('checkbox').isChecked());

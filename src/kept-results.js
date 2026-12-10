@@ -474,7 +474,8 @@
     const recorded=snapshot?snapshot.records:current,selectionChanged=!!snapshot&&!matched;
     const added=recorded===null?current:current.filter(r=>!recorded.some(old=>recordMatches(old,r)));
     const removed=recorded?.filter(old=>!current.some(r=>recordMatches(old,r)))||[];
-    return {recorded,current,changed:selectionChanged||!!(added.length||removed.length),selectionChanged,added,removed,
+    const addedDetails=current.some(r=>r.products?.length&&recorded?.some(old=>!old.products&&old.text===r.text));
+    return {recorded,current,changed:selectionChanged||!!(added.length||removed.length),selectionChanged,addedDetails,added,removed,
       selection,recordedSelection:snapshot?.selection||selection,earlierSelections:keptLineage?.filter(s=>s!==snapshot)||[]};
   }
   function lineageExport(items,keptLineage=null){
@@ -485,7 +486,7 @@
     if(view.selectionChanged)snapshots.push({selection:view.recordedSelection,records:view.recorded});
     snapshots.push(...view.earlierSelections);
     const evidence={schema:lineageSchema,snapshots};
-    if(!view.selectionChanged&&(view.changed||records===null))evidence.currentAtExport=view.current;
+    if(!view.selectionChanged&&(view.changed||view.addedDetails||records===null))evidence.currentAtExport=view.current;
     return {...(records===null?{}:{sharedInputs:records.map(r=>r.text)}),sharedInputEvidence:evidence};
   }
   async function open(value,query,products){

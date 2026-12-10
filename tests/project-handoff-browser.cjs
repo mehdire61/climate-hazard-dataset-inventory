@@ -28,6 +28,15 @@ async function openProject(page, doc) {
   await page.getByRole('heading', {name:'Kept results (' + doc.keptResults.length + ')', exact:true}).waitFor();
 }
 
+async function screeningRows(page) {
+  const csv = await download(page, 'Download screening results (CSV)');
+  return JSON.parse(execFileSync('python', ['-c', [
+    'import csv, io, json, sys',
+    'rows=csv.DictReader(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8-sig", newline=""))',
+    'print(json.dumps(list(rows)))'
+  ].join('\n')], {input:csv, maxBuffer:8*1024*1024}));
+}
+
 function assertCredit(reuse) {
   assert.equal(reuse.credit, credit);
   assert.equal(reuse.source, sourceSite);
@@ -115,12 +124,7 @@ module.exports = async function checkProjectHandoff(browser, base) {
     assert.equal(screening.observationPreview, null);
     assert.match(await checkBrief(page, await download(page, 'Download screening brief (HTML)')), /Daymet V4 R1 precipitation/);
 
-    const csv = await download(page, 'Download screening results (CSV)');
-    const keptRows = JSON.parse(execFileSync('python', ['-c', [
-      'import csv, io, json, sys',
-      'rows=csv.DictReader(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8-sig", newline=""))',
-      'print(json.dumps([r for r in rows if r["Kept historical results (JSON)"]]))'
-    ].join('\n')], {input:csv}));
+    const keptRows = (await screeningRows(page)).filter(row => row['Kept historical results (JSON)']);
     assert.deepEqual(keptRows.map(r => r['Product ID']).sort(), [...productIds].sort());
     for (const row of keptRows) {
       assert.equal(row['Relationships among kept products'], record.text);
@@ -131,15 +135,16 @@ module.exports = async function checkProjectHandoff(browser, base) {
   });
 
   const legacy = {...project, keptResults:fresh.keptResults.map(item => ({...item, build:'v0.3'}))};
-  for (const stored of [[oldText], [], undefined]) {
+  for (const stored of [[oldText], fresh.sharedInputs, [], undefined]) {
     await offline(async page => {
       await openProject(page, {...legacy, ...(stored===undefined?{}:{sharedInputs:stored})});
       const guidance = page.locator('#sc-kept-results .sc-kept-lineage');
       await guidance.getByRole('heading', {name:'As recorded in the project'}).waitFor();
       await guidance.getByRole('heading', {name:'Current guidance for the kept selection'}).waitFor();
       const expected = stored===undefined?'The saved project did not record shared-input guidance.'
-        : stored.length?oldText:'No relationship was recorded for this selection. Independence has not been assessed.';
-      assert.equal(await guidance.getByText(expected, {exact:true}).count(), 1);
+        : stored.length?stored[0]:'No relationship was recorded for this selection. Independence has not been assessed.';
+      const historical = guidance.getByRole('heading', {name:'As recorded in the project'});
+      assert.equal(await historical.evaluate(heading => heading.nextElementSibling.textContent), expected);
       const saved = JSON.parse(await download(page, 'Save reopenable project'));
       assert.deepEqual(saved.sharedInputs, stored);
       assert.deepEqual(saved.sharedInputEvidence.snapshots[0].records, stored?.map(text => ({text}))??null);
@@ -148,7 +153,7 @@ module.exports = async function checkProjectHandoff(browser, base) {
       const screening = JSON.parse(await download(page, 'Export screening evidence (JSON)'));
       assert.deepEqual(screening.sharedInputEvidence, saved.sharedInputEvidence);
       const report = await checkBrief(page, await download(page, 'Download screening brief (HTML)'));
-      assert(report.includes(oldText));
+      assert(report.includes(stored[0]));
       assert.match(report, /Daymet V4 R1 precipitation/);
     });
   }
@@ -217,6 +222,17 @@ module.exports = async function checkProjectHandoff(browser, base) {
     await kept.getByText(gleam.verification.label, {exact:true}).waitFor();
     assert.deepEqual(JSON.parse(await download(page, 'Save reopenable project')).keptResults, gleamSaved.keptResults);
     await checkGleamBrief(page, true);
+    await page.locator('[data-hazard-group="snow"]').click();
+    await page.getByLabel('What do you need to measure?').selectOption('measured-swe');
+    const rows = await screeningRows(page);
+    const historicalRow = rows.find(row => row['Product ID']===gleamId);
+    assert.match(historicalRow['Screening outcome'], /Kept in an earlier scope/);
+    assert.equal(historicalRow['Requested measurement'], '');
+    assert.equal(historicalRow['Measurement details (JSON)'], '');
+    assert.deepEqual(JSON.parse(historicalRow['Kept historical results (JSON)']), gleamSaved.keptResults);
+    const screenedRows = rows.filter(row => row['Hazard group']);
+    assert(screenedRows.length>0);
+    assert(screenedRows.every(row => row['Requested measurement']==='Station-measured snow water equivalent'));
   }, gleamProject);
   await offline(async page => {
     const historical = {...gleamSaved.keptResults[0], build:'v0.3'};
