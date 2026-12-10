@@ -12765,7 +12765,7 @@
         "V03_MRMS_OPERATIONS"
       ],
       "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-12-10",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Choose accumulation and refresh separately; radar-only QPE is distinct from multi-sensor passes."
     },
@@ -12865,7 +12865,7 @@
         "V03_MRMS_OPERATIONS"
       ],
       "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "catalog_documentation_checked_on": "2026-12-10",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Gauge input, latency and processing pass differ; do not borrow radar-only cadence."
     },
@@ -14198,7 +14198,7 @@
         "NLDAS2_HOURLY_FORCING_PRECIP_CMR"
       ],
       "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "catalog_documentation_checked_on": "2026-12-10",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Temporal disaggregation depends on available radar, satellite and other inputs. Methods change across regions and eras.",
       "context_for": [
@@ -14645,7 +14645,7 @@
         "HPET_DATA"
       ],
       "curation_reviewed_on": "2026-12-10",
-      "catalog_documentation_checked_on": "2026-12-08",
+      "catalog_documentation_checked_on": "2026-12-10",
       "basis": "Versioned Zenodo metadata and bounded native reads of the 30-day archives and all five 1982 accumulation windows. These reference cells do not establish project coverage.",
       "note": "Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar.",
       "web_recheck": {

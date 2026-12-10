@@ -157,12 +157,15 @@ async function checkSharedInventory(browser) {
       assert.equal(await fresh.locator(selector).getAttribute('href'),'#inventory');
     }
     await fresh.locator('.nav').getByRole('link',{name:'Inventory',exact:true}).click();
+    await fresh.locator('#inventory-view').waitFor({state:'visible'});
     assert.equal((await cards(fresh)).length,products.length);
     await fresh.locator('#search').fill('SPEI');
     assert.ok((await cards(fresh)).includes('spei_gd_v2'));
     await fresh.locator('.nav').getByRole('link',{name:'Site check',exact:true}).click();
+    await fresh.locator('#site-check-view').waitFor({state:'visible'});
     assert.equal(await fresh.locator('.sc-hazard-tile[data-hazard-group="snow"]').getAttribute('aria-pressed'),'true');
     await fresh.locator('.nav').getByRole('link',{name:'Inventory',exact:true}).click();
+    await fresh.locator('#inventory-view').waitFor({state:'visible'});
     await fresh.locator('#search').fill('ERA5');
     const matches=await cards(fresh);
     const direct=matches.filter(id=>id.startsWith('era5_'));
