@@ -510,7 +510,7 @@
         else {kind='documented';reason=period.solution_calendar?'Nominal months with a JPL storage solution. Sampling spans vary by month; these are monthly estimates.':'Nominal documented date overlap; observations and valid cells are not verified.';}
       }
       if(hasUncertainty&&(hasNominal?kind!=='outside':true)){kind='uncertain';reason='Explicit source uncertainty; this is not a confirmed record interval.';}
-      if(kind==='documented'&&tail!==null&&a>=tail){kind='unchecked';reason=confirmedThrough?'Dates are beyond the checked endpoint or stated publication horizon.':'Dates are inside the application reminder window; the archive endpoint is unverified.';}
+      if(kind==='documented'&&tail!==null&&a>=tail){kind='unchecked';reason=confirmedThrough?'Dates are later than the last checked date or stated publication horizon.':'Dates are inside the application reminder window. The catalog has no verified latest archive date.';}
       const previous=segments.at(-1);
       if(previous&&previous.kind===kind&&previous.reason===reason)previous.end=date(b-day);
       else segments.push({start:date(a),end:date(b-day),kind,reason});
@@ -793,12 +793,12 @@
     }
     if (!timeExcluded && period.intervals.some(i=>!i.end) && !knownThrough && !policy && !period.access_route_end && !period.index_reference) {
       const days=period.recent_window_days;
-      if (!Number.isInteger(days)||days<1||days>366) {uncertain=true;checkLabel=checkLabel||'Check screening metadata';decisions.push('The archive has no checked endpoint and its recent-date reminder policy is missing.');}
+      if (!Number.isInteger(days)||days<1||days>366) {uncertain=true;checkLabel=checkLabel||'Check screening metadata';decisions.push('The catalog has no verified latest archive date or recent-date reminder policy.');}
       else {
         const reminderStart=new Date(Date.parse(today+'T00:00:00Z')-(days-1)*86400000).toISOString().slice(0,10);
         if(query.end>=reminderStart){uncheckedFrom=reminderStart;uncertain=true;checkLabel=checkLabel||'Latest dates unchecked';if(temporal==='Dates fit')temporal='Recent dates require file lookup';
-          decisions.push('No checked archive endpoint is available. Requested dates overlap the '+days+'-day reminder window beginning '+reminderStart+'. This is an application reminder, not a provider latency estimate or proof that older files exist. Inspect current files or station/event records.');}
-        else reasons.push('Archive endpoint not verified. Historical dates are screened against the documented interval only; individual files and observations still require checking.');
+          decisions.push('The catalog has no verified latest archive date. Requested dates overlap its '+days+'-day reminder window beginning '+reminderStart+'. Check current files or station/event records to establish availability for the project.');}
+        else reasons.push('The catalog has no verified latest archive date. Historical screening uses the documented date range. Check individual files and observations for the project period.');
       }
     }
     if (period.note) reasons.push(period.note);
@@ -827,7 +827,7 @@
       const adjacent = period.solution_calendar.filter(s => (s.month < firstMonth || s.month > lastMonth) &&
         s.samplingStart && s.samplingEnd && s.samplingStart <= query.end && s.samplingEnd >= query.start);
       monthlyEvidence = {temporalResolution:'monthly_solution', monthlySolutions:solutions, adjacentSamplingWindows:adjacent};
-      if (status === 'possible' && !partial) label = solutions.length === 1 ? 'Monthly solution documented' : 'Monthly solutions documented';
+      if (status === 'possible' && !partial && containsFullMonth(query)) label = solutions.length === 1 ? 'Monthly solution documented' : 'Monthly solutions documented';
       if (!recent) temporal = solutions.length ? 'Monthly solutions overlap the project' : 'No nominal monthly solution in the requested period';
       if (solutions.length) {
         const first = solutions[0];

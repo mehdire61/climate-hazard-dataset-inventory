@@ -47,7 +47,7 @@
 <dt>Temporal support</dt><dd>Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar.</dd></dl>
 <h2>Limitations</h2>
 <ul><li>The versioned deposit and sampled native metadata leave the v2 fitting reference unspecified. The published original dataset covers 1982–2021.</li>
-<li>A complete time axis can include missing values. The sampled 30-day cell near Washington, DC was fill on January 1, 1982 and finite on December 31, 1982.</li>
+<li>The 1982 time axes include dates with missing values. On June 30, two sampled U.S. land cells had finite 180-day SPEI and NaN for 360-day SPEI. Check each project cell and accumulation window.</li>
 <li>Five global archives per accumulation window. A prepared list establishes candidate files. Project-wide coverage requires sampling the selected dates and cells.</li></ul>
 <h3>Shared inputs</h3>
 <p>The v2 deposit identifies ERA5 precipitation and Singer hPET. hPET is derived from ERA5-Land meteorology. Shared forcing can affect comparisons. The deposit does not identify every upstream snapshot or the v2 fitting period.</p>

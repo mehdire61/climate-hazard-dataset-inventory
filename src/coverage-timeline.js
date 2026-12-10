@@ -98,9 +98,11 @@
       }
       if(!scenario&&through)marker(through,'known-through','Known through '+through+' in retained metadata; soft horizon, not a dataset end date');
       if(!scenario&&horizon?.policy)marker(horizon.date,'policy',horizon.label+' '+horizon.date+'. Check provider files for actual availability.');
-      if(!scenario&&time.access_route_end)marker(time.access_route_end,'route-end','Selected archive route ends '+time.access_route_end+'; not necessarily the product-family endpoint');
+      if(!scenario&&time.access_route_end)marker(time.access_route_end,'route-end','Selected archive route ends '+time.access_route_end+'. Other archives may cover later dates.');
       if(snapshot?.checked_on)output.notes.push('File-listing snapshot checked '+snapshot.checked_on+'. Listed files do not establish valid-data coverage.');
-      else if(time.index_reference&&!through)output.notes.push('The retained file-index horizon was not supplied to this timeline; no endpoint is inferred.');
+      else if(time.index_reference&&!through)output.notes.push('This timeline has no checked last date from the file index.');
+      if(time.latest_availability==='unchecked')output.notes.push('The catalog has no verified latest archive date. Check the provider files for the project period.');
+      for(const interval of time.qualifications||[])if(interval.start<=query.end&&interval.end>=query.start)output.notes.push(interval.reason);
       if(time.access_route_note)output.notes.push(time.access_route_note);
       const policy=time.publication_policy;
       if(policy){const guidance={era5_cds:'Recent ERA5 releases may lag and may be preliminary ERA5T; check files and processing versions.',merra2_monthly:'M2I1NXASM is released monthly with variable delay; no exact release deadline is drawn.',mcd64a1_monthly:'MCD64A1 is a calendar-month product; check published granules, production metadata and per-pixel usable dates.'};output.notes.push((guidance[policy.kind]||'Publication timing requires a provider check.')+(validDay(policy.checked_on)?' Guidance reviewed '+policy.checked_on+'.':''));}
@@ -174,6 +176,8 @@
         if (nominal.length>1) caption+=' · '+nominal.length+' documented intervals';
       } else caption = time.kind==='station' ? 'Choose a station for its period' : time.kind==='event' ? 'Event dates vary by report' : 'Record dates unresolved';
       if (horizon) caption+=' · '+horizon.label+' '+horizon.date;
+      if (time.latest_availability==='unchecked') caption+=' · latest archive date unverified in the catalog';
+      for(const interval of time.qualifications||[])periods.push(interval.start+' → '+interval.end+' · '+interval.reason);
       if (time.regional_qualification) caption+=' · '+time.regional_qualification;
       if (bands.some(b=>b.style==='policy')) caption+=' · documented start, latest release follows the provider’s publication schedule';
       if (time.kind==='station' && nominal.length) caption+=' · station dates vary';

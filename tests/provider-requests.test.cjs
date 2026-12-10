@@ -15,8 +15,8 @@ const variables = {
   era5_gust10: ['10m_wind_gust_since_previous_post_processing']
 };
 const prefixes = {
-  mrms_radaronly_qpe: ['CONUS/RadarOnly_QPE_01H_00.00/'],
-  mrms_multisensor_qpe: ['CONUS/MultiSensor_QPE_01H_Pass1_00.00/','CONUS/MultiSensor_QPE_01H_Pass2_00.00/'],
+  mrms_radaronly_qpe: ['CONUS/RadarOnly_QPE_01H_00.00/','CONUS/RadarOnly_QPE_24H_00.00/'],
+  mrms_multisensor_qpe: ['CONUS/MultiSensor_QPE_01H_Pass1_00.00/','CONUS/MultiSensor_QPE_01H_Pass2_00.00/','CONUS/MultiSensor_QPE_24H_Pass1_00.00/','CONUS/MultiSensor_QPE_24H_Pass2_00.00/'],
   mrms_mesh: ['CONUS/MESH_00.50/']
 };
 const profile = id => structuredClone(require('../data/access.json').profiles[id]);
@@ -94,10 +94,32 @@ test('invalid project dates/geography, pre-1940 ERA5 and wrong scientific profil
 });
 
 test('MRMS choices expose both multisensor passes and use the verified MESH 00.50 prefix',()=>{
-  const options=R.describeOptions('mrms_multisensor_qpe'); assert.equal(options[0].key,'mrmsField'); assert.equal(options[0].choices.length,2); assert.equal(options[0].value,prefixes.mrms_multisensor_qpe[0]);
+  const options=R.describeOptions('mrms_multisensor_qpe'); assert.equal(options[0].key,'mrmsField'); assert.deepEqual(options[0].choices.map(c=>c.value),prefixes.mrms_multisensor_qpe); assert.equal(options[0].value,prefixes.mrms_multisensor_qpe[0]);
   const pass2=plan('mrms_multisensor_qpe',mrmsDates,{mrmsField:options[0].choices[1].value}); assert.deepEqual(pass2.errors,[]); assert.equal(config(pass2).prefix,prefixes.mrms_multisensor_qpe[1]);
   assert.equal(config(plan('mrms_mesh')).prefix,'CONUS/MESH_00.50/');
   assert.ok(plan('mrms_mesh',q,{mrmsField:'CONUS/MESH_00.00/'}).errors.length); assert.deepEqual(R.describeOptions('era5_t2m'),[]);
+});
+
+test('daily MRMS prepares each verified 24-hour field and pass across the five reviewed domains',()=>{
+  const proof=require('../docs/evidence/access/mrms-24h-prefixes.json');
+  const fields={RadarOnly_QPE_24H:6,MultiSensor_QPE_24H_Pass1:34,MultiSensor_QPE_24H_Pass2:41};
+  for(const [domain,lat,lon] of [['CONUS',39,-77],['ALASKA',61,-150],['HAWAII',21,-158],['CARIB',18,-66],['GUAM',13.44,144.79]]){
+    for(const [field,parameter] of Object.entries(fields)){
+      const id=field.startsWith('RadarOnly')?'mrms_radaronly_qpe':'mrms_multisensor_qpe';
+      const query={...mrmsDates,lat,lon}, prefix=domain+'/'+field+'_00.00/';
+      const choice=R.describeOptions(id,query)[0];
+      assert.match(choice.value,/_01H_/); assert(choice.choices.some(c=>c.value===prefix));
+      const p=plan(id,query,{mrmsField:prefix}); assert.deepEqual(p.errors,[]);
+      const cfg=config(p), observed=proof.domains[domain][field+'_00.00'];
+      assert.equal(cfg.prefix,prefix); assert.equal(cfg.archiveReview.checkedAt,proof.checkedAt.slice(0,10));
+      assert.equal(observed.first.firstDatePrefix,prefix+cfg.archiveReview.firstObservedDate.replaceAll('-','')+'/');
+      assert(Object.values(observed).some(v=>v.object?.startsWith(prefix)));
+      assert.deepEqual(cfg.parameterMetadata[field],{discipline:209,category:6,parameter,units:'mm',accumulation:'24 hours',nominalRefresh:'60 minutes'});
+      assert.equal(new URL(p.requests[0].url).searchParams.get('prefix'),prefix+query.start.replaceAll('-','')+'/');
+      assert.match(p.artifacts.find(a=>a.name.endsWith('_instructions.txt')).text,/one 24-hour accumulation per day at a common ending hour.*overlap.*following date/);
+    }
+  }
+  assert.ok(plan('mrms_radaronly_qpe',mrmsDates,{mrmsField:'CONUS/RadarOnly_QPE_03H_00.00/'}).errors.length);
 });
 
 test('MRMS uses intersecting domains and requires an explicit choice for overlapping domains',()=>{

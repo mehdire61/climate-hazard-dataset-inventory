@@ -1,0 +1,585 @@
+{
+  "checkedAt": "2026-12-10T18:00:01.028346+00:00",
+  "deposit": "https://zenodo.org/records/24197933",
+  "method": "Anonymous HTTP byte-range requests returned 206 with validated Content-Range bounds. ZIP members were uncompressed. HDF5 reads decoded the native Float32 spei variable, numeric coordinates and calendar dates. The per-range SHA-256 is for transferred bytes. Archive MD5 values are reported by Zenodo.",
+  "scope": "Two U.S. land cells and selected local dates in the 1982 member of each accumulation window. Missing or finite values at these coordinates do not establish a global cutoff or the cause of missingness.",
+  "sampleColumns": [
+    "localDate",
+    "38.875 N, 77.125 W",
+    "39.125 N, 100.125 W"
+  ],
+  "units": "1 (dimensionless)",
+  "fill": "NaN",
+  "rangeColumns": [
+    "byteStart",
+    "byteCount",
+    "sha256"
+  ],
+  "archives": [
+    {
+      "windowDays": 5,
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_5Day_1982_1991.zip/content",
+      "providerSize": 2447769447,
+      "providerMD5": "md5:ce61efce66eea5483ffa6f7e0689a115",
+      "member": "SPEI_5days/SPEI_5days_ERA5_hPET_1982.nc",
+      "calendar": "proleptic_gregorian",
+      "samples": [
+        [
+          "1982-01-01",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-01-04",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-01-05",
+          0.7876334190368652,
+          0.008970895782113075
+        ],
+        [
+          "1982-01-06",
+          0.6807434558868408,
+          0.27958932518959045
+        ],
+        [
+          "1982-06-30",
+          0.7263423800468445,
+          1.1812266111373901
+        ],
+        [
+          "1982-12-31",
+          -0.06496282666921616,
+          1.7372746467590332
+        ]
+      ],
+      "rangeBytes": 2096999,
+      "ranges": [
+        [
+          0,
+          131072,
+          "4a1b7ddc70cc0edce2ff03f7c782d62948c02924d0fbe26200a24539dc852787"
+        ],
+        [
+          83361792,
+          131072,
+          "d9e4221859ac9be36e417e6377c013ff3a3399107dc43d1f779a83b3b96a1bd2"
+        ],
+        [
+          97648640,
+          131072,
+          "7485d7b45d55e560974c33552dad624566cb2d0806f777fae3e28bb200ff6436"
+        ],
+        [
+          125304832,
+          131072,
+          "4d882cc6c71a6ea5bfadc39cdbc87d851151e1c3e2f0cc9aa41e5617f5692c7f"
+        ],
+        [
+          125435904,
+          131072,
+          "dd45551914cb762145c82512f0c479bfaf1eaecde09033d4b9e5837c8e685133"
+        ],
+        [
+          125566976,
+          131072,
+          "88918a68ef75a57036ad00cbdb903317a96f4ecc7c7185ec9e2ab9e44058d2c2"
+        ],
+        [
+          128581632,
+          131072,
+          "1c022e9cfc1180408fd215ec2865e57c86744e2b8163f977867205eab790e276"
+        ],
+        [
+          134348800,
+          131072,
+          "a3529ea801c317185946907eff12e6eee14f24bf16d7011bc81712e107e09a34"
+        ],
+        [
+          137887744,
+          131072,
+          "1b404dd29ee256f6ac03e270d611695653913aaac380383b20cdc344ed5c5ab2"
+        ],
+        [
+          138018816,
+          131072,
+          "7c56515d16166198445ef511ff712146579c59c5e67549b820a26bae6defec98"
+        ],
+        [
+          138149888,
+          131072,
+          "502115e9eacba98d1b553511151e393ee52671ebd1ae6764cf5fbdef3ad01798"
+        ],
+        [
+          146014208,
+          131072,
+          "e846bd966b9625766baed68e54f85a5f075ac85b52ab8219c46c827e40a939c8"
+        ],
+        [
+          146145280,
+          131072,
+          "1c1d637f97fe484c887384562b61db8483bfafb90f3911ab06261a6e93445b10"
+        ],
+        [
+          149422080,
+          131072,
+          "5bc475f8d14ea0e78073241b26828b3104d77bc4c4c8ac186c0faaeb849dcf88"
+        ],
+        [
+          161611776,
+          131072,
+          "b5d897252abbc87a76e0300d44d0cb12f58160527c6b0e81ba71c0ec4a2f670c"
+        ],
+        [
+          2447638528,
+          130919,
+          "b3fb26637856e7e85e156fc7f9d0245f011c5e270538fa0c6397eb1c968b47ca"
+        ]
+      ]
+    },
+    {
+      "windowDays": 30,
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_30Day_1982_1991.zip/content",
+      "providerSize": 2445840332,
+      "providerMD5": "md5:2665c5a5e3f3b1dacce9539224744574",
+      "member": "SPEI_30days/SPEI_30days_ERA5_hPET_1982.nc",
+      "calendar": "proleptic_gregorian",
+      "samples": [
+        [
+          "1982-01-01",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-01-29",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-01-30",
+          -0.0865471139550209,
+          0.1117846742272377
+        ],
+        [
+          "1982-01-31",
+          0.07108329236507416,
+          0.07528478652238846
+        ],
+        [
+          "1982-06-30",
+          1.7170406579971313,
+          1.351610541343689
+        ],
+        [
+          "1982-12-31",
+          -0.6281790137290955,
+          0.9993157386779785
+        ]
+      ],
+      "rangeBytes": 1740748,
+      "ranges": [
+        [
+          0,
+          131072,
+          "5738899ad8f4ebb5e9514b7b903e56d804a4b7575cc9cb66b5a10dc86f8701a8"
+        ],
+        [
+          76414976,
+          131072,
+          "20b7f965849b015cf5dcbad1161b951c34cbd636f9060915f1d57e79cddde1de"
+        ],
+        [
+          89784320,
+          131072,
+          "60e73b438a8e30e045d996638c4877babbd4d8e25c32015dc43831bef841505b"
+        ],
+        [
+          116391936,
+          131072,
+          "772e9335c9a0ed1f53c763a6505bccedbd2ee36e28d6d0b660782c6a88d5c037"
+        ],
+        [
+          119144448,
+          131072,
+          "1979daef25733704219c0dfd32159514e49b87c694ae62a57173dd95d834e8c2"
+        ],
+        [
+          124649472,
+          131072,
+          "6e85179adfb5d263d25b1d2825d9e13269a3dc06708ab1250d6f66f6a482c129"
+        ],
+        [
+          128188416,
+          131072,
+          "5fd6a6823a2bf7580eb3ca332d0c7c560e5a9d468fc367d714dd252925794440"
+        ],
+        [
+          128319488,
+          131072,
+          "f53b8820372cc9e3afccd2d93a96c42a1e6140271519f77e4c1258ed59906451"
+        ],
+        [
+          128450560,
+          131072,
+          "f9c6a63f49ff454cbc528000a8a0e00af210be343ee793f11474a038a0c62818"
+        ],
+        [
+          135790592,
+          131072,
+          "fd6ccd76fae0a9df92f07cffbcc742857efea52f82d42a0fd9be68591842da14"
+        ],
+        [
+          135921664,
+          131072,
+          "38f2e1c515f3426516d650f8d50d1bade1a8bbee2e97089b5286bbe1bdc5a08d"
+        ],
+        [
+          139198464,
+          131072,
+          "7b66af3cc4eb1feaadb831c5bb2da3df752ead8886d2c1d209848c38cbeaee8d"
+        ],
+        [
+          150732800,
+          131072,
+          "57431deeb08cf811c55e56904bc74ed82a49a26dfd070924d882ef3ebecdae8b"
+        ],
+        [
+          2445803520,
+          36812,
+          "e44a5e108fcf38264861ee1b290fa2a91da35e06e4d722a4a3a62e7b1754a245"
+        ]
+      ]
+    },
+    {
+      "windowDays": 90,
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_90Day_1982_1991.zip/content",
+      "providerSize": 2387442408,
+      "providerMD5": "md5:f8c80d9c13c344f9e5fb91c2a48244f4",
+      "member": "SPEI_90days/SPEI_90days_ERA5_hPET_1982.nc",
+      "calendar": "proleptic_gregorian",
+      "samples": [
+        [
+          "1982-01-01",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-03-30",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-03-31",
+          0.3482181429862976,
+          0.4406447112560272
+        ],
+        [
+          "1982-04-01",
+          0.33010342717170715,
+          0.4042019248008728
+        ],
+        [
+          "1982-06-30",
+          1.237094759941101,
+          1.2324172258377075
+        ],
+        [
+          "1982-12-31",
+          -0.15292730927467346,
+          -0.4215107262134552
+        ]
+      ],
+      "rangeBytes": 2325224,
+      "ranges": [
+        [
+          0,
+          131072,
+          "7cbdf55e1f708972b363a6f4a5010ea04caa6c89f91034adce0ab7142b04f370"
+        ],
+        [
+          60817408,
+          131072,
+          "c5060af47ac48538c7e1c506582ef863a44ac923f32d7bdc25779a7afc87ca7b"
+        ],
+        [
+          66060288,
+          131072,
+          "a16196681b6448901146d5feda89ed381cf32cba2054483975a649522d3d2f8e"
+        ],
+        [
+          71827456,
+          131072,
+          "2ef15a7973112a0e17ea6cdf7ba388e95d6ebc3dcb0ced2c5124e697e6caa633"
+        ],
+        [
+          93978624,
+          131072,
+          "6e187ddc7f8fe8256ef0e0236b23880c96464b06e160aebea7d30d69d832eaee"
+        ],
+        [
+          96468992,
+          131072,
+          "8e75fc2af51414572ab6a7e24fd91f83759e0ff03fe463d741ab93538a92d2cf"
+        ],
+        [
+          100794368,
+          131072,
+          "8c63a2013e642bbab4390969edcc44f5a9bf888edba629e62c202ecb081c6291"
+        ],
+        [
+          101187584,
+          131072,
+          "47ea1c87515be3312fc5165466aa3634c8d8cad47948419658bc3a8b6692730e"
+        ],
+        [
+          101318656,
+          131072,
+          "bc074a38a739308205e402b058e8d5ec2a51c2a2b342c488a0f22a8fd74536f6"
+        ],
+        [
+          103677952,
+          131072,
+          "8b73903d1414d238b3915c8ab5984328ff8f8a5879f8e6da836ab10609fca132"
+        ],
+        [
+          103809024,
+          131072,
+          "87bb382f2478bda7922372f7faba8fd83f50f18d258e451abcee7fdef168c5fd"
+        ],
+        [
+          103940096,
+          131072,
+          "30768815666262df7962e11a15b818a90d951712c4299230f9e3b9bf2f098fb0"
+        ],
+        [
+          110231552,
+          131072,
+          "dea05092248d1f275ceda3d32df098507336388f8d006adc6fd72614d8c02286"
+        ],
+        [
+          110362624,
+          131072,
+          "b6728519ea7df5f35eb0b1ddf89def2066c3efef3b676519d4bb45e6809da52c"
+        ],
+        [
+          113508352,
+          131072,
+          "ec5fed719a6a057d84042ed78ef87c05672011d325807b3005058f5f864c41b8"
+        ],
+        [
+          122683392,
+          131072,
+          "67cd142bdb1625e496950e1593c8000d6cfcdcf0d66b7a32921b0e6e01f88944"
+        ],
+        [
+          185466880,
+          131072,
+          "b8aacd34294d38cbd0511f8854ae5b64ba1134f9d8f9a0e804256ecb8ad5d736"
+        ],
+        [
+          2387345408,
+          97000,
+          "8289d90cc6aae5cae2be42d19097ffb0322bea40aa994ea1b4564889caf6ccc4"
+        ]
+      ]
+    },
+    {
+      "windowDays": 180,
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_180Day_1982_1991.zip/content",
+      "providerSize": 2310694691,
+      "providerMD5": "md5:1df6b3296d2d85dc75ef487d750036ec",
+      "member": "SPEI_180days/SPEI_180days_ERA5_hPET_1982.nc",
+      "calendar": "proleptic_gregorian",
+      "samples": [
+        [
+          "1982-01-01",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-06-28",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-06-29",
+          1.0471584796905518,
+          1.0477617979049683
+        ],
+        [
+          "1982-06-30",
+          1.0771957635879517,
+          1.0713084936141968
+        ],
+        [
+          "1982-12-31",
+          -0.4542482793331146,
+          -0.19760121405124664
+        ]
+      ],
+      "rangeBytes": 1599267,
+      "ranges": [
+        [
+          0,
+          131072,
+          "a09ee459205b9349be9a056361baf6e9344047dd9dffb02aeb8dcf2fef6a87a3"
+        ],
+        [
+          37617664,
+          131072,
+          "f1707249859a2a2545f88a5668b36dbec5192bf75ecf6fc1fd1c4fd3d83e85d8"
+        ],
+        [
+          45219840,
+          131072,
+          "8dd8f79c91885d248e8718dfbc6e1f04fb3fe0839da73d1585230a1ee10ab183"
+        ],
+        [
+          60555264,
+          131072,
+          "f9a2ea47b5c75355ab25d34064ac9966374621d3f6808d54180d05dee5bca728"
+        ],
+        [
+          62914560,
+          131072,
+          "a4209f5a1e574fa7abf24b20a279ef88ddb32cb0fcf879b27f40188ca0b2bcc0"
+        ],
+        [
+          67108864,
+          131072,
+          "0e782fd92579ed5c640ae6dbbf54fc95961ebf26b690452460ac73801b0696a7"
+        ],
+        [
+          67502080,
+          131072,
+          "c2db112436bf9f09a0982e8d21f7b0a2c354d77cb1dc9bc5b59a69c72c51fad2"
+        ],
+        [
+          67633152,
+          131072,
+          "30e2f61bf78fbc0f8dd6dfec05df7e4f5f80246e7be17bc95049a1ef4d7c7385"
+        ],
+        [
+          72482816,
+          131072,
+          "4636cb96697c0bc15ddf7ec2b8c27ae39c7b1746aac34f02d1515841bfc07fb7"
+        ],
+        [
+          72613888,
+          131072,
+          "e8d14cf6a7f93391aca5b470fe55ff847168633c43dace2abf77d172067e4e57"
+        ],
+        [
+          75628544,
+          131072,
+          "092a5c5c50b27b53bb67ae353ff9beb9120df85f86ab69d78b475d9faecd75cf"
+        ],
+        [
+          81133568,
+          131072,
+          "8b1fa530d291273ee88db488c2056aad1d7537b2d3c45a39aefa1387b62104bc"
+        ],
+        [
+          2310668288,
+          26403,
+          "fa703b005dcd68cdd977d214948bc3c692ed50a937bb636f43ff3db1c8ea3cc3"
+        ]
+      ]
+    },
+    {
+      "windowDays": 360,
+      "url": "https://zenodo.org/api/records/24197933/files/SPEI_360Day_1982_1991.zip/content",
+      "providerSize": 2139665934,
+      "providerMD5": "md5:952822555ed29444b6752a72fd03a832",
+      "member": "SPEI_360days/SPEI_360days_ERA5_hPET_1982.nc",
+      "calendar": "proleptic_gregorian",
+      "samples": [
+        [
+          "1982-01-01",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-06-30",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-12-25",
+          "NaN",
+          "NaN"
+        ],
+        [
+          "1982-12-26",
+          0.5915201902389526,
+          0.4955584704875946
+        ],
+        [
+          "1982-12-27",
+          0.5958048701286316,
+          0.6044005751609802
+        ],
+        [
+          "1982-12-31",
+          0.5417544841766357,
+          0.631417453289032
+        ]
+      ],
+      "rangeBytes": 1226254,
+      "ranges": [
+        [
+          0,
+          131072,
+          "696e3d6f78667eb62044e9dc373567c3f7036a88446223eee3eec15ddb66b801"
+        ],
+        [
+          1310720,
+          131072,
+          "51737bd78214e7e3b322b9ae0b83d219556d400c5d12add2f83e4280cf458fdc"
+        ],
+        [
+          1441792,
+          131072,
+          "6fe9b59b8afc0f5add032a73e375929bfa3c91ddb17721b19f50687505d0eb8b"
+        ],
+        [
+          2228224,
+          131072,
+          "a292e18c207501f490637b3611794db15f459eca56182c7d53bd663f3b23e3da"
+        ],
+        [
+          2490368,
+          131072,
+          "6ed763836ef8b6ae3f2ec2dfbdb98a12edda3694d5043a8d195295526406e5fa"
+        ],
+        [
+          2752512,
+          131072,
+          "381bc167ee75c4bf25bd1f7ec228987eff3fe5825c3c9981cb280e89820139f1"
+        ],
+        [
+          2883584,
+          131072,
+          "0fc699010e36d69c688290c7a75a269fcc57a331b5621b66536ae075a7a4b7cd"
+        ],
+        [
+          3276800,
+          131072,
+          "ae9b37330272af12cb0ebf021d715b43f7dcb03e5c27e9bb1221957973e5f9ab"
+        ],
+        [
+          3538944,
+          131072,
+          "e7fa0edafc07e60b9ec166f44d4f024f8f376c7fb8a9cfa753b280a71eeb011b"
+        ],
+        [
+          2139619328,
+          46606,
+          "d2ffcab46726b864e80fd427cedf0633084cb5d7a4b4b4aca30fd672b897f72d"
+        ]
+      ]
+    }
+  ]
+}

@@ -34,6 +34,52 @@ async function apply(page,id) {
   assert.equal(digest(q.geometry),q.areaSource.geometrySha256);
   return {q,bytes};
 }
+async function checkContinentalScreening(browser) {
+  const context=await browser.newContext(),page=await context.newPage();
+  if(url.startsWith('file:'))await context.setOffline(true);
+  try {
+    await page.addInitScript(()=>{
+      const Native=window.Worker;
+      window.areaJobs=0;
+      window.Worker=class extends Native {
+        constructor(url,options){
+          super(url,options);
+          if(options?.name==='inventory-area-screening')this.addEventListener('message',event=>{window.areaRows=event.data;});
+        }
+        postMessage(data,...args){if(data?.query)window.areaJobs++;super.postMessage(data,...args);}
+      };
+    });
+    await page.goto(url);
+    await page.locator('#sc-mode').selectOption('area');
+    await page.locator('#sc-area-method').selectOption('mrb');
+    await page.locator('#sc-area-text').fill('Danube');await page.locator('#sc-area-text').press('Enter');
+    await page.locator('[data-basin="6202"]').click();
+    await page.getByText('Boundary accepted. Check site to apply it.').waitFor();
+    await page.locator('#sc-run').click();
+    await page.waitForFunction(()=>window.areaJobs>0);
+    // This edit must be accepted while the original overlay is computing.
+    await page.locator('#sc-start').fill('2020-07-02');
+    await page.waitForFunction(()=>!document.querySelector('#sc-run').hasAttribute('aria-busy'));
+    assert.equal(await page.getByText('Boundary applied to this site check.',{exact:true}).count(),0);
+    await page.evaluate(()=>{
+      window.busyFrames=0;
+      const check=()=>{if(document.querySelector('#sc-run').hasAttribute('aria-busy')){window.busyFrames++;requestAnimationFrame(check);}};
+      document.querySelector('#sc-run').addEventListener('click',()=>requestAnimationFrame(check),{once:true});
+    });
+    await page.locator('#sc-run').click();
+    await page.getByText('Boundary applied to this site check.',{exact:true}).waitFor({timeout:90000});
+    assert(await page.evaluate(()=>window.busyFrames>=2),'The page should continue rendering during a continental overlay');
+    await openTools(page);
+    const {query}=JSON.parse(await readDownload(page,'Download project file'));
+    assert.equal(query.start,'2020-07-02');assert.equal(query.areaSource.id,'6202');assert.equal(digest(query.geometry),query.areaSource.geometrySha256);
+    const parity=await page.evaluate(async q=>{
+      const area=await SiteGlobalBasins.load('mrb','6202'),data=InventoryApp.data;
+      const expected=SiteScreening.evaluateAll(data.products,data.screening.rules,{...q,geometry:area.geometry});
+      return JSON.stringify(window.areaRows)===JSON.stringify(expected);
+    },query);
+    assert(parity,'Every worker result should match synchronous evaluation with the same verified geometry and dates');
+  } finally {await context.close();}
+}
 async function checkReviewCases(browser) {
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   if(url.startsWith('file:'))await page.context().setOffline(true);
@@ -234,6 +280,7 @@ async function check(browser) {
   assert.deepEqual(errors,[]);
   await page.close();
   await checkReviewCases(browser);
+  await checkContinentalScreening(browser);
   const large=await browser.newPage();
   if(url.startsWith('file:'))await large.context().setOffline(true);
   await large.goto(url);

@@ -19,6 +19,7 @@
   let pointChosen = false, rectangleEdited = false;
   let mapApi = null, areaController = null, areaGeneration = 0, areaLookup = null, hucDetailTarget = null;
   let pendingBoundary = null, boundaryCheckError = '', activeHucSearch = null, pickingLocation = false;
+  let screeningWorker=null,workerGeometry=null,screeningController=null;
   const recentHucPages = new Map(), recentNamedAreas = new Map();
   const grdc = {catalogue:null,query:null,stations:[],selected:'',page:0,generation:0,busy:false,error:''};
   const grdcPageSize=8;
@@ -282,9 +283,10 @@
   const remember=node('input',{type:'checkbox',id:'sc-remember-projects'});
   const projectFile=node('input',{type:'file',id:'sc-project-file',accept:'.json,application/json'});
   const shareField=node('input',{type:'text',readonly:'',hidden:'','aria-label':'Project link',class:'sc-share-url'});
+  const projectLinkButton=button('Create project link',shareProject),projectSaveButton=button('Download project file',downloadProject);
   const projectTools=node('details',{class:'sc-project-tools'},node('summary',{},'Share or reopen a project'),
     p('Links carry project inputs. Download the project file to include the results you explicitly kept, their source references and original footprints. Share it only with people who should receive these locations.'),
-    node('div',{class:'sc-project-actions'},button('Create project link',shareProject),button('Download project file',downloadProject),node('label',{for:'sc-project-file'},'Open project file'),projectFile),shareField,
+    node('div',{class:'sc-project-actions'},projectLinkButton,projectSaveButton,node('label',{for:'sc-project-file'},'Open project file'),projectFile),shareField,
     node('label',{class:'sc-remember',for:'sc-remember-projects'},remember,'Remember recent projects on this browser'),p('Off by default. When enabled, keeps your five most recent projects on this browser. Unchecking removes them; observations are never saved.'),
     node('div',{class:'sc-project-actions'},recentSelect,button('Open selected project',openRecent),button('Clear recent projects',clearRecent)),projectMessage);
   const bottom = node('div', {class: 'sc-bottom-note'},briefExport,scopedExport,summaryExport,button('Screening definitions ↑',()=>{guide.open=true;reveal(guide.querySelector('summary'));}));
@@ -297,7 +299,7 @@
     let state;
     try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id),true,{fromFilePicker:true});if(generation!==projectImportGeneration)return;}
     catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
-    projectFile.value='';if(restoreProject(state))projectMessage.textContent='Project opened. Screening refreshed with this build. '+boundaryReopenNote(state);
+    projectFile.value='';if(await restoreProject(state))projectMessage.textContent='Project opened. Screening refreshed with this build. '+boundaryReopenNote(state);
   });
   function boundaryReopenNote(state){
     const source=state.query.areaSource;
@@ -330,23 +332,14 @@
       reveal(inputError);
       return;
     }
-    if(next.mode==='area'){
-      const generation=projectImportGeneration,areaToken=areaGeneration;
-      runSite.setAttribute('aria-busy','true');updateCheckGuidance();
-      announce.textContent='Screening the selected footprint.';
-      // Give the browser a paint before polygon overlays occupy the main thread.
-      await new Promise(resolve=>{const fallback=setTimeout(resolve,100);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(fallback);resolve();},0));});
-      if(generation!==projectImportGeneration||areaToken!==areaGeneration){
-        runSite.removeAttribute('aria-busy');updateCheckGuidance();
-        return;
-      }
-    }
-    try{setQuery(next, 'submit');}
-    finally{runSite.removeAttribute('aria-busy');updateCheckGuidance();}
+    const lookupGeneration=areaGeneration;
+    const prepared=next.mode==='area'?await screenArea(next):null;
+    if(next.mode==='area'&&!prepared)return;
+    setQuery(next,'submit',prepared);
     checkOnHazardChoice=!hazardFilter;
     if(hazardFilter) checkSubmittedAvailability();
     showProjectMap();
-    if (next.mode === 'area' && ['named','huc','mrb','atlas'].includes(areaMethod.value)) areaStatus.textContent = 'Boundary applied to this site check.';
+    if (next.mode === 'area' && lookupGeneration===areaGeneration && ['named','huc','mrb','atlas'].includes(areaMethod.value)) areaStatus.textContent = 'Boundary applied to this site check.';
     announce.textContent = hazardFilter === null ? 'Project applied. Choose a hazard group to see its datasets.' : 'Screened ' + scopedResults().length + ' datasets in your selection for ' + siteLabel(query) + ', ' + dateRange(query) + '.';
     reveal(hazardFilter===null?hazardChoice:overview);
   });
@@ -732,7 +725,9 @@
       projectMessage.textContent=(copied?'Project link copied.':'Project link ready; select and copy the field.')+(fragment.includes('climate-inventory-huc-link')?' Opening this link retrieves and verifies the USGS boundary. The project file also works offline.':basinNote)+(/^(127\.|localhost$)/.test(location.hostname)||location.protocol==='file:'?' This is a local preview link; it works only where this local app is reachable. Use the project file for another computer.':'');shareField.focus();shareField.select();
     }catch(error){projectMessage.textContent=error.message;}
   }
-  function restoreProject(state){
+  async function restoreProject(state){
+    const prepared=state.query.mode==='area'?await screenArea(state.query):null;
+    if(state.query.mode==='area'&&!prepared)return false;
     if(unsavedKept && !window.confirm('Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.')){
       projectMessage.textContent='Current project and kept results retained.';updateSharedProject();return false;
     }
@@ -745,7 +740,7 @@
     renderKept();
     projectImportGeneration++;invalidateShare();
     restoringProject=true;
-    try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query);selectScopedRecord();
+    try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query,'load',prepared);selectScopedRecord();
       if(state.speiWindow&&selectedId==='spei_gd_v2')accessOptions.window=state.speiWindow;
       app.setHazardGroup(hazardFilter||'');renderSummary();renderList();renderOverview();renderPanel();}
     finally{restoringProject=false;}
@@ -771,7 +766,7 @@
       if(basinLink){projectTools.open=true;projectMessage.textContent='Verifying the shared global basin against its packaged edition…';}
       const project=await SiteProjectState.openLink(saved,[...byId.keys()],data.hazard_groups.map(g=>g.id));
       if(generation!==projectImportGeneration||location.hash!==hash)return;
-      if(!restoreProject(project))return;
+      if(!await restoreProject(project))return;
       if(compact) projectMessage.textContent='Shared USGS boundary retrieved and verified.';
       if(basinLink) projectMessage.textContent='Shared global basin edition and geometry verified.';
     }
@@ -795,7 +790,7 @@
   async function openRecent(){
     if(recentSelect.value==='')return;
     const generation=++projectImportGeneration;
-    try{const item=readRecent()?.projects[Number(recentSelect.value)];const state=await SiteProjectState.openFile(JSON.stringify(item),[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;if(restoreProject(state))projectMessage.textContent='Recent project opened. '+boundaryReopenNote(state);}catch(error){if(generation===projectImportGeneration)projectMessage.textContent='Saved project could not open: '+error.message;}
+    try{const item=readRecent()?.projects[Number(recentSelect.value)];const state=await SiteProjectState.openFile(JSON.stringify(item),[...byId.keys()],data.hazard_groups.map(g=>g.id));if(generation!==projectImportGeneration)return;if(await restoreProject(state))projectMessage.textContent='Recent project opened. '+boundaryReopenNote(state);}catch(error){if(generation===projectImportGeneration)projectMessage.textContent='Saved project could not open: '+error.message;}
   }
   function statusGroup(result){
     if(result.status==='excluded')return {key:'outside',icon:'×',label:'Outside'};
@@ -816,9 +811,25 @@
     const stage=scoped.find(r=>r.productId==='stage_iv');
     return stage?.status==='possible'&&stage.spatialRelation==='within'&&stage.temporalSegments?.every(s=>s.kind==='documented');
   }
-  function shortlistIds(scoped) {
-    return SiteShortlist.rank(scoped,{byId,rules,query,evidence:projectEvidence,hazard:hazardFilter,measurementId,
+  function shortlistDetails(scoped) {
+    return SiteShortlist.rankDetails(scoped,{byId,rules,query,evidence:projectEvidence,hazard:hazardFilter,measurementId,
       offshore:results.some(r=>r.landCheck?.land===false),regionalRain:shortRegionalRain(scoped),limit:shortlistLimit});
+  }
+  function shortlistIds(scoped) {return shortlistDetails(scoped).ids;}
+  function screeningScope(scoped) {
+    const group=data.hazard_groups.find(g=>g.id===hazardFilter);
+    const total=scoped.length+' datasets screened';
+    if(!group)return total+' across all hazard groups';
+    const inGroup=scoped.filter(r=>group.products.includes(r.productId)).length;
+    const extra=scoped.length-inGroup;
+    return extra?total+' ('+inGroup+' in '+group.label+' and '+extra+' additional for the requested measurement)':total+' in '+group.label;
+  }
+  function shortlistDescription(ranking,choice) {
+    const shown=ranking.ids.size,eligible=ranking.eligibleCount;
+    const count=shown===eligible?String(shown):shown+' of '+eligible;
+    const label=choice?' for “'+choice[1]+'”':'';
+    const catalog=choice&&ranking.catalogCount!==eligible?' ('+ranking.catalogCount+' cataloged for this measurement)':'';
+    return count+' eligible starting '+(eligible===1?'point':'points')+label+catalog;
   }
   function hasSelectedDataset(picks) {return explicitSelection||(picks||shortlistIds(scopedResults())).has(selectedId);}
   function measurementFitNote() {
@@ -905,7 +916,7 @@
     if(!explicitSelection&&(previousId!==selectedId||hadDetail!==hasSelectedDataset()))renderPanel();
   }
   function renderHazardChoice() {
-    const group = data.hazard_groups.find(g => g.id === hazardFilter), chosen = hazardFilter !== null;
+    const chosen = hazardFilter !== null;
     const applied=!dirty&&results.length>0;
     const toReview=new Set(results.filter(r=>r.status!=='excluded'&&r.networkInScope!==false).map(r=>r.productId));
     hazardCountNote.textContent=applied?'Counts show catalog matches for your dates and area. Station coverage and files need a provider check.':'Catalog totals. Submit the project to update the counts.';
@@ -918,7 +929,7 @@
       tile.setAttribute('aria-pressed',String(g.id===hazardFilter));
     }
     allDatasets.setAttribute('aria-pressed', String(hazardFilter === ''));
-    hazardMessage.textContent = chosen ? scopedResults().length + ' datasets · ' + (group?.label || 'All hazard groups') : '';
+    hazardMessage.textContent = chosen ? screeningScope(scopedResults()) : '';
     hazardMessage.classList.toggle('visually-hidden',chosen);
     catalogToggle.textContent='Browse or filter '+scopedResults().length+' sources';
     for (const section of [summary, guide, overview, workspace, bottom]) section.hidden = !chosen;
@@ -1006,7 +1017,7 @@
     ];
     guideGroups.replaceChildren(...families.map(([key,name,description])=>node('div',{},node('dt',{},name+' ('+scoped.filter(r=>statusGroup(r).key===key).length+')'),node('dd',{},description))));
     const choice=measurementChoice(),canExpand=scoped.length>shortlistLimit||!!choice, compact=canExpand&&!compareAllDatasets;
-    const picks=shortlistIds(scoped),selected=hasSelectedDataset(picks);
+    const ranking=shortlistDetails(scoped),picks=ranking.ids,selected=hasSelectedDataset(picks);
     const grid=node('div',{class:'sc-matrix'+(!compact&&scoped.length>16?' sc-matrix-many':''),id:'sc-matrix-results',role:'group','aria-label':compact?'Project dataset shortlist':scoped.length+' dataset screening results in the selected hazard group'});
     const rows=node('div',{class:'sc-matrix-rows'});
     grid.append(node('div',{class:'sc-matrix-head','aria-hidden':'true'},node('span',{},'Dataset'),node('span',{},'Screening result'),node('span',{},'Date coverage')),rows);
@@ -1065,8 +1076,11 @@
     }
     const patternLegend=node('aside',{class:'sc-matrix-legend-box','aria-labelledby':'sc-matrix-legend-title'},
       node('h3',{id:'sc-matrix-legend-title'},'Date bars'),patterns);
-    const summaryText=compact?picks.size+' starting '+(picks.size===1?'point':'points')+' from '+scoped.length+' datasets':scoped.length+' datasets';
-    const noFit=compact&&!picks.size?p(measurementId==='measured-swe'?'No station-measured SWE candidate in the reviewed NRCS directory for this footprint and period. Choose modelled snow water equivalent to inspect alternatives.':choice?'No direct candidate for '+choice[1].toLowerCase()+' in this footprint and period. Compare all datasets to inspect the coverage findings.':'No starting point identified for these dates and location. You can still open any record.','sc-matrix-empty'):null;
+    const shortlistText=shortlistDescription(ranking,choice),scopeText=screeningScope(scoped);
+    const extra=compact&&explicitSelection&&!picks.has(selectedId)&&scoped.some(r=>r.productId===selectedId);
+    const summaryText=compact?shortlistText+(extra?' · 1 additional dataset shown for comparison':'')+' · '+scopeText:
+      'Showing all '+scopeText+(choice?' · '+shortlistText:'');
+    const noFit=compact&&!picks.size?p(measurementId==='measured-swe'?'No station-measured SWE candidate in the reviewed NRCS directory for this footprint and period. Choose modelled snow water equivalent to inspect alternatives.':choice?'No direct candidate for “'+choice[1]+'” in this footprint and period. Compare all datasets to inspect the coverage findings.':'No starting point identified for these dates and location. You can still open any record.','sc-matrix-empty'):null;
     if(refreshResults && overview.querySelector('#sc-matrix-results')){
       // Keep the picker and its Open button attached while the user operates them.
       overview.querySelector('.sc-overview-heading span').textContent=summaryText+' · '+projectDates;
@@ -1085,7 +1099,7 @@
       select.value=measurementId;
       select.addEventListener('change',()=>{
         cancelAvailability();measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
-        selectScopedRecord();alignGhcnPreview();renderOverview();renderPanel();updateSharedProject();saveRecent();
+        selectScopedRecord();alignGhcnPreview();renderSummary();renderOverview();renderPanel();updateSharedProject();saveRecent();
         document.getElementById('sc-measurement')?.focus({preventScroll:true});
       });
       measurementControl=node('div',{class:'sc-field sc-measurement'},node('label',{for:select.id},'What do you need to measure?'),select,choice?p(choice[3]):null);
@@ -1132,6 +1146,8 @@
   }
   function updateCheckGuidance() {
     const screening=runSite.hasAttribute('aria-busy');
+    projectLinkButton.disabled=projectSaveButton.disabled=screening;
+    const keptSave=document.getElementById('sc-save-kept');if(keptSave)keptSave.disabled=screening;
     const requested=!!pendingBoundary?.requested;
     runSite.disabled=screening || requested;
     resultsJump.hidden=dirty || !!pendingBoundary || !!boundaryCheckError || hazardFilter===null;
@@ -1153,6 +1169,7 @@
     if(checkGuidance.textContent!==message)checkGuidance.textContent=message;
   }
   function markDirty() {
+    screeningController?.abort();
     cancelAvailability();
     if(pendingBoundary)pendingBoundary.requested=false;
     boundaryCheckError='';
@@ -1475,7 +1492,78 @@
     clearAccessState();
     mapApi?.setStations([], '');
   }
-  function setQuery(next, source = 'load') {
+  // This handler executes inside the worker with the same bundled geometry, screening code and catalog.
+  function handleAreaScreening({data:message}) {
+    if(message.catalog){self.InventoryApp={data:JSON.parse(message.catalog)};return;}
+    if(message.geometry)self.projectGeometry=self.SiteGeometry.normalize(message.geometry);
+    const shape=self.projectGeometry,query={...message.query,geometry:shape},source=message.provenance;
+    // Geometry identity cannot cross a worker boundary. Carry only the provenance independently verified by the page.
+    self.SiteAreas={
+      isWbd:g=>g===shape&&source.wbd,
+      censusJurisdiction:(g,id)=>g===shape&&id===query.areaSource?.id?source.jurisdiction:null
+    };
+    self.SiteGlobalBasins={verifiedReference:g=>g===shape&&source.verifiedBasin,countriesFor:g=>g===shape?source.countries:null};
+    const data=self.InventoryApp.data;
+    self.postMessage(self.SiteScreening.evaluateAll(data.products,data.screening.rules,query,message.today));
+  }
+  function stopScreeningWorker() {
+    screeningWorker?.terminate();screeningWorker=null;workerGeometry=null;
+  }
+  function areaWorkerRows(next,signal,today) {
+    return new Promise((resolve,reject)=>{
+      const finish=(value,error)=>{
+        signal.removeEventListener('abort',abort);
+        if(screeningWorker){screeningWorker.onmessage=null;screeningWorker.onerror=null;}
+        if(error||!value)stopScreeningWorker();
+        if(error)reject(error);else resolve(value);
+      };
+      const abort=()=>finish(null);
+      try{
+        if(!screeningWorker){
+          const parts=['turf-code','jsts-code','geometry-code','screening-code'].flatMap(id=>[document.getElementById(id).textContent,'\n;\n']);
+          parts.push('self.onmessage=',handleAreaScreening.toString(),';');
+          const url=URL.createObjectURL(new Blob(parts,{type:'text/javascript'}));
+          try{screeningWorker=new Worker(url,{name:'inventory-area-screening'});}finally{URL.revokeObjectURL(url);}
+          screeningWorker.postMessage({catalog:document.getElementById('inventory-data').textContent});
+        }
+        const {geometry,...query}=next,shape=SiteGeometry.normalize(geometry);
+        const provenance={wbd:!!SiteAreas.isWbd(shape),jurisdiction:SiteAreas.censusJurisdiction(shape,next.areaSource?.id),
+          verifiedBasin:!!SiteGlobalBasins.verifiedReference(shape),countries:SiteGlobalBasins.countriesFor(shape)};
+        screeningWorker.onmessage=event=>finish(event.data);
+        screeningWorker.onerror=event=>{event.preventDefault();finish(null,new Error(event.message));};
+        signal.addEventListener('abort',abort,{once:true});
+        screeningWorker.postMessage({query,geometry:workerGeometry===shape?null:shape,provenance,today});
+        workerGeometry=shape;
+      }catch(error){finish(null,error);}
+    });
+  }
+  async function screenArea(next) {
+    screeningController?.abort();
+    const controller=new AbortController(),generation=projectImportGeneration;
+    // Browsing other boundary candidates does not replace the accepted footprint. Accepting one marks the draft dirty.
+    const current=()=>!controller.signal.aborted&&generation===projectImportGeneration;
+    screeningController=controller;
+    runSite.setAttribute('aria-busy','true');updateCheckGuidance();announce.textContent='Screening the selected footprint.';
+    try{
+      await new Promise(resolve=>{const fallback=setTimeout(resolve,100);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(fallback);resolve();},0));});
+      if(!current())return null;
+      if(results.length&&sameScreeningQuery(next))return results;
+      const today=new Date().toISOString().slice(0,10);
+      let rows;
+      try{rows=await areaWorkerRows(next,controller.signal,today);}
+      catch{if(current())rows=SiteScreening.evaluateAll(products,rules,next,today);}
+      return current()?rows:null;
+    }finally{
+      if(screeningController===controller){screeningController=null;runSite.removeAttribute('aria-busy');updateCheckGuidance();}
+    }
+  }
+  function sameScreeningQuery(next) {
+    return ['mode','lat','lon','radiusKm','bufferKm','start','end','areaName'].every(key=>(next[key]??null)===(query[key]??null))&&
+      (next.geometry===query.geometry||JSON.stringify(next.geometry||null)===JSON.stringify(query.geometry||null))&&
+      (next.areaSource===query.areaSource||JSON.stringify(next.areaSource||null)===JSON.stringify(query.areaSource||null));
+  }
+  function setQuery(next, source = 'load', prepared=null) {
+    screeningController?.abort();
     const submitted = source === 'submit';
     pointChosen = next.mode !== 'area' && source !== 'initial';
     projectImportGeneration++;invalidateShare();
@@ -1500,7 +1588,7 @@
       }
     }
     const applyCurrent = submitted || (!dirty && draftMode===next.mode);
-    if (applyCurrent && results.length && ['mode','lat','lon','radiusKm','bufferKm','start','end','areaName'].every(key=>(next[key]??null)===(query[key]??null)) && JSON.stringify(next.geometry||null)===JSON.stringify(query.geometry||null) && JSON.stringify(next.areaSource||null)===JSON.stringify(query.areaSource||null)) {dirty=false;updateCheckGuidance();inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
+    if (applyCurrent && results.length && sameScreeningQuery(next)) {dirty=false;updateCheckGuidance();inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
     cancelAvailability();projectEvidence.clear();projectFileSearches.clear();
     if (submitted) explicitSelection = false;
     clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
@@ -1512,7 +1600,7 @@
     summaryExport.disabled = false;
     document.getElementById('sc-start').value = query.start; document.getElementById('sc-end').value = query.end;
     if (!submitted) resetPeriod();
-    results = window.SiteScreening.evaluateAll(products, rules, query);
+    results = prepared||window.SiteScreening.evaluateAll(products, rules, query);
     selectScopedRecord();
     renderSummary(); renderList(); renderOverview(); renderPanel(); updateDraftMap(true); updateSharedProject();saveRecent();
   }
@@ -1536,7 +1624,7 @@
       const control=button('',()=>{statusFilter=value;actionFilter='';renderSummary();renderList();summary.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});},'',{'aria-pressed':String(statusFilter===value)});
       control.append(node('b',{},count),node('span',{},node('strong',{},title),subtitle));return control;
     });
-    summary.replaceChildren(node('div',{class:'sc-summary-caption'},p(scoped.length+' datasets in your selection · '+siteLabel(query)+' · '+dateRange(query)),button('Show all results in this group',()=>{compareAllDatasets=true;clearFilters();renderOverview();},'btn small',{'aria-pressed':String(statusFilter==='all'&&(!scoped.length||compareAllDatasets||scoped.length<=shortlistLimit))})),
+    summary.replaceChildren(node('div',{class:'sc-summary-caption'},p(screeningScope(scoped)+' · '+siteLabel(query)+' · '+dateRange(query)),button('Show all results in this group',()=>{compareAllDatasets=true;clearFilters();renderOverview();},'btn small',{'aria-pressed':String(statusFilter==='all'&&(!scoped.length||compareAllDatasets||scoped.length<=shortlistLimit))})),
       node('div',{class:'sc-summary-outcomes',role:'group','aria-label':'Dataset screening outcomes'},...filters));
     if (statusFilter==='lookup') {
       const counts=new Map();for(const result of scoped.filter(r=>lookupStatus(r.status)))counts.set(result.label,(counts.get(result.label)||0)+1);
@@ -3312,12 +3400,12 @@
     doc.head.prepend(node('meta',{charset:'utf-8'}),node('meta',{name:'viewport',content:'width=device-width,initial-scale=1'}));
     doc.head.append(node('style',{},`
       @page{size:auto;margin:15mm}*{box-sizing:border-box}body{max-width:46rem;margin:2rem auto;padding:0 1rem;color:#162d34;font:15px/1.45 system-ui,Arial,sans-serif;overflow-wrap:anywhere}
-      h1{font-size:1.85rem;margin:.3rem 0}h2{font-size:1.1rem;margin:1.2rem 0 .3rem}p{margin:.3rem 0}a{color:#15554d}header{border-bottom:2px solid #315c59;padding-bottom:.7rem}table{width:100%;border-collapse:collapse}td,th{padding:.32rem .4rem;border-bottom:1px solid #cad7d6;text-align:left;vertical-align:top}th{font-size:.85em}
+      h1{font-size:1.85rem;margin:.3rem 0}h2{font-size:1.1rem;margin:1.2rem 0 .3rem}p{margin:.3rem 0}a{color:#15554d}header{border-bottom:2px solid #315c59;padding-bottom:.7rem}table{width:100%;border-collapse:collapse}caption{text-align:left;margin:.4rem 0}td,th{padding:.32rem .4rem;border-bottom:1px solid #cad7d6;text-align:left;vertical-align:top}th{font-size:.85em}
       footer{border-top:1px solid #829894;margin-top:1rem;padding-top:.4rem;font-size:.85em}.print{float:right;padding:.4rem .7rem}a:focus,button:focus{outline:2px solid #2563eb}
       details{margin:.6rem 0}summary{font-weight:650}dl{margin:.6rem 0}dl>div{display:grid;grid-template-columns:minmax(8rem,30%) 1fr;gap:.6rem;padding:.2rem 0;border-bottom:1px solid #e4e9e8}dt{font-weight:600}dd{margin:0}.sc-source-links a{display:block}
       @media print{body{width:auto;max-width:none;margin:0;padding:0;font:10pt/1.3 Arial,sans-serif}h1{font-size:19pt}h2{font-size:12pt;margin:8pt 0 2pt}p{margin:2pt 0}td,th{padding:3pt}.print{display:none}a{color:inherit}header,table,tr,footer{break-inside:avoid}}`));
     const group = data.hazard_groups.find(g=>g.id===hazardFilter)?.label || 'All hazard groups';
-    const source = query.areaSource, picks=shortlistIds(scoped),ids=[...picks],credits=boundaryCredits();
+    const source = query.areaSource, ranking=shortlistDetails(scoped),picks=ranking.ids,ids=[...picks],credits=boundaryCredits();
     const fits = scoped.filter(r=>r.status==='possible').length, outside = scoped.filter(r=>r.status==='excluded').length;
     const printButton = node('button',{type:'button',class:'print'},'Print / Save PDF');
     printButton.setAttribute('onclick','window.print()');
@@ -3361,8 +3449,11 @@
       for(const item of keptResults){const details=keptDetails(item,credits);details.open=true;doc.body.append(details);}
       doc.body.append(...renderCredits(credits,true));
     }
-    doc.body.append(node('h2',{},'Screening results'),node('p',{},scoped.length+' datasets screened. '+fits+' potential fits, '+(scoped.length-fits-outside)+' requiring follow-up, '+outside+' outside documented dates or area.'),
-      node('table',{},node('thead',{},node('tr',{},node('th',{},'Dataset and provider documentation'),node('th',{},'Catalog finding'))),
+    const screenedIds=new Set(scoped.map(r=>r.productId));
+    const historicalOnly=new Set(keptResults.filter(item=>!screenedIds.has(item.productId)).map(item=>item.productId)).size;
+    const csvScope='The screening CSV includes all '+scoped.length+' screened datasets'+(historicalOnly?' and '+historicalOnly+' additional '+(historicalOnly===1?'row':'rows')+' for previously kept results':'')+'.';
+    doc.body.append(node('h2',{},'Screening results'),node('p',{},screeningScope(scoped)+'. '+fits+' potential fits, '+(scoped.length-fits-outside)+' requiring follow-up, '+outside+' outside documented dates or area.'),
+      node('table',{},node('caption',{},'Shortlist · '+shortlistDescription(ranking,measurementChoice())+'. '+csvScope),node('thead',{},node('tr',{},node('th',{},'Dataset and provider documentation'),node('th',{},'Catalog finding'))),
         node('tbody',{},!ids.length ? node('tr',{},node('td',{colspan:'2'},'No starting-point datasets identified for '+(measurementChoice()?.[1]||group)+' at this location and period. See the full screening CSV for individual findings.')) : ids.map(id=>{
           const v=byId.get(id), r=resultFor(id);
           const findings=[r.label,...spatialFindings(r),...(r.resolutionChecks||[]).map(c=>c.label).filter(label=>label!==r.label),...(r.temporalQualifications||[]),evidenceFor(id)?.label].filter(Boolean);
@@ -3390,11 +3481,11 @@
       catalogRevision: data.meta.revision, inventoryBuild:buildIdentity, screeningMetadata, hazardGroup: hazardFilter || 'all', screeningRules: Object.fromEntries(scoped.map(r => [r.productId, rules[r.productId]])), referencedSources: hazardFilter === '' ? data.sources : Object.fromEntries([...ids].filter(id => data.sources[id]).map(id => [id, data.sources[id]])), query, candidateSearch:selected?candidateSnapshot():null,
       reuse:data.meta.reuse,...keptExport(),...(measurementId?{measurement:{id:measurementId,label:measurementChoice()[1],guidance:measurementChoice()[3],selectedFacts:selected?measurementFacts():[]}}:{}),shortlist:[...picks],availability:Object.fromEntries(scoped.filter(r=>evidenceFor(r.productId)).map(r=>[r.productId,evidenceFor(r.productId)])),
       selectedProductId:selected?selectedId:null, measurementFit:selected?measurementFitNote()||null:null,selectedStationId:selected&&selectedStationId||null, observationPreview:selected&&sample?{source:savedLabel?'saved':'retrieved',selectedSeries:sample.series?.[activeSeries]?.key||null,result:sample}:null,
-      scope: 'Catalog-level screening for the selected hazard group; date and area matches do not confirm actual site observations or scientific suitability. Display search and status filters do not remove records from this group export.', records: scoped.map(result => ({...result, productName: byId.get(result.productId).product_name, accessUrl: byId.get(result.productId).access_url, evidenceIds: (rules[result.productId] || {}).evidence_ids || byId.get(result.productId).evidence_ids}))}, null, 2) + '\n', 'application/json', 'site-screen_' + query.start + '_' + query.end + '.json');
+      scope: screeningScope(scoped)+'. Date and area matches require separate checks of site observations and scientific suitability. The export includes every screened record regardless of display filters.', records: scoped.map(result => ({...result, productName: byId.get(result.productId).product_name, accessUrl: byId.get(result.productId).access_url, evidenceIds: (rules[result.productId] || {}).evidence_ids || byId.get(result.productId).evidence_ids}))}, null, 2) + '\n', 'application/json', 'site-screen_' + query.start + '_' + query.end + '.json');
   }
   window.SiteCheck = {
     show() {host.hidden = false; mapApi?.setVisible(mapTools.open); renderPanel(); requestAnimationFrame(() => {mapApi?.invalidate(); mapApi?.fit();});},
-    hide() {host.hidden = true; mapApi?.setVisible(false); if (['discovery', 'coops-preflight'].includes(loadingKind)) controller?.abort(); else cancelPending(); accessController?.abort(); cancelAreaLookup(); mapApi?.cancelDrawing();},
+    hide() {host.hidden = true; screeningController?.abort(); mapApi?.setVisible(false); if (['discovery', 'coops-preflight'].includes(loadingKind)) controller?.abort(); else cancelPending(); accessController?.abort(); cancelAreaLookup(); mapApi?.cancelDrawing();},
     selectProduct(id) {if (!byId.has(id)) return; includeProduct(id); clearFilters(); selectProduct(id); host.hidden = false; mapApi?.setVisible(mapTools.open); requestAnimationFrame(() => {mapApi?.invalidate(); mapApi?.fit(); reveal(panel);});}
   };
   restoringProject=true;setQuery(query,'initial');restoringProject=false;loadRecent();

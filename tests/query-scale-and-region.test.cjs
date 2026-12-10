@@ -66,6 +66,12 @@ test('GRACE warns about point and small-polygon support independently of monthly
   assert.equal(space.evidenceId,'GRACE_GUIDE');
   const point=check(id,{...harvey,start:'2020-07-01',end:'2020-07-03'});
   assert.deepEqual(point.resolutionChecks.map(c=>c.dimension),['time','space']);
+  for(const end of ['2020-07-01','2020-07-03']){
+    const short=check(id,{...harvey,start:'2020-07-01',end});
+    assert.equal(short.status,'possible');assert.equal(short.label,'Monthly storage estimates');
+    assert(short.notices.includes('Regional storage scale'));
+    assert.equal(short.monthlySolutions[0].month,'2020-07');assert.match(short.reasons.join(' '),/JPL lists sampling bounds/);
+  }
   assert.equal(point.resolutionChecks[1].projectAreaKm2,null);
   const large=geo.rectangle(-110,28,-90,43);
   assert.equal(check(id,{...queryFor(large),...period}).resolutionChecks.length,0);

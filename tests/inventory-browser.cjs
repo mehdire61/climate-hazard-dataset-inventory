@@ -150,7 +150,30 @@ async function checkSharedInventory(browser) {
     await fresh.goto(new URL('#inventory?group=retired&sort=missing',address).href);
     await fresh.locator('#view-status').filter({hasText:/Unavailable selections/}).waitFor();
     assert.equal((await cards(fresh)).length,products.length);
+    assert.equal(await fresh.locator('#sort').inputValue(),'relevance:1');
+    await fresh.goto(new URL('#site-check',address).href);
+    await fresh.locator('.sc-hazard-tile[data-hazard-group="snow"]').click();
+    for (const selector of ['.nav a[href^="#inventory"]','.hero-actions a[href^="#inventory"]']) {
+      assert.equal(await fresh.locator(selector).getAttribute('href'),'#inventory');
+    }
+    await fresh.locator('.nav').getByRole('link',{name:'Inventory',exact:true}).click();
+    assert.equal((await cards(fresh)).length,products.length);
+    await fresh.locator('#search').fill('SPEI');
+    assert.ok((await cards(fresh)).includes('spei_gd_v2'));
+    await fresh.locator('.nav').getByRole('link',{name:'Site check',exact:true}).click();
+    assert.equal(await fresh.locator('.sc-hazard-tile[data-hazard-group="snow"]').getAttribute('aria-pressed'),'true');
+    await fresh.locator('.nav').getByRole('link',{name:'Inventory',exact:true}).click();
+    await fresh.locator('#search').fill('ERA5');
+    const matches=await cards(fresh);
+    const direct=matches.filter(id=>id.startsWith('era5_'));
+    assert.equal(direct.length,6);
+    assert.deepEqual(matches.slice(0,direct.length),direct);
+    assert.ok(matches.includes('chirps_v3_daily_rnl'));
+    assert.deepEqual((await exportedRows(fresh)).map(row=>row.product_id),matches);
+    await fresh.locator('#sort').selectOption('product:1');
+    await fresh.reload();
     assert.equal(await fresh.locator('#sort').inputValue(),'product:1');
+    assert.equal((await cards(fresh))[0],'chirps_v3_daily_rnl');
   } finally {
     await fresh.close();
     await page.close();

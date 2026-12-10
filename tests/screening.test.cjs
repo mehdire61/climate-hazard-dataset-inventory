@@ -14,6 +14,34 @@ const products = Object.fromEntries(catalog.products.map((product) => [product.p
 const base = {lat: 38.9, lon: -77.04, start: '2020-07-01', end: '2020-07-03'};
 const evaluate = (id, query = {}, rule = rules[id]) => screen.evaluate(products[id], rule, {...base, ...query});
 
+test('SPEI v2 qualifies the first archive year without excluding cells, windows or dates',()=>{
+  const receipt=require('../docs/evidence/spei/v2-early-1982.json');
+  assert.deepEqual(receipt.archives.map(a=>a.windowDays),[5,30,90,180,360]);
+  for(const archive of receipt.archives){
+    assert.equal(archive.calendar,'proleptic_gregorian');
+    const rows=Object.fromEntries(archive.samples.map(([day,...cells])=>[day,cells]));
+    assert.deepEqual(rows['1982-01-01'],['NaN','NaN']);
+    assert(rows['1982-12-31'].every(Number.isFinite));
+    if(archive.windowDays===360)assert.deepEqual(rows['1982-06-30'],['NaN','NaN']);
+    else assert(rows['1982-06-30'].every(Number.isFinite));
+  }
+  for(const dates of [['1982-01-01','1982-01-15'],['1982-06-30','1982-06-30'],['1982-12-31','1983-01-01']]){
+    const result=evaluate('spei_gd_v2',{start:dates[0],end:dates[1]});
+    assert.equal(result.status,'possible');
+    assert.match(result.temporalQualifications[0],/two sampled land cells.*180-day.*360 days/);
+    assert(result.reasons.includes(result.temporalQualifications[0]));
+  }
+  assert.deepEqual(evaluate('spei_gd_v2',{start:'1983-01-01',end:'1983-01-01'}).temporalQualifications,[]);
+  assert.equal(evaluate('spei_gd_v2',{start:'1981-12-31',end:'1981-12-31'}).status,'excluded');
+});
+test('a historical GFM scene search retains archive-wide date scope separately from acquisitions',()=>{
+  const r=evaluate('cems_gfm',{lat:50.54,lon:7.1,start:'2021-07-18',end:'2021-07-18'});
+  assert.equal(r.label,'Find a satellite pass');
+  assert.match(r.reasons.join(' '),/catalog has no verified latest archive date/);
+  assert.match(r.reasons.join(' '),/STAC search dates the acquisitions and assets/);
+  assert.doesNotMatch(r.reasons.join(' '),/archive endpoint/i);
+});
+
 test('operational MRMS excludes historical projects and keeps the transition year separate from AWS access',()=>{
   for (const id of ['mrms_radaronly_qpe','mrms_multisensor_qpe','mrms_mesh']) {
     for(const year of ['1700','1965']) assert.equal(evaluate(id,{start:year+'-06-01',end:year+'-06-30'}).status,'excluded');

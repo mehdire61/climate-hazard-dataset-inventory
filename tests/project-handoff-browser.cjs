@@ -233,6 +233,8 @@ module.exports = async function checkProjectHandoff(browser, base) {
     const screenedRows = rows.filter(row => row['Hazard group']);
     assert(screenedRows.length>0);
     assert(screenedRows.every(row => row['Requested measurement']==='Station-measured snow water equivalent'));
+    const brief = await download(page, 'Download screening brief (HTML)');
+    assert(brief.includes('all '+screenedRows.length+' screened datasets and 1 additional row for previously kept results'));
   }, gleamProject);
   await offline(async page => {
     const historical = {...gleamSaved.keptResults[0], build:'v0.3'};
@@ -242,5 +244,58 @@ module.exports = async function checkProjectHandoff(browser, base) {
     assert.deepEqual(JSON.parse(await download(page, 'Save reopenable project')).keptResults, [historical]);
     await checkGleamBrief(page, false);
   }, gleamProject);
+  const salina={schema:project.schema,query:{...query,lat:38.83,lon:-97.61,start:'2012-06-01',end:'2012-06-30'},
+    hazard:'drought',measurement:'spei',selectedId:'spei_gd_v2',selectionMode:'automatic'};
+  async function compareExport(page,scope,description,shown){
+    const heading=await page.locator('.sc-overview-heading span').innerText();
+    assert(heading.includes(scope)&&heading.includes(description),heading);
+    const screen=JSON.parse(await download(page,'Export screening evidence (JSON)'));
+    const csv=await screeningRows(page);
+    assert.deepEqual(csv.filter(row=>row['Hazard group']).map(row=>row['Product ID']),screen.records.map(r=>r.productId));
+    assert.deepEqual(csv.filter(row=>row['Shortlist rank']).sort((a,b)=>a['Shortlist rank']-b['Shortlist rank']).map(row=>row['Product ID']),screen.shortlist);
+    assert.equal(screen.shortlist.length,shown);
+    const brief=await download(page,'Download screening brief (HTML)');
+    const table=await page.evaluate(markup=>{
+      const table=new DOMParser().parseFromString(markup,'text/html').querySelector('table:has(caption)');
+      return {caption:table?.caption.textContent,rows:table?.querySelectorAll('tbody tr td a').length};
+    },brief);
+    assert.equal(table.rows,shown);
+    assert(table.caption.includes(description)&&table.caption.includes('all '+screen.records.length+' screened datasets'),table.caption);
+    return screen;
+  }
+  await offline(async page=>{
+    const heading=page.locator('.sc-overview-heading span');
+    const spei='1 eligible starting point for “Meteorological drought index (SPEI)”';
+    await compareExport(page,'27 datasets screened in Drought & storage',spei,1);
+    await page.locator('#sc-dataset-picker').selectOption('usdm_weekly_drought');
+    await page.getByRole('button',{name:'Open dataset',exact:true}).click();
+    assert.equal(await page.locator('#sc-matrix-results [data-overview-product]:visible').count(),2);
+    assert((await heading.innerText()).includes(spei+' · 1 additional dataset shown for comparison'));
+    await page.locator('.sc-matrix-toggle').click();
+    assert.match(await heading.innerText(),/Showing all 27 datasets screened/);
+    assert.equal(await page.locator('#sc-matrix-results [data-overview-product]:visible').count(),27);
+    await page.getByLabel('What do you need to measure?').selectOption('daily-rain');
+    const crossGroup='31 datasets screened (27 in Drought & storage and 4 additional for the requested measurement)';
+    const rain=await compareExport(page,crossGroup,'3 of 11 eligible starting points for “Daily precipitation” (13 cataloged for this measurement)',3);
+    assert.equal(await page.locator('.sc-catalog summary').first().textContent(),'Browse or filter 31 sources');
+    const drought=require('../data/hazard_groups.json').find(group=>group.id==='drought').products;
+    const extra=rain.records.filter(row=>!drought.includes(row.productId)).map(row=>row.productId).sort();
+    assert.deepEqual(extra,['ghcn_daily','gpm_imerg_final_v07b','mrms_multisensor_qpe','mrms_radaronly_qpe']);
+    // NLDAS extends back to 1979. Both MRMS products begin after the June 2012 project.
+    const rainDates=Object.fromEntries(rain.records.map(row=>[row.productId,row.status]));
+    assert.equal(rainDates.nldas2_hourly_forcing_precip,'possible');
+    assert.equal(rainDates.mrms_radaronly_qpe,'excluded');
+    assert.equal(rainDates.mrms_multisensor_qpe,'excluded');
+    await page.locator('[data-hazard-group="precipitation"]').click();
+    await page.getByLabel('What do you need to measure?').selectOption('daily-rain');
+    const precip=await compareExport(page,'21 datasets screened in Precipitation','3 of 12 eligible starting points for “Daily precipitation” (14 cataloged for this measurement)',3);
+    assert(precip.records.some(row=>row.productId==='stage_iv'&&row.status==='possible'));
+  },salina);
+  const seattle={...salina,hazard:'precipitation',measurement:'design-rain',selectedId:'noaa_atlas14_precip_frequency',
+    query:{...salina.query,lat:47.6062,lon:-122.3321}};
+  await offline(async page=>{
+    assert.match(await page.locator('.sc-matrix-empty').innerText(),/“Design rainfall \(IDF\)”/);
+    await compareExport(page,'21 datasets screened in Precipitation','0 eligible starting points for “Design rainfall (IDF)” (2 cataloged for this measurement)',0);
+  },seattle);
   assert.deepEqual(errors, []);
 };

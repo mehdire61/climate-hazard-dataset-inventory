@@ -22,6 +22,7 @@
       return true;
     }).map(([label,value])=>{
       if(label==='QC flags')return ['Rows with a GHCN quality flag',value];
+      if(label==='Sampling interval'&&value==='1440 min')return [label,'1 day'];
       if(label==='Time convention'&&id==='noaa_coops_water_level'&&value==='GMT / UTC')return [label,'UTC'];
       return [label,value];
     });
@@ -57,9 +58,14 @@
     if(!series)return observationFacts(id,facts([...entries,['Observation series','No series returned']]));
     const chart=root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js'));
     const m=chart.model(series,w,id),flags=new Map();
-    for(const row of m.rows)for(const [key,value] of Object.entries(row.flags||{})){
-      if(['attributes','sigma','observationTime'].includes(key)||value===null||value==='')continue;
-      const label=key+'='+String(value);flags.set(label,(flags.get(label)||0)+1);
+    const flagFields={ghcn_daily:['measurementFlag','qualityFlag','sourceFlag'],usgs_streamflow:['approvalStatus','qualifier'],
+      noaa_coops_water_level:['quality','dataFlags']}[id]||[];
+    for(const row of m.rows)for(const key of flagFields){
+      const raw=row.flags?.[key];
+      for(const value of Array.isArray(raw)&&key==='qualifier'?new Set(raw):[raw]){
+        if(value==null||String(value).trim()==='')continue;
+        const label=key+'='+value;flags.set(label,(flags.get(label)||0)+1);
+      }
     }
     return observationFacts(id,facts([...entries,['Variable / statistic',series.label],['Series ID',series.key],['Units',series.unit],
       ['Sampling interval',m.cadence?m.cadence/60000+' min':'Irregular or unknown'],['Returned rows',m.rows.length],['Numeric values',m.numeric.length],
@@ -99,6 +105,78 @@
   }
   // A single group applies within it. Separate groups apply only across them.
   const inputRelationships=[
+    {
+      left:['gpcc_monthly_v2025','ghcn_daily'],
+      variable:'Monthly gauge-analysis precipitation and daily station precipitation', period:'Overlapping historical station records and months in GPCC Monthly v2025.',
+      basis:'Possible overlap in rain-gauge networks', sources:['https://opendata.dwd.de/climate_environment/GPCC/PDF/GPCC_intro_products_lastversion.pdf#page=11','https://opendata.dwd.de/climate_environment/GPCC/html/gpcc_precipitation_analysis_monthly_v2025_doi_download.html'],
+      text:'The GPCC historical station database incorporates GHCN and national gauge collections. GPCC Monthly v2025 gives gauge counts and distances. Those fields alone cannot establish which GHCN-Daily station contributed to a particular grid cell and month.'
+    },
+    {
+      left:['usgs_streamflow','grdc_discharge'],
+      variable:'Daily river discharge', period:'U.S. stations and dates represented in the selected GRDC release.',
+      basis:'USGS supplies discharge records to GRDC', sources:['https://grdc.bafg.de/news/2026/new_data_wmo_report/'],
+      text:'GRDC includes daily discharge series supplied by USGS. Match the national gauge identifier, dates and discharge statistic to determine whether the two records contain the same observations.'
+    },
+    {
+      left:['usgs_streamflow','gsim_indices'],
+      variable:'Daily discharge and derived streamflow indices', period:'The historical USGS series and dates used to calculate the selected GSIM index.',
+      basis:'USGS daily discharge used in GSIM', sources:['https://essd.copernicus.org/articles/10/765/2018/','https://essd.copernicus.org/articles/10/787/2018/'],
+      text:'GSIM compiled daily discharge from USGS for U.S. stations. Match the GSIM source and national station identifier to the USGS gauge, then check the dates and aggregation used for the index.'
+    },
+    {
+      left:['gridmet_daily_precipitation','ghcn_daily'],
+      variable:'CONUS daily precipitation', period:'Dates when PRISM inputs used by gridMET include the same gauge and relevant reporting period.',
+      basis:'Possible indirect gauge overlap through PRISM', sources:['https://www.climatologylab.org/gridmet.html','https://prism.oregonstate.edu/documents/PRISM_datasets.pdf#page=19'],
+      text:'gridMET uses PRISM precipitation information, and PRISM can incorporate COOP gauges present in GHCN-Daily. Check the gridMET input method for the period and the corresponding PRISM station list to establish local overlap.'
+    },
+    {
+      left:['prism_conus_daily_ppt','ghcn_daily'],
+      variable:'Daily precipitation', period:'CONUS days with a matching contributing COOP gauge and reporting period.',
+      basis:'Possible common COOP rain gauge', sources:['https://prism.oregonstate.edu/documents/PRISM_datasets.pdf#page=19','https://prism.nacse.org/formats/'],
+      text:'PRISM daily precipitation can incorporate a Cooperative Observer Program gauge also present in GHCN-Daily. Check the PRISM station file for the grid date, the gauge identifier and the reporting day.'
+    },
+    {
+      left:['gpm_imerg_final_v07b','trmm_3b42_v7'],
+      variable:'Multisatellite precipitation estimates', period:'Overlapping TMPA and IMERG dates through the end of the 3B42 record in 2019.',
+      basis:'Overlapping sensor and gauge inputs', sources:['https://gpm.nasa.gov/resources/faq/how-are-tmpa-and-imerg-algorithm-designs-same-and-different','https://gpm.nasa.gov/sites/default/files/2024-12/IMERG_V07_ReleaseNotes_241126.pdf'],
+      text:'TMPA 3B42 V7 and IMERG Final V07B draw on overlapping passive-microwave sensors and GPCC gauge analyses. Their calibration, processing and gauge-analysis editions differ. Check sensor availability and gauge inputs for the comparison period.'
+    },
+    {
+      left:['usdm_weekly_drought','usgs_streamflow'],
+      variable:'Streamflow indicators and weekly drought categories', period:'For the relevant gauge and period leading up to a U.S. Drought Monitor analysis.',
+      basis:'USGS discharge used by a Drought Monitor indicator', sources:['https://droughtmonitor.unl.edu/ConditionsOutlooks/Streamflow.aspx','https://droughtmonitor.unl.edu/About/WhatistheUSDM.aspx'],
+      text:'The U.S. Drought Monitor’s streamflow indicator uses USGS daily discharge to calculate 7-, 14- and 28-day percentiles. The weekly category also incorporates other evidence and expert judgment. Check the gauge and the weekly assessment for local influence.'
+    },
+    {
+      left:['chirps_v2_daily'], right:['chirps_v3_daily_sat','chirps_v3_daily_rnl'],
+      variable:'Daily precipitation', period:'Dates and land cells covered by both editions.',
+      basis:'Related satellite and gauge inputs', sources:['https://www.chc.ucsb.edu/data/chirps','https://www.chc.ucsb.edu/data/chirps3'],
+      text:'CHIRPS v2 and v3 both use infrared satellite estimates and rain gauges. Version 3 revises the satellite algorithm and draws on more gauge sources. Check station contributions and the daily product before comparing a particular event.'
+    },
+    {
+      left:['era5_t2m','era5_t2m_interval_extrema','era5_wind10','era5_gust10','era5_single_level_water_balance'],
+      variable:'Near-surface temperature, wind or water-balance fields', period:'Overlapping ERA5 dates and retrieval editions.',
+      basis:'Same ERA5 reanalysis system', sources:['https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels'],
+      text:'These fields come from the same ECMWF ERA5 reanalysis system. Check whether each field is instantaneous, an interval extreme or an accumulation and align the time periods before comparing values.'
+    },
+    {
+      left:['spei_gd_v1','spei_gd_v2'],
+      variable:'Standardized precipitation evapotranspiration index', period:'Shared dates and accumulation windows in the two releases.',
+      basis:'Shared upstream climate inputs', sources:['https://www.nature.com/articles/s41597-024-03047-z','https://zenodo.org/records/24197933'],
+      text:'Both SPEI-GD editions use ERA5 precipitation and Singer potential evapotranspiration. Version 2 includes corrections. Compare the same accumulation window and check each edition’s native values and missing days.'
+    },
+    {
+      left:['esa_cci_sm_combined_v09_2','smap_l4_surface_rootzone_moisture'],
+      variable:'Surface soil moisture and modeled root-zone moisture', period:'Overlapping SMAP acquisitions since 2015, subject to instrument outages and local coverage.',
+      basis:'Possible shared SMAP radiometer observations', sources:['https://doi.org/10.1038/s41597-026-08559-4','https://nsidc.org/data/spl4smgp/versions/8'],
+      text:'ESA CCI COMBINED can include SMAP surface observations. SMAP L4 assimilates radiometer brightness temperatures into a land model. Check the CCI sensor flags and L4 assimilation diagnostics for the cell and date, especially during outages.'
+    },
+    {
+      left:['mrms_mesh'], right:['mrms_radaronly_qpe','mrms_multisensor_qpe'],
+      variable:'Radar-estimated hail size and precipitation accumulation', period:'Overlapping radar coverage and processing times.',
+      basis:'Possible shared weather-radar observations', sources:['https://www.nssl.noaa.gov/projects/mrms/','https://vlab.noaa.gov/web/wdtd/-/maximum-estimated-size-of-hail-mes-2'],
+      text:'MRMS hail size and precipitation estimates can use overlapping weather-radar observations. MESH uses the vertical reflectivity profile. Check the QPE accumulation period and MultiSensor processing pass when comparing a storm.'
+    },
     {
       left:['chirps_v3_daily_sat','chirps_v3_daily_rnl'],
       variable:'Precipitation, pentad totals and daily timing', period:'Dates with both SAT and RNL files. The daily README starts SAT in 1998, an earlier guide in 2001.',
@@ -276,12 +354,16 @@
   ];
   // Catalog edition labels reviewed with these methods. A new edition under the same ID needs a new review.
   const reviewedEditions={
+    chirps_v2_daily:'2.0; legacy stream, planned production end December 2026',
     chirps_v3_daily_rnl:'3.0 Final, daily rnl',
     chirps_v3_daily_sat:'3.0 Final, daily sat',
     daymet_v4r1_daily_prcp:'Daymet V4 R1, ORNL DAAC 2129 · prcp',
     dfo_event_archive:'v0.9.0, January 1985–December 2023, as listed on the current page',
     era5_land_water_balance:'ERA5-Land hourly historical reanalysis, CDS regular grid',
     era5_single_level_water_balance:'ERA5 hourly historical reanalysis, CDS regular grid',
+    era5_t2m:'ERA5; pin retrieval snapshot and final versus ERA5T',
+    era5_t2m_interval_extrema:'ERA5; pin retrieval snapshot and final versus ERA5T',
+    era5_gust10:'ERA5; pin retrieval snapshot and final versus ERA5T',
     era5_wind10:'ERA5; pin retrieval snapshot and final versus ERA5T',
     esa_cci_sm_combined_v09_2:'09.2',
     gesla3:'3.0, November 2021; historical pinned release',
@@ -303,6 +385,7 @@
     mcd64a1:'Collection 6.1 (061)',
     modis_active_fire_standard:'Collection 6.1 (061)',
     mrms_multisensor_qpe:'Pin required: operational algorithm, Pass1/Pass2, field, archive date and input sources',
+    mrms_mesh:'Selected operational field MESH; pin algorithm, domain, archive and timestamp. The reviewed field table describes v12.2, not necessarily the current deployed algorithm.',
     mrms_radaronly_qpe:'Pin required: operational algorithm, field and archive date; the inspected official table describes v12.2',
     ncei_storm_events_hail:'Live archive; bulk CSV structure v1.0. Pin data year, file-creation date and retrieval date.',
     ncei_storm_events_thunderstorm_wind:'Live archive; bulk CSV structure v1.0. Pin data year, file-creation date and retrieval date.',
@@ -323,6 +406,9 @@
     stage_iv:'NCAR archive record 1.0; Archive record version is not a common algorithm version; pin source snapshot, RFC, date and revision',
     swot_raster_d:'D; Verified selectable collection, not an asserted latest release for every granule',
     swot_riversp_d:'D; Verified selectable collection, not an asserted latest release for every granule',
+    trmm_3b42_v7:'7, discontinued legacy product',
+    usdm_weekly_drought:'USDM weekly categorical analysis, archived GIS polygons',
+    usgs_streamflow:'Live service; pin the response timestamp and API version',
   };
   const lineageSchema='climate-inventory-shared-inputs/1';
   const productKey=p=>JSON.stringify([p.productId,p.edition]);

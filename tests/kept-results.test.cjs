@@ -29,6 +29,30 @@ test('Paris indeterminate rain survives an evidence summary, shared-input depend
   assert.match(kept.sharedInputs([{productId:'a'},{productId:'b'}])[0],/not been established/);
 });
 
+test('station summaries count provider flags and preserve the original peak metadata and observations',()=>{
+  const examples=require('../data/examples.json').examples;
+  for(const {productId,result} of examples){
+    const original=JSON.stringify(result),series=result.series[0];
+    const fields=Object.fromEntries(kept.observation(result,series,productId));
+    const peak=series.points.find(p=>p.time===fields['Peak observation time']);
+    assert.deepEqual(JSON.parse(fields['Peak flags']),peak.flags);
+    if(productId==='usgs_streamflow'){
+      assert.equal(fields['Sampling interval'],'1 day');
+      assert.equal(fields['Provider flag counts'],'approvalStatus=Approved (3)');
+      const qualified={...series,points:series.points.map((p,i)=>({...p,flags:{...p.flags,qualifier:i===0?['e','Revised','e']:[]}}))};
+      const counts=Object.fromEntries(kept.observation(result,qualified,productId))['Provider flag counts'];
+      assert.equal(counts,'approvalStatus=Approved (3), qualifier=e (1), qualifier=Revised (1)');
+    }else if(productId==='noaa_coops_water_level'){
+      assert.equal(fields['Sampling interval'],'6 min');
+      assert.match(fields['Provider flag counts'],/quality=v \(480\).*dataFlags=1,0,0,0 \(6\)/);
+    }else{
+      assert.equal(fields['Sampling interval'],'1 day');
+      assert.equal(fields['Provider flag counts'],'sourceFlag=W (3)');
+    }
+    assert.equal(JSON.stringify(result),original);
+  }
+});
+
 test('Rhine handoff distinguishes daily allocation, common forcing and sensor inputs',()=>{
   const products=['chirps_v3_daily_sat','chirps_v3_daily_rnl','era5_single_level_water_balance','era5_land_water_balance','smap_l3_enhanced_surface_moisture','smap_l4_surface_rootzone_moisture'];
   const forIds=ids=>kept.sharedInputs(ids.map(productId=>({productId})));
@@ -217,6 +241,22 @@ test('new relationships distinguish sensor, run, edition and documented inputs',
     ['gleam_v4_2a_actual_evaporation','esa_cci_sm_combined_v09_2',/exact relationship.*v09.2.*unresolved/],
     ['esa_cci_sm_combined_v09_2','smap_l3_enhanced_surface_moisture',/SMAP radiometer.*sensor bitmask.*L3 product is unverified/],
     ['spei_gd_v2','era5_land_water_balance',/ERA5 precipitation and Singer hPET derived from ERA5-Land/],
+    ['spei_gd_v1','spei_gd_v2',/Both SPEI-GD editions use ERA5 precipitation/],
+    ['chirps_v2_daily','chirps_v3_daily_rnl',/infrared satellite estimates and rain gauges/],
+    ['chirps_v2_daily','chirps_v3_daily_sat',/Version 3 revises the satellite algorithm/],
+    ['era5_t2m','era5_t2m_interval_extrema',/same ECMWF ERA5 reanalysis system/],
+    ['era5_wind10','era5_gust10',/instantaneous, an interval extreme or an accumulation/],
+    ['era5_t2m','era5_single_level_water_balance',/same ECMWF ERA5 reanalysis system/],
+    ['esa_cci_sm_combined_v09_2','smap_l4_surface_rootzone_moisture',/sensor flags and L4 assimilation diagnostics/],
+    ['mrms_mesh','mrms_radaronly_qpe',/overlapping weather-radar observations/],
+    ['mrms_mesh','mrms_multisensor_qpe',/MultiSensor processing pass/],
+    ['prism_conus_daily_ppt','ghcn_daily',/PRISM station file for the grid date/],
+    ['trmm_3b42_v7','gpm_imerg_final_v07b',/passive-microwave sensors and GPCC/],
+    ['usdm_weekly_drought','usgs_streamflow',/7-, 14- and 28-day percentiles/],
+    ['usgs_streamflow','grdc_discharge',/national gauge identifier, dates and discharge statistic/],
+    ['usgs_streamflow','gsim_indices',/GSIM compiled daily discharge from USGS/],
+    ['gridmet_daily_precipitation','ghcn_daily',/PRISM can incorporate COOP gauges/],
+    ['gpcc_monthly_v2025','ghcn_daily',/cannot establish which GHCN-Daily station contributed/],
   ];
   for(const [a,b,pattern] of cases){
     const rows=kept.lineageView([a,b].map(productId=>({productId}))).current;

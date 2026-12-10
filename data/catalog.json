@@ -740,7 +740,7 @@
       ],
       "limitations": [
         "The versioned deposit and sampled native metadata leave the v2 fitting reference unspecified. The published original dataset covers 1982–2021.",
-        "A complete time axis can include missing values. The sampled 30-day cell near Washington, DC was fill on January 1, 1982 and finite on December 31, 1982.",
+        "The 1982 time axes include dates with missing values. On June 30, two sampled U.S. land cells had finite 180-day SPEI and NaN for 360-day SPEI. Check each project cell and accumulation window.",
         "Five global archives per accumulation window. A prepared list establishes candidate files. Project-wide coverage requires sampling the selected dates and cells."
       ],
       "dependence_notes": "The v2 deposit identifies ERA5 precipitation and Singer hPET. hPET is derived from ERA5-Land meteorology. Shared forcing can affect comparisons. The deposit does not identify every upstream snapshot or the v2 fitting period.",
@@ -2134,7 +2134,7 @@
       "data_nature": "optical satellite retrieval",
       "spatial_support": "Global nominal 500 m sinusoidal grid",
       "temporal_support": "Daily product subject to observation and quality availability",
-      "temporal_coverage": "MOD10A1 Collection 61 metadata begin 2000-02-24; query the selected granules and current archive endpoint. The global listing has eight gaps through November 22, 2026. Tile-specific gaps may be longer.",
+      "temporal_coverage": "MOD10A1 Collection 61 metadata begin 2000-02-24; check the dates of selected granules and the latest date available in the archive. The global listing has eight gaps through November 22, 2026. Tile-specific gaps may be longer.",
       "geographic_coverage": "Global 500 m grid; cloud and polar darkness limit observations",
       "supported_use_cases": [
         "Snow-cover comparison at supported observation times and spatial scale"
@@ -2337,7 +2337,7 @@
       "data_nature": "Satellite-derived interpreted event mapping; some products include modeled extension/depth",
       "spatial_support": "Activation/product-specific imagery resolution and mapping scale; no single 10–20 m standard",
       "temporal_support": "Selected acquisition or event assessment times; on-demand",
-      "temporal_coverage": "Selected archive, asset and acquisition dependent; actual file contents dates not inspected",
+      "temporal_coverage": "Activation, acquisition and delivery dates vary by event. Check the dated mapping products for the project period. The catalog has no verified latest archive date.",
       "geographic_coverage": "Global service subject to selected acquisition, activation and valid observation coverage",
       "supported_use_cases": [
         "Acquisition-matched flood/water extent within independently valid observation coverage"
@@ -2394,7 +2394,7 @@
       "data_nature": "Automated satellite-derived Sentinel-1 flood classification ensemble",
       "spatial_support": "20 m processed grid, Equi7Grid; not 20 m positional/measurement accuracy",
       "temporal_support": "Per available processed Sentinel-1 IW GRD acquisition; actual revisit varies",
-      "temporal_coverage": "Selected archive, asset and acquisition dependent; actual file contents dates not inspected",
+      "temporal_coverage": "Acquisition dates vary by asset and location. The catalog has no verified latest archive date. Search the selected period for dated scenes.",
       "geographic_coverage": "Global service domain subject to Sentinel-1 acquisition availability, processed land imagery and valid observation coverage; not an activation-based service.",
       "supported_use_cases": [
         "Acquisition-matched flood/water extent within independently valid observation coverage"
@@ -2451,7 +2451,7 @@
       "data_nature": "Raster aggregation of satellite radar pixel-cloud retrievals",
       "spatial_support": "Standard 100 m and 250 m UTM grids; select one explicitly; nominal 128 x 128 km granules",
       "temporal_support": "Single-pass acquisition; 21-day science-orbit repeat, locally variable sampling",
-      "temporal_coverage": "Selected archive, asset and acquisition dependent; actual file contents dates not inspected",
+      "temporal_coverage": "Coverage depends on satellite passes and valid retrievals. Check the dated Raster granules for the project period. The catalog has no verified latest archive date.",
       "geographic_coverage": "Science-orbit domain approximately 78 degrees south to 78 degrees north; actual KaRIn swaths, acquisition plan and valid retrievals determine coverage.",
       "supported_use_cases": [
         "Acquisition-matched water-surface elevation and water area at the selected product support"
@@ -2516,7 +2516,7 @@
       "data_nature": "Satellite retrievals aggregated to prior-database river features; discharge fields are derived estimates",
       "spatial_support": "Prior-database reaches approximately 10 km long and nodes approximately 200 m apart; geometry-specific support",
       "temporal_support": "Single pass; 21-day science-orbit repeat with variable local sampling",
-      "temporal_coverage": "Selected archive, asset and acquisition dependent; actual file contents dates not inspected",
+      "temporal_coverage": "Coverage depends on satellite passes and valid retrievals. Check the dated RiverSP granules for the project period. The catalog has no verified latest archive date.",
       "geographic_coverage": "Science-orbit domain approximately 78 degrees south to 78 degrees north; actual KaRIn swaths, acquisition plan and valid retrievals determine coverage. RiverSP is limited to represented prior-database river features.",
       "supported_use_cases": [
         "Acquisition-matched water-surface elevation and water area at the selected product support"

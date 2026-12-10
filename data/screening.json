@@ -5111,7 +5111,7 @@
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Select the platform and processing stream. The latest archive endpoint requires a file check.",
+        "note": "Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Select the platform and processing stream. Check provider files for the latest available date.",
         "latest_availability": "unchecked",
         "recent_window_days": 90,
         "qualifications": [
@@ -6561,7 +6561,7 @@
         "uncertain_windows": [],
         "known_through": null,
         "index_reference": "chirps_v2_daily",
-        "note": "Exact available final/preliminary endpoint must be checked."
+        "note": "Check the latest available dates for the final and preliminary files."
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider download or API",
@@ -6705,7 +6705,7 @@
             "https://confluence.ecmwf.int/spaces/CKB/pages/76414402/ERA5+data+documentation"
           ]
         },
-        "note": "Exact available endpoint and preliminary ERA5T revision status need archive inspection."
+        "note": "Check the latest available date and preliminary ERA5T revision status in the archive."
       },
       "access_requirement": "cds_account_and_terms",
       "access_note": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
@@ -6750,7 +6750,7 @@
             "https://confluence.ecmwf.int/spaces/CKB/pages/76414402/ERA5+data+documentation"
           ]
         },
-        "note": "Exact available endpoint and preliminary ERA5T revision status need archive inspection."
+        "note": "Check the latest available date and preliminary ERA5T revision status in the archive."
       },
       "access_requirement": "cds_account_and_terms",
       "access_note": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
@@ -6794,7 +6794,7 @@
             "https://confluence.ecmwf.int/spaces/CKB/pages/76414402/ERA5+data+documentation"
           ]
         },
-        "note": "Exact available endpoint and preliminary ERA5T revision status need archive inspection."
+        "note": "Check the latest available date and preliminary ERA5T revision status in the archive."
       },
       "access_requirement": "cds_account_and_terms",
       "access_note": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
@@ -6836,7 +6836,7 @@
             "https://confluence.ecmwf.int/spaces/CKB/pages/76414402/ERA5+data+documentation"
           ]
         },
-        "note": "Exact available endpoint and preliminary ERA5T revision status need archive inspection."
+        "note": "Check the latest available date and preliminary ERA5T revision status in the archive."
       },
       "access_requirement": "cds_account_and_terms",
       "access_note": "Current CDS API/client and accepted dataset terms; do not hard-code retired /api/v2 endpoint",
@@ -6986,7 +6986,7 @@
           }
         ],
         "known_through": null,
-        "note": "Guide says 1841; collection metadata starts 1842-10-25; exact earliest record remains unresolved. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "Guide says 1841; collection metadata starts 1842-10-25; exact earliest record remains unresolved. The catalog has no verified latest archive date. Check records for the requested period.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12494,7 +12494,7 @@
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "Activation, acquisition and asset dates require lookup. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "Activation, acquisition and asset dates require lookup. The catalog has no verified latest archive date. Check records for the requested period.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12532,7 +12532,7 @@
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "Actual selected asset dates and local revisit need archive lookup. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "A STAC search dates the acquisitions and assets it returns for the project. Check the local revisit and coverage of those assets.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12584,7 +12584,7 @@
           }
         ],
         "known_through": null,
-        "note": "Version D collection start and first listed granule are distinct. Coverage depends on the satellite pass and valid retrievals. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "Version D collection start and first listed granule are distinct. Coverage depends on the satellite pass and valid retrievals. The catalog has no verified latest archive date. Check records for the requested period.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12642,7 +12642,7 @@
           }
         ],
         "known_through": null,
-        "note": "Version D collection start and first listed granule are distinct. Coverage depends on the satellite pass and valid retrievals. No current archive endpoint has been verified; open-ended metadata do not establish availability through the requested end date.",
+        "note": "Version D collection start and first listed granule are distinct. Coverage depends on the satellite pass and valid retrievals. The catalog has no verified latest archive date. Check records for the requested period.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -14626,7 +14626,14 @@
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "Versioned archive date blocks and sampled 30-day coordinates. Nominal dates include fill at some cells."
+        "note": "Versioned archive date blocks and sampled 30-day coordinates. Nominal dates include fill at some cells.",
+        "qualifications": [
+          {
+            "start": "1982-01-01",
+            "end": "1982-12-31",
+            "reason": "In the 1982 files, two sampled land cells had NaN fill on January 1 for all five accumulation windows. On June 30 both had a finite 180-day value and fill for 360 days. Check the chosen window, local dates and native cells for the project."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Anonymous global ZIPs on Zenodo. Select an accumulation window and a date block. A bounded sample decoded native cells in two 30-day archives.",
@@ -14637,9 +14644,9 @@
         "HPET_PAPER",
         "HPET_DATA"
       ],
-      "curation_reviewed_on": "2026-12-08",
+      "curation_reviewed_on": "2026-12-10",
       "catalog_documentation_checked_on": "2026-12-08",
-      "basis": "Versioned Zenodo metadata and bounded native checks of two 30-day archives. These reference cells do not establish project coverage.",
+      "basis": "Versioned Zenodo metadata and bounded native reads of the 30-day archives and all five 1982 accumulation windows. These reference cells do not establish project coverage.",
       "note": "Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar.",
       "web_recheck": {
         "date": "2026-12-08",

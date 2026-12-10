@@ -10,8 +10,9 @@
     era5_land_water_balance: ['total_precipitation','runoff','snow_depth_water_equivalent']
   });
   const MRMS = Object.freeze({
-    mrms_radaronly_qpe: ['CONUS/RadarOnly_QPE_01H_00.00/'],
-    mrms_multisensor_qpe: ['CONUS/MultiSensor_QPE_01H_Pass1_00.00/', 'CONUS/MultiSensor_QPE_01H_Pass2_00.00/'],
+    mrms_radaronly_qpe: ['CONUS/RadarOnly_QPE_01H_00.00/', 'CONUS/RadarOnly_QPE_24H_00.00/'],
+    mrms_multisensor_qpe: ['CONUS/MultiSensor_QPE_01H_Pass1_00.00/', 'CONUS/MultiSensor_QPE_01H_Pass2_00.00/',
+      'CONUS/MultiSensor_QPE_24H_Pass1_00.00/', 'CONUS/MultiSensor_QPE_24H_Pass2_00.00/'],
     mrms_mesh: ['CONUS/MESH_00.50/']
   });
   const supported = Object.freeze([...Object.keys(CDS), ...Object.keys(MRMS),'c3s_lake_water_level']);
@@ -226,7 +227,7 @@ def download_files(manifest, args, persist):
             if not name or name in ('.', '..') or target.exists() or partial.exists():
                 raise FileExistsError('Target or partial already exists, or filename is invalid; nothing overwritten')
             digest, size = hashlib.sha256(), 0
-            with urllib.request.urlopen(urllib.request.Request(item['url'], headers={'User-Agent':'Climate-Hazard-Inventory/0.3'}), timeout=90) as response:
+            with urllib.request.urlopen(urllib.request.Request(item['url'], headers={'User-Agent':'Climate-Hazard-Inventory/0.4'}), timeout=90) as response:
                 if response.status != 200: raise ValueError('Expected complete HTTP 200 response')
                 expected = response.headers.get('Content-Length')
                 if expected is not None and int(expected) != item['bytes']: raise ValueError('Response size differs from the observed object listing')
@@ -463,7 +464,8 @@ if __name__ == '__main__':
       if (!prefix || !choice.choices.some(c=>c.value===prefix) || JSON.stringify(mapping.verifiedCONUSPrefixes)!==JSON.stringify(MRMS[id])) errors.push('Choose a verified field/pass in a domain intersecting this project.');
       if (errors.length) return {requests, artifacts, notes, errors};
       const endpoint = 'https://noaa-mrms-pds.s3.amazonaws.com/';
-      const archiveReview = {firstObservedDate:'2020-10-14', checkedAt:'2026-11-24',
+      const dailyField=prefix.includes('_24H_');
+      const archiveReview = {firstObservedDate:'2020-10-14', checkedAt:dailyField?'2026-12-10':'2026-11-24',
         listingUrl:endpoint+'?'+new URLSearchParams({'list-type':'2',prefix,delimiter:'/', 'max-keys':'1'}),
         documentationUrl:'https://registry.opendata.aws/noaa-mrms-pds/', qualification:'Earliest current date prefix observed for this field in a dated S3 directory lookup; not a guarantee of complete holdings or absence in other archives.'};
       if(query.end<archiveReview.firstObservedDate) return {requests,artifacts,notes,errors:['This AWS archive starts '+archiveReview.firstObservedDate+'. Use another archive for earlier operational dates. No AWS listings cover this request.']};
@@ -476,6 +478,7 @@ if __name__ == '__main__':
         'The script iterates available archive dates in the project and follows all continuation tokens. Empty or failed listings do not establish absence of observations in other archives.',
         'Payload selections of at least 1 GB or more than 100 files require explicit --confirm-transfer after reviewing the totals. --file N can restrict the transfer to individual listed files; listing JSON/HTML alone never starts a payload download.',
         'Pin field, pass, accumulation window and algorithm/date. An MRMS field timestamp or refresh interval does not redefine its accumulation period.');
+      if(dailyField) notes.push('For daily totals, select one 24-hour accumulation per day at a common ending hour. Successive hourly updates overlap. Include each ending timestamp in the requested UTC dates, including the following date for a day ending at 00 UTC.');
       config = {productId: id, endpoint, prefix, start, end: query.end, originalQuery: copy(query), archiveReview, archiveWarnings, temporalDelivery: profile.temporalDelivery || null, parameterMetadata: copy(mapping.fields || {}), missingValue: mapping.missing ?? null, outsideCoverageValue: mapping.outsideCoverage ?? null, documentationUrls: copy(profile.documentationUrls || []), qualification: notes.join(' ')};
       const firstPrefix = prefix + start.replace(/-/g, '') + '/';
       requests.push({method: 'GET', url: endpoint + '?' + new URLSearchParams({'list-type': '2', prefix: firstPrefix, 'max-keys': '1000'}), purpose: 'First date listing; the script generates all dates lazily and follows pagination.', dateRange: {start, end: query.end}, initialDateListings: days, payloadDownload: false});

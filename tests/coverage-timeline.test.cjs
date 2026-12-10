@@ -126,6 +126,16 @@ test('comparison preserves missing SWE and GRACE intervals, and gives static and
   assert.equal(rows[2].bands.length+rows[3].bands.length,0);
   assert.equal(forIds('jrc_glofas_rp100_depth','nrcs_snotel_daily_swe').axis,null);
 });
+test('Compare and project timelines distinguish an unchecked archive end date from scene access and native coverage',()=>{
+  const ids=['cems_gfm','spei_gd_v2'];
+  const {rows}=T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-12-10');
+  assert.match(rows[0].caption,/latest archive date unverified in the catalog/);
+  assert.match(rows[1].periods.join(' '),/1982-01-01 → 1982-12-31.*two sampled land cells/);
+  assert.equal(rows[1].bands.length,1);assert.equal(rows[1].bands[0].style,'nominal');
+  const dated={start:'1982-06-30',end:'1982-06-30'};
+  assert.match(T.model(dated,rules.spei_gd_v2).notes.join(' '),/180-day.*360 days/);
+  assert.match(T.model({start:'2021-07-18',end:'2021-07-18'},rules.cems_gfm).notes.join(' '),/latest archive date/);
+});
 
 test('shared dates exclude uncertain edges, internal gap days and unverified open spans',()=>{
   const compare=(...rs)=>T.comparison(rs.map((rule,i)=>({id:String(i),rule})),'2026-11-23').shared;

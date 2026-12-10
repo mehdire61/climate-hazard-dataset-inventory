@@ -2619,10 +2619,10 @@
   },
   {
     "evidence_id": "SPEI_GD_V2_NATIVE",
-    "title": "SPEI-GD v2 native 30-day files from the 1982–1991 and 2022–2025 archives",
+    "title": "SPEI-GD v2 native file checks across accumulation windows",
     "url": "https://zenodo.org/records/24197933",
-    "claims": "Bounded native reads checked annual time coordinates for 1982, 2022, 2024 and 2025, local proleptic Gregorian dates, Float32 dimensionless values and NaN fill. Seven reference cells in 1982, 2022 and 2025 were decoded. The sampled metadata leave the fitting reference unspecified. Range receipts are in docs/evidence/spei/v2-sample.json.",
-    "checked_date": "2026-12-08",
+    "claims": "Bounded native reads checked annual time coordinates for 1982, 2022, 2024 and 2025, local proleptic Gregorian dates, Float32 dimensionless values and NaN fill. Seven reference cells in 1982, 2022 and 2025 were decoded. The sampled metadata leave the fitting reference unspecified. Those range receipts are in docs/evidence/spei/v2-sample.json. Separate 1982 checks across all five windows at two sites, including finite 180-day values and 360-day NaN on June 30, are in docs/evidence/spei/v2-early-1982.json.",
+    "checked_date": "2026-12-10",
     "verification": "PROVIDER_FILES_INSPECTED"
   },
   {

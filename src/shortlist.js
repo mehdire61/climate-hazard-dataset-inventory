@@ -15,7 +15,9 @@
   function key(id,hazard,measurementId) {
     return id+'/'+(hazard||'all')+(id==='ghcn_daily'&&hazard==='drought'&&measurementId==='daily-rain'?'/precipitation':'');
   }
-  const dailyRain=['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation','ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance','era5_land_water_balance'],'GHCN-Daily reports station PRCP for the observation day. Check flags and missing days. For gridded daily totals, check the accumulation day. Integrate valid IMERG half-hourly rates over their intervals. For ERA5 and ERA5-Land use the product-specific accumulated precipitation convention and convert metres to millimetres. Check high-latitude retrieval support.'];
+  const dailyRain=['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation','ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance','era5_land_water_balance','mrms_radaronly_qpe','mrms_multisensor_qpe','nldas2_hourly_forcing_precip'],
+    'GHCN-Daily reports station PRCP for the observation day. Check flags and missing days. For gridded daily totals, check the accumulation day. Integrate valid IMERG half-hourly rates over their intervals. For ERA5 and ERA5-Land use the product-specific accumulated precipitation convention and convert metres to millimetres. Check high-latitude retrieval support. '+
+    'For MRMS, choose one 24-hour field per day at a common ending hour and retain the selected pass. Hourly updates of that field overlap. For NLDAS-2, sum all 24 non-overlapping hourly amounts for the chosen 24-hour period and flag incomplete days.'];
   const designRain=['design-rain','Design rainfall (IDF)',['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],'Select a published precipitation-frequency depth or intensity, duration and annual exceedance probability. The Atlas 15 Montana pilot is a preliminary comparison product.'];
   const dailyFlow=['daily-flow','Observed daily mean river discharge',['usgs_streamflow','grdc_discharge'],
     'Select a gauge and compare daily means over the period returned. Check units, gaps, regulation and drainage area. A 7Q10 estimate needs an adequate long record and a separate low-flow frequency analysis.',{
@@ -181,9 +183,10 @@
   function isObservationLookup(result,rule) {
     return /^Find /.test(result.label) || (!!rule?.station_lookup_label && result.label===rule.station_lookup_label);
   }
-  function rank(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query,measurementId=''}) {
+  function rankDetails(scoped,{byId,rules,evidence,hazard,offshore,regionalRain,limit,query,measurementId=''}) {
     const choice=measurement(hazard,measurementId);
     if(choice)scoped=scoped.filter(r=>choice[2].includes(r.productId));
+    const catalogCount=scoped.length;
     const access=root.SiteAccess||(typeof require==='function'&&require('./access.js'));
     if(query && scoped.some(r=>r.productId==='nrcs_snotel_daily_swe'&&r.networkInScope) &&
         !access.hasSnotelStation(query)){
@@ -288,9 +291,10 @@
         }
       }
     }
-    return new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId));
+    return {ids:new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId)),eligibleCount:candidates.length,catalogCount};
   }
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,measurements,measurement,measurementFacts,isObservationLookup};
+  function rank(scoped,options){return rankDetails(scoped,options).ids;}
+  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,rankDetails,measurements,measurement,measurementFacts,isObservationLookup};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

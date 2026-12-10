@@ -9263,11 +9263,12 @@
       "auth": "Public NOAA NODD S3 objects; unsigned requests, no account required",
       "format": "gzip-compressed GRIB2",
       "spatialDelivery": "Whole intersecting MRMS domain grid. Choose a domain when more than one intersects the project.",
-      "temporalDelivery": "Choose accumulation separately from refresh cadence; 01H is an hourly accumulation, not hourly sampling.",
+      "temporalDelivery": "Choose a 1-hour or 24-hour accumulation. The radar-only 1-hour field updates every 2 minutes. The 24-hour field updates hourly. For daily totals, select one field per day at a common ending hour. Successive hourly updates overlap.",
       "parameterMapping": {
         "bucket": "noaa-mrms-pds",
         "verifiedCONUSPrefixes": [
-          "CONUS/RadarOnly_QPE_01H_00.00/"
+          "CONUS/RadarOnly_QPE_01H_00.00/",
+          "CONUS/RadarOnly_QPE_24H_00.00/"
         ],
         "fields": {
           "RadarOnly_QPE_01H": {
@@ -9277,6 +9278,14 @@
             "units": "mm",
             "accumulation": "1 hour",
             "nominalRefresh": "2 minutes"
+          },
+          "RadarOnly_QPE_24H": {
+            "discipline": 209,
+            "category": 6,
+            "parameter": 6,
+            "units": "mm",
+            "accumulation": "24 hours",
+            "nominalRefresh": "60 minutes"
           }
         },
         "missing": -1,
@@ -9293,12 +9302,13 @@
         "https://registry.opendata.aws/noaa-mrms-pds/"
       ],
       "validation": {
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00",
-        "level": "Official field table and exact public bucket product prefixes checked; no GRIB2 payload decoded",
+        "checkedAt": "2026-12-10T18:05:15.796458+00:00",
+        "level": "NOAA field definitions and public S3 listings checked. The 24-hour fields were listed in five MRMS domains. Cell values require inspection.",
         "evidenceFiles": [
           "docs/evidence/access/mrms-bucket.json",
           "docs/evidence/access/mrms-conus-prefixes.json",
-          "docs/evidence/access/mrms-regional-prefixes.json"
+          "docs/evidence/access/mrms-regional-prefixes.json",
+          "docs/evidence/access/mrms-24h-prefixes.json"
         ],
         "payloadRetrieved": false
       },
@@ -9328,8 +9338,8 @@
       "summary": "Prepare the provider request using the submitted project and period.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official field table and exact public bucket product prefixes checked; no GRIB2 file contents decoded",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "NOAA field definitions and public S3 listings checked. The 24-hour fields were listed in five MRMS domains. Cell values require inspection.",
+        "checkedAt": "2026-12-10T18:05:15.796458+00:00"
       },
       "notes": [],
       "files": [],
@@ -9348,25 +9358,47 @@
       "auth": "Public NOAA NODD S3 objects; unsigned requests, no account required",
       "format": "gzip-compressed GRIB2",
       "spatialDelivery": "Whole intersecting MRMS domain grid. Choose a domain when more than one intersects the project.",
-      "temporalDelivery": "Choose Pass1 or Pass2 and accumulation explicitly; do not use radar-only update cadence or silently merge passes.",
+      "temporalDelivery": "Choose a 1-hour or 24-hour accumulation and retain its MultiSensor pass. The 24-hour field updates hourly. For daily totals, select one field per day at a common ending hour. Successive hourly updates overlap.",
       "parameterMapping": {
         "bucket": "noaa-mrms-pds",
         "verifiedCONUSPrefixes": [
           "CONUS/MultiSensor_QPE_01H_Pass1_00.00/",
-          "CONUS/MultiSensor_QPE_01H_Pass2_00.00/"
+          "CONUS/MultiSensor_QPE_01H_Pass2_00.00/",
+          "CONUS/MultiSensor_QPE_24H_Pass1_00.00/",
+          "CONUS/MultiSensor_QPE_24H_Pass2_00.00/"
         ],
         "fields": {
           "MultiSensor_QPE_01H_Pass1": {
             "discipline": 209,
             "category": 6,
             "parameter": 30,
-            "units": "mm"
+            "units": "mm",
+            "accumulation": "1 hour",
+            "nominalRefresh": "60 minutes"
           },
           "MultiSensor_QPE_01H_Pass2": {
             "discipline": 209,
             "category": 6,
             "parameter": 37,
-            "units": "mm"
+            "units": "mm",
+            "accumulation": "1 hour",
+            "nominalRefresh": "60 minutes"
+          },
+          "MultiSensor_QPE_24H_Pass1": {
+            "discipline": 209,
+            "category": 6,
+            "parameter": 34,
+            "units": "mm",
+            "accumulation": "24 hours",
+            "nominalRefresh": "60 minutes"
+          },
+          "MultiSensor_QPE_24H_Pass2": {
+            "discipline": 209,
+            "category": 6,
+            "parameter": 41,
+            "units": "mm",
+            "accumulation": "24 hours",
+            "nominalRefresh": "60 minutes"
           }
         },
         "missing": -1,
@@ -9383,12 +9415,13 @@
         "https://registry.opendata.aws/noaa-mrms-pds/"
       ],
       "validation": {
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00",
-        "level": "Official field table and exact public bucket product prefixes checked; no GRIB2 payload decoded",
+        "checkedAt": "2026-12-10T18:05:15.796458+00:00",
+        "level": "NOAA field definitions and public S3 listings checked. The 24-hour fields were listed in five MRMS domains. Cell values require inspection.",
         "evidenceFiles": [
           "docs/evidence/access/mrms-bucket.json",
           "docs/evidence/access/mrms-conus-prefixes.json",
-          "docs/evidence/access/mrms-regional-prefixes.json"
+          "docs/evidence/access/mrms-regional-prefixes.json",
+          "docs/evidence/access/mrms-24h-prefixes.json"
         ],
         "payloadRetrieved": false
       },
@@ -9418,8 +9451,8 @@
       "summary": "Prepare the provider request using the submitted project and period.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official field table and exact public bucket product prefixes checked; no GRIB2 file contents decoded",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "NOAA field definitions and public S3 listings checked. The 24-hour fields were listed in five MRMS domains. Cell values require inspection.",
+        "checkedAt": "2026-12-10T18:05:15.796458+00:00"
       },
       "notes": [],
       "files": [],
@@ -29779,7 +29812,7 @@
       "providerUrl": "https://doi.org/10.5067/THUF4J1RLSYG",
       "docsUrl": "https://ldas.gsfc.nasa.gov/nldas/v2/forcing",
       "spatialDelivery": "1/8° grid over central North America, approximately 12–14 km. This record selects precipitation in File A.",
-      "temporalDelivery": "One-hour precipitation accumulation. Read interval time coordinates before daily aggregation.",
+      "temporalDelivery": "File A hourly precipitation is an amount in kg m⁻², equivalent to mm of liquid water. Check the native interval bounds and time zone. For a 24-hour total, sum 24 valid, non-overlapping hourly amounts spanning the chosen reporting period. Flag incomplete periods.",
       "verification": {
         "status": "metadata-checked",
         "label": "Exact collection and a provider granule link checked; protected data values unverified.",
@@ -29790,7 +29823,7 @@
       ],
       "steps": [
         "Find hourly File A granules and select total precipitation. Read per-file field names, units and temporal bounds.",
-        "Prepare historical hydrological model precipitation forcing with explicit hourly totals and grid support."
+        "For a daily comparison, check each interval against the chosen reporting day and time zone. Sum the complete set of hourly precipitation amounts and record any gaps."
       ],
       "options": [],
       "files": [],
@@ -30052,10 +30085,11 @@
       "temporalDelivery": "Five fixed archive blocks cover 1982–2025 for each window. The sampled 30-day annual files have one local-date coordinate per day. Check actual cells at the beginning of the accumulation period.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "25 provider archive entries, sizes and MD5s checked. Bounded reads of two 30-day ZIPs decoded four annual time axes and seven reference cells. Project cells, full ZIP checksums and the v2 fitting reference remain unverified.",
-        "checkedAt": "2026-12-09T02:56:40.720649+00:00",
+        "label": "Zenodo lists 25 archives with sizes and MD5s. Native reads checked four 30-day annual time axes and seven reference values, plus 1982 samples at two cells across all five windows. Project cells, whole ZIP checksums and the fitting reference require separate verification.",
+        "checkedAt": "2026-12-10T18:00:01.028346+00:00",
         "evidenceFiles": [
-          "docs/evidence/spei/v2-sample.json"
+          "docs/evidence/spei/v2-sample.json",
+          "docs/evidence/spei/v2-early-1982.json"
         ]
       },
       "referenceInspection": {
@@ -30068,7 +30102,7 @@
       "notes": [
         "Five windows share the version DOI but represent different accumulation periods. Compare only the intended window and compatible fitting references.",
         "The sampled 30-day files use a local calendar date with fixed hPET UTC offsets. A native file date does not specify a single global UTC accumulation interval.",
-        "The ZIP sizes and full-archive MD5s come from Zenodo. Only bounded ranges of the named 30-day archives were transferred."
+        "ZIP sizes and whole-archive MD5 values come from Zenodo. Native checks transferred bounded ranges from the selected archives."
       ],
       "steps": [
         "Choose an accumulation window. Keep the archive names, reported MD5s and the v2 DOI.",
@@ -30085,7 +30119,7 @@
           "sizeBytes": 2447769447,
           "checksum": "md5:ce61efce66eea5483ffa6f7e0689a115",
           "checkedAt": "2026-12-09T02:56:40.720649+00:00",
-          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "verificationLabel": "Zenodo lists the archive, size and MD5. Bounded native reads checked selected local dates at two cells in the 1982 member.",
           "selection": {
             "window": "5"
           }
@@ -30155,7 +30189,7 @@
           "sizeBytes": 2445840332,
           "checksum": "md5:2665c5a5e3f3b1dacce9539224744574",
           "checkedAt": "2026-12-09T02:56:40.720649+00:00",
-          "verificationLabel": "Provider-listed archive. Bounded native reads checked selected 30-day members and reference cells.",
+          "verificationLabel": "Zenodo lists the archive, size and MD5. Bounded native reads checked selected local dates at two cells in the 1982 member.",
           "selection": {
             "window": "30"
           }
@@ -30225,7 +30259,7 @@
           "sizeBytes": 2387442408,
           "checksum": "md5:f8c80d9c13c344f9e5fb91c2a48244f4",
           "checkedAt": "2026-12-09T02:56:40.720649+00:00",
-          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "verificationLabel": "Zenodo lists the archive, size and MD5. Bounded native reads checked selected local dates at two cells in the 1982 member.",
           "selection": {
             "window": "90"
           }
@@ -30295,7 +30329,7 @@
           "sizeBytes": 2310694691,
           "checksum": "md5:1df6b3296d2d85dc75ef487d750036ec",
           "checkedAt": "2026-12-09T02:56:40.720649+00:00",
-          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "verificationLabel": "Zenodo lists the archive, size and MD5. Bounded native reads checked selected local dates at two cells in the 1982 member.",
           "selection": {
             "window": "180"
           }
@@ -30365,7 +30399,7 @@
           "sizeBytes": 2139665934,
           "checksum": "md5:952822555ed29444b6752a72fd03a832",
           "checkedAt": "2026-12-09T02:56:40.720649+00:00",
-          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "verificationLabel": "Zenodo lists the archive, size and MD5. Bounded native reads checked selected local dates at two cells in the 1982 member.",
           "selection": {
             "window": "360"
           }
