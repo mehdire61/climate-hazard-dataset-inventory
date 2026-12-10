@@ -29,6 +29,7 @@ function scope(){
   const saved=[],copied=[];
   const access={fileCoverage:require('../src/access.js').fileCoverage,transferSummary:require('../src/access.js').transferSummary,fileScript:()=>({artifact:{name:'fixture_files.py',mime:'text/x-python',text:'# isolated fixture',role:'request'},reason:null})};
   const context=vm.createContext({Node:FakeNode,URL,console,SiteProviders:require('../src/providers.js'),SiteObservationChart:require('../src/observation-chart.js'),SiteShortlist:require('../src/shortlist.js'),SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js'),
+    SiteAccessGuide:require('../src/access-guide.js'),
     document:{createElement:tag=>new FakeElement(tag),createElementNS:(_ns,tag)=>new FakeElement(tag),createTextNode:text=>new FakeText(text),getElementById:()=>null},
     navigator:{clipboard:{writeText:async text=>copied.push(text)}},window:{SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js')}});
   context.saved=saved;context.copied=copied;
