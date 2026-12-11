@@ -33,6 +33,9 @@ async function download(page,label){
       await page.waitForFunction(([value,id])=>Number(document.querySelector('#sc-lat').value)===value && document.querySelector('[data-hazard-group="'+id+'"]').getAttribute('aria-pressed')==='true',[lat,hazard]);
     }
     await point(60.17,24.94,'drought','era5_single_level_water_balance','daily-rain');
+    await page.setViewportSize({width:320,height:720});
+    for(const id of ['sc-start','sc-end'])assert((await page.locator('#'+id).boundingBox()).width>=160,'Leave room for the full date and calendar picker.');
+    await page.setViewportSize({width:390,height:844});
     let full=JSON.parse(await download(page,'Export screening evidence (JSON)'));
     assert.equal(full.measurement.id,'daily-rain');assert(full.shortlist.length);
     assert.match(await download(page,'Download screening brief (HTML)'),/Daily precipitation/);
@@ -68,6 +71,8 @@ async function download(page,label){
     const saved=JSON.parse(await download(page,'Download project file'));assert.equal(saved.keptResults.length,1);
     assert(!/Unsaved/.test(await page.locator('#sc-kept-results').innerText()));
     await page.locator('#sc-mode').selectOption('area');
+    assert.match(await page.locator('#sc-overview .sc-stale').innerText(),/Inputs changed.*40.713° N, 74.006° W/);
+    assert(await page.getByRole('button',{name:'Export screening evidence (JSON)'}).isDisabled());
     await page.locator('#sc-area-method').selectOption('upload');
     const kml='<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>6,46 7,46 7,47 6,47 6,46</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>6.2,46.2 6.2,46.4 6.4,46.4 6.4,46.2 6.2,46.2</coordinates></LinearRing></innerBoundaryIs></Polygon></Placemark></kml>';
     await page.locator('#sc-area-file').setInputFiles({name:'Swiss project.kml',mimeType:'application/vnd.google-earth.kml+xml',buffer:Buffer.from(kml)});
@@ -78,6 +83,8 @@ async function download(page,label){
     await page.locator('#sc-run').click();
     await page.waitForFunction(()=>window.sawBusy&&!document.querySelector('#sc-run').hasAttribute('aria-busy'));
     const areaFile=JSON.parse(await download(page,'Export screening evidence (JSON)'));
+    assert.equal(await page.locator('#sc-overview .sc-stale').count(),0);
+    assert.match(await page.locator('#sc-overview .sc-applied-site').innerText(),/Swiss project/);
     assert.equal(areaFile.query.geometry.coordinates.length,2);
     assert.equal(areaFile.query.areaSource.kind,'user-upload');
     assert.match(await download(page,'Download screening results (CSV)'),/KML 2.2 polygon/);

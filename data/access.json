@@ -35,7 +35,7 @@
       "summary": "Use the existing station-candidate search, selected-station preview and raw-data/provenance downloads.",
       "auth": "No account for the listed public files.",
       "providerUrl": "https://tidesandcurrents.noaa.gov/api-helper/url-generator.html",
-      "docsUrl": "https://api.tidesandcurrents.noaa.gov/api/dev",
+      "docsUrl": "https://api.tidesandcurrents.noaa.gov/api/prod/",
       "spatialDelivery": "Point radius or original project polygon plus the explicitly selected station buffer.",
       "temporalDelivery": "Provider-reported observations; bounded preview window is shown before retrieval.",
       "verification": {
@@ -215,7 +215,7 @@
         ]
       },
       "notes": [
-        "The provider title and description disagree on archive endpoints. The app preserves that uncertainty; it does not certify a requested day.",
+        "The provider title and description disagree on coverage dates. Verify your dates in the v1 files.",
         "The public v1 record currently lists no anonymously downloadable files. Older successful file-prefix checks are historical, not current access permission.",
         "License terms and file access are separate. This workflow retains v1 and does not silently substitute a newer version."
       ],
@@ -29651,14 +29651,14 @@
       "providerUrl": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=download",
       "docsUrl": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
       "spatialDelivery": "Native land model near 9 km, distributed on a 0.1° CDS grid.",
-      "temporalDelivery": "Hourly output. Precipitation and runoff in the hourly CDS archive accumulate from the start of the 00 UTC forecast. Difference successive steps within a forecast, preserving the midnight 24-hour total. SWE is an instantaneous state.",
+      "temporalDelivery": "CDS precipitation and runoff accumulate from the 00 UTC forecast start. For hourly amounts, use 01 UTC directly. From 02 UTC through the next 00 UTC, subtract the previous hour’s reading. The raw midnight value is the previous UTC day’s total. SWE is an instantaneous state.",
       "verification": {
         "status": "metadata-checked",
         "label": "CDS collection form and parameter choices checked. The generated Python request was dry-run locally. Authenticated transfer requires a CDS account.",
         "checkedAt": "2026-11-24"
       },
       "notes": [
-        "The forecast reset changes the differencing rule at midnight; retain the forecast steps."
+        "For precipitation and runoff, never subtract the 00 UTC total from the 01 UTC value. They belong to different forecasts."
       ],
       "steps": [
         "Prepare a CDS Python request for hourly precipitation, runoff and snow water equivalent over the project. Review the UTC windows for accumulated water and instantaneous SWE, or use the CDS download form.",
@@ -29777,14 +29777,14 @@
       "providerUrl": "https://www.northwestknowledge.net/metdata/data/",
       "docsUrl": "https://www.climatologylab.org/gridmet.html",
       "spatialDelivery": "1/24° CONUS grid, approximately 4 km. Effective spatial detail depends on the source fields.",
-      "temporalDelivery": "Daily accumulations. The precipitation day follows the source observing convention; align with gauge observation windows.",
+      "temporalDelivery": "Daily precipitation. The nominal gridMET day runs from 07 UTC to 07 UTC (midnight Mountain Standard Time). Verify the source period before pairing with gauges.",
       "verification": {
         "status": "metadata-checked",
         "label": "Provider documentation and access route reviewed.",
         "checkedAt": "2026-11-23"
       },
       "notes": [
-        "Terrain-scale precipitation gradients and extremes can be smoothed; verify time support and provisional updates."
+        "Changing data sources can distort trends in precipitation intensity and frequency. The grid can smooth extremes and sharp gradients across terrain. The latest 60 days are preliminary."
       ],
       "steps": [
         "Choose the pr_YYYY.nc precipitation file for each requested year. Read its coordinates, units, time axis and fill value.",

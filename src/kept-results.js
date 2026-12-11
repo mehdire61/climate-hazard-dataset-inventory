@@ -180,8 +180,20 @@
     {
       left:['chirps_v3_daily_sat','chirps_v3_daily_rnl'],
       variable:'Precipitation, pentad totals and daily timing', period:'Dates with both SAT and RNL files. The daily README starts SAT in 1998, an earlier guide in 2001.',
-      basis:'Common precipitation total', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt'],
-      text:'CHIRPS v3 Final SAT and RNL share the five-day rainfall total. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute that total across days.'
+      basis:'Common precipitation total', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt','https://wiki.chc.ucsb.edu/CHIRPS3_FAQ'],
+      text:'CHIRPS v3 Final SAT and RNL share each pentad’s rainfall. This is a five-day rainfall total except for the last pentad, which runs from the 26th through month-end. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute the total across days.'
+    },
+    {
+      left:['chirps_v3_daily_sat','chirps_v3_daily_rnl'], right:['gpcc_monthly_v2025'],
+      variable:'Rainfall climatology and monthly gauge precipitation', period:'CHIRPS v3 uses a 1991–2020 climatology across the record.',
+      basis:'Station normals from GPCC', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/README-CHIRPSv3.0.txt','https://www.chc.ucsb.edu/data/chirps3'],
+      text:'The CHIRPS v3 climatology incorporates GPCC station normals. Underlying gauges may overlap with GPCC Monthly v2025. Direct use of that monthly edition is unverified.'
+    },
+    {
+      left:['chirps_v3_daily_rnl','gpm_imerg_final_v07b'],
+      variable:'Rainfall climatology and daily allocation', period:'The CHIRPS v3 climatology applies across the record.',
+      basis:'Earlier IMERG edition in the climatology', sources:['https://www.chc.ucsb.edu/data/chirps3'],
+      text:'CHIRPS v3 uses IMERG Final v6 in its climatology. RNL uses ERA5 for daily timing. Direct use of the selected IMERG Final V07B files is unverified.'
     },
     {
       left:['chirps_v3_daily_rnl'], right:['era5_single_level_water_balance','era5_land_water_balance'],
@@ -191,15 +203,21 @@
     },
     {
       left:['chirps_v3_daily_sat'], right:['era5_single_level_water_balance','era5_land_water_balance'],
-      variable:'Precipitation and atmospheric forcing', period:'Dates and locations where the CHIRPS reconstruction used ERA5 gap filling. Confirm SAT file availability.',
-      basis:'Historical gap filling', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt'],
-      text:'CHIRPS v3 SAT uses historical ERA5 gap filling where satellite inputs were missing. Its daily partitioning uses IMERG Late V07. ERA5-Land also draws on ERA5 forcing.'
+      variable:'Precipitation and atmospheric forcing', period:'Overlapping SAT dates through 2022 where CHIRPS used ERA5 gap filling. Check the fill maps for the location.',
+      basis:'Historical gap filling', sources:['https://www.chc.ucsb.edu/data/chirps3/diagnostics','https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt'],
+      text:'CHIRPS v3 SAT can reflect ERA5 gap filling of infrared inputs through 2022. Gaps from 2023 onward remain missing. SAT uses IMERG Late V07 for daily timing. ERA5-Land also draws on ERA5 forcing.'
     },
     {
       left:['era5_single_level_water_balance','era5_land_water_balance'],
       variable:'Water-balance forcing fields', period:'Dates and variables covered by both reanalyses.',
-      basis:'Shared atmospheric forcing',
+      basis:'Shared atmospheric forcing', sources:['https://essd.copernicus.org/articles/13/4349/2021/'],
       text:'ERA5-Land uses ERA5 atmospheric forcing. Agreement between their water-balance fields can reflect this common input.'
+    },
+    {
+      left:['era5_land_water_balance'], right:['era5_t2m','era5_t2m_interval_extrema','era5_wind10','era5_gust10'],
+      variable:'ERA5 temperature or wind and ERA5-Land water balance', period:'Overlapping dates from 1950, subject to the land mask and selected intervals.',
+      basis:'Shared atmospheric forcing', sources:['https://essd.copernicus.org/articles/13/4349/2021/'],
+      text:'ERA5-Land uses ERA5 atmospheric forcing, including temperature and wind from the lowest model level. This shared origin limits independence. It does not establish direct use of the selected 2 m temperature, 10 m wind, interval extremes or gusts.'
     },
     {
       left:['spei_gd_v1'], right:['era5_single_level_water_balance','era5_land_water_balance'],
@@ -312,8 +330,8 @@
     {
       left:['chirps_v3_daily_sat','gpm_imerg_final_v07b'],
       variable:'Precipitation and within-pentad daily timing', period:'Overlapping archive dates. The CHIRPS daily README starts SAT in 1998, while earlier guidance starts it in 2001.',
-      basis:'Different runs of the IMERG family', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt','https://gpm.nasa.gov/sites/default/files/2023-07/IMERG_V07_ATBD_final_230712.pdf#page=11'],
-      text:'CHIRPS v3 SAT uses IMERG Late V07 to allocate pentad rain among days. The catalogued IMERG Final V07B is a different run. Shared retrievals can affect timing agreement. Direct use of these Final files is unverified.'
+      basis:'Different runs of the IMERG family', sources:['https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt','https://www.chc.ucsb.edu/data/chirps3','https://gpm.nasa.gov/sites/default/files/2023-07/IMERG_V07_ATBD_final_230712.pdf#page=11'],
+      text:'CHIRPS v3 SAT uses IMERG Late V07 for daily timing and IMERG Final v6 in its climatology. Shared retrievals can affect agreement with IMERG Final V07B. Direct use of the V07B Final files is unverified.'
     },
     {
       left:['nldas2_hourly_forcing_precip','stage_iv'],

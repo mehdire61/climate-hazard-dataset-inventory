@@ -23,6 +23,11 @@
   function intersects(a,b) {
     return reader ? jsts.operation.relate.RelateOp.intersects(indexedShape(a),indexedShape(b)) : turf.booleanIntersects(a,b);
   }
+  // Vertex-only tests miss islands enclosed by a project and edges crossing a concavity.
+  function covers(outer,inner) {
+    return reader ? jsts.operation.relate.RelateOp.covers(indexedShape(outer),indexedShape(inner)) :
+      !turf.difference(turf.featureCollection([turf.feature(inner.geometry||inner),turf.feature(outer.geometry||outer)]));
+  }
   function fail(message) { const error = new Error(message); error.code = 'GEOMETRY'; throw error; }
   function position(c) { return Array.isArray(c) && (c.length === 2 || c.length === 3) && c.every(Number.isFinite) && Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90; }
   function same(a,b) { return a[0] === b[0] && a[1] === b[1]; }
@@ -414,7 +419,7 @@
     }
     return normalize(parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts});
   }
-  const api=Object.freeze({validate,normalize,normalizationNotes,searchBoxes,classify,includesStation,domainRelation,intersects,mapGeometry,areaKm2,center,rectangle,
+  const api=Object.freeze({validate,normalize,normalizationNotes,searchBoxes,classify,includesStation,domainRelation,intersects,covers,mapGeometry,areaKm2,center,rectangle,
     limits:Object.freeze({maxVertices:MAX_VERTICES,maxParts:MAX_PARTS,maxRadiusKm:Math.PI*EARTH_KM}),
     distanceMethod:'Spherical great-circle distance, mean Earth radius 6371.0088 km, minimized to original coordinate-linear GeoJSON edges; not an ellipsoidal survey distance.'});
   root.SiteGeometry=api;

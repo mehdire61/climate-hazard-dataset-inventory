@@ -158,6 +158,36 @@ test('editing a raw area between checks cannot reuse stale validated polygons', 
   assert.equal(screen.evaluateAll(products,rules,query,'2026-11-15')[0].label,'Check inputs');
 });
 
+test('an edited point cannot inherit the previous jurisdiction, radar coverage or reporting zone', () => {
+  const screen=require('../src/screening.js'),{rules}=require('../data/screening.json');
+  const ids=['usdm_weekly_drought','mrms_radaronly_qpe','ncei_storm_events_hail'];
+  const products=require('../data/catalog.json').products.filter(p=>ids.includes(p.product_id));
+  const q={mode:'point',lat:38.9,lon:-77.04,radiusKm:10,start:'2024-08-16',end:'2024-08-19'};
+  const single=()=>products.map(p=>screen.evaluate(p,rules[p.product_id],q));
+  const batch=()=>screen.evaluateAll(products,rules,q);
+  assert.ok(single().every(r=>r.spatialRelation==='within'));
+  assert.ok(batch().every(r=>r.spatialRelation==='within'));
+  for(const [lat,lon] of [[43.65,-79.38],[32.37,-64.70]]){
+    Object.assign(q,{lat,lon});
+    assert.deepEqual(single(),products.map(p=>screen.evaluate(p,rules[p.product_id],{...q})));
+    assert.deepEqual(batch(),screen.evaluateAll(products,rules,{...q}));
+  }
+});
+
+test('a Lake Erie footprint enclosing an island has mixed land and water even with all corners in water',()=>{
+  const screen=require('../src/screening.js'),{rules}=require('../data/screening.json');
+  const product=require('../data/catalog.json').products.find(p=>p.product_id==='smap_l4_surface_rootzone_moisture');
+  const shape=geometry.rectangle(-82.70,41.73,-82.62,41.84);
+  const check=geometry=>screen.evaluate(product,rules[product.product_id],{mode:'area',geometry,bufferKm:0,start:'2020-07-01',end:'2020-07-31'});
+  const result=check(shape);
+  assert.deepEqual(result.landCheck.lakeNames,['Lake Erie']);
+  assert.equal(result.landCheck.withinLake,false);
+  assert.equal(result.partial,true);
+  assert.match(result.maskQualification,/Mapped inland water covers 60\.33%/);
+  assert.deepEqual(check({type:'Feature',geometry:shape,properties:{}}),result);
+  assert.equal(check(geometry.rectangle(-82.70,41.73,-82.69,41.74)).landCheck.withinLake,true);
+});
+
 test('coarse mask fractions count lakes and coastal gaps once and reserve partial fit for at least 1%', () => {
   const product=require('../data/catalog.json').products.find(p=>p.product_id==='esa_cci_sm_combined_v09_2');
   const rule=require('../data/screening.json').rules[product.product_id];
@@ -197,6 +227,12 @@ test('coarse mask fractions count lakes and coastal gaps once and reserve partia
   assert(Math.abs(check(2.5,null,split).landCheck.maskFraction-0.5)<1e-10);
   const inLake=check(11,rectangle(-1,11));
   assert.equal(inLake.landCheck.withinLake,true);assert.match(inLake.label,/lake mask/i);
+  const waterWithIsland=geometry.normalize({type:'Polygon',coordinates:[geometry.rectangle(-1,-1,11,2).coordinates[0],geometry.rectangle(2,.2,8,.8).coordinates[0]]});
+  const mixed=check(11,waterWithIsland);
+  const sin=d=>Math.sin(d*Math.PI/180);
+  assert(Math.abs(mixed.landCheck.lakeFraction-(1-0.6*(sin(.8)-sin(.2))/sin(1)))<1e-10);
+  assert.equal(mixed.landCheck.withinLake,false);
+  assert.equal(check(11,waterWithIsland,waterWithIsland).landCheck.withinLake,true);
   const holed=geometry.normalize({type:'Polygon',coordinates:[rectangle(0,10).coordinates[0],geometry.rectangle(2,.2,3,.8).coordinates[0]]});
   assert.equal(check(11,geometry.rectangle(2.1,.3,2.9,.7),holed).landCheck.maskFraction,0);
 });

@@ -315,7 +315,7 @@
     }
     if(water.length) {
       result.lakeNames=[...new Set(water.map(lake=>lake.shape.properties.name))];
-      result.withinLake=!area||areaParts.every(part=>water.some(lake=>boxesOverlap(part.box,lake.box)&&turf.booleanWithin(part.shape,lake.shape)));
+      result.withinLake=!area||areaParts.every(part=>water.some(lake=>boxesOverlap(part.box,lake.box)&&geometry.covers(lake.shape,part.shape)));
       // Five km is 0.1 mm at the reference map scale. Close shorelines need the native grid.
       result.lakeShore=!area && water.some(lake=>{
         const rings=lake.shape.geometry.type==='MultiPolygon'?lake.shape.geometry.coordinates.flat():lake.shape.geometry.coordinates;
@@ -525,7 +525,7 @@
     else if(!['merra2_monthly','mcd64a1_monthly'].includes(policy.kind)) return null;
     return new Date(+month-86400000).toISOString().slice(0,10);
   }
-  function evaluate(product, rule, query, today = new Date().toISOString().slice(0, 10)) {
+  function evaluateRecord(product, rule, query, today) {
     const errors = validate(query, today);
     if (errors.length) return {status:'unresolved',label:'Check inputs',reasons:errors,spatial:'Not evaluated',spatialRelation:'unknown',temporal:'Not evaluated'};
     if (!validRule(rule) || rule.time.index_reference && rule.time.index_reference!==product.product_id) return {status:'unresolved',label:'Check screening metadata',reasons:['Screening metadata is missing or invalid. Open the cited documentation.'],spatial:'Unknown',spatialRelation:'unknown',temporal:'Unknown'};
@@ -676,7 +676,9 @@
         if(spatialRelation==='within'){spatialRelation='unknown';spatial='Land intersects; valid area unchecked';}
         maskQualification='The project intersects the generalized land footprint, but the masked share could not be established. Inspect the provider mask.';
         decisions.push(maskQualification);
-      } else if(!areaPartial) reasons.push(land.nearCoast ? `Land is within the ${land.marginKm} km coastal screening margin. Check whether the product masks the exact location.` : 'Land intersects the generalized country layer. Product masks and valid cells still need checking.');
+      } else if(land.nearCoast) {
+        decisions.push(`Mapped land falls within the ${land.marginKm} km search margin. The project point itself may be offshore. Check the provider’s land mask and cell value at the exact coordinates.`);
+      } else if(!areaPartial) reasons.push('Land intersects the generalized country layer. Product masks and valid cells still need checking.');
       const lakes=land.lakeNames?.slice(0,3).join(', ');
       if(lakes || land.areaLandCoverage==='partial'){
         if(land.lakeShore){
@@ -846,12 +848,12 @@
       notices.push(...resolution.map(c=>c.label).filter(value=>value!==label));
       reasons.unshift(...resolution.map(c=>c.detail));
     }
+    if(landResult?.nearCoast&&label==='Dates and area fit')label='Check land mask at point';
     const event=rule.shortlist_event;
     let eventStudyMatch=false;
     if(event&&status==='event'&&period.intervals.some(interval=>covers(query,interval))&&overlaps(query,event)){
-      const turf=root.turf||(typeof require==='function'?require('../vendor/turf.min.js'):null);
       if(query.mode!=='area')eventStudyMatch=geometry.classify({mode:'area',geometry:event.studyFootprint,bufferKm:0},query).included;
-      else if(turf)eventStudyMatch=preparedPolygons(query).every(part=>turf.booleanWithin(turf.feature(part),turf.feature(event.studyFootprint)));
+      else eventStudyMatch=preparedPolygons(query).every(part=>geometry.covers(event.studyFootprint,part));
     }
     return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
       ...(partialFromLimitedLakes && status==='possible' && !datesPartial && !temporalQualifications.length?{partialFromLimitedLakes:true}:{}),
@@ -859,12 +861,17 @@
       confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,dateRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
-    let normalized=query;
+    // Scope query-keyed land, radar and storm-zone caches to this run. Callers can edit a point in place.
+    const normalized=query && typeof query==='object'?{...query}:query;
     if (query?.mode === 'area') {
-      try {normalized={...query,geometry:geometry.normalize(query.geometry)};}
+      try {normalized.geometry=geometry.normalize(query.geometry);}
       catch(error) {return products.map(product=>({productId:product.product_id,status:'unresolved',label:'Check inputs',reasons:[error.message],spatial:'Not evaluated',spatialRelation:'unknown',temporal:'Not evaluated'}));}
     }
-    return products.map((product) => ({...evaluate(product, rules && rules[product.product_id], normalized, today), productId: product.product_id}));
+    return products.map((product) => ({...evaluateRecord(product, rules && rules[product.product_id], normalized, today), productId: product.product_id}));
+  }
+  function evaluate(product,rule,query,today) {
+    const {productId,...result}=evaluateAll([product],{[product.product_id]:rule},query,today)[0];
+    return result;
   }
   const api = Object.freeze({validate, evaluate, evaluateAll, deriveIndexSnapshot, publicationHorizon});
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

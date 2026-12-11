@@ -52,9 +52,10 @@
           cursor = interval.end + SLOT;
         }
         if (cursor <= lastRequested) unrequestedIntervals.push({startTime: iso(cursor), endTime: iso(lastRequested),
-          reason: 'Not scheduled: outside retained ' + spec.periodLabel + ' inventory intervals. Inventory freshness may be unresolved; this is not a permanent archive endpoint.'});
+          reason: 'Not scheduled: outside retained ' + spec.periodLabel + ' inventory intervals. NOAA may have added later observations since this inventory was checked.'});
         notes.push('All listed ' + spec.periodLabel + ' intervals intersecting the project are scheduled in requests of at most ' + spec.maxDays + ' calendar days. Listed gaps are not bridged. Original project dates and unscheduled intervals remain in the manifest.',
-          'Values are requested in metres, UTC, relative to ' + datum + '. Preliminary/verified quality flags and sigma remain in the original JSON. No local datum conversion is applied.');
+          'Values are requested in metres relative to ' + datum + ' with times in UTC. No local datum conversion is applied. ' +
+          (spec.id === 'hourly_height' ? 'Verified hourly heights retain NOAA flags for inferred heights and exceeded limits. The product does not require a separate quality field.' : 'The original JSON retains preliminary or verified status, data flags and sigma when supplied.'));
       } else if (productId === 'usgs_streamflow') {
         const url = new URL(base); url.searchParams.set('time', query.start + '/' + query.end);
         add(url, start, end);

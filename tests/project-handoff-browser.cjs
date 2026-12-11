@@ -97,6 +97,33 @@ module.exports = async function checkProjectHandoff(browser, base) {
     }
   }
 
+  await offline(async page=>{
+    const incoming={...project,query:{mode:'area',areaName:'Test reach',bufferKm:0,start:query.start,end:query.end,
+      geometry:{type:'Polygon',coordinates:[[[-77,39],[-76,39],[-76,40],[-77,40],[-77,39]]]}}};
+    const openArea=()=>page.locator('#sc-project-file').setInputFiles({
+      name:'area.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incoming))
+    });
+    await page.locator('#sc-keep-result').click();
+    await page.getByRole('heading',{name:'Kept results (1)',exact:true}).waitFor();
+    await page.evaluate(()=>{
+      window.areaChecks=0;
+      const run=document.querySelector('#sc-run');
+      new MutationObserver(()=>{if(run.hasAttribute('aria-busy'))window.areaChecks++;})
+        .observe(run,{attributes:true,attributeFilter:['aria-busy']});
+    });
+    page.once('dialog',d=>d.dismiss());
+    await openArea();
+    await page.waitForFunction(()=>document.querySelector('.sc-project-message').textContent.includes('retained'));
+    assert.equal(await page.evaluate(()=>window.areaChecks),0,'Cancel before screening the incoming footprint');
+    assert.match(await page.locator('#sc-kept-results').innerText(),/Unsaved/);
+    assert.equal(await page.locator('#sc-mode').inputValue(),'point');
+    page.once('dialog',d=>d.accept());
+    await openArea();
+    await page.waitForFunction(()=>document.querySelector('#sc-mode').value==='area');
+    assert.equal(await page.evaluate(()=>window.areaChecks),1);
+    assert(await page.locator('#sc-kept-results').isHidden());
+  });
+
   const fresh = await offline(async page => {
     await page.locator('#sc-keep-note').fill('Retain the Daymet screening scope.');
     await page.locator('#sc-keep-result').click();
@@ -278,6 +305,7 @@ module.exports = async function checkProjectHandoff(browser, base) {
     const crossGroup='31 datasets screened (27 in Drought & storage and 4 additional for the requested measurement)';
     const rain=await compareExport(page,crossGroup,'3 of 11 eligible starting points for “Daily precipitation” (13 cataloged for this measurement)',3);
     assert.equal(await page.locator('.sc-catalog summary').first().textContent(),'Browse or filter 31 sources');
+    assert.equal(await page.locator('.sc-record-list [data-product]').count(),rain.records.length);
     const drought=require('../data/hazard_groups.json').find(group=>group.id==='drought').products;
     const extra=rain.records.filter(row=>!drought.includes(row.productId)).map(row=>row.productId).sort();
     assert.deepEqual(extra,['ghcn_daily','gpm_imerg_final_v07b','mrms_multisensor_qpe','mrms_radaronly_qpe']);

@@ -158,6 +158,11 @@ test('land masks never become affirmative site coverage', () => {
   assert.match(ocean.label, /Check/);
   assert.match(ocean.reasons.join(' '), /check the provider land mask/);
   assert.match(ocean.reasons.join(' '), /not a no-land or no-data finding/);
+  const offshore = evaluate('chirps_v3_daily_rnl', {lat:37, lon:-75, radiusKm:100});
+  assert.equal(offshore.landCheck.nearCoast,true);
+  assert.equal(offshore.label,'Check land mask at point');
+  assert.match(offshore.reasons[0],/100 km.*may be offshore/);
+  assert.equal(evaluate('era5_t2m', {lat:37, lon:-75, radiusKm:100}).label,'Dates and area fit');
 });
 test('CHIRPS versions use different nominal latitude limits with inclusive edges', () => {
   assert.equal(evaluate('chirps_v2_daily', {lat:55}).status, 'excluded');

@@ -6,7 +6,7 @@
   // GHCN-Daily readme section IV defines position three as the station numbering system.
   const ghcnNetworks = {'1':'CoCoRaHS', C:'U.S. COOP', W:'WBAN', E:'ECA&D', M:'WMO', N:'National met/hydrology center', P:'Pre-COOP', R:'RAWS', S:'SNOTEL', '0':'Unspecified'};
   function ghcnNetwork(id) {
-    const code = /^[A-Z]{2}[A-Z0-9]{9}$/.test(id) ? id[2] : '';
+    const code = ghcnArchive().stationIdPattern.test(id) ? id[2] : '';
     return {networkCode:code, networkLabel:ghcnNetworks[code] || (code ? 'Unclassified '+code+' ID' : 'Unclassified ID')};
   }
   const DAY = 86400000;
@@ -33,7 +33,7 @@
   };
   const DOCS = {
     ghcn_daily: ['https://www.ncei.noaa.gov/access/search/documentation/data-service/', 'https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt'],
-    noaa_coops_water_level: ['https://api.tidesandcurrents.noaa.gov/api/prod/', 'https://api.tidesandcurrents.noaa.gov/api/dev/responseHelp.html'],
+    noaa_coops_water_level: ['https://api.tidesandcurrents.noaa.gov/api/prod/', 'https://api.tidesandcurrents.noaa.gov/api/prod/responseHelp.html'],
     usgs_streamflow: ['https://api.waterdata.usgs.gov/docs/ogcapi/', 'https://api.waterdata.usgs.gov/docs/ogcapi/keys/']
   };
   function fail(message, code) { const e = new Error(message); e.code = code || 'PROVIDER_ERROR'; throw e; }
@@ -59,7 +59,12 @@
   function previewWindow(productId, q, station, options = {}) {
     if (!supported.includes(productId)) fail('This record has no live station adapter in this inventory.', 'UNSUPPORTED');
     if (!q || !dateValid(q.start) || !dateValid(q.end) || q.start > q.end) fail('Enter valid inclusive dates, with the start on or before the end.', 'INPUT');
-    if (productId === 'noaa_coops_water_level' && station?.coopsAvailability) return coopsAvailability().previewWindow(station,q,options);
+    if (productId === 'noaa_coops_water_level') {
+      const inventory = coopsAvailability();
+      if (station?.coopsAvailability) return inventory.previewWindow(station,q,options);
+      const warning = inventory.datumWarning(station?.id);
+      if (warning) return {available:false, start:null, end:null, requestedStart:q.start, requestedEnd:q.end, coverageStatus:'datum_required', notes:[warning]};
+    }
     const days = productId === 'noaa_coops_water_level' ? 28 : 31;
     const bounds = item => {
       const start = metadataDate(item?.start), end = metadataDate(item?.end);
@@ -295,7 +300,7 @@
       if (!coordinates(c)) { unlocatedRecords++; continue; }
       for (const s of item.stations) {
         try {
-        if (!s || !/^[A-Za-z0-9_]{11}$/.test(s.id) || !Array.isArray(s.dataTypes)) fail('NCEI returned malformed station/element metadata.', 'SCHEMA');
+        if (!s || !ghcnArchive().stationIdPattern.test(s.id) || !Array.isArray(s.dataTypes)) fail('NCEI returned malformed station/element metadata.', 'SCHEMA');
         const variables = s.dataTypes.filter(d => d && ghcnElements.includes(d.id)).map(d => ({ key: d.id, start: metadataDate(d.startDate), end: metadataDate(d.endDate), providerRecordCoveragePercent: numeric(d.coverage) }));
         const start = metadataDate(item.startDate), end = metadataDate(item.endDate);
         if (start && end && start > end || variables.some(v => v.start && v.end && v.start > v.end)) fail('Reversed station/element period.', 'SCHEMA');
@@ -508,7 +513,7 @@
   function sorted(points) { return points.sort((a, b) => a.time.localeCompare(b.time)); }
   function assertDate(date, w) { if (!dateValid(date) || date < w.start || date > w.end) fail('Provider returned a date outside the requested preview window; no preview was accepted.', 'SCHEMA'); }
   function ghcnStationFileUrl(id) {
-    if (!/^[A-Za-z0-9_]{11}$/.test(id)) fail('Invalid GHCN station identifier.', 'INPUT');
+    if (!ghcnArchive().stationIdPattern.test(id)) fail('Invalid GHCN station identifier.', 'INPUT');
     return 'https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/' + id + '.dly';
   }
   function ghcnArchive() {
@@ -602,7 +607,7 @@
   }
   function requestURL(productId, station, query, options = {}) {
     validate(productId, query);
-    const patterns = { ghcn_daily: /^[A-Za-z0-9_]{11}$/, noaa_coops_water_level: /^\d{7}$/, usgs_streamflow: /^USGS-\d{8,15}$/ };
+    const patterns = { ghcn_daily: ghcnArchive().stationIdPattern, noaa_coops_water_level: /^\d{7}$/, usgs_streamflow: /^USGS-\d{8,15}$/ };
     if (!station || !patterns[productId].test(station.id)) fail('Select a valid provider station before requesting a preview.', 'INPUT');
     const w = previewWindow(productId, query, station, options);
     if (!w.available) fail(w.notes.join(' '), w.coverageStatus === 'datum_required' ? 'DATUM_REQUIRED' : ['unchecked','unresolved'].includes(w.coverageStatus) ? 'AVAILABILITY_UNRESOLVED' : 'NO_OVERLAP');
@@ -638,7 +643,7 @@
     const summaries = series.map(s => ({ key: s.key, numericValues: s.points.filter(p => p.value !== null).length, returnedRows: s.points.length, expectedSlots: w.startTime ? Math.max(0,Math.floor(Date.parse(w.endTime)/slot)-Math.ceil(Date.parse(w.startTime)/slot)+1) : days * DAY / slot, definition: 'Numeric returned values / nominal ' + (slot === 3600000 ? 'hourly' : 'daily or six-minute') + ' slots in the preview window. Flags are retained; this is not a count of quality-approved values.' }));
     const specificNotes = {
       ghcn_daily: ['Metric units were requested from NCEI: temperature °C, precipitation mm. Provider attribute strings are retained, including measurement, quality, source and observation-time fields.', 'A nonblank GHCN quality flag marks a value that failed a provider quality check; it remains visible here. Daily dates follow provider observation-day conventions, not a guaranteed UTC day.'],
-      noaa_coops_water_level: [`${slot === 3600000 ? 'Verified hourly' : 'Six-minute'} observed total water level, in metres relative to ${datum}, with timestamps requested in UTC. This is not a surge residual, wave height or flood depth.`, station.coopsAvailability ? `Requested datum ${datum}; selection mode: ${station.coopsAvailability.explicitDatum ? 'explicit user choice' : 'default'}. The provider returned the requested reference; this tool applied no local datum conversion or automatic substitution. STND is station-specific and is not equivalent to MSL; IGLD, LWD and NAVD are distinct references. Review epoch compatibility separately.` : datum === 'IGLD' ? 'IGLD was selected because NOAA station metadata marks this as a Great Lakes station. The datum epoch is not inferred or converted by this tool.' : station.greatlakes === false ? 'MSL was selected for the station marked non-Great-Lakes by NOAA metadata. MSL is not the API STND (station datum) reference.' : 'Great Lakes classification is absent from the supplied station metadata. MSL is the existing default attempt; datum availability remains unverified.', 'CO-OPS q=v means provider verified and q=p preliminary. Data flags and sigma are retained. The meaning of the first flag differs between preliminary and verified data; see the provider response guide. Datum suitability and epoch alignment require separate review.'],
+      noaa_coops_water_level: [`${slot === 3600000 ? 'Verified hourly' : 'Six-minute'} observed total water level, in metres relative to ${datum}, with timestamps requested in UTC. This is not a surge residual, wave height or flood depth.`, station.coopsAvailability ? `The ${datum} label comes from the NOAA request (${station.coopsAvailability.explicitDatum ? 'explicit user choice' : 'default'}). This tool applies no local datum conversion or automatic substitution. STND is station-specific and is not equivalent to MSL. IGLD, LWD and NAVD are distinct references. Review epoch compatibility separately.` : datum === 'IGLD' ? 'IGLD was selected because NOAA station metadata marks this as a Great Lakes station. The datum epoch is not inferred or converted by this tool.' : station.greatlakes === false ? 'MSL was selected for the station marked non-Great-Lakes by NOAA metadata. MSL is not the API STND (station datum) reference.' : 'Great Lakes classification is absent from the supplied station metadata. MSL is the existing default attempt; datum availability remains unverified.', 'CO-OPS q=v means provider verified and q=p preliminary. Data flags and sigma are retained. The meaning of the first flag differs between preliminary and verified data; see the provider response guide. Datum suitability and epoch alignment require separate review.'],
       usgs_streamflow: ['USGS daily mean discharge (00060 / 00003), retaining the returned unit and provider date labels. Daily mean values are not instantaneous flood peaks.', 'Approval status and qualifiers are retained. Different time-series IDs or units are kept separate. Hydrologic connectivity, catchment suitability and datum checks are not performed.']
     };
     if (productId === 'noaa_coops_water_level' && slot === 3600000) specificNotes.noaa_coops_water_level[2] = 'Verified hourly heights retain NOAA flags: inferred value (I) and limits exceeded (L). The hourly product need not include a q quality field; no quality value is invented. Hourly samples can miss sub-hourly peaks. Datum suitability and epoch alignment require separate review.';

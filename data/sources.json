@@ -68,8 +68,8 @@
     "evidence_id": "A09",
     "title": "UCSB CHIRPS3 FAQ",
     "url": "https://wiki.chc.ucsb.edu/CHIRPS3_FAQ",
-    "claims": "rnl daily starts 1981, sat 2001; pentad definition includes variable last period of month.",
-    "checked_date": "2026-11-01",
+    "claims": "The FAQ gives 1981 for RNL and 2001 for SAT. The last pentad runs from the 26th through month-end.",
+    "checked_date": "2026-12-11",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED",
     "alternate_url": "https://www.chc.ucsb.edu/data/chirps3",
     "alternate_label": "CHC CHIRPS v3 page (does not carry the FAQ date claim)"
@@ -79,7 +79,7 @@
     "title": "UCSB CHIRPS3 diagnostics",
     "url": "https://www.chc.ucsb.edu/data/chirps3/diagnostics",
     "claims": "Historical IR gaps are filled with ERA5 through 2022; missing values from 2023 onward remain missing. Also documents corrections applied in CHIRPS3.",
-    "checked_date": "2026-11-03",
+    "checked_date": "2026-12-11",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -269,8 +269,8 @@
     "evidence_id": "ATLAS_ATM_S05",
     "title": "Producer daily CHIRPS README",
     "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt",
-    "claims": "Daily CHIRPS v3 values combine the pentadal amount with within-pentad timing from ERA5 (rnl, 1981 onward) or IMERG Late V07 (sat, 1998 onward), with no separate daily station blending. The method can create artificial wet-day runs. Also notes that CHIRPS2 daily uses CFSv2 for disaggregation.",
-    "checked_date": "2026-11-04",
+    "claims": "Daily CHIRPS v3 values combine the pentadal amount with within-pentad timing from ERA5 (rnl, 1981 onward) or IMERG Late V07 (sat, 1998 onward), using UTC calendar days. Gauge windows can differ. No separate daily station blending occurs. The method can create artificial wet-day runs. Also notes that CHIRPS2 daily uses CFSv2 for disaggregation.",
+    "checked_date": "2026-12-11",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -366,7 +366,7 @@
     "evidence_id": "ATLAS_FIRE_LAADS_ARCHIVE_RETENTION_PLAN",
     "title": "LAADS DAAC alert: Cessation of Suomi NPP data to users on November 02, 2026 (updated 2026-10-06)",
     "url": "https://ladsweb.modaps.eosdis.nasa.gov/alerts-and-issues/199913",
-    "claims": "LAADS states that all the historical SNPP VIIRS product collections will remain available from the LAADS archive beyond the mission decommissioning date. This is a stated plan, not a verified final archive endpoint. Its 13:00 UTC cessation time is superseded by NOAA Update #4 (15:40 UTC).",
+    "claims": "LAADS states that all the historical SNPP VIIRS product collections will remain available from the LAADS archive beyond the mission decommissioning date. The last date of archive availability remains unverified. Its 13:00 UTC cessation time is superseded by NOAA Update #4 (15:40 UTC).",
     "checked_date": "2026-11-03",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED",
     "link_history": {
@@ -562,9 +562,9 @@
   {
     "evidence_id": "F07",
     "title": "NOAA CO-OPS Data Retrieval API documentation",
-    "url": "https://api.tidesandcurrents.noaa.gov/api/dev",
-    "claims": "The water_level product returns preliminary or verified six-minute observations. A datum is required. GMT can be requested. Tide predictions are a separate product.",
-    "checked_date": "2026-11-01",
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/",
+    "claims": "The water_level product returns preliminary or verified six-minute observations. The hourly_height product gives verified hourly heights. Both require a datum and accept GMT. Tide predictions are a separate product.",
+    "checked_date": "2026-12-11",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -1480,10 +1480,10 @@
   },
   {
     "evidence_id": "R26_COOPS",
-    "title": "NOAA CO-OPS station network",
-    "url": "https://tidesandcurrents.noaa.gov/stations.html",
-    "claims": "U.S. coastal, Great Lakes and territorial station network. Individual station periods and datums require lookup.",
-    "checked_date": "2026-11-15",
+    "title": "NOAA CO-OPS water-level station directory",
+    "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels",
+    "claims": "The active directory includes U.S. coasts, the Great Lakes, territories and selected international stations, including Kwajalein in the Marshall Islands. Check historical stations separately. Individual periods and datums require lookup.",
+    "checked_date": "2026-12-11",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -1884,8 +1884,8 @@
     "evidence_id": "JRC_FLOODMAP_DATA",
     "title": "JRC · global river flood hazard maps",
     "url": "https://data.jrc.ec.europa.eu/dataset/jrc-floods-floodmapgl_rp50y-tif",
-    "claims": "Global modeled fluvial inundation, documented exclusions and ODbL distribution terms.",
-    "checked_date": "2026-11-23",
+    "claims": "Modeled river inundation depths in metres for seven return periods, with documented geographic exclusions and ODbL distribution terms.",
+    "checked_date": "2026-12-11",
     "verification": "PROVIDER_DOCUMENTATION"
   },
   {
@@ -2124,8 +2124,8 @@
     "evidence_id": "ERA5_LAND_WATER_BALANCE_DOC",
     "title": "ERA5-Land · precipitation, runoff and snow water equivalent · provider documentation",
     "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
-    "claims": "Native land model near 9 km, distributed on a 0.1° CDS grid. Hourly output. Precipitation and runoff in the hourly CDS archive accumulate from the start of the 00 UTC forecast. Difference successive steps within a forecast, preserving the midnight 24-hour total. SWE is an instantaneous state.",
-    "checked_date": "2026-11-23",
+    "claims": "The land model runs near 9 km, with hourly output on the 0.1° CDS grid. ERA5 supplies atmospheric forcing. Observations influence the land analysis indirectly.",
+    "checked_date": "2026-12-11",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
@@ -2140,8 +2140,8 @@
     "evidence_id": "ERA5_LAND_WATER_BALANCE_REF1",
     "title": "ECMWF · accumulation conventions",
     "url": "https://confluence.ecmwf.int/display/CKB/ERA5-Land%3A+data+documentation",
-    "claims": "Documents forecast-start accumulations and provisional ERA5-Land-T, usually about five days behind real time and replaced by the consolidated record roughly two to three months later.",
-    "checked_date": "2026-11-24",
+    "claims": "Accumulations run from the 00 UTC forecast start through steps 1 to 24. The next 00 UTC holds the full preceding day. Provisional ERA5-Land-T typically lags by five days. Consolidated data replace it about two months after the month ends.",
+    "checked_date": "2026-12-11",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
@@ -2228,8 +2228,8 @@
     "evidence_id": "GRIDMET_DAILY_PRECIPITATION_DOC",
     "title": "gridMET · daily precipitation · provider documentation",
     "url": "https://www.climatologylab.org/gridmet.html",
-    "claims": "1/24° CONUS grid, approximately 4 km. Effective spatial detail depends on the source fields. Daily accumulations. The precipitation day follows the source observing convention; align with gauge observation windows.",
-    "checked_date": "2026-11-23",
+    "claims": "The 1/24° CONUS grid uses a nominal 07 UTC day boundary. The last 60 days are provisional. Input changes compromise inference about trends in precipitation intensity and frequency.",
+    "checked_date": "2026-12-11",
     "verification": "PROVIDER_DOCUMENTATION_REVIEWED"
   },
   {
@@ -2646,7 +2646,7 @@
     "title": "NOAA CO-OPS six-minute water levels, The Battery (8518750), October 29–30, 2012",
     "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&station=8518750&begin_date=20121029&end_date=20121030&datum=MLLW&time_zone=gmt&units=metric&format=json",
     "claims": "The bounded metric MLLW/GMT response returned 480 six-minute records spanning October 29 00:00 to October 30 23:54. All rows had quality code v. Response SHA-256 170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4.",
-    "checked_date": "2026-12-08",
+    "checked_date": "2026-12-11",
     "verification": "PROVIDER_RESPONSE_INSPECTED"
   },
   {

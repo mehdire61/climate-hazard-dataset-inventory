@@ -24,12 +24,22 @@ test('CO-OPS schedules all real listed overlap with exact endpoints and explicit
   assert.equal(plan.requests.at(-1).endTime, '1995-11-17T17:00:00.000Z');
   assert.equal(plan.unrequestedIntervals[0].startTime,'1995-07-01T00:00:00.000Z');
   assert.equal(plan.unrequestedIntervals.at(-1).endTime,'1995-11-30T23:54:00.000Z');
+  assert.match(plan.unrequestedIntervals.at(-1).reason,/later observations/);
+  assert.match(plan.notes.join(' '),/preliminary or verified status/);
   for (let i=0;i<plan.requests.length;i++) {
     const r=plan.requests[i]; assert.ok((Date.parse(r.end+'T00:00:00Z')-Date.parse(r.start+'T00:00:00Z'))/86400000 <28);
     assert.equal(new URL(r.url).searchParams.get('datum'),'MSL');
     if(i) assert.equal(Date.parse(r.startTime)-Date.parse(plan.requests[i-1].endTime),360000);
   }
   assert.deepEqual(plan.manifest.requestedWindow,{start:q.start,end:q.end});
+});
+
+test('hourly download guidance uses the correct NOAA flag definitions', () => {
+  const station = {...require('./fixtures/coops/battery-metadata.json'),coopsProduct:'hourly_height'};
+  const plan=D.prepare('noaa_coops_water_level',station,{...weather.query,start:'1960-01-01',end:'1960-01-03'});
+  assert.deepEqual(plan.errors, []);
+  assert.match(plan.manifest.notes.join(' '), /inferred heights and exceeded limits/);
+  assert.doesNotMatch(plan.manifest.notes.join(' '), /preliminary/i);
 });
 
 test('CO-OPS disjoint and overlapping metadata rows preserve real gaps without duplicate boundary requests', () => {

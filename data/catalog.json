@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.4 | 2026-12-10 | Core candidate",
+  "catalog_revision": "v0.4 | 2026-12-11 | Scientific and usability review",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -248,10 +248,10 @@
       "variable": "Total observed water level; tidal predictions are a separate product",
       "units": "Metres or feet, as requested, relative to an explicit station datum",
       "data_nature": "in_situ_observation",
-      "spatial_support": "Tide-gauge station",
-      "temporal_support": "Six-minute or hourly observations in separate products",
+      "spatial_support": "Water-level gauge at a specific station",
+      "temporal_support": "Separate products for six-minute levels (preliminary or verified) and verified hourly heights. Hourly samples can miss shorter peaks.",
       "temporal_coverage": "Station- and variable-specific historical periods through selected archive snapshot",
-      "geographic_coverage": "US coasts and territories; station-specific",
+      "geographic_coverage": "U.S. coasts, Great Lakes and territories, plus selected stations elsewhere. Check each station’s dates and datum.",
       "supported_use_cases": [
         "Total water-level comparison",
         "Derived nontidal residuals using compatible tide predictions",
@@ -274,7 +274,7 @@
         "R26_COOPS",
         "COOPS_BATTERY_REFERENCE"
       ],
-      "documentation_url": "https://api.tidesandcurrents.noaa.gov/api/dev",
+      "documentation_url": "https://api.tidesandcurrents.noaa.gov/api/prod/",
       "access_url": "https://tidesandcurrents.noaa.gov/api-helper/url-generator.html",
       "access_example_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=hazard_evidence_atlas&begin_date=20121029&end_date=20121030&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=json",
       "access_method": "Public API; build a request with the provider URL builder. A request needs station, product, dates, datum, units and time zone",
@@ -291,7 +291,7 @@
         "The Battery sample returned 480 verified six-minute metric MLLW levels for October 29–30, 2012 (GMT). Which station, operating interval, sampling product, datum/epoch, units and quality codes apply to the project’s requested dates?",
         "For a surge residual, which compatible predicted tide is available for the same station, datum, interval and time basis?"
       ],
-      "last_checked_date": "2026-12-08",
+      "last_checked_date": "2026-12-11",
       "vertical_reference": "Relative to the datum selected for the station request, such as MLLW or MSL. NAVD 88 is available at some stations. Match the station, tidal epoch, units and benchmark relationship before combining series.",
       "vertical_reference_sources": [
         "F07",
@@ -1364,7 +1364,7 @@
       "data_nature": "satellite infrared and gauge blended analysis",
       "spatial_support": "0.05 degree global land, 50S to 50N",
       "temporal_support": "Daily values; version-specific derivation from pentad/monthly analysis",
-      "temporal_coverage": "1981 onward through the pinned archive endpoint",
+      "temporal_coverage": "From 1981. Check the last date in the selected archive.",
       "geographic_coverage": "Global land, 50S to 50N",
       "supported_use_cases": [
         "Daily/seasonal precipitation comparison at appropriate support",
@@ -1400,7 +1400,7 @@
       "unresolved_questions": [
         "One representative monthly NetCDF was inspected. Which v2 daily land cells are valid for the project, and do comparison gauges also contribute to the underlying blended estimates?"
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-12-11"
     },
     {
       "product_id": "chirps_v3_daily_rnl",
@@ -1415,8 +1415,8 @@
       "units": "mm per daily interval",
       "data_nature": "gauge/infrared pentad analysis disaggregated with ERA5",
       "spatial_support": "0.05 degree global land, 60S to 60N",
-      "temporal_support": "Daily partitioning of pentad totals; calendar labels are not a uniform station observation window",
-      "temporal_coverage": "1981 onward through selected file endpoint",
+      "temporal_support": "Pentad totals are split into UTC calendar days. Contributing gauges can use different reporting windows. The last pentad runs from the 26th through month-end.",
+      "temporal_coverage": "From 1981. Check the last date in the selected files.",
       "geographic_coverage": "Global land, 60S to 60N",
       "supported_use_cases": [
         "Precipitation comparison with explicit variant and daily-window convention",
@@ -1459,7 +1459,7 @@
       "unresolved_questions": [
         "A representative RNL NetCDF was inspected. Are daily cells valid for the chosen period, and could ERA5 daily allocation or infrared-gap infilling account for agreement with the comparison data?"
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-12-11"
     },
     {
       "product_id": "chirps_v3_daily_sat",
@@ -1474,7 +1474,7 @@
       "units": "mm per daily interval",
       "data_nature": "gauge/infrared pentad analysis disaggregated with IMERG Late V07",
       "spatial_support": "0.05 degree global land, 60S to 60N",
-      "temporal_support": "Daily partitioning of pentad totals; calendar labels are not a uniform station observation window",
+      "temporal_support": "Pentad totals are split into UTC calendar days. Contributing gauges can use different reporting windows. The last pentad runs from the 26th through month-end.",
       "temporal_coverage": "1998 onward in the current daily README. Older documentation starts in 2001. Check the archive for your dates and format.",
       "geographic_coverage": "Global land, 60S to 60N",
       "supported_use_cases": [
@@ -1521,7 +1521,7 @@
       "unresolved_questions": [
         "Verify the requested format and early dates with the producer. Check for shared observations when using CHIRPS as a reference."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-12-11"
     },
     {
       "product_id": "era5_t2m",
@@ -3229,7 +3229,7 @@
       "units": "Metres of water depth above the modeled ground surface. The checked raw tile uses −9999 for NoData.",
       "data_nature": "Hydrological and hydrodynamic model simulation",
       "spatial_support": "WGS84 land grid at 3 arcseconds, roughly 90 m at the equator. Project access selects intersecting whole tiles.",
-      "temporal_support": "Static return-period scenario. A 100-year return period is a probability, not a map of a specific historical flood.",
+      "temporal_support": "Static flood scenario. The 100-year average recurrence interval corresponds to a 1% annual chance of equaling or exceeding the design flow under the model assumptions. The map gives no event date.",
       "temporal_coverage": "The map has no observation dates. The project dates do not change the RP100 layer.",
       "geographic_coverage": "JRC excludes Greenland, Antarctica and small islands with river basins below 500 km². The distribution README describes global land coverage more broadly. Check native flood depth, permanent-water codes and the project footprint.",
       "supported_use_cases": [
@@ -3272,7 +3272,7 @@
         "JRC_FLOODMAP_NOTICE",
         "JRC_FLOODMAP_ODBL"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-11",
       "vertical_reference": "Water depth in metres above the modeled ground surface. Converting depth to a water-surface elevation requires compatible terrain elevations and their vertical reference.",
       "vertical_reference_sources": [
         "JRC_FLOODMAP_README"
@@ -3529,7 +3529,7 @@
       "units": "Metres of water equivalent. Multiply by 1,000 for millimetres. Snow is stored water at the valid time.",
       "data_nature": "Land-surface model replay driven by ERA5 atmospheric forcing",
       "spatial_support": "Native land model near 9 km, distributed on a 0.1° CDS grid.",
-      "temporal_support": "Hourly output. Precipitation and runoff in the hourly CDS archive accumulate from the start of the 00 UTC forecast. Difference successive steps within a forecast, preserving the midnight 24-hour total. SWE is an instantaneous state.",
+      "temporal_support": "CDS precipitation and runoff accumulate from the 00 UTC forecast start. For hourly amounts, use 01 UTC directly. From 02 UTC through the next 00 UTC, subtract the previous hour’s reading. The raw midnight value is the previous UTC day’s total. SWE is an instantaneous state.",
       "temporal_coverage": "1950 onward, with a provisional recent tail. Verify actual file dates and production status in CDS.",
       "geographic_coverage": "Global land grid. Check the land mask and snow/ice handling in each cell.",
       "supported_use_cases": [
@@ -3539,7 +3539,7 @@
         "Station rainfall, river discharge, measured snow depth or interchangeable independent estimates of the same event."
       ],
       "limitations": [
-        "The forecast reset changes the differencing rule at midnight; retain the forecast steps.",
+        "For precipitation and runoff, never subtract the 00 UTC total from the 01 UTC value. They belong to different forecasts.",
         "Total runoff represents water generated over a grid cell. Routing is required to compare it with streamflow."
       ],
       "dependence_notes": "ERA5-Land uses ERA5 atmospheric forcing. Comparing the two products does not give an independent forcing check.",
@@ -3567,7 +3567,7 @@
       "unresolved_questions": [
         "The ERA5-Land CDS request was dry-run. Does the chosen hourly accumulation use the daily forecast reset, and are adjacent steps and the following 00 UTC endpoint available for the target daily total?"
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-11",
       "search_aliases": [
         "SWE",
         "snow water equivalent"
@@ -3695,7 +3695,7 @@
       "units": "Millimetres of water per day.",
       "data_nature": "Gridded meteorological forcing blending station-derived climatology and regional weather data",
       "spatial_support": "1/24° CONUS grid, approximately 4 km. Effective spatial detail depends on the source fields.",
-      "temporal_support": "Daily accumulations. The precipitation day follows the source observing convention; align with gauge observation windows.",
+      "temporal_support": "Daily precipitation. The nominal gridMET day runs from 07 UTC to 07 UTC (midnight Mountain Standard Time). Verify the source period before pairing with gauges.",
       "temporal_coverage": "Daily CONUS precipitation begins in 1979. On November 24, 2026 the provider time axis and a sampled land cell reached November 22. Recent data can be revised.",
       "geographic_coverage": "Contiguous United States. Use the original raster mask near coastlines and domain edges.",
       "supported_use_cases": [
@@ -3705,7 +3705,7 @@
         "Site-measured precipitation or independent validation against PRISM and NLDAS-2."
       ],
       "limitations": [
-        "Terrain-scale precipitation gradients and extremes can be smoothed; verify time support and provisional updates."
+        "Changing data sources can distort trends in precipitation intensity and frequency. The grid can smooth extremes and sharp gradients across terrain. The latest 60 days are preliminary."
       ],
       "dependence_notes": "gridMET combines PRISM spatial information with NLDAS-2 and other meteorological inputs. These sources can share station signals.",
       "evidence_ids": [
@@ -3730,7 +3730,7 @@
       "unresolved_questions": [
         "The gridMET precipitation route was reviewed. Verify the selected daily grid’s reporting interval and missing cells, the local terrain represented by the grid, and the gauges shared with the comparison."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-11"
     },
     {
       "product_id": "nldas2_hourly_forcing_precip",

@@ -39,6 +39,7 @@
   let keptResults=[],keptFootprints={},keptLineage=null,keptGeneration=0,unsavedKept=false;
   function warnOnLeave(event){event.preventDefault();event.returnValue='';}
   function keptChanged(dirty){
+    if(dirty)projectImportGeneration++;
     unsavedKept=dirty;
     if(dirty)window.addEventListener('beforeunload',warnOnLeave);
     else window.removeEventListener('beforeunload',warnOnLeave);
@@ -110,7 +111,8 @@
     if(variable&&count&&!quantified)return 'The provider returned '+variable+' reports, but none has a quantified daily value that passes the displayed flag checks. Inspect the provider flags below.';
     if (!variable || count || totals) return '';
     const label={temperature:'daily maximum or minimum temperature',precipitation:'precipitation amount',snow:'daily snowfall'}[variable];
-    return 'No '+label+' was returned for this station in the preview period.';
+    const partial=sample?.window&&(sample.window.start!==query.start||sample.window.end!==query.end);
+    return 'No '+label+' was returned for this station in the preview period.'+(partial?' The preview covers only part of the project. Check the variable’s dates and try a narrower window.':'');
   }
   const coordinate = (v, positive, negative) => Math.abs(v).toFixed(3) + '° ' + (v < 0 ? negative : positive);
   const siteLabel = q => q.mode === 'area' ? q.areaName || 'Project area' : coordinate(q.lat, 'N', 'S') + ', ' + coordinate(q.lon, 'E', 'W');
@@ -133,9 +135,13 @@
   }
 
   const intro = node('div', {class: 'sc-intro'},node('div', {},
-    node('h1', {id: 'sc-heading'}, 'Check data for your project'),
+    node('h1', {id: 'sc-heading', tabindex:'-1'}, 'Check data for your project'),
     p('Screen historical observations, reference datasets and selected modeled scenarios. Downscaled future climate projections are outside this inventory.','sc-intro-scope'),
-    node('details', {class:'sc-scope'},node('summary',{},'Geographic scope'),p('Global and regional datasets. Integrated river and coastal station tools primarily serve U.S. locations and territories. GHCN-Daily weather stations are international. Coverage varies by variable and period.'))));
+    node('details', {class:'sc-scope'},node('summary',{},'Geographic scope'),p('Global and regional datasets. Integrated river and coastal station tools primarily serve U.S. locations and territories. GHCN-Daily weather stations are international. Coverage varies by variable and period.'))),
+    node('ol',{class:'sc-steps','aria-label':'How to check a site'},
+      node('li',{},'Set a point or boundary and dates.'),
+      node('li',{},'Select ',node('strong',{},'Check site'),', then choose a hazard.'),
+      node('li',{},'Inspect files, observations and gaps.')));
   host.setAttribute('aria-labelledby', 'sc-heading');
   const form = node('form', {class: 'sc-query', novalidate: ''});
   const modeSelect = node('select', {id: 'sc-mode', class: 'sc-select'}, node('option', {value: 'point'}, 'Point'), node('option', {value: 'area'}, 'Project area'));
@@ -239,7 +245,7 @@
   const mapTools=node('details',{class:'sc-map-tools'},node('summary',{},'Map and boundary tools'),geographyPanel);form.append(mapTools,checkActions);
   function showProjectMap() {if (!mapUserCollapsed && !mapTools.open) mapTools.open=true;}
   mapTools.addEventListener('toggle',()=>{mapUserCollapsed=!mapTools.open;mapApi?.setVisible(mapTools.open && !host.hidden);if(mapTools.open)requestAnimationFrame(()=>{mapApi?.invalidate();if(discovery?.stations?.length)mapApi?.fitCandidates();else mapApi?.fit();});else mapApi?.cancelDrawing();});
-  const exampleBar = node('div', {class: 'sc-examples'}, node('span', {}, 'Try a saved, real-data example:'));
+  const exampleBar = node('div', {class: 'sc-examples'}, node('span', {}, 'Explore saved observations'));
   for (const ex of examples) exampleBar.append(button(shortNames[ex.productId] || ex.label, () => loadExample(ex), 'sc-example', {title: ex.label}));
   if (!examples.length) exampleBar.hidden = true;
   const summary = node('div', {role: 'group', class: 'sc-summary', 'aria-label': 'Filter catalog screening results'});
@@ -261,6 +267,7 @@
   const accessFilter = node('select', {class: 'sc-select', id: 'sc-access-filter', 'aria-label': 'Filter by how to get data'}, node('option', {value: ''}, 'All access routes'));
   for (const [value,label] of Object.entries(accessLabels)) accessFilter.append(node('option', {value}, label));
   const overview=node('section',{class:'sc-overview',id:'sc-overview',tabindex:'-1','aria-labelledby':'sc-overview-title'});
+  const appliedSite=p('','sc-applied-site');
   const caption = p('', 'sc-list-caption');
   const list = node('div', {role: 'group', class: 'sc-record-list', 'aria-label': 'Screened catalog records'});
   const panel = node('article', {class: 'sc-detail', id: 'sc-detail', tabindex: '-1'});
@@ -292,7 +299,7 @@
   const bottom = node('div', {class: 'sc-bottom-note'},briefExport,scopedExport,summaryExport,button('Screening definitions ↑',()=>{guide.open=true;reveal(guide.querySelector('summary'));}));
   const workspace = node('div', {class: 'sc-workspace'}, catalog, panel);
   const keptSection=node('section',{id:'sc-kept-results',hidden:'',tabindex:'-1','aria-label':'Kept results'});
-  host.append(intro, form, projectTools, exampleBar, hazardChoice, overview, workspace, keptSection, bottom, announce);
+  host.append(intro, form, node('div',{class:'sc-project-options'},projectTools,exampleBar), hazardChoice, overview, workspace, keptSection, bottom, announce);
   remember.addEventListener('change',()=>{if(remember.checked)saveRecent();else clearRecent();});
   projectFile.addEventListener('change',async()=>{
     const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;screeningController?.abort();cancelAreaLookup();invalidateShare();
@@ -726,11 +733,12 @@
     }catch(error){projectMessage.textContent=error.message;}
   }
   async function restoreProject(state){
-    const prepared=state.query.mode==='area'?await screenArea(state.query,projectImportGeneration):null;
-    if(state.query.mode==='area'&&!prepared)return false;
     if(unsavedKept && !window.confirm('Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.')){
       projectMessage.textContent='Current project and kept results retained.';updateSharedProject();return false;
     }
+    // Confirm before a potentially expensive basin check. A later edit invalidates this import.
+    const prepared=state.query.mode==='area'?await screenArea(state.query,projectImportGeneration):null;
+    if(state.query.mode==='area'&&!prepared)return false;
     keptChanged(false);
     cancelAvailability();checkOnHazardChoice=false;
     measurementId=state.measurement||'';
@@ -918,6 +926,8 @@
   }
   function renderHazardChoice() {
     const chosen = hazardFilter !== null;
+    appliedSite.textContent=(dirty?'Inputs changed. Run Check site to update these results. Last check · ':'Checked location · ')+siteLabel(query);
+    appliedSite.classList.toggle('sc-stale',dirty);
     const applied=!dirty&&results.length>0;
     const toReview=new Set(results.filter(r=>r.status!=='excluded'&&r.networkInScope!==false).map(r=>r.productId));
     hazardCountNote.textContent=applied?'Counts show catalog matches for your dates and area. Station coverage and files need a provider check.':'Catalog totals. Submit the project to update the counts.';
@@ -1099,13 +1109,13 @@
         choices.map(([id,label])=>node('option',{value:id},label)));
       select.value=measurementId;
       select.addEventListener('change',()=>{
-        cancelAvailability();measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
+        projectImportGeneration++;cancelAvailability();measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
         selectScopedRecord();alignGhcnPreview();renderSummary();renderOverview();renderPanel();updateSharedProject();saveRecent();
         document.getElementById('sc-measurement')?.focus({preventScroll:true});
       });
       measurementControl=node('div',{class:'sc-field sc-measurement'},node('label',{for:select.id},'What do you need to measure?'),select,choice?p(choice[3]):null);
     }
-    overview.replaceChildren(node('div',{class:'sc-overview-heading'},node('h2',{id:'sc-overview-title'},compact?'Dataset shortlist':'Dataset coverage matrix'),node('span',{},summaryText+' · '+projectDates)),measurementControl||'',
+    overview.replaceChildren(node('div',{class:'sc-overview-heading'},node('h2',{id:'sc-overview-title'},compact?'Dataset shortlist':'Dataset coverage matrix'),node('span',{},summaryText+' · '+projectDates)),appliedSite,measurementControl||'',
       p('Date bars show periods documented in the catalog. Provider checks update the shortlist for this project.','sc-matrix-explainer'),...(canExpand||canCheck?[tools]:[]),...(noFit?[noFit]:[]),patternLegend,grid,guide);
   }
 
@@ -1114,7 +1124,7 @@
     periodSelect.value = 'dates'; periodCount.hidden = true; periodError = '';
     document.getElementById('sc-past-days').removeAttribute('aria-invalid');
     periodNote.classList.remove('sc-period-invalid');
-    periodNote.textContent = 'Shortcuts end yesterday (UTC). Provider reporting days vary; recent data may be delayed or provisional.';
+    periodNote.textContent = 'Shortcuts end yesterday (UTC). Reporting days vary. Recent data may be delayed or provisional.';
   }
   function applyRecentPeriod() {
     if (periodSelect.value === 'dates') {resetPeriod();updateCheckGuidance();return;}
@@ -1193,7 +1203,7 @@
       const buffer=rangeField.querySelector('#sc-buffer');
       if(!buffer)rangeField.replaceChildren(node('label', {for: 'sc-buffer'}, 'Outside buffer · km'), node('input', {id: 'sc-buffer', type: 'number', min: 0, step: 'any', value: draftBufferKm, required: ''}));
       else if(!Object.is(buffer.valueAsNumber,draftBufferKm))buffer.value=Number.isFinite(draftBufferKm)?draftBufferKm:'';
-      queryHint.textContent = 'Area buffer defaults to 0 km; catalog screening uses the original footprint.';
+      queryHint.textContent = 'The buffer extends station and proximity searches. Grid coverage uses the original footprint.';
     }
     areaSelection.replaceChildren();
     if (draftArea) {
@@ -1239,7 +1249,7 @@
   }
   function updateRadiusHint() {
     queryHint.id='sc-query-hint';
-    queryHint.textContent=draftPoint.radiusKm>=1000?'Wide station search ('+draftPoint.radiusKm.toLocaleString()+' km). Distant stations can enter the results and provider listings may be incomplete. The product footprint is still checked at the project point.':'WGS84 coordinates · the radius sets the station search area';
+    queryHint.textContent=draftPoint.radiusKm>=1000?'Wide station search ('+draftPoint.radiusKm.toLocaleString()+' km). Distant stations can enter the results and provider listings may be incomplete. Some coastal, event and satellite checks also use the radius.':'WGS84 · Use negative values for west and south. The radius applies to stations and selected proximity checks.';
   }
   function geometryError(message) {inputError.replaceChildren(node('p', {}, message)); inputError.hidden = false; announce.textContent = message;}
   function acceptArea(area,loadToken) {
@@ -1617,7 +1627,7 @@
     renderHazardChoice();
     const scoped = scopedResults();
     const entries = [
-      ['possible', scoped.filter(r=>r.status==='possible').length, 'Dates and area fit', 'Read any partial-fit details'],
+      ['possible', scoped.filter(r=>r.status==='possible').length, 'Potential matches', 'Check partial coverage and limits'],
       ['lookup', scoped.filter(r=>lookupStatus(r.status)).length, 'Needs a next step', 'Filter by the action below'],
       ['excluded', scoped.filter(r=>r.status==='excluded').length, 'Outside area or dates', 'Each result names the failed check']
     ];
@@ -2893,11 +2903,11 @@
           const reports = expected === null ? 'Daily values returned · ' + numeric.length : numeric.length + ' of ' + expected + (expected === 1 ? ' day' : ' days') + ' reported';
           const totals = multiDay.length ? ' · ' + multiDay.length + ' multi-day total' + (multiDay.length === 1 ? '' : 's') : '';
           const coverage = node('small', {id: 'sc-variable-coverage-' + i}, reports + totals);
-          tab.append(coverage);
-          tab.setAttribute('aria-label', label);
           tab.setAttribute('aria-describedby', coverage.id);
+          tabs.append(node('div',{class:'sc-series-choice'},tab,coverage));
+        } else {
+          tabs.append(tab);
         }
-        tabs.append(tab);
       });
       box.append(tabs);
     }

@@ -289,6 +289,10 @@ test('GHCN snowfall opens its own series and reports a snowfall-specific gap whe
   c.series=[{key:'PRCP',points:[{value:15,flags:{}}]}];
   assert.equal(run(c,'preferredSeries(series)'),-1);
   assert.match(run(c,"missingPreviewMessage({count:0,totals:0,variable:'snow'})"),/No daily snowfall/);
+  c.sample={window:{start:query.start,end:query.start}};
+  assert.match(run(c,"missingPreviewMessage({count:0,totals:0,variable:'snow'})"),/only part of the project/);
+  c.sample.window={start:query.start,end:query.end};
+  assert.doesNotMatch(run(c,"missingPreviewMessage({count:0,totals:0,variable:'snow'})"),/only part of the project/);
   c.series.push({key:'SNOW',points:[{value:0,flags:{}}]});
   assert.equal(run(c,'series[preferredSeries(series)].key'),'SNOW');
 });

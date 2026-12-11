@@ -2,13 +2,15 @@
 (function (root) {
   'use strict';
   const bucket = 'https://noaa-ghcn-pds.s3.amazonaws.com/';
+  // NOAA's eight-character station suffix can include hyphens, underscores and mixed case.
+  const stationIdPattern = /^[A-Z]{2}[A-Z0-9][A-Za-z0-9_-]{8}$/;
   const fields = ['ID','DATE','DATA_VALUE','M_FLAG','Q_FLAG','S_FLAG','OBS_TIME'];
   const units = {TMAX:10, TMIN:10, PRCP:10, MDPR:10, SNOW:1, MDSF:1, DAPR:1, DASF:1};
   const header = 'ID,DATE,ELEMENT,DATA_VALUE,M_FLAG,Q_FLAG,S_FLAG,OBS_TIME';
   const MiB = 1024 * 1024;
   function fail(message, code = 'ARCHIVE_SCHEMA') { throw Object.assign(new Error(message), {code}); }
   function stationUrl(id) {
-    if (!/^[A-Z0-9_]{11}$/.test(id)) fail('Invalid NOAA station ID.', 'INPUT');
+    if (!stationIdPattern.test(id)) fail('Invalid NOAA station ID.', 'INPUT');
     return bucket + 'csv.gz/by_station/' + id + '.csv.gz';
   }
   async function readBytes(stream, limit) {
@@ -221,7 +223,7 @@
     return {rows:[...rows.values()],previewCsv:rawText,rawText,rawBytes:new TextEncoder().encode(rawText),rawMime:'text/csv',rawFormat:'csv',
       observationSource:'NOAA GHCN-Daily annual archive',sourceUrls,listingUrls};
   }
-  const api = {read,stationUrl,stationCsv,units};
+  const api = {read,stationUrl,stationCsv,units,stationIdPattern};
   root.SiteGhcnArchive = api;
   if (typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

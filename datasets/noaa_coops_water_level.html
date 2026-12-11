@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOAA CO-OPS observed water levels · Climate-Hazard Dataset Inventory</title>
-<meta name="description" content="NOAA CO-OPS observed water levels from NOAA CO-OPS. Total observed water level; tidal predictions are a separate product. US coasts and territories; station-specific">
+<meta name="description" content="NOAA CO-OPS observed water levels from NOAA CO-OPS. Total observed water level; tidal predictions are a separate product. U.S. coasts, Great Lakes and territories, plus selected stations elsewhere. Check each station’s dates and datum.">
 <link rel="canonical" href="https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/noaa_coops_water_level.html">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="catalog.css">
@@ -15,7 +15,7 @@
   "@id": "https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/noaa_coops_water_level.html#dataset",
   "url": "https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/noaa_coops_water_level.html",
   "name": "NOAA CO-OPS observed water levels",
-  "description": "NOAA CO-OPS observed water levels from NOAA CO-OPS. Total observed water level; tidal predictions are a separate product. US coasts and territories; station-specific",
+  "description": "NOAA CO-OPS observed water levels from NOAA CO-OPS. Total observed water level; tidal predictions are a separate product. U.S. coasts, Great Lakes and territories, plus selected stations elsewhere. Check each station’s dates and datum.",
   "variableMeasured": "Total observed water level; tidal predictions are a separate product",
   "creditText": "NOAA CO-OPS",
   "includedInDataCatalog": {
@@ -26,7 +26,7 @@
   },
   "subjectOf": {
     "@type": "CreativeWork",
-    "url": "https://api.tidesandcurrents.noaa.gov/api/dev"
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/"
   }
 }</script>
 </head>
@@ -41,10 +41,10 @@
 <h2>Measurement and coverage</h2>
 <dl><dt>Edition</dt><dd>API snapshot; verified historical observations are preferred</dd>
 <dt>Units</dt><dd>Metres or feet, as requested, relative to an explicit station datum</dd>
-<dt>Geographic coverage</dt><dd>US coasts and territories; station-specific</dd>
+<dt>Geographic coverage</dt><dd>U.S. coasts, Great Lakes and territories, plus selected stations elsewhere. Check each station’s dates and datum.</dd>
 <dt>Period of record</dt><dd>Station- and variable-specific historical periods through selected archive snapshot</dd>
-<dt>Spatial support</dt><dd>Tide-gauge station</dd>
-<dt>Temporal support</dt><dd>Six-minute or hourly observations in separate products</dd>
+<dt>Spatial support</dt><dd>Water-level gauge at a specific station</dd>
+<dt>Temporal support</dt><dd>Separate products for six-minute levels (preliminary or verified) and verified hourly heights. Hourly samples can miss shorter peaks.</dd>
 <dt>Vertical reference</dt><dd>Relative to the datum selected for the station request, such as MLLW or MSL. NAVD 88 is available at some stations. Match the station, tidal epoch, units and benchmark relationship before combining series.</dd></dl>
 <h2>Limitations</h2>
 <ul><li>Outages, station datums and epochs, and site representativeness require review. Distinguish preliminary from verified observations.</li></ul>
@@ -52,7 +52,7 @@
 <p>Check whether observations were used for model calibration or assimilation. A nontidal residual can contain processes beyond pure meteorological surge.</p>
 <h2>Access and terms</h2>
 <p>Provider open-data terms; acknowledge source and retain version/record notices. Review any third-party restrictions.</p>
-<ul><li><a href="https://api.tidesandcurrents.noaa.gov/api/dev">Provider documentation</a></li>
+<ul><li><a href="https://api.tidesandcurrents.noaa.gov/api/prod/">Provider documentation</a></li>
 <li><a href="https://tidesandcurrents.noaa.gov/api-helper/url-generator.html">Provider data access</a></li></ul>
 </main>
 <footer>Catalog curated by <a href="https://github.com/mehdire61">Mehdi Rezaeianzadeh</a>.</footer>

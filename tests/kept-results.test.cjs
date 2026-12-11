@@ -280,6 +280,41 @@ test('a catalog update under the same ID needs its own edition review',()=>{
   }finally{if(original===undefined)delete global.InventoryApp;else global.InventoryApp=original;}
 });
 
+test('all ERA5 pairs disclose their common origin without equating model-level inputs with diagnostics',()=>{
+  const land='era5_land_water_balance',balance='era5_single_level_water_balance';
+  const ids=[land,balance,'era5_t2m','era5_t2m_interval_extrema','era5_wind10','era5_gust10'];
+  for(const [i,a] of ids.entries())for(const b of ids.slice(i+1)){
+    const keptPair=[a,b].map(catalogResult);
+    const rows=kept.lineageView(keptPair).current;
+    assert.equal(rows.length,1,a+' / '+b);
+    const [row]=rows;
+    assert.deepEqual(kept.lineageView(keptPair.toReversed()).current,rows);
+    if(a===land){
+      assert.equal(row.basis,'Shared atmospheric forcing');
+      assert.ok(row.sources.includes('https://essd.copernicus.org/articles/13/4349/2021/'));
+      assert.match(row.text,b===balance?/water-balance fields/:/lowest model level.*limits independence.*does not establish direct use/);
+    }else assert.equal(row.basis,'Same ERA5 reanalysis system');
+  }
+  const current=kept.lineageView(ids.map(catalogResult)).current;
+  assert.equal(current.length,3);
+  assert.ok(current.every(row=>row.basis!=='Relationship unverified'));
+  assert.equal(kept.lineageView([catalogResult(land),{...catalogResult('era5_gust10'),edition:'unknown'}]).current[0].basis,'Relationship unverified');
+});
+
+test('CHIRPS separates month-end timing, gap filling and shared climatology from direct use of current editions',()=>{
+  const sat='chirps_v3_daily_sat',rnl='chirps_v3_daily_rnl',imerg='gpm_imerg_final_v07b',gpcc='gpcc_monthly_v2025';
+  const compare=(...ids)=>kept.lineageView(ids.map(catalogResult)).current;
+  assert.match(compare(sat,rnl)[0].text,/26th through month-end/);
+  const [fill]=compare(sat,'era5_land_water_balance');
+  assert.match(fill.text,/through 2022.*2023 onward remain missing/);
+  assert.ok(fill.sources.includes('https://www.chc.ucsb.edu/data/chirps3/diagnostics'));
+  for(const id of [sat,rnl]){
+    assert.match(compare(id,gpcc)[0].text,/station normals.*v2025.*unverified/);
+    assert.match(compare(id,imerg)[0].text,/Final v6.*V07B.*unverified/);
+  }
+  assert.equal(compare(rnl,imerg,gpcc).filter(row=>row.basis==='Relationship unverified').length,0);
+});
+
 test('import validates a structured warning before using its selection, sources or compatibility text',async()=>{
   const invalid=[
     doc=>{doc.sharedInputs={text:'A string field was expected'};},

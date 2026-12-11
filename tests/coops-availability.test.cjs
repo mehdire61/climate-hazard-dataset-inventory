@@ -61,6 +61,15 @@ test('Great Lakes IGLD is provider-documented despite missing table entry; known
  assert.equal(blocked.coopsAvailability.state,'datum_required');assert.equal(blocked.coopsAvailability.canTryPreview,false);assert.deepEqual(blocked.coopsAvailability.availableDatums,[]);
  assert.throws(()=>P.requestURL('noaa_coops_water_level',blocked,query,{allowUnverified:true}),e=>e.code==='DATUM_REQUIRED');
 });
+test('a station list entry alone cannot default Old Woman Creek to IGLD, even on an unverified attempt', async()=>{
+ const q={...query,start:'2014-07-01',end:'2014-07-07'};
+ for(const coopsProduct of ['water_level','hourly_height']){
+  const s={id:'9063075',greatlakes:true,coopsProduct},options={allowUnverified:true,fetchImpl:()=>assert.fail('No request should be sent')};
+  const w=P.previewWindow('noaa_coops_water_level',q,s,options);
+  assert.equal(w.available,false);assert.equal(w.coverageStatus,'datum_required');assert.match(w.notes.join(' '),/NAVD88/);
+  await assert.rejects(P.retrieve('noaa_coops_water_level',s,q,options),e=>e.code==='DATUM_REQUIRED');
+ }
+});
 test('valid zero/negative datum offsets and official aliases survive; tide metrics never become request datums',()=>{
  const rows=[{name:'MSL',value:0},{name:'MLLW',value:-0.179},{name:'NAVD88',value:0.276},{name:'CRD_OFFSET',value:-1},{name:'GT',value:1},{name:'DTL',value:1},{name:'HWI',value:7}];
  const d=C._test.parseMetadata(metadata('8594900',rows),'8594900'),codes=d.availableDatums.map(d=>d.code);

@@ -270,6 +270,26 @@ test('NCEI discovery includes a precipitation-only station and does not impose a
   const r = await P.discover('ghcn_daily', weather.query, { fetchImpl: async u => { assert.equal(new URL(u).searchParams.has('dataTypes'), false); return response({ count: 1, results: [item] }); } });
   assert.equal(r.stations.length, 1); assert.deepEqual(r.stations[0].variables.map(v => v.key), ['PRCP']); assert.equal(r.complete, true);
 });
+test('GHCN station discovery, numbering systems and all data routes preserve NOAA identifier punctuation and case', async () => {
+  const archive = require('../src/ghcn-archive.js'), download = require('../src/station-download.js');
+  const stations = {'BR00A6-0010':'Unspecified', US10red_015:'CoCoRaHS', USS0010k05s:'SNOTEL'};
+  for (const [id, label] of Object.entries(stations)) {
+    const item = ghcnItem(1);
+    item.stations[0].id = id;
+    const found = await P.discover('ghcn_daily', weather.query, {fetchImpl:async () => response({count:1,results:[item]})});
+    assert.equal(found.complete, true);
+    const station = found.stations[0];
+    assert.deepEqual([station.id,station.networkLabel], [id,label]);
+    assert.equal(new URL(P.requestURL('ghcn_daily',station,weather.query)).searchParams.get('stations'), id);
+    assert.equal(new URL(download.prepare('ghcn_daily',station,weather.query).directUrl).searchParams.get('stations'), id);
+    assert.equal(new URL(P.ghcnStationFileUrl(id)).pathname, '/pub/data/ghcn/daily/all/'+id+'.dly');
+    assert.equal(new URL(archive.stationUrl(id)).pathname, '/csv.gz/by_station/'+id+'.csv.gz');
+  }
+  for (const id of ['BR00A6/0010','US1../badid','US10red?015','US10red#015']) {
+    assert.throws(()=>P.ghcnStationFileUrl(id), failure('INPUT'));
+    assert.throws(()=>archive.stationUrl(id), failure('INPUT'));
+  }
+});
 test('each requested weather element can establish a candidate and preview period independently', async () => {
   const query = {...weather.query, start: '2020-07-01', end: '2020-07-03'};
   for (const element of ['SNOW', 'MDPR', 'DAPR', 'MDSF', 'DASF']) {

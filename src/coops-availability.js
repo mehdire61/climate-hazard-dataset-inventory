@@ -108,6 +108,9 @@
     }
     return {periods,hourlyPeriods,listedProducts:[...new Set(listedProducts)]};
   }
+  // NOAA's station notice overrides the generic Great Lakes flag even before lookup.
+  // https://tidesandcurrents.noaa.gov/waterlevels.html?id=9063075
+  const datumWarning = id => String(id) === '9063075' ? 'NOAA references Old Woman Creek (9063075) water levels to NAVD88. The IGLD85 default does not apply. Review the datum with NOAA before retrieval.' : '';
   function parseMetadata(data, id) {
     if (!data || data.count !== 1 || !Array.isArray(data.stations) || data.stations.length !== 1 || data.stations[0]?.id !== id) fail('NOAA station details are missing or identify another station.');
     const station = data.stations[0]; if (typeof station.greatlakes !== 'boolean') fail('NOAA Great Lakes classification is missing or malformed.');
@@ -121,10 +124,10 @@
     }
     if (station.greatlakes) {add('IGLD','NOAA documented Great Lakes request datum'); add('LWD','NOAA documented Great Lakes request datum');}
     else add('STND','NOAA water-level interface offers this station-specific reference');
-    const datumReviewRequired = id === '9063075';
+    const warning = datumWarning(id), datumReviewRequired = !!warning;
     return {greatlakes:station.greatlakes,stationDetails:copy(station.details || {}),availableDatums:datumReviewRequired ? [] : availableDatums,
       datumTableStatus:Array.isArray(rows) && rows.length ? 'listed' : 'unresolved',datumMetadata:{epoch:collection?.epoch ?? null,units:collection?.units ?? null,accepted:collection?.accepted ?? null,sourceNames:(rows || []).map(row => row.name)},
-      datumReviewRequired,datumNote:datumReviewRequired ? 'NOAA identifies Old Woman Creek (9063075) water levels as NAVD88, not IGLD85. The Great Lakes flag does not establish the request datum here; review with NOAA before retrieval.' : 'Datum options follow NOAA metadata and its own water-level interface. They do not establish actual observations, datum equivalence or epoch compatibility.'};
+      datumReviewRequired,datumNote:warning || 'Datum options follow NOAA metadata and its own water-level interface. They do not establish actual observations, datum equivalence or epoch compatibility.'};
   }
   function mergedIntervals(periods, slot = SLOT) {
     const merged = [];
@@ -154,7 +157,7 @@
     const finish = (state,label,message) => Object.assign(a,{state,label,message:message + (a.alternativeProduct ? ' ' + a.alternativeProduct.label + ' are also listed for these dates; select that product explicitly to inspect its intervals.' : '')});
     if (a.inventoryStatus === 'unchecked' && a.metadataStatus === 'unchecked') return finish('unchecked','Availability not checked','Selected water-level product, period and datum metadata have not been checked.');
     if (a.inventoryStatus === 'ok' && !periods.length) return finish('product_not_listed',spec.label + ' not listed','The station inventory lists ' + a.listedProducts.join(', ') + ', but no ' + spec.periodLabel + ' water-level product. This is not evidence of no observations in other products or archives.');
-    if (a.datumReviewRequired || station.id === '9063075') return finish('datum_required','Station-specific datum review required',a.datumNote || 'NOAA identifies this station as a special datum case; the generic Great Lakes default cannot be assumed.');
+    if (a.datumReviewRequired || datumWarning(station.id)) return finish('datum_required','Station-specific datum review required',datumWarning(station.id) || a.datumNote || 'NOAA requires a station-specific datum check.');
     if (!supported && a.metadataStatus === 'ok' && a.datumTableStatus === 'listed') return finish('datum_required','Choose a supported datum',selected + ' is not established by the reviewed station datum options. Choose an explicitly listed alternative; no datum is substituted automatically.');
     if (a.explicitDatum && !supported) return finish('datum_required','Chosen datum unverified','The explicitly chosen datum is not supported by the retained metadata. Review the available datum options.');
     const start = Date.parse(query.start + 'T00:00:00Z'), end = Date.parse(query.end + 'T00:00:00Z') + DAY-SLOT;
@@ -167,7 +170,7 @@
       return finish('outside_period','Outside listed ' + spec.periodLabel + ' periods','The requested dates do not overlap the listed ' + spec.periodLabel + ' observation intervals. Station installation/removal dates are not used as observation-period boundaries.');
     }
     if (a.inventoryStatus !== 'ok' || a.metadataStatus !== 'ok' || !supported) {
-      a.canTryPreview = !a.datumReviewRequired && station.id !== '9063075' && !(spec.id==='hourly_height' && query.end>=new Date().toISOString().slice(0,7)+'-01');
+      a.canTryPreview = !(spec.id==='hourly_height' && query.end>=new Date().toISOString().slice(0,7)+'-01');
       return finish('unresolved','Availability unresolved','The product/period or default-datum metadata could not be established. Retry the metadata check or deliberately attempt an unverified preview using ' + selected + '; that attempt is not evidence of availability.');
     }
     const full = overlap.some(p => p.start <= start && p.end >= end);
@@ -277,6 +280,6 @@
     }
     emit(); await Promise.all(Array.from({length:Math.min(3,pending.length)},worker)); emit(); return snapshot();
   }
-  const api = {productSpec,checkCoopsStations,assessCoopsStation,previewWindow,metadataURL,inventoryURL,observationIntervals:mergedIntervals}; root.SiteCoopsAvailability = api;
+  const api = {productSpec,datumWarning,checkCoopsStations,assessCoopsStation,previewWindow,metadataURL,inventoryURL,observationIntervals:mergedIntervals}; root.SiteCoopsAvailability = api;
   if (typeof module === 'object' && module.exports) module.exports = {...api,_test:{parseInventory,parseMetadata,xmlTree,mergedIntervals}};
 })(typeof globalThis !== 'undefined' ? globalThis : this);

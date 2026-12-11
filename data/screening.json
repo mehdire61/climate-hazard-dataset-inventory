@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "review_date": "2026-12-10",
-  "catalog_revision": "v0.4 | 2026-12-10 | Core candidate",
+  "review_date": "2026-12-11",
+  "catalog_revision": "v0.4 | 2026-12-11 | Scientific and usability review",
   "scope": "Documented dates and extents for dataset discovery; actual files or station observations require a separate check.",
   "date_policy": "Historical inclusive calendar dates, ending no later than today in UTC. Monthly/annual/event/scenario support remains explicit; dates are not converted into daily availability.",
   "spatial_policy": "WGS84 longitude/latitude. Regional boxes are conservative screening bounds. A generalized Natural Earth country layer provides a coarse land check only; a possible mask conflict is never a firm no-data finding.",
@@ -3015,8 +3015,8 @@
         "R26_COOPS",
         "COOPS_BATTERY_REFERENCE"
       ],
-      "curation_reviewed_on": "2026-12-08",
-      "catalog_documentation_checked_on": "2026-12-08",
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Total water level is not storm-surge residual or overland flood depth. Match vertical datum and time zone."
     },
@@ -6570,8 +6570,8 @@
         "A21",
         "ATLAS_ATM_S05"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Daily disaggregation is not independent daily station truth. Version 2 and version 3 have different domains and methods."
     },
@@ -6612,8 +6612,8 @@
         "ATLAS_ATM_S06",
         "ATLAS_ATM_S05"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Daily values redistribute pentad totals using ERA5; agreement with ERA5 is not independent validation.",
       "web_recheck": {
@@ -6664,8 +6664,8 @@
         "ATLAS_ATM_S07",
         "R26_CHIRPS3"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Daily values redistribute pentad totals using IMERG; agreement with IMERG is not independent validation.",
       "web_recheck": {
@@ -12946,7 +12946,7 @@
         ],
         "uncertain_windows": [],
         "known_through": "2026-09-30",
-        "note": "NCAR metadata checked 2026-11-16 lists records through 2026-09-30; this is a checked date, not a permanent archive endpoint. Alaska and Puerto Rico enter the archive in April 2017. April 2017 is encoded at month resolution for this selected archive, not as a verified first valid cell/day or a universal product-family start."
+        "note": "On 2026-11-16, NCAR listed records through 2026-09-30. Newer files may exist. This archive adds Alaska and Puerto Rico in April 2017. Verify the first valid day and cell in the selected files."
       },
       "access_requirement": "route_dependent",
       "access_note": "Selected archive or provider download; not tested",
@@ -13535,8 +13535,8 @@
         "JRC_FLOODMAP_NOTICE",
         "JRC_FLOODMAP_ODBL"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23"
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11"
     },
     "nohrsc_snodas_daily_swe": {
       "support_type": "grid",
@@ -13892,10 +13892,10 @@
         "ERA5_LAND_WATER_BALANCE_REF2",
         "ERA5_LAND_WATER_BALANCE_TERMS"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11",
       "basis": "Provider documentation and access evidence are linked in the record.",
-      "note": "The forecast reset changes the differencing rule at midnight; retain the forecast steps.",
+      "note": "For precipitation and runoff, never subtract the 00 UTC total from the 01 UTC value. They belong to different forecasts.",
       "context_for": [
         "flood"
       ]
@@ -14154,10 +14154,10 @@
         "GRIDMET_DAILY_PRECIPITATION_REF1",
         "GRIDMET_DAILY_20261122"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-11",
+      "catalog_documentation_checked_on": "2026-12-11",
       "basis": "Provider documentation and access evidence are linked in the record.",
-      "note": "Terrain-scale precipitation gradients and extremes can be smoothed; verify time support and provisional updates.",
+      "note": "Changing data sources can distort trends in precipitation intensity and frequency. The grid can smooth extremes and sharp gradients across terrain. The latest 60 days are preliminary.",
       "context_for": [
         "flood"
       ]

@@ -44,9 +44,9 @@
 <dt>Geographic coverage</dt><dd>Global land grid. Check the land mask and snow/ice handling in each cell.</dd>
 <dt>Period of record</dt><dd>1950 onward, with a provisional recent tail. Verify actual file dates and production status in CDS.</dd>
 <dt>Spatial support</dt><dd>Native land model near 9 km, distributed on a 0.1° CDS grid.</dd>
-<dt>Temporal support</dt><dd>Hourly output. Precipitation and runoff in the hourly CDS archive accumulate from the start of the 00 UTC forecast. Difference successive steps within a forecast, preserving the midnight 24-hour total. SWE is an instantaneous state.</dd></dl>
+<dt>Temporal support</dt><dd>CDS precipitation and runoff accumulate from the 00 UTC forecast start. For hourly amounts, use 01 UTC directly. From 02 UTC through the next 00 UTC, subtract the previous hour’s reading. The raw midnight value is the previous UTC day’s total. SWE is an instantaneous state.</dd></dl>
 <h2>Limitations</h2>
-<ul><li>The forecast reset changes the differencing rule at midnight; retain the forecast steps.</li>
+<ul><li>For precipitation and runoff, never subtract the 00 UTC total from the 01 UTC value. They belong to different forecasts.</li>
 <li>Total runoff represents water generated over a grid cell. Routing is required to compare it with streamflow.</li></ul>
 <h3>Shared inputs</h3>
 <p>ERA5-Land uses ERA5 atmospheric forcing. Comparing the two products does not give an independent forcing check.</p>
