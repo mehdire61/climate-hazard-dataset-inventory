@@ -1,0 +1,29 @@
+# Climate-Hazard Dataset Inventory v0.4
+
+Version 0.4 retains all 71 records from v0.3 and adds SPEI-GD v2. The catalog now contains 72 records across nine hazard groups. Use the [quick start](../README.md#try-a-guided-case) to try a case or screen your own site.
+
+## What changed
+
+- **Drought and storage.** Choose daily mean discharge, actual evapotranspiration, regional terrestrial water-storage anomaly or the Standardized Precipitation Evapotranspiration Index (SPEI). For SPEI-GD v2, choose a 5-, 30-, 90-, 180- or 360-day window. The [1982–2025 archive](https://zenodo.org/records/24197933) is separate from restricted v1. [Checks at two U.S. grid cells](evidence/spei/v2-early-1982.json) found missing values for some windows in early 1982. Verify the fitting reference and local coverage before comparing index values.
+- **Rainfall.** Daily rainfall choices now include MRMS and NLDAS-2. Select one MRMS 24-hour total per day at a consistent end time. For NLDAS-2, check for 24 valid, non-overlapping hourly amounts before summing a 24-hour period.
+- **Floods and gauges.** Compare a USGS gauge’s drainage area with the unbuffered project polygon area. Check upstream connectivity separately. Satellite flood results show acquisition times and flag missing companion layers. Inspect the actual pixels and masks before inferring inundation.
+- **Shared inputs.** Comparisons and kept results identify documented dependencies by edition. A missing relationship leaves independence unresolved. The Nairobi case shows how CHIRPS v3 Final SAT and RNL distribute the same rainfall total over 1–5 June 2020. It compares catalog methods without measuring rainfall at the site.
+
+## Opening a v0.3 project
+
+1. Keep the original file. In v0.4, choose **Site check** → **Share or reopen a project** → **Open project file** and select the project JSON.
+2. Review the dates, footprint, hazard and measurement. The app screens the inputs again, so automatic selections can change. **Kept results** preserves historical summaries and distinguishes saved shared-input guidance from current guidance when they differ.
+3. Check the boundary note. For a USGS hydrologic unit (HUC), the app uses the saved polygon and reconstructs available metadata from the project. It checks the identifier and geometry against a known fingerprint or a fresh provider lookup where possible. Other saved attributes remain as reported. A compact HUC link can require USGS access.
+4. Choose **Save reopenable project** or **Download project file** and use a new filename. Use v0.4 to reopen it. Version 0.3 can drop new measurement choices and cannot open projects selecting SPEI-GD v2.
+
+The project stores summaries of kept station checks. Save individual readings and provenance separately. The [screening evidence JSON](../README.md#save-or-share-a-project) records the screening for review and cannot reopen a project.
+
+### If a project is too large to save
+
+The limit is **8 MiB of compact UTF-8 JSON**. Older formatted area files up to 16 MiB can open if their compact content fits. Added guidance can push a previously valid project over the save limit.
+
+Keep the original and leave unsaved results open. In **Kept results**, use **Remove** only for items already preserved in another project file. Save the smaller project under a new name and verify it in a second tab. Reopen the original for each remaining subset. Keep every file needed to reconstruct the review.
+
+## Sources and reuse
+
+The [original code and catalog prose](../README.md#sources-attribution-and-corrections) have separate licenses. Provider data, maps, boundaries and libraries retain their own terms. Version 0.4 uses the [same global basin edition](../data/global-basin-edition.json) as v0.3, including its [original acknowledgments](../basins/v1/NOTICE.txt).

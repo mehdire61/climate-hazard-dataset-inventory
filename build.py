@@ -691,6 +691,12 @@ def main():
     groups = load("hazard_groups.json")
     screening = load("screening.json")
     examples = load("examples.json")
+    case_studies = load("cases/guide.json")
+    case_ids = [case["id"] for case in case_studies]
+    if len(case_ids) != len(set(case_ids)) or not all(re.fullmatch(r"[a-z-]+", key) for key in case_ids):
+        sys.exit("Guided case IDs must be unique lowercase names")
+    for case in case_studies:
+        case["project"] = load("cases/" + case["id"] + ".json")
     geography = load("geography.json")
     country_boundaries = load("country-boundaries.json")
     lake_boundaries = load("lake-boundaries.json")
@@ -777,6 +783,7 @@ def main():
         "sources": public_sources,
         "screening": screening,
         "examples": examples,
+        "caseStudies": case_studies,
         "geography": {"states": geography["states"], "examples": [{k:v for k,v in area.items() if k!="geometry"} for area in geography["examples"]]},
         "referenceFiles": manifest,
         "countryBoundaries": country_boundaries,

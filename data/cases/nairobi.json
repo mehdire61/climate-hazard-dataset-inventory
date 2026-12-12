@@ -1,0 +1,294 @@
+{
+  "schema": "climate-inventory-project/1",
+  "query": {
+    "mode": "point",
+    "start": "2020-06-01",
+    "end": "2020-06-05",
+    "lat": -1.286,
+    "lon": 36.817,
+    "radiusKm": 0
+  },
+  "selectedId": "chirps_v3_daily_rnl",
+  "hazard": "precipitation",
+  "measurement": "daily-rain",
+  "inventoryBuild": {
+    "id": "v0.4-93ba4a02d8fc0020",
+    "version": "v0.4",
+    "catalogSnapshotDate": "2026-12-11"
+  },
+  "reuse": {
+    "credit": "Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory",
+    "source": "https://mehdire61.github.io/climate-hazard-dataset-inventory/",
+    "originalCode": {
+      "license": "MIT",
+      "url": "https://opensource.org/license/mit"
+    },
+    "originalCatalogProse": {
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "conditions": "Credit the original catalog text, link the license and indicate any changes."
+    },
+    "thirdParty": "Provider observations, third-party text, basin geometry, map tiles and bundled libraries retain their respective source terms."
+  },
+  "keptResults": [
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "chirps_v3_daily_sat",
+      "productName": "CHIRPS v3 daily sat",
+      "edition": "3.0 Final, daily sat",
+      "build": "v0.4-93ba4a02d8fc0020",
+      "keptAt": "2026-12-12T01:48:38.892Z",
+      "kind": "Catalog screening",
+      "scope": {
+        "mode": "point",
+        "lat": -1.286,
+        "lon": 36.817,
+        "radiusKm": 0,
+        "start": "2020-06-01",
+        "end": "2020-06-05"
+      },
+      "facts": [
+        [
+          "Screening",
+          "Dates and area fit"
+        ],
+        [
+          "Spatial finding",
+          "Inside documented extent"
+        ],
+        [
+          "Temporal finding",
+          "Dates fit"
+        ],
+        [
+          "Qualification",
+          "Inside the documented dates and extent; data presence has not been checked."
+        ],
+        [
+          "Qualification",
+          "Land intersects the generalized country layer. Product masks and valid cells still need checking."
+        ],
+        [
+          "Qualification",
+          "documented 60°S–60°N land extent; land mask and exact cells have not been tested."
+        ],
+        [
+          "Qualification",
+          "Files listed on 2026-11-14 span 2000-06-01 to 2026-10-31."
+        ],
+        [
+          "Qualification",
+          "The daily README starts in 1998. The paper and older FAQ start in 2001. Check the selected format for early years."
+        ],
+        [
+          "Qualification",
+          "Daily values redistribute pentad totals using IMERG; agreement with IMERG is not independent validation."
+        ],
+        [
+          "Shared inputs",
+          "IMERG Late V07 daily partitioning; gauge blend, historical ERA5 filling, and climatology lineage including IMERG."
+        ],
+        [
+          "Hazard",
+          "precipitation"
+        ],
+        [
+          "Requested measurement",
+          "Daily precipitation"
+        ],
+        [
+          "Terms",
+          "PROVIDER_LICENSE_TEXT_CONFLICT"
+        ],
+        [
+          "Variable",
+          "precipitation accumulation"
+        ],
+        [
+          "Units",
+          "mm per daily interval"
+        ],
+        [
+          "Spatial support",
+          "0.05 degree global land, 60S to 60N"
+        ],
+        [
+          "Time support",
+          "Pentad totals are split into UTC calendar days. Contributing gauges can use different reporting windows. The last pentad runs from the 26th through month-end."
+        ],
+        [
+          "Project inspection level",
+          "Point and catalog screening"
+        ],
+        [
+          "Documented limitation",
+          "Historical infrared gaps may contain ERA5 infilling."
+        ],
+        [
+          "Remaining check",
+          "Inspect native values, units, missing values and provider quality flags for the project footprint and dates."
+        ]
+      ],
+      "sources": [
+        "https://www.chc.ucsb.edu/data/chirps3"
+      ],
+      "note": ""
+    },
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "chirps_v3_daily_rnl",
+      "productName": "CHIRPS v3 daily rnl",
+      "edition": "3.0 Final, daily rnl",
+      "build": "v0.4-93ba4a02d8fc0020",
+      "keptAt": "2026-12-12T01:48:39.071Z",
+      "kind": "Catalog screening",
+      "scope": {
+        "mode": "point",
+        "lat": -1.286,
+        "lon": 36.817,
+        "radiusKm": 0,
+        "start": "2020-06-01",
+        "end": "2020-06-05"
+      },
+      "facts": [
+        [
+          "Screening",
+          "Dates and area fit"
+        ],
+        [
+          "Spatial finding",
+          "Inside documented extent"
+        ],
+        [
+          "Temporal finding",
+          "Dates fit"
+        ],
+        [
+          "Qualification",
+          "Inside the documented dates and extent; data presence has not been checked."
+        ],
+        [
+          "Qualification",
+          "Land intersects the generalized country layer. Product masks and valid cells still need checking."
+        ],
+        [
+          "Qualification",
+          "documented 60°S–60°N land extent; land mask and exact cells have not been tested."
+        ],
+        [
+          "Qualification",
+          "Files listed on 2026-11-14 span 1981-01-01 to 2026-10-31."
+        ],
+        [
+          "Qualification",
+          "Producer daily README gives 1981 onward; kept final-product directory dates are metadata evidence, not verified observation continuity."
+        ],
+        [
+          "Qualification",
+          "Daily values redistribute pentad totals using ERA5; agreement with ERA5 is not independent validation."
+        ],
+        [
+          "Shared inputs",
+          "ERA5 daily partitioning; gauge blend, historical ERA5 filling, and climatology lineage including IMERG."
+        ],
+        [
+          "Hazard",
+          "precipitation"
+        ],
+        [
+          "Requested measurement",
+          "Daily precipitation"
+        ],
+        [
+          "Terms",
+          "PROVIDER_LICENSE_TEXT_CONFLICT"
+        ],
+        [
+          "Variable",
+          "precipitation accumulation"
+        ],
+        [
+          "Units",
+          "mm per daily interval"
+        ],
+        [
+          "Spatial support",
+          "0.05 degree global land, 60S to 60N"
+        ],
+        [
+          "Time support",
+          "Pentad totals are split into UTC calendar days. Contributing gauges can use different reporting windows. The last pentad runs from the 26th through month-end."
+        ],
+        [
+          "Project inspection level",
+          "Point and catalog screening"
+        ],
+        [
+          "Documented limitation",
+          "Historical infrared gaps may contain ERA5 infilling."
+        ],
+        [
+          "Remaining check",
+          "Inspect native values, units, missing values and provider quality flags for the project footprint and dates."
+        ]
+      ],
+      "sources": [
+        "https://www.chc.ucsb.edu/data/chirps3"
+      ],
+      "note": ""
+    }
+  ],
+  "sharedInputs": [
+    "CHIRPS v3 Final SAT and RNL share each pentad’s rainfall. This is a five-day rainfall total except for the last pentad, which runs from the 26th through month-end. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute the total across days."
+  ],
+  "sharedInputEvidence": {
+    "schema": "climate-inventory-shared-inputs/1",
+    "snapshots": [
+      {
+        "selection": [
+          {
+            "productId": "chirps_v3_daily_rnl",
+            "edition": "3.0 Final, daily rnl",
+            "keptAt": "2026-12-12T01:48:39.071Z",
+            "kind": "Catalog screening",
+            "start": "2020-06-01",
+            "end": "2020-06-05",
+            "footprint": "-1.286, 36.817 · 0 km radius"
+          },
+          {
+            "productId": "chirps_v3_daily_sat",
+            "edition": "3.0 Final, daily sat",
+            "keptAt": "2026-12-12T01:48:38.892Z",
+            "kind": "Catalog screening",
+            "start": "2020-06-01",
+            "end": "2020-06-05",
+            "footprint": "-1.286, 36.817 · 0 km radius"
+          }
+        ],
+        "records": [
+          {
+            "text": "CHIRPS v3 Final SAT and RNL share each pentad’s rainfall. This is a five-day rainfall total except for the last pentad, which runs from the 26th through month-end. SAT uses IMERG Late V07 and RNL uses ERA5 to distribute the total across days.",
+            "products": [
+              {
+                "productId": "chirps_v3_daily_rnl",
+                "edition": "3.0 Final, daily rnl"
+              },
+              {
+                "productId": "chirps_v3_daily_sat",
+                "edition": "3.0 Final, daily sat"
+              }
+            ],
+            "variable": "Precipitation, pentad totals and daily timing",
+            "period": "Dates with both SAT and RNL files. The daily README starts SAT in 1998, an earlier guide in 2001.",
+            "basis": "Common precipitation total",
+            "sources": [
+              "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt",
+              "https://wiki.chc.ucsb.edu/CHIRPS3_FAQ",
+              "https://www.chc.ucsb.edu/data/chirps3"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

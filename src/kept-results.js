@@ -21,6 +21,7 @@
       if(label==='H-flagged zero with unknown amount')return daily&&key==='PRCP';
       return true;
     }).map(([label,value])=>{
+      if(id==='cems_gfm'&&label==='Files loaded')return ['File links listed',value];
       if(label==='QC flags')return ['Rows with a GHCN quality flag',value];
       if(label==='Sampling interval'&&value==='1440 min')return [label,'1 day'];
       if(label==='Time convention'&&id==='noaa_coops_water_level'&&value==='GMT / UTC')return [label,'UTC'];

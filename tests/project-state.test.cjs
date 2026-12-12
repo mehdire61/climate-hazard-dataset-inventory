@@ -13,9 +13,37 @@ test('project size limits apply to UTF-8 content while allowing older area-file 
   const legacy=JSON.stringify({...project,query},null,2).padEnd(state.MAX_BYTES+1);
   assert.deepEqual(state.parse(legacy,productIds,hazards).query.geometry,query.geometry);
   const excess={...project,query,unrelated:'é'.repeat(state.MAX_BYTES/2)};
-  assert.throws(()=>state.serialize(excess),/8 MB/);
-  assert.throws(()=>state.parse(JSON.stringify(excess),productIds,hazards),/8 MB/);
-  assert.throws(()=>state.parse(legacy.padEnd(state.MAX_FORMATTED_BYTES+1),productIds,hazards),/16 MB/);
+  assert.throws(()=>state.serialize(excess),/8 MiB/);
+  assert.throws(()=>state.parse(JSON.stringify(excess),productIds,hazards),/8 MiB/);
+  assert.throws(()=>state.parse(legacy.padEnd(state.MAX_FORMATTED_BYTES+1),productIds,hazards),/16 MiB/);
+});
+
+test('a near-limit legacy project can be split without silently losing results or earlier warnings',async()=>{
+  const kept=require('../src/kept-results.js');
+  const keptResults=['usgs_streamflow','grdc_discharge'].map(productId=>({
+    schema:kept.schema,productId,productName:productId,edition:'Test edition',build:'v0.3',kind:'Catalog screening',
+    keptAt:'2026-11-29T12:00:00Z',scope:kept.footprint(project.query),note:'Keep '+productId,sources:[],
+    facts:Array.from({length:128},()=>['Source note','x'.repeat(32700)])
+  }));
+  const original={...project,inventoryBuild:{version:'v0.3'},keptResults,sharedInputs:['Check for shared gauges.']};
+  // Fill the compact legacy file to the byte cap with valid facts before v0.4 adds lineage.
+  const padding=['Extra detail',''];
+  keptResults[0].facts.push(padding);
+  padding[1]='x'.repeat(state.MAX_BYTES-Buffer.byteLength(JSON.stringify(original)));
+  const text=state.serialize(original);
+  assert.equal(Buffer.byteLength(text),state.MAX_BYTES);
+  const open=text=>state.openFile(text,productIds,hazards,true,{fromFilePicker:true});
+  const opened=await open(text);
+  assert.throws(()=>state.serialize(opened),/8 MiB.*Keep the original.*Kept results.*Remove.*Save reopenable project.*new name.*Reopen the original/);
+  assert.deepEqual(opened.keptResults,keptResults);
+  assert.deepEqual(opened.sharedInputs,original.sharedInputs);
+  for(const [i,item] of keptResults.entries()){
+    const subset=await open(text);
+    subset.keptResults.splice(1-i,1);
+    const recovered=await open(state.serialize(subset));
+    assert.deepEqual(recovered.keptResults,[item]);
+    assert.deepEqual(recovered.keptLineage.slice(1),opened.keptLineage);
+  }
 });
 
 test('published point projects round-trip through links and preserve the selected record and hazard',()=>{
@@ -93,6 +121,6 @@ test('legacy project validation rejects invalid edits and preserves only support
   assert.throws(()=>parse({...project,query:{...project.query,start:'2020-02-30'}}));
   assert.throws(()=>parse({...project,selectedId:'unknown-record'}));
   assert.throws(()=>state.fragment({...project,query:{...project.query,areaName:'x'.repeat(15000)}}),/project file/);
-  assert.throws(()=>state.parse(' '.repeat(state.MAX_BYTES+1),productIds,hazards),/8 MB/);
+  assert.throws(()=>state.parse(' '.repeat(state.MAX_BYTES+1),productIds,hazards),/8 MiB/);
   assert.deepEqual(parse({...project,rawResponse:'example',query:{...project.query,unrelated:'example'}}),parse(project));
 });

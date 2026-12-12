@@ -1,0 +1,252 @@
+{
+  "schema": "climate-inventory-project/1",
+  "query": {
+    "mode": "point",
+    "start": "2021-07-14",
+    "end": "2021-07-20",
+    "lat": 50.544,
+    "lon": 7.112,
+    "radiusKm": 0
+  },
+  "selectedId": "cems_gfm",
+  "hazard": "flood",
+  "inventoryBuild": {
+    "id": "v0.4-75d491e7c0c2fea5",
+    "version": "v0.4",
+    "catalogSnapshotDate": "2026-12-10"
+  },
+  "reuse": {
+    "credit": "Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory",
+    "source": "https://mehdire61.github.io/climate-hazard-dataset-inventory/",
+    "originalCode": {
+      "license": "MIT",
+      "url": "https://opensource.org/license/mit"
+    },
+    "originalCatalogProse": {
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "conditions": "Credit the original catalog text, link the license and indicate any changes."
+    },
+    "thirdParty": "Provider observations, third-party text, basin geometry, map tiles and bundled libraries retain their respective source terms."
+  },
+  "keptResults": [
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "cems_gfm",
+      "productName": "CEMS Global Flood Monitoring selected extent/water layer",
+      "edition": "Pin required: processing version and asset metadata; PUM version is not automatically dataset version",
+      "build": "v0.4-75d491e7c0c2fea5",
+      "keptAt": "2026-12-10T18:20:17.498Z",
+      "kind": "Provider file listing",
+      "scope": {
+        "mode": "point",
+        "lat": 50.544,
+        "lon": 7.112,
+        "radiusKm": 0,
+        "start": "2021-07-14",
+        "end": "2021-07-20"
+      },
+      "facts": [
+        [
+          "Screening",
+          "Find a satellite pass"
+        ],
+        [
+          "Spatial finding",
+          "Global documented extent"
+        ],
+        [
+          "Temporal finding",
+          "Dates fit"
+        ],
+        [
+          "Qualification",
+          "Global service subject to Sentinel-1 acquisition, processed land imagery and valid observation masks."
+        ],
+        [
+          "Qualification",
+          "The catalog has no verified latest archive date. Historical screening uses the documented date range. Check individual files and observations for the project period."
+        ],
+        [
+          "Qualification",
+          "A STAC search dates the acquisitions and assets it returns for the project. Check the local revisit and coverage of those assets."
+        ],
+        [
+          "Qualification",
+          "This is not activation-based Rapid Mapping. Acquisition overlap alone is not a valid flood classification at the site."
+        ],
+        [
+          "Shared inputs",
+          "Check overlap in Sentinel-1 imagery, reference-water layers, terrain/ancillary inputs, algorithms and calibration. When evaluating a model, assess independence for the selected acquisition and layer."
+        ],
+        [
+          "Hazard",
+          "flood"
+        ],
+        [
+          "Terms",
+          "PROVIDER_SPECIFIC_TERMS"
+        ],
+        [
+          "File check",
+          "Completed metadata search"
+        ],
+        [
+          "Files loaded",
+          "162"
+        ],
+        [
+          "Search detail",
+          "GFM metadata match project envelopes and acquisition dates. Files retain their full tile extent. Check the native masks and valid observations at the project location."
+        ],
+        [
+          "Access options",
+          "{}"
+        ],
+        [
+          "Contents",
+          "File metadata or prepared request only"
+        ],
+        [
+          "Metadata checked at",
+          "2026-12-10T18:20:16.817Z"
+        ],
+        [
+          "Matched items",
+          "27"
+        ],
+        [
+          "Listing scope",
+          "Single GFM STAC item"
+        ],
+        [
+          "Scene ID",
+          "ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3"
+        ],
+        [
+          "EQUI7 tile",
+          "EU020M_E045N018T3"
+        ],
+        [
+          "Scene acquisition (UTC)",
+          "2021-07-18T17:24:54Z"
+        ],
+        [
+          "Parent processing version",
+          "GFM v3.1.0"
+        ],
+        [
+          "Scene processing guidance",
+          "GFM v3.1 used a 60-pixel minimum mapping unit in ensemble post-processing. Check masks and acquisition time when assessing small flood patches."
+        ],
+        [
+          "Observed flood extent file",
+          "ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3.tif"
+        ],
+        [
+          "Observed water extent file",
+          "OBSERVED_WATER_20210718T172454_VV_EU020M_E045N018T3.tif"
+        ],
+        [
+          "Ensemble likelihood file",
+          "ENSEMBLE_UNCERTAINTY_20210718T172454_VV_EU020M_E045N018T3.tif"
+        ],
+        [
+          "Reference water file",
+          "REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170701T054101_20210731T171619_MONTH-_E045N018T3_EU020M_V04.tif"
+        ],
+        [
+          "Reference-water period",
+          "2017-07-01 to 2021-07-31"
+        ],
+        [
+          "Reference-water asset version",
+          "V04"
+        ],
+        [
+          "Reference-water reuse",
+          "Same file linked from 27 loaded scenes"
+        ],
+        [
+          "Reference-water metadata",
+          "The provider filename gives the date range for this monthly reference-water composite. The reference-water archive directory and filename both carry V04."
+        ],
+        [
+          "Exclusion mask file",
+          "EXCLUSION_LAYER_20210718T172454_VV_EU020M_E045N018T3.tif"
+        ],
+        [
+          "Advisory flags file",
+          "ADVFLAG_20210718T172454_VV_EU020M_E045N018T3.tif"
+        ],
+        [
+          "Companion links",
+          "All requested layers listed"
+        ],
+        [
+          "Variable",
+          "Observed flood extent / observed water extent, with reference-water and quality/exclusion/advisory layers"
+        ],
+        [
+          "Units",
+          "Class codes/geometry; pin selected field and units"
+        ],
+        [
+          "Spatial support",
+          "20 m processed grid, Equi7Grid; not 20 m positional/measurement accuracy"
+        ],
+        [
+          "Time support",
+          "Per available processed Sentinel-1 IW GRD acquisition; actual revisit varies"
+        ],
+        [
+          "Project inspection level",
+          "Provider file listing"
+        ],
+        [
+          "Documented limitation",
+          "SAR can be affected by vegetation, urban scattering, shadow/layover, surface roughness, geometry and revisit. Cloud penetration does not ensure complete mapping."
+        ],
+        [
+          "Remaining check",
+          "Inspect native values, units, missing values and provider quality flags for the project footprint and dates."
+        ]
+      ],
+      "sources": [
+        "https://extwiki.eodc.eu/GFM/PUM/Products",
+        "https://global-flood.emergency.copernicus.eu/terms-of-service/",
+        "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=7.112%2C50.544%2C7.112%2C50.544&datetime=2021-07-14T00%3A00%3A00Z%2F2021-07-20T23%3A59%3A59.999999Z&limit=250",
+        "https://stac.eodc.eu/api/v1/collections/GFM/items/ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3",
+        "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/EU020M/2021/07/18/ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3.tif",
+        "https://data.eodc.eu/collections/GFM_ARCHIVE/observed_water/EU020M/2021/07/18/OBSERVED_WATER_20210718T172454_VV_EU020M_E045N018T3.tif",
+        "https://data.eodc.eu/collections/GFM_ARCHIVE/uncertainty/EU020M/2021/07/18/ENSEMBLE_UNCERTAINTY_20210718T172454_VV_EU020M_E045N018T3.tif",
+        "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_EU020M/E045N018T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170701T054101_20210731T171619_MONTH-_E045N018T3_EU020M_V04.tif",
+        "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/EU020M/2021/07/18/EXCLUSION_LAYER_20210718T172454_VV_EU020M_E045N018T3.tif",
+        "https://data.eodc.eu/collections/GFM_ARCHIVE/advisory_flags/EU020M/2021/07/18/ADVFLAG_20210718T172454_VV_EU020M_E045N018T3.tif",
+        "https://publications.jrc.ec.europa.eu/repository/bitstream/JRC142154/JRC142154_01.pdf#page=63"
+      ],
+      "note": ""
+    }
+  ],
+  "sharedInputs": [],
+  "sharedInputEvidence": {
+    "schema": "climate-inventory-shared-inputs/1",
+    "snapshots": [
+      {
+        "selection": [
+          {
+            "productId": "cems_gfm",
+            "edition": "Pin required: processing version and asset metadata; PUM version is not automatically dataset version",
+            "keptAt": "2026-12-10T18:20:17.498Z",
+            "kind": "Provider file listing",
+            "start": "2021-07-14",
+            "end": "2021-07-20",
+            "footprint": "50.544, 7.112 · 0 km radius",
+            "fileId": "ENSEMBLE_FLOOD_20210718T172454_VV_EU020M_E045N018T3"
+          }
+        ],
+        "records": []
+      }
+    ]
+  }
+}

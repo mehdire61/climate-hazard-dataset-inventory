@@ -3,7 +3,7 @@
   'use strict';
   const MAX_BYTES=8*1024*1024,MAX_LINK=12000;
   const MAX_FORMATTED_BYTES=2*MAX_BYTES;
-  const fileSizeError='Project files are limited to 8 MB of JSON content. Older formatted area projects can use up to 16 MB on disk.';
+  const fileSizeError='Project files are limited to 8 MiB of JSON content. Older formatted area projects can use up to 16 MiB on disk.';
   const byteLength=text=>new TextEncoder().encode(text).length;
   function boundary(query){
     const data=root.InventoryApp?.data||(typeof require==='function'?{geography:require('../data/geography.json'),countryBoundaries:require('../data/country-boundaries.json')}:{});
@@ -76,7 +76,12 @@
     const formatted=JSON.stringify(value,null,2);
     if(byteLength(formatted)<=MAX_BYTES)return formatted;
     const compact=JSON.stringify(value);
-    if(byteLength(compact)>MAX_BYTES)throw Error(fileSizeError);
+    if(byteLength(compact)>MAX_BYTES){
+      if(value?.keptResults?.length>1)throw Error('This project exceeds the 8 MiB save limit. All results remain open. Keep the original file. '+
+        'In Kept results, use Remove only for items already saved in a project file. Choose Save reopenable project and give the smaller file a new name. '+
+        'Reopen the original for each remaining group.');
+      throw Error(fileSizeError);
+    }
     return compact;
   }
   function readFileValue(text){

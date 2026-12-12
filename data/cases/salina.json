@@ -1,0 +1,190 @@
+{
+  "schema": "climate-inventory-project/1",
+  "query": {
+    "mode": "point",
+    "lat": 38.83,
+    "lon": -97.61,
+    "radiusKm": 25,
+    "start": "2012-06-01",
+    "end": "2012-06-30"
+  },
+  "selectedId": "spei_gd_v2",
+  "hazard": "drought",
+  "measurement": "spei",
+  "speiWindow": "180",
+  "selectionMode": "automatic",
+  "inventoryBuild": {
+    "id": "v0.4-75d491e7c0c2fea5",
+    "version": "v0.4",
+    "catalogSnapshotDate": "2026-12-10"
+  },
+  "reuse": {
+    "credit": "Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory",
+    "source": "https://mehdire61.github.io/climate-hazard-dataset-inventory/",
+    "originalCode": {
+      "license": "MIT",
+      "url": "https://opensource.org/license/mit"
+    },
+    "originalCatalogProse": {
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "conditions": "Credit the original catalog text, link the license and indicate any changes."
+    },
+    "thirdParty": "Provider observations, third-party text, basin geometry, map tiles and bundled libraries retain their respective source terms."
+  },
+  "keptResults": [
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "spei_gd_v2",
+      "productName": "SPEI-GD v2 · daily meteorological drought index",
+      "edition": "v2 · Zenodo 24197933",
+      "build": "v0.4-75d491e7c0c2fea5",
+      "keptAt": "2026-12-10T18:19:51.114Z",
+      "kind": "Catalog screening",
+      "scope": {
+        "mode": "point",
+        "lat": 38.83,
+        "lon": -97.61,
+        "radiusKm": 25,
+        "start": "2012-06-01",
+        "end": "2012-06-30"
+      },
+      "facts": [
+        [
+          "Screening",
+          "Dates and area fit"
+        ],
+        [
+          "Spatial finding",
+          "Global documented extent"
+        ],
+        [
+          "Temporal finding",
+          "Dates fit"
+        ],
+        [
+          "Qualification",
+          "Inside the documented dates and extent; data presence has not been checked."
+        ],
+        [
+          "Qualification",
+          "Land intersects the generalized country layer. Product masks and valid cells still need checking."
+        ],
+        [
+          "Qualification",
+          "The global native grid contains missing cells. Check the selected window and local dates."
+        ],
+        [
+          "Qualification",
+          "Versioned archive date blocks and sampled 30-day coordinates. Nominal dates include fill at some cells."
+        ],
+        [
+          "Qualification",
+          "Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar."
+        ],
+        [
+          "Shared inputs",
+          "The v2 deposit identifies ERA5 precipitation and Singer hPET. hPET is derived from ERA5-Land meteorology. Shared forcing can affect comparisons. The deposit does not identify every upstream snapshot or the v2 fitting period."
+        ],
+        [
+          "Hazard",
+          "drought"
+        ],
+        [
+          "Requested measurement",
+          "Meteorological drought index (SPEI)"
+        ],
+        [
+          "SPEI accumulation window",
+          "180-day accumulation"
+        ],
+        [
+          "Edition and reference",
+          "SPEI-GD v2 uses ERA5 precipitation and Singer hPET. The versioned deposit and sampled headers leave its fitting reference unspecified."
+        ],
+        [
+          "Date and mask",
+          "Unitless index by local calendar date using fixed hPET UTC offsets. The sampled 30-day files use a proleptic Gregorian calendar and NaN fill. Check the selected window and native cells."
+        ],
+        [
+          "Terms",
+          "CC-BY-4.0"
+        ],
+        [
+          "Variable",
+          "standardized precipitation evapotranspiration index (SPEI) for a selected accumulation window"
+        ],
+        [
+          "Units",
+          "1 (dimensionless)"
+        ],
+        [
+          "Spatial support",
+          "0.25° latitude–longitude grid. Check valid cells within the project."
+        ],
+        [
+          "Time support",
+          "Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar."
+        ],
+        [
+          "Project inspection level",
+          "Point and catalog screening"
+        ],
+        [
+          "Documented limitation",
+          "The versioned deposit and sampled native metadata leave the v2 fitting reference unspecified. The published original dataset covers 1982–2021."
+        ],
+        [
+          "Earlier catalog inspection",
+          "Native cell values and time coordinates inspected"
+        ],
+        [
+          "Sample inspected",
+          "SPEI-GD v2, 30-day window. At 38.875°N, 77.125°W, January 1 and July 1, 2022 returned −1.202 and +0.301 (dimensionless, rounded). One Pacific cell (0.125°N, 145.125°W) was fill on July 1. Time axes checked for 1982, 2022, leap year 2024 and 2025."
+        ],
+        [
+          "Sample inspection date",
+          "2026-12-09T02:56:40.720649+00:00"
+        ],
+        [
+          "Sample flag policy",
+          "The sampled Float32 spei variable uses NaN fill with no scale or offset attributes. Retain missing values. The fitting reference and project-specific coverage remain unverified."
+        ],
+        [
+          "Catalog inspection source",
+          "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2022_2025.zip/content"
+        ],
+        [
+          "Remaining check",
+          "Inspect native values, units, missing values and provider quality flags for the project footprint and dates."
+        ]
+      ],
+      "sources": [
+        "https://zenodo.org/records/24197933",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://zenodo.org/api/records/24197933/files/SPEI_30Day_2022_2025.zip/content"
+      ],
+      "note": "Review the 180-day index for June 2012 near Salina, Kansas. The grid cells still need inspection."
+    }
+  ],
+  "sharedInputs": [],
+  "sharedInputEvidence": {
+    "schema": "climate-inventory-shared-inputs/1",
+    "snapshots": [
+      {
+        "selection": [
+          {
+            "productId": "spei_gd_v2",
+            "edition": "v2 · Zenodo 24197933",
+            "keptAt": "2026-12-10T18:19:51.114Z",
+            "kind": "Catalog screening",
+            "start": "2012-06-01",
+            "end": "2012-06-30",
+            "footprint": "38.83, -97.61 · 25 km radius"
+          }
+        ],
+        "records": []
+      }
+    ]
+  }
+}

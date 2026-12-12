@@ -10,6 +10,8 @@
   const rules = data.screening.rules;
   const screeningMetadata = {schemaVersion: data.screening.schema_version, reviewDate: data.screening.review_date, catalogRevision: data.screening.catalog_revision};
   const examples = data.examples && Array.isArray(data.examples.examples) ? data.examples.examples : [];
+  const caseStudies = data.caseStudies || [];
+  let activeCase = null;
   const supported = new Set(window.SiteProviders.supported);
   const byId = new Map(products.map(p => [p.product_id, p]));
   const shortNames = {ghcn_daily: 'GHCN-Daily', noaa_coops_water_level: 'CO-OPS water level', usgs_streamflow: 'USGS streamflow'};
@@ -39,7 +41,7 @@
   let keptResults=[],keptFootprints={},keptLineage=null,keptGeneration=0,unsavedKept=false;
   function warnOnLeave(event){event.preventDefault();event.returnValue='';}
   function keptChanged(dirty){
-    if(dirty)projectImportGeneration++;
+    if(dirty){projectImportGeneration++;activeCase=null;}
     unsavedKept=dirty;
     if(dirty)window.addEventListener('beforeunload',warnOnLeave);
     else window.removeEventListener('beforeunload',warnOnLeave);
@@ -299,7 +301,48 @@
   const bottom = node('div', {class: 'sc-bottom-note'},briefExport,scopedExport,summaryExport,button('Screening definitions ↑',()=>{guide.open=true;reveal(guide.querySelector('summary'));}));
   const workspace = node('div', {class: 'sc-workspace'}, catalog, panel);
   const keptSection=node('section',{id:'sc-kept-results',hidden:'',tabindex:'-1','aria-label':'Kept results'});
-  host.append(intro, form, node('div',{class:'sc-project-options'},projectTools,exampleBar), hazardChoice, overview, workspace, keptSection, bottom, announce);
+  const caseNav=node('div',{class:'sc-case-nav',role:'group','aria-label':'Choose a case study'});
+  const casePanel=node('section',{class:'sc-case-panel',id:'sc-case-panel','aria-labelledby':'sc-case-question'});
+  const caseSummary=node('summary',{},'Guided case studies',node('span',{},'Floods, water levels, drought and rainfall'));
+  const caseGuide=node('details',{id:'sc-cases'},caseSummary,node('div',{class:'sc-case-layout'},caseNav,casePanel));
+  caseGuide.hidden=!caseStudies.length;
+  for(const [i,study] of caseStudies.entries()){
+    const choice=button('',()=>{
+      previewCase(study);
+      if(location.hash.startsWith('#site-check?case='))history.replaceState(null,'','#site-check?case='+study.id);
+    },'sc-case-choice',{'data-case-id':study.id,'aria-controls':casePanel.id});
+    choice.append(node('span',{'aria-hidden':'true'},String(i+1).padStart(2,'0')),
+      node('span',{},node('strong',{},study.title),node('small',{},study.topic)));
+    caseNav.append(choice);
+  }
+  if(caseStudies.length)previewCase(caseStudies[0]);
+  host.append(intro, caseGuide, form, node('div',{class:'sc-project-options'},projectTools,exampleBar), hazardChoice, overview, workspace, keptSection, bottom, announce);
+
+  function previewCase(study){
+    for(const choice of caseNav.children)choice.setAttribute('aria-pressed',String(choice.dataset.caseId===study.id));
+    const status=node('div',{role:'status',class:'sc-case-status'});
+    casePanel.replaceChildren(
+      p(study.evidence+' · '+dateRange(study.project.query),'sc-case-type'),
+      node('h2',{id:'sc-case-question'},study.question),p(study.prompt),
+      node('dl',{class:'sc-case-facts'},study.facts.map(([value,label])=>fact(label,value))),
+      node('details',{class:'sc-case-answer'},node('summary',{},'Show interpretation'),p(study.answer),p(study.check)),
+      node('div',{class:'sc-case-actions'},
+        button('Open case project',()=>openCase(study,status),'btn primary'),
+        button('Download case JSON',()=>saveDownload(SiteProjectState.serialize(study.project),'application/json',study.id+'-project.json'))),
+      p('Opens a saved example offline and replaces the current site. Download the JSON to review it separately.'),status);
+    if(caseGuide.open)announce.textContent=study.title+'. '+study.question;
+  }
+
+  async function openCase(study,status){
+    const generation=++projectImportGeneration;
+    try{
+      // Parse a fresh copy through the same validation as a user-supplied project.
+      const state=await SiteProjectState.openFile(JSON.stringify(study.project),[...byId.keys()],data.hazard_groups.map(g=>g.id),true,{fromFilePicker:true});
+      if(generation!==projectImportGeneration||!status.isConnected)return;
+      if(!await restoreProject(state,study)){status.textContent='Current project retained.';return;}
+      announce.textContent=study.title+' case opened. Review the saved evidence in Kept results.';
+    }catch(error){status.textContent='Case could not open. '+userError(error);}
+  }
   remember.addEventListener('change',()=>{if(remember.checked)saveRecent();else clearRecent();});
   projectFile.addEventListener('change',async()=>{
     const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;screeningController?.abort();cancelAreaLookup();invalidateShare();
@@ -575,6 +618,11 @@
     keptSection.hidden=!keptResults.length&&!unsavedKept;
     const credits=boundaryCredits();
     keptSection.replaceChildren(node('h2',{},'Kept results ('+keptResults.length+')'),
+      activeCase?node('div',{class:'sc-case-review'},
+        node('strong',{},activeCase.title+' · '+activeCase.topic),
+        p([activeCase.selection,activeCase.check].filter(Boolean).join(' ')),node('div',{class:'sc-case-actions'},
+          button('Back to case studies',()=>{previewCase(activeCase);caseGuide.open=true;reveal(caseSummary);}),
+          button('View case screening',()=>reveal(overview)))):'',
       p(unsavedKept?'Unsaved kept results. Download the project file before refreshing, closing this page or opening another project. Recent projects and share links save inputs only.':'Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
       button('Save reopenable project',downloadProject,'btn small',{id:'sc-save-kept'}),
       node('span',{id:'sc-save-kept-status',role:'status'}),lineageSection()||'',
@@ -732,14 +780,20 @@
       projectMessage.textContent=(copied?'Project link copied.':'Project link ready; select and copy the field.')+(fragment.includes('climate-inventory-huc-link')?' Opening this link retrieves and verifies the USGS boundary. The project file also works offline.':basinNote)+(/^(127\.|localhost$)/.test(location.hostname)||location.protocol==='file:'?' This is a local preview link; it works only where this local app is reachable. Use the project file for another computer.':'');shareField.focus();shareField.select();
     }catch(error){projectMessage.textContent=error.message;}
   }
-  async function restoreProject(state){
-    if(unsavedKept && !window.confirm('Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.')){
+  async function restoreProject(state,study=null){
+    const prompt=unsavedKept?'Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.':
+      study&&(dirty||sample||pendingBoundary)?'Open the case and replace your current inputs and preview? Cancel to keep working on this site.':'';
+    if(prompt && !window.confirm(prompt)){
       projectMessage.textContent='Current project and kept results retained.';updateSharedProject();return false;
     }
     // Confirm before a potentially expensive basin check. A later edit invalidates this import.
     const prepared=state.query.mode==='area'?await screenArea(state.query,projectImportGeneration):null;
     if(state.query.mode==='area'&&!prepared)return false;
+    if(study){screeningController?.abort();cancelAreaLookup();}
+    caseGuide.open=false;
+    if(location.hash.startsWith('#site-check?case='))history.replaceState(null,'','#site-check');
     keptChanged(false);
+    activeCase=study;
     cancelAvailability();checkOnHazardChoice=false;
     measurementId=state.measurement||'';
     projectEvidence.clear();projectFileSearches.clear();
@@ -757,6 +811,14 @@
   }
   async function restoreHash(event){
     const generation=++projectImportGeneration, hash=location.hash;
+    if(hash.startsWith('#site-check?case=')){
+      const study=caseStudies.find(c=>hash==='#site-check?case='+c.id);
+      if(study){
+        previewCase(study);caseGuide.open=true;
+        requestAnimationFrame(()=>{if(location.hash===hash)reveal(caseSummary);});
+      }
+      return;
+    }
     if(!location.hash.startsWith('#site-check?project='))return;
     try{
       const encoded=location.hash.slice('#site-check?project='.length);

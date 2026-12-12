@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ahr",
+    "title": "Ahr Valley, Germany",
+    "topic": "Flood imagery",
+    "evidence": "Provider file listing",
+    "question": "Do 162 file links mean 162 flood observations?",
+    "prompt": "For the July 2021 flood, group the Sentinel-1 files by acquisition. Compare the six selected layers for each scene and check which file repeats.",
+    "facts": [["27", "Acquisitions"], ["162", "Layer links"], ["136", "Distinct files"]],
+    "answer": "All 27 scenes link to the same reference-water file. Counting it once removes 26 duplicate links. The other layers include flood extent, water extent, likelihood, exclusions and advisory flags. Closely spaced acquisitions can also overlap.",
+    "selection": "The project keeps one of the 27 scenes from the search.",
+    "check": "Inspect the 18 July acquisition time, GFM v3.1.0 processing and V04 reference water. A scene listing alone cannot establish flooding at this point. Check the native pixels, masks and timing against the event."
+  },
+  {
+    "id": "battery",
+    "title": "The Battery, New York",
+    "topic": "Coastal water levels",
+    "evidence": "Station observations",
+    "question": "Why does the same peak have two heights?",
+    "prompt": "Compare two six-minute water-level records from NOAA station 8518750 during Hurricane Sandy. Each has 480 values and peaks on 30 October 2012 at 01:24 UTC.",
+    "facts": [["3.501 m", "Above mean sea level"], ["4.284 m", "Above mean lower low water"], ["0.783 m", "Difference at the peak"]],
+    "answer": "The same water surface is measured from two vertical reference levels, MSL and MLLW. The offset here is specific to this station and these datums. Counting both records as independent observations would double-count the gauge.",
+    "check": "Compare station ID, time, units and datum in both summaries. To estimate inundation depth, first relate the water surface and ground elevation to the same vertical datum and check local hydraulic connectivity."
+  },
+  {
+    "id": "salina",
+    "title": "Salina, Kansas",
+    "topic": "Drought screening",
+    "evidence": "Catalog screening",
+    "question": "Does a 180-day SPEI request establish drought?",
+    "prompt": "The June 2012 project asks for daily values of the Standardized Precipitation Evapotranspiration Index (SPEI). Separate the dates of interest from the accumulation period behind each day.",
+    "facts": [["June 2012", "Requested dates"], ["180 days", "Accumulation window"], ["0.25°", "Grid spacing"]],
+    "answer": "This project records a request. It contains no local index values. Each daily index uses a 180-day window that extends before June. The earlier 30-day file inspection in the catalog cannot confirm this case.",
+    "check": "Check SPEI-GD v2, the 180-day file, local dates, cell coordinates and missing values. Establish the fitting reference before interpreting severity or comparing editions."
+  },
+  {
+    "id": "nairobi",
+    "title": "Nairobi, Kenya",
+    "topic": "Shared rainfall inputs",
+    "evidence": "Catalog comparison",
+    "question": "Can two rainfall products validate each other?",
+    "prompt": "Compare CHIRPS v3 Final SAT and RNL for 1–5 June 2020. These daily products use different information to distribute rain across the five days.",
+    "facts": [["1 total", "Shared five-day rainfall"], ["IMERG Late", "SAT daily timing"], ["ERA5", "RNL daily timing"]],
+    "answer": "Both editions start with the same CHIRPS rainfall total for this period. Agreement on the total is built in. Differences in the daily timing can still matter for estimating runoff.",
+    "check": "Expand the shared-input evidence and check the two editions. To test daily timing, seek an independent gauge, verify that it did not contribute to the products and align its reporting day. This example compares methods only."
+  }
+]

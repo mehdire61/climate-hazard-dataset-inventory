@@ -1,0 +1,413 @@
+{
+  "schema": "climate-inventory-project/1",
+  "query": {
+    "lat": 40.7,
+    "lon": -74.0142,
+    "start": "2012-10-29",
+    "end": "2012-10-30",
+    "mode": "point",
+    "radiusKm": 100
+  },
+  "selectedId": "noaa_coops_water_level",
+  "hazard": "flood",
+  "inventoryBuild": {
+    "id": "v0.4-75d491e7c0c2fea5",
+    "version": "v0.4",
+    "catalogSnapshotDate": "2026-12-10"
+  },
+  "reuse": {
+    "credit": "Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory",
+    "source": "https://mehdire61.github.io/climate-hazard-dataset-inventory/",
+    "originalCode": {
+      "license": "MIT",
+      "url": "https://opensource.org/license/mit"
+    },
+    "originalCatalogProse": {
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "conditions": "Credit the original catalog text, link the license and indicate any changes."
+    },
+    "thirdParty": "Provider observations, third-party text, basin geometry, map tiles and bundled libraries retain their respective source terms."
+  },
+  "keptResults": [
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "noaa_coops_water_level",
+      "productName": "NOAA CO-OPS observed water levels",
+      "edition": "API snapshot; verified historical observations are preferred",
+      "build": "v0.4-75d491e7c0c2fea5",
+      "keptAt": "2026-12-10T18:20:02.637Z",
+      "kind": "Station observations",
+      "scope": {
+        "mode": "point",
+        "lat": 40.7,
+        "lon": -74.0142,
+        "radiusKm": 100,
+        "start": "2012-10-29",
+        "end": "2012-10-30"
+      },
+      "facts": [
+        [
+          "Screening",
+          "Find a station"
+        ],
+        [
+          "Spatial finding",
+          "Mapped water-level station in search area"
+        ],
+        [
+          "Temporal finding",
+          "Check each station and variable period"
+        ],
+        [
+          "Qualification",
+          "NOAA lists a station inside this search area. Check the product, record dates and vertical datum at the station."
+        ],
+        [
+          "Qualification",
+          "CO-OPS lists active and historical stations worldwide, including remote islands and foreign ports. Regional boxes are approximate context only and never disable station search. Check the station, product, datum and record dates."
+        ],
+        [
+          "Qualification",
+          "Record, datum and product availability vary by station."
+        ],
+        [
+          "Qualification",
+          "Total water level is not storm-surge residual or overland flood depth. Match vertical datum and time zone."
+        ],
+        [
+          "Shared inputs",
+          "Check whether observations were used for model calibration or assimilation. A nontidal residual can contain processes beyond pure meteorological surge."
+        ],
+        [
+          "Hazard",
+          "flood"
+        ],
+        [
+          "Terms",
+          "US_GOVERNMENT_DATA_TERMS"
+        ],
+        [
+          "Station",
+          "The Battery"
+        ],
+        [
+          "Station ID",
+          "8518750"
+        ],
+        [
+          "Station location",
+          "40.7006, -74.0142"
+        ],
+        [
+          "Retrieved period",
+          "2012-10-29T00:00:00.000Z to 2012-10-30T23:54:00.000Z"
+        ],
+        [
+          "Time convention",
+          "UTC"
+        ],
+        [
+          "Retrieved at",
+          "2026-12-10T18:20:02.429Z"
+        ],
+        [
+          "Datum",
+          "MSL"
+        ],
+        [
+          "Sampling product",
+          "water_level"
+        ],
+        [
+          "Raw response SHA-256",
+          "c1aa91b31ae70e1d78af21538c79ae405b27f7e130fcd2ee754aa7bf8b70d071"
+        ],
+        [
+          "Variable / statistic",
+          "Observed water level · MSL"
+        ],
+        [
+          "Series ID",
+          "water_level"
+        ],
+        [
+          "Units",
+          "m"
+        ],
+        [
+          "Sampling interval",
+          "6 min"
+        ],
+        [
+          "Returned rows",
+          "480"
+        ],
+        [
+          "Numeric values",
+          "480"
+        ],
+        [
+          "Expected slots",
+          "480"
+        ],
+        [
+          "Quantified values",
+          "480"
+        ],
+        [
+          "Missing slots",
+          "0"
+        ],
+        [
+          "Highest quantified value",
+          "3.501"
+        ],
+        [
+          "Peak observation time",
+          "2012-10-30T01:24:00Z"
+        ],
+        [
+          "Peak flags",
+          "{\"quality\":\"v\",\"dataFlags\":\"0,0,0,0\",\"sigma\":\"0.014\"}"
+        ],
+        [
+          "Provider flag counts",
+          "quality=v (480), dataFlags=0,0,0,0 (474), dataFlags=1,0,0,0 (6)"
+        ],
+        [
+          "Project inspection level",
+          "Station observations"
+        ],
+        [
+          "Documented limitation",
+          "Outages, station datums and epochs, and site representativeness require review. Distinguish preliminary from verified observations."
+        ]
+      ],
+      "sources": [
+        "https://api.tidesandcurrents.noaa.gov/api/dev",
+        "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MSL&station=8518750&time_zone=gmt&units=metric&format=json"
+      ],
+      "note": "MSL reference"
+    },
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "noaa_coops_water_level",
+      "productName": "NOAA CO-OPS observed water levels",
+      "edition": "API snapshot; verified historical observations are preferred",
+      "build": "v0.4-75d491e7c0c2fea5",
+      "keptAt": "2026-12-10T18:20:03.001Z",
+      "kind": "Station observations",
+      "scope": {
+        "mode": "point",
+        "lat": 40.7,
+        "lon": -74.0142,
+        "radiusKm": 100,
+        "start": "2012-10-29",
+        "end": "2012-10-30"
+      },
+      "facts": [
+        [
+          "Screening",
+          "Find a station"
+        ],
+        [
+          "Spatial finding",
+          "Mapped water-level station in search area"
+        ],
+        [
+          "Temporal finding",
+          "Check each station and variable period"
+        ],
+        [
+          "Qualification",
+          "NOAA lists a station inside this search area. Check the product, record dates and vertical datum at the station."
+        ],
+        [
+          "Qualification",
+          "CO-OPS lists active and historical stations worldwide, including remote islands and foreign ports. Regional boxes are approximate context only and never disable station search. Check the station, product, datum and record dates."
+        ],
+        [
+          "Qualification",
+          "Record, datum and product availability vary by station."
+        ],
+        [
+          "Qualification",
+          "Total water level is not storm-surge residual or overland flood depth. Match vertical datum and time zone."
+        ],
+        [
+          "Shared inputs",
+          "Check whether observations were used for model calibration or assimilation. A nontidal residual can contain processes beyond pure meteorological surge."
+        ],
+        [
+          "Hazard",
+          "flood"
+        ],
+        [
+          "Terms",
+          "US_GOVERNMENT_DATA_TERMS"
+        ],
+        [
+          "Station",
+          "The Battery"
+        ],
+        [
+          "Station ID",
+          "8518750"
+        ],
+        [
+          "Station location",
+          "40.7006, -74.0142"
+        ],
+        [
+          "Retrieved period",
+          "2012-10-29T00:00:00.000Z to 2012-10-30T23:54:00.000Z"
+        ],
+        [
+          "Time convention",
+          "UTC"
+        ],
+        [
+          "Retrieved at",
+          "2026-12-10T18:20:02.826Z"
+        ],
+        [
+          "Datum",
+          "MLLW"
+        ],
+        [
+          "Sampling product",
+          "water_level"
+        ],
+        [
+          "Raw response SHA-256",
+          "170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4"
+        ],
+        [
+          "Variable / statistic",
+          "Observed water level · MLLW"
+        ],
+        [
+          "Series ID",
+          "water_level"
+        ],
+        [
+          "Units",
+          "m"
+        ],
+        [
+          "Sampling interval",
+          "6 min"
+        ],
+        [
+          "Returned rows",
+          "480"
+        ],
+        [
+          "Numeric values",
+          "480"
+        ],
+        [
+          "Expected slots",
+          "480"
+        ],
+        [
+          "Quantified values",
+          "480"
+        ],
+        [
+          "Missing slots",
+          "0"
+        ],
+        [
+          "Highest quantified value",
+          "4.284"
+        ],
+        [
+          "Peak observation time",
+          "2012-10-30T01:24:00Z"
+        ],
+        [
+          "Peak flags",
+          "{\"quality\":\"v\",\"dataFlags\":\"0,0,0,0\",\"sigma\":\"0.014\"}"
+        ],
+        [
+          "Provider flag counts",
+          "quality=v (480), dataFlags=0,0,0,0 (474), dataFlags=1,0,0,0 (6)"
+        ],
+        [
+          "Project inspection level",
+          "Station observations"
+        ],
+        [
+          "Documented limitation",
+          "Outages, station datums and epochs, and site representativeness require review. Distinguish preliminary from verified observations."
+        ]
+      ],
+      "sources": [
+        "https://api.tidesandcurrents.noaa.gov/api/dev",
+        "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=json"
+      ],
+      "note": "MLLW reference"
+    }
+  ],
+  "sharedInputs": [
+    "2 kept observations use the same station and product at The Battery · 8518750. The recorded vertical datums are MSL and MLLW. Check the dates, variable and reference before counting independent observations."
+  ],
+  "sharedInputEvidence": {
+    "schema": "climate-inventory-shared-inputs/1",
+    "snapshots": [
+      {
+        "selection": [
+          {
+            "productId": "noaa_coops_water_level",
+            "edition": "API snapshot; verified historical observations are preferred",
+            "keptAt": "2026-12-10T18:20:02.637Z",
+            "kind": "Station observations",
+            "start": "2012-10-29",
+            "end": "2012-10-30",
+            "footprint": "40.7, -74.0142 · 100 km radius",
+            "stationId": "8518750",
+            "seriesId": "water_level",
+            "datum": "MSL",
+            "retrievedAt": "2026-12-10T18:20:02.429Z",
+            "responseDigest": "c1aa91b31ae70e1d78af21538c79ae405b27f7e130fcd2ee754aa7bf8b70d071"
+          },
+          {
+            "productId": "noaa_coops_water_level",
+            "edition": "API snapshot; verified historical observations are preferred",
+            "keptAt": "2026-12-10T18:20:03.001Z",
+            "kind": "Station observations",
+            "start": "2012-10-29",
+            "end": "2012-10-30",
+            "footprint": "40.7, -74.0142 · 100 km radius",
+            "stationId": "8518750",
+            "seriesId": "water_level",
+            "datum": "MLLW",
+            "retrievedAt": "2026-12-10T18:20:02.826Z",
+            "responseDigest": "170398c0bc989479aa7da9a6b84f146b26f78a75226066db60e1af956765c4d4"
+          }
+        ],
+        "records": [
+          {
+            "text": "2 kept observations use the same station and product at The Battery · 8518750. The recorded vertical datums are MSL and MLLW. Check the dates, variable and reference before counting independent observations.",
+            "products": [
+              {
+                "productId": "noaa_coops_water_level",
+                "edition": "API snapshot; verified historical observations are preferred"
+              }
+            ],
+            "variable": "Station observations",
+            "period": "2012-10-29T00:00:00.000Z to 2012-10-30T23:54:00.000Z",
+            "basis": "Identical station and product IDs in the kept evidence",
+            "sources": [
+              "https://api.tidesandcurrents.noaa.gov/api/dev",
+              "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=json",
+              "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MSL&station=8518750&time_zone=gmt&units=metric&format=json"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

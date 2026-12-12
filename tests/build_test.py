@@ -58,6 +58,11 @@ class BuildChecks(unittest.TestCase):
         self.assertEqual(linked, set(payload["sources"]))
         self.assertIn(f"{len(linked)} linked evidence entries", (ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertEqual(payload["hazard_groups"], json.loads((self.folder / "data/hazard_groups.json").read_text(encoding="utf-8")))
+        cases = self.folder / "data" / "cases"
+        guide = json.loads((cases / "guide.json").read_bytes())
+        for entry in guide:
+            entry["project"] = json.loads((cases / (entry["id"] + ".json")).read_bytes())
+        self.assertEqual(payload["caseStudies"], guide)
         availability_block = re.search(r'<script id="coops-availability-code">(.*?)</script>', page, re.S)
         self.assertIsNotNone(availability_block)
         self.assertEqual(availability_block[1].strip(), (self.folder / "src/coops-availability.js").read_text(encoding="utf-8").strip())

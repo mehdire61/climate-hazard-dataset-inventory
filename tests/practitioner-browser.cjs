@@ -10,6 +10,8 @@ async function download(page,label){
 (async()=>{
   const browser=engine==='firefox'?await firefox.launch():await chromium.launch(engine==='chromium'?{}:{channel:engine});
   try {
+    await require('./guided-cases-browser.cjs')(browser,base,download);
+    console.log(engine+' passed guided case previews, offline downloads, unsaved work protection and project exports.');
     const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(new URL('#inventory',base).href);
