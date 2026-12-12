@@ -29,6 +29,19 @@ test('Paris indeterminate rain survives an evidence summary, shared-input depend
   assert.match(kept.sharedInputs([{productId:'a'},{productId:'b'}])[0],/not been established/);
 });
 
+test('hourly maxima retain the first timestamp and flags, disclosing ties only when present',()=>{
+  const sample={station:{id:'8638610'},window:{start:'2018-09-13',end:'2018-09-14'}};
+  const first={time:'2018-09-13T17:00:00Z',value:1.017,flags:{dataFlags:'0,0'}};
+  const later={time:'2018-09-14T05:00:00Z',value:1.017,flags:{dataFlags:'1,0'}};
+  const summary=points=>Object.fromEntries(kept.observation(sample,{key:'hourly_height',unit:'m',cadenceMs:3600000,points},product));
+  const fields=summary([later,first]);
+  assert.equal(fields['Highest quantified value'],'1.017');
+  assert.equal(fields['Peak observation time'],first.time);
+  assert.deepEqual(JSON.parse(fields['Peak flags']),first.flags);
+  assert.match(fields['Tied maximum'],/2 tied observations.*first/);
+  assert.equal(summary([first])['Tied maximum'],undefined);
+});
+
 test('station summaries count provider flags and preserve the original peak metadata and observations',()=>{
   const examples=require('../data/examples.json').examples;
   for(const {productId,result} of examples){

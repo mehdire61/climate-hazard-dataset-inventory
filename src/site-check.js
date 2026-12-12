@@ -3174,15 +3174,15 @@
     }
     if(m.sum!==null){
       const label=m.complete&&!m.traceCount?'Preview-period total':'Reported subtotal';
-      const peaks=m.peak ? m.numeric.filter(point => point.value === m.peak.value && !point.failed && !point.trace && !point.presumedZero && !point.ambiguousRain) : [];
+      const peaks=m.peakRows;
       const cf6Peaks=peaks.filter(point=>point.preliminarySource).length;
       const when=(peaks.length>2?'On '+peaks.length+' days':peaks.map(point=>shortDates.format(point.ms)).join(' and '))+(cf6Peaks?(cf6Peaks===peaks.length?' · Preliminary NWS CF6 source':' · Mixed sources, including preliminary NWS CF6'):'');
       figure.append(node('div',{class:'sc-chart-stats'},node('div',{},node('strong',{},(m.lowerBound?'≥ ':'')+fmt(m.sum)+' '+unit),node('span',{},label)),m.peak?node('div',{},node('strong',{},fmt(m.peak.value)+' '+unit),node('span',{},'Highest daily amount'),node('small',{},when)):null));
     }else if(m.peak){
       const usgs=selectedId==='usgs_streamflow',status=usgs?SiteObservationChart.usgsStatus(m.peak.flags):[];
-      const ties=usgs?m.numeric.filter(point=>point.value===m.peak.value):[];
-      const when=ties.length>1?' on '+ties.length+' days (first '+m.peak.time+')':' on '+m.peak.time;
-      const sameStatus=ties.every(point=>SiteObservationChart.usgsStatus(point.flags).join(' · ')===status.join(' · '));
+      const ties=m.peakRows;
+      const when=usgs&&ties.length>1?' on '+ties.length+' days (first '+m.peak.time+')':' on '+m.peak.time+(ties.length>1?' · first of '+ties.length+' tied observations':'');
+      const sameStatus=!usgs||ties.every(point=>SiteObservationChart.usgsStatus(point.flags).join(' · ')===status.join(' · '));
       const qualification=!sameStatus?' · provider flags vary across tied days':status.length?' · '+status.join(' · '):'';
       figure.append(p((usgs?'Highest daily mean':'Highest value in this preview')+' · '+fmt(m.peak.value)+' '+unit+when+qualification+(m.peak.preliminarySource?' · Preliminary NWS CF6 source':'')+'.','sc-chart-qualification'));
     }
@@ -3473,7 +3473,7 @@
     if (model.sum!==null) facts.push((model.lowerBound?'Reported subtotal ≥ ':model.complete?'Reported total ':'Reported subtotal ')+amount(model.sum));
     if (model.peak) {
       const flags=model.peak.flags, status=selectedId==='usgs_streamflow'?SiteObservationChart.usgsStatus(flags):selectedId==='noaa_coops_water_level'?[({v:'Verified',p:'Preliminary'})[flags?.quality]||flags?.quality].filter(Boolean):model.peak.preliminarySource?['preliminary NWS CF6 source']:[];
-      const ties=model.numeric.filter(row=>row.value===model.peak.value&&!row.failed&&!row.trace&&!row.presumedZero&&!row.ambiguousRain).length;
+      const ties=model.peakRows.length;
       const peakTime=selectedId==='noaa_coops_water_level'?model.peak.time.replace('T',' ').replace(/(?:\.000)?Z$/,'')+' UTC':model.peak.time;
       facts.push('Highest '+amount(model.peak.value)+' on '+peakTime+(status.length?' ('+status.join(', ')+')':'')+(ties>1?' · first of '+ties+' tied observations':''));
     }

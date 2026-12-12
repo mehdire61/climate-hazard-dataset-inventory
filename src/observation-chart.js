@@ -47,11 +47,12 @@
     const traceCount=rows.filter(p=>p.trace&&!p.failed).length,failedCount=rows.filter(p=>p.failed).length;
     const sum=kind==='bars'&&(accepted.length||traceCount)?accepted.reduce((n,p)=>n+p.value,0):null;
     const peak=accepted.length?accepted.reduce((a,b)=>a.value>=b.value?a:b):null;
+    const peakRows=peak?accepted.filter(p=>p.value===peak.value):[];
     const flagged=numeric.filter(p=>p.failed&&!p.presumedZero&&!p.ambiguousRain),flaggedPeak=flagged.length?flagged.reduce((a,b)=>a.value>=b.value?a:b):null;
     const multiDay=rows.filter(p=>p.multiDay),multiDayMissing=multiDay.filter(p=>!Number.isFinite(p.value)).length;
     // A lower-bound display is conditional on accepted nonnegative measurements, not a QC certification.
     const lowerBound=sum!==null&&accepted.every(p=>p.value>=0)&&(traceCount>0||missing.length>0||failedCount>0||presumedZeroCount>0||ambiguousRainCount>0);
-    return {kind,rows,numeric,segments,cadence,estimatedCount:numeric.filter(p=>p.estimated).length,revisedCount:numeric.filter(p=>p.revised).length,preliminarySourceCount:numeric.filter(p=>p.preliminarySource).length,expected:assessed?expected:null,missing:assessed?missing:null,absent:assessed?missing.filter(p=>p.kind==='absent timestamp').length:null,returnedMissing:rows.filter(p=>!Number.isFinite(p.value)).length,traceCount,failedCount,presumedZeroCount,ambiguousRainCount,quantifiedCount:accepted.length,sum,peak,flaggedPeak,multiDay,multiDayMissing,lowerBound,complete:assessed&&missing.length===0&&failedCount===0&&presumedZeroCount===0&&ambiguousRainCount===0,start:Number.isFinite(start)?start:Math.min(...numeric.map(p=>p.ms)),end:Number.isFinite(end)?end:Math.max(...numeric.map(p=>p.ms)),daily,irregular};
+    return {kind,rows,numeric,segments,cadence,estimatedCount:numeric.filter(p=>p.estimated).length,revisedCount:numeric.filter(p=>p.revised).length,preliminarySourceCount:numeric.filter(p=>p.preliminarySource).length,expected:assessed?expected:null,missing:assessed?missing:null,absent:assessed?missing.filter(p=>p.kind==='absent timestamp').length:null,returnedMissing:rows.filter(p=>!Number.isFinite(p.value)).length,traceCount,failedCount,presumedZeroCount,ambiguousRainCount,quantifiedCount:accepted.length,sum,peak,peakRows,flaggedPeak,multiDay,multiDayMissing,lowerBound,complete:assessed&&missing.length===0&&failedCount===0&&presumedZeroCount===0&&ambiguousRainCount===0,start:Number.isFinite(start)?start:Math.min(...numeric.map(p=>p.ms)),end:Number.isFinite(end)?end:Math.max(...numeric.map(p=>p.ms)),daily,irregular};
   }
   const api={model,usgsStatus,cf6Source,ambiguousRain};root.SiteObservationChart=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

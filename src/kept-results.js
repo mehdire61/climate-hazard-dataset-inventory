@@ -73,6 +73,7 @@
       ['Expected slots',m.expected??'Unknown'],['Quantified values',m.quantifiedCount],['Missing slots',m.missing?.length??'Unknown'],
       ['QC flags',m.failedCount],['Trace',m.traceCount],['Presumed zero',m.presumedZeroCount],['H-flagged zero with unknown amount',m.ambiguousRainCount],
       ['Multi-day reports',m.multiDay.length],['Highest quantified value',m.peak?.value],['Peak observation time',m.peak?.time],
+      ['Tied maximum',m.peakRows.length>1?m.peakRows.length+' tied observations. Peak time and flags refer to the first.':null],
       ['Peak flags',m.peak?.flags?JSON.stringify(m.peak.flags):null],[m.lowerBound?'Lower-bound subtotal':m.complete?'Reported total':'Reported subtotal',m.sum],
       ['Provider flag counts',[...flags].map(([label,count])=>label+' ('+count+')').join(', ')]]));
   }

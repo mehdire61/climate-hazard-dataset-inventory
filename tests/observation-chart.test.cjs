@@ -55,6 +55,14 @@ test('daily precipitation distinguishes a measured zero, trace, returned null an
   assert.equal(chart.lowerBound, true);
 });
 
+test('ties include only quantified observations, even when all returned values are zero', () => {
+  const excluded = [point(1,0,{measurementFlag:'T'}),point(2,0,{measurementFlag:'P'}),
+    point(3,0,{measurementFlag:'H'}),point(4,0,{qualityFlag:'X'})];
+  assert.deepEqual(model(daily('PRCP',excluded),fiveDays,'ghcn_daily').peakRows,[]);
+  const chart = model(daily('PRCP',[...excluded,point(5,0)]),fiveDays,'ghcn_daily');
+  assert.deepEqual(chart.peakRows.map(p=>p.time),['2020-01-05']);
+});
+
 test('failed-QC rain remains in the record and is excluded from its subtotal', () => {
   const series = daily('PRCP', [point(1,4), point(2,800,{qualityFlag:'X'})]);
   const chart = model(series, twoDays, 'ghcn_daily');
