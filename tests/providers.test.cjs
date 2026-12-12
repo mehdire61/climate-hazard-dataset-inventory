@@ -489,7 +489,16 @@ test('USGS all candidates survive name-enrichment limits and name-service failur
     return response('{}', 429);
   } });
   assert.equal(r.stations.length, 125); assert.equal(r.complete, true); assert.equal(namesRequested, 50);
+  assert(r.stations.every(P.needsUSGSDetails));
   assert.match(r.notes.join(' '), /All located candidate IDs have been retained/);
+});
+test('USGS distinguishes a loaded null area without a station name from a missing metadata row', async () => {
+  const stations = ['USGS-00000001','USGS-00000002'].map(id=>({id,name:id}));
+  const r = await P.describeStations('usgs_streamflow',stations,{fetchImpl:async()=>response({
+    type:'FeatureCollection',features:[{properties:{id:stations[0].id,drainage_area:null}}]
+  })});
+  assert.deepEqual(r.stations.map(P.needsUSGSDetails),[false,true]);
+  assert.equal(r.stations[0].drainageArea,null);
 });
 test('USGS continuation keeps fixed spatial/parameter filters and uses only the opaque next cursor', async () => {
   const requests = [], fetchImpl = async u => {

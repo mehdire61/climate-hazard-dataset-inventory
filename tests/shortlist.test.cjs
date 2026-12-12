@@ -48,12 +48,14 @@ test('daily rain includes native MRMS totals and aggregatable NLDAS hourly amoun
     const daily=S.measurement(hazard,'daily-rain');
     for(const id of regional)assert(daily[2].includes(id));
     assert.match(daily[3],/common ending hour.*overlap.*24 non-overlapping hourly amounts.*incomplete/);
+    assert.match(daily[3],/Rainf covers the previous hour.*01:00 through the next 00:00 UTC.*following date/);
   }
   const dailyAt=(lat,lon,year)=>ids('precipitation',point(lat,lon,year+'-07-01',year+'-07-01'),new Map(),40,'daily-rain');
   const maryland=dailyAt(39,-77,2024),kenya=dailyAt(-1.3,36.82,2024),early=dailyAt(39,-77,1970);
   for(const id of regional){assert(maryland.includes(id),id);assert(!kenya.includes(id),id);assert(!early.includes(id),id);}
   const info=require('../src/access.js').describe('nldas2_hourly_forcing_precip');
   assert.match(info.temporalDelivery,/kg m⁻².*mm.*interval bounds.*time zone.*24 valid, non-overlapping hourly amounts.*incomplete/);
+  assert.match(info.notes.join(' '),/omit the first 00:00.*00:00 file after the final day/);
 });
 
 test('historical subdaily precipitation includes ERA5 over the ocean and ERA5-Land within its land domain and dates',()=>{

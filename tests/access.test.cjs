@@ -8,6 +8,23 @@ const point={mode:'point',lat:38.9,lon:-77.04,radiusKm:100,start:'2020-07-01',en
 const area={mode:'area',areaName:'County test',areaSource:{kind:'test',vintage:'2020'},bufferKm:50,
  geometry:{type:'Polygon',coordinates:[[[-78,38],[-76,38],[-76,40],[-78,40],[-78,38]],[[-77.5,38.5],[-77.5,39],[-77,39],[-77,38.5],[-77.5,38.5]]]},start:point.start,end:point.end};
 
+test('daily MRMS defaults reach the actual request and explicit passes are respected',()=>{
+  const query={...point,start:'2021-07-01',end:'2021-07-03'};
+  for(const hazard of ['precipitation','drought'])for(const id of ['mrms_multisensor_qpe','mrms_radaronly_qpe']){
+    const field=access.describe(id,query,hazard,'daily-rain').options[0].value;
+    assert.match(field,/_24H_/);
+    const prefix=options=>new URL(access.prepare(id,query,options,hazard,'daily-rain').manifest.requests[0].url).searchParams.get('prefix');
+    assert.equal(prefix({}),field+'20210701/');
+    if(id==='mrms_multisensor_qpe'){
+      const mrmsField='CONUS/MultiSensor_QPE_24H_Pass2_00.00/';
+      assert.equal(prefix({mrmsField}),mrmsField+'20210701/');
+    }
+  }
+});
+test('missing access choices keep provider acronyms readable',()=>{
+  assert.deepEqual(access.prepare('spei_gd_v2',point).errors,['Choose a value for “SPEI accumulation window”.']);
+  assert.match(access.prepare('mrms_radaronly_qpe',point,{mrmsField:'bad'}).errors[0],/MRMS domain/);
+});
 test('HadEX3 scopes every published file to its index family and rejects cross-hazard requests',()=>{
   const query={...point,start:'2000-01-01',end:'2000-01-03'};
   const choices=hazard=>access.describe('hadex3',query,hazard).options[0].choices.map(c=>c.value).filter(Boolean);

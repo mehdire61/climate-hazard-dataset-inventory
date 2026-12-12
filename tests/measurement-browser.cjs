@@ -86,12 +86,29 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       console.log(name+' · '+choice+' · '+(full.shortlist.join(', ')||'no direct candidate'));
       await page.close();
     }
+    for(const hazard of ['precipitation','drought']){
+      const page=await context.newPage();
+      const query={mode:'point',lat:38.89,lon:-77.03,radiusKm:25,start:'2021-07-01',end:'2021-07-03'};
+      const state={schema:'climate-inventory-project/1',query,hazard,selectedId:'mrms_multisensor_qpe',measurement:'daily-rain'};
+      await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
+      const field=page.locator('#sc-access-option-mrmsField');
+      assert.match(await field.inputValue(),/_24H_Pass1/);
+      await field.selectOption('CONUS/MultiSensor_QPE_24H_Pass2_00.00/');
+      await page.locator('#sc-prepare-access').click();
+      assert.match(await field.inputValue(),/_24H_Pass2/);
+      await page.locator('#sc-dataset-picker').selectOption('mrms_radaronly_qpe');
+      await page.getByRole('button',{name:'Open dataset',exact:true}).click();
+      assert.match(await field.inputValue(),/RadarOnly_QPE_24H/);
+      await page.close();
+    }
     for(const hazard of ['drought','']){
       const page=await context.newPage();
       const query={mode:'point',lat:38.875,lon:-77.125,radiusKm:10,start:'2021-12-31',end:'2022-01-02'};
       const state={schema:'climate-inventory-project/1',query,hazard,selectedId:'spei_gd_v2'};
       await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
       const window=page.locator('#sc-access-option-window');
+      await page.locator('#sc-prepare-access').click();
+      assert.match(await page.locator('#sc-detail').innerText(),/Choose a value for “SPEI accumulation window”/);
       await window.selectOption('90');
       await page.locator('#sc-prepare-access').click();
       const steps=await read(page,'Save these steps');

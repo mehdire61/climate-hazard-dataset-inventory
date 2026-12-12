@@ -7,6 +7,8 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
     ['USGS-01648000','Rock Creek',-77.05,38.98,62.2],
     ['USGS-01649500','Area unavailable',-77.08,38.96,null]
   ];
+  // Exceed the 50-location metadata budget while retaining all series candidates.
+  const candidates=gauges.concat(Array.from({length:48},(_,i)=>['USGS-'+(90000000+i),'Test gauge '+i,-77.19,38.89,23.4]));
   const extent=[-77.22,38.85,-76.98,39.01],hole=[-77.16,38.90,-77.14,38.92],island=[-77.32,38.88,-77.30,38.90];
   const ring=([w,s,e,n])=>[[w,s],[e,s],[e,n],[w,n],[w,s]];
   const geometry={type:'MultiPolygon',coordinates:[[ring(extent),ring(hole).reverse()],[ring(island)]]};
@@ -15,8 +17,9 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
   const expected=new Intl.NumberFormat('en-US',{maximumSignificantDigits:5}).format(mi2(extent)-mi2(hole)+mi2(island))+' mi²';
   try{
     await page.route('https://api.waterdata.usgs.gov/ogcapi/v1/collections/**',route=>{
-      const series=route.request().url().includes('time-series-metadata');
-      const features=gauges.map(([id,name,lon,lat,area])=>({type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},
+      const url=new URL(route.request().url()),series=url.pathname.includes('time-series-metadata');
+      const requested=series?candidates:candidates.filter(([id])=>url.searchParams.get('filter').includes(id));
+      const features=requested.map(([id,name,lon,lat,area])=>({type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},
         properties:series?{monitoring_location_id:id,parameter_code:'00060',statistic_id:'00003',begin:'2000-01-01',end:'2025-12-31'}:
           {id,monitoring_location_name:name,site_type:'ST',drainage_area:area,contributing_drainage_area:1}}));
       return route.fulfill({json:{type:'FeatureCollection',features,numberMatched:features.length,numberReturned:features.length,links:[]}});
@@ -33,13 +36,30 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
         assert.equal(text.includes('Project polygon area (unbuffered)'),location.mode==='area');
         if(location.mode==='area')assert(text.includes(expected),text);
       }
+      const selected=page.locator('.sc-selected-station dl');
+      await page.locator('[data-station="USGS-01649500"]').click();
+      assert((await selected.innerText()).includes('Unavailable'));
+      assert.equal((await selected.innerText()).includes(expected),location.mode==='area');
       if(location.mode==='area'){
         await page.locator('[data-station="USGS-01648000"]').click();
+        assert((await selected.innerText()).includes('62.2 mi²'));
         await page.locator('#sc-keep-result').click();
         const saved=JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Save reopenable project'})));
         const facts=Object.fromEntries(saved.keptResults[0].facts);
         assert.equal(facts['Gauge drainage area (USGS)'],'62.2 mi²');
         assert.equal(facts['Project polygon area (unbuffered)'],expected);
+        await page.locator('#sc-station-next').click();
+        await page.locator('#sc-station-next').click();
+        const last=page.locator('[data-station="USGS-90000047"]');
+        await last.click();
+        assert.match(await last.innerText(),/Gauge drainage area \(USGS\) · Not loaded yet/);
+        assert((await selected.innerText()).includes('Not loaded yet'));
+        assert((await selected.innerText()).includes(expected));
+        await page.locator('#sc-station-search').fill('USGS-90000047');
+        assert.match(await page.locator('#sc-station-page-status').innerText(),/^1 match ·/);
+        await page.locator('#sc-station-details').click();
+        await last.getByText(/23\.4 mi²/).waitFor();
+        assert((await selected.innerText()).includes('23.4 mi²'));
       }
     }
   }finally{await page.close();}

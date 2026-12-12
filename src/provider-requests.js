@@ -22,7 +22,7 @@
     if (typeof value !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const date = new Date(value + 'T00:00:00Z'); return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
   }
-  function describeOptions(id,query) {
+  function describeOptions(id,query,measurementId) {
     if (!MRMS[id]) return [];
     const rules=root.InventoryApp?.data?.screening?.rules || (typeof require==='function' ? require('../data/screening.json').rules : {});
     const domains=query ? rules[id].domain.regions.filter(region=>['within','partial'].includes(geometry().domainRelation(query,region.bounds))).map(region=>region.name) : ['CONUS'];
@@ -30,7 +30,8 @@
       const name=field.split('/')[1];
       return {value:domain+'/'+name+'/',label:domain+' · '+name};
     }));
-    const value=domains.length===1?choices[0].value:'';
+    const daily=measurementId==='daily-rain'&&choices.find(c=>c.value.includes('_24H_'));
+    const value=domains.length===1?(daily||choices[0]).value:'';
     if (!value) choices.unshift({value:'',label:domains.length?'Choose one intersecting domain and field…':'Outside the reviewed MRMS domains'});
     return [{key:'mrmsField',label:'MRMS domain and field / pass',value,required:true,choices}];
   }

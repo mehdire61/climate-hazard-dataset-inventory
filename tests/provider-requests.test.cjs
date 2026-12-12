@@ -109,6 +109,10 @@ test('daily MRMS prepares each verified 24-hour field and pass across the five r
       const query={...mrmsDates,lat,lon}, prefix=domain+'/'+field+'_00.00/';
       const choice=R.describeOptions(id,query)[0];
       assert.match(choice.value,/_01H_/); assert(choice.choices.some(c=>c.value===prefix));
+      const daily=R.describeOptions(id,query,'daily-rain')[0];
+      assert.equal(daily.value,domain+'/'+(id==='mrms_radaronly_qpe'?'RadarOnly_QPE_24H':'MultiSensor_QPE_24H_Pass1')+'_00.00/');
+      assert.deepEqual(daily.choices,choice.choices);
+      assert.equal(R.describeOptions(id,query,'subdaily-rain')[0].value,choice.value);
       const p=plan(id,query,{mrmsField:prefix}); assert.deepEqual(p.errors,[]);
       const cfg=config(p), observed=proof.domains[domain][field+'_00.00'];
       assert.equal(cfg.prefix,prefix); assert.equal(cfg.archiveReview.checkedAt,proof.checkedAt.slice(0,10));

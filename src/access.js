@@ -35,7 +35,7 @@
     precipitation:['CDD','CWD','PRCPTOT','R10mm','R20mm','R95p','R95pTOT','R99p','R99pTOT','Rx1day','Rx5day','SDII'],
     temperature:['CSDI','WSDI','TN10p','TN90p','TX10p','TX90p','DTR','ETR','FD','GSL','ID','SU','TNn','TNx','TR','TXn','TXx']
   };
-  function describe(id,query,hazard) {
+  function describe(id,query,hazard,measurementId) {
     const profile=profileFor(id),{files,...description}=profile;
     if(id==='hadex3'&&hadexIndices[hazard]){
       description.options=profile.options.map(option=>({...option,choices:option.choices.filter(choice=>{
@@ -47,7 +47,7 @@
       const grid=moduleFor('SiteGridAccess','grid-access.js').describe(id);
       description.options=grid.resolutions.length>1?[{key:'resolution',label:'Grid resolution',value:grid.defaultResolution,choices:grid.resolutions.map(r=>({value:r.value,label:r.label}))}]:[];
     }
-    if(['cds','mrms'].includes(profile.strategy)&&id!=='c3s_lake_water_level')description.options=moduleFor('SiteProviderRequests','provider-requests.js').describeOptions(id,query);
+    if(['cds','mrms'].includes(profile.strategy)&&id!=='c3s_lake_water_level')description.options=moduleFor('SiteProviderRequests','provider-requests.js').describeOptions(id,query,measurementId);
     if(profile.strategy==='awdb-daily'&&query)description.options=matchingSnotel(query);
     if(id==='hurdat2'&&query){
       const geo=moduleFor('SiteGeometry','geometry.js');
@@ -101,11 +101,11 @@
     if(result.status==='excluded')errors.push('This project is outside the documented scope. Change the location or period before preparing access.');
     return {errors,product,result};
   }
-  function choicesFor(profile,options,query,hazard) {
+  function choicesFor(profile,options,query,hazard,measurementId) {
     const chosen={},errors=[];
-    for(const option of describe(profile.productId,query,hazard).options||[]) {
+    for(const option of describe(profile.productId,query,hazard,measurementId).options||[]) {
       const value=options[option.key]===undefined?option.value:String(options[option.key]);
-      if(!option.choices.some(c=>String(c.value)===String(value))||(option.required&&!value))errors.push('Choose '+option.label.toLowerCase()+'.');
+      if(!option.choices.some(c=>String(c.value)===String(value))||(option.required&&!value))errors.push('Choose a value for “'+option.label+'”.');
       chosen[option.key]=value;
     }
     return {chosen,errors};
@@ -320,9 +320,9 @@ raise SystemExit(130 if report.get("cancelled") else 0 if report["complete"] els
       ...(profile.relatedLinks||[]).map(l=>l.label+': '+l.url),
       '','This handoff is not a retrieved dataset or evidence of scientific suitability. No request has been sent by preparing these files.'].join('\n')+'\n';
   }
-  function prepare(id,query,options={},hazard) {
+  function prepare(id,query,options={},hazard,measurementId) {
     const profile=profileFor(id),checked=validate(id,query);
-    const selection=checked.errors.length?{errors:[]}:choicesFor(profile,options,query,hazard),errors=[...checked.errors,...selection.errors];
+    const selection=checked.errors.length?{errors:[]}:choicesFor(profile,options,query,hazard,measurementId),errors=[...checked.errors,...selection.errors];
     const base={manifestName:id+'_request_manifest.json',manifest:null,files:[],artifacts:[],notes:[],errors};
     if(errors.length)return base;
     const chosen=selection.chosen,product=checked.product;

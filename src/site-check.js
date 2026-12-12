@@ -131,7 +131,7 @@
   const accessLabels = {station: 'Station preview & data', files: 'Provider files', request: 'Prepare a download request', external: 'Get data from the provider site'};
   function accessProfile(id, project) {
     if (supported.has(id)) return {kind: 'station', label: accessLabels.station};
-    if (window.SiteAccess) return window.SiteAccess.describe(id,project,hazardFilter);
+    if (window.SiteAccess) return window.SiteAccess.describe(id,project,hazardFilter,measurementId);
     const product = byId.get(id);
     return {kind: 'external', label: accessLabels.external, summary: 'Access-route configuration is unavailable in this build.', auth: 'See provider terms', spatialDelivery: 'Provider-specific', temporalDelivery: 'Provider-specific', verification: {label: 'Route not configured'}, docsUrl: product.documentation_url, providerUrl: product.access_url};
   }
@@ -1192,6 +1192,7 @@
         choices.map(([id,label])=>node('option',{value:id},label)));
       select.value=measurementId;
       select.addEventListener('change',()=>{
+        if(accessOptions.mrmsField!==undefined&&(measurementId==='daily-rain')!==(select.value==='daily-rain'))clearAccessState();
         projectImportGeneration++;cancelAvailability();measurementId=select.value;explicitSelection=false;compareAllDatasets=false;
         selectScopedRecord();alignGhcnPreview();renderSummary();renderOverview();renderPanel();updateSharedProject();saveRecent();
         document.getElementById('sc-measurement')?.focus({preventScroll:true});
@@ -1977,7 +1978,7 @@
     explicitSelection=true;
     cancelAccessPending(); accessError = ''; fileSearch = ''; filePage = 0; selectedFileKeys.clear();openScenes.clear();
     try {
-      accessPlan = window.SiteAccess.prepare(selectedId, query, accessOptions,hazardFilter);
+      accessPlan = window.SiteAccess.prepare(selectedId, query, accessOptions,hazardFilter,measurementId);
       accessFileResult = accessPlan.errors?.length?null:{origin: 'prepared', files: accessPlan.files || [], notes: accessPlan.notes || [], complete: null, cursor: null, requests: []};
       if (accessPlan.errors?.length) accessError = accessPlan.errors.join(' ');
       announce.textContent = accessError || 'Download steps are ready. Follow the provider links or the displayed script instructions.';
@@ -2299,7 +2300,8 @@
     section.append(list);
     const previous = button('← Previous', () => {filePage--; renderPanel(); document.getElementById('sc-file-page-status')?.focus({preventScroll: true});}, 'btn small'); previous.disabled = filePage === 0;
     const next = button('Next →', () => {filePage++; renderPanel(); document.getElementById('sc-file-page-status')?.focus({preventScroll: true});}, 'btn small'); next.disabled = filePage >= pages - 1;
-    section.append(node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-file-page-status', tabindex: '-1'}, filtered.length + (grouped?' scenes':' matches')+' · display page ' + (filePage + 1) + ' / ' + pages), node('span', {}, previous, next)));
+    const countLabel = grouped ? (filtered.length === 1 ? ' scene' : ' scenes') : (filtered.length === 1 ? ' match' : ' matches');
+    section.append(node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-file-page-status', tabindex: '-1'}, filtered.length + countLabel + ' · display page ' + (filePage + 1) + ' / ' + pages), node('span', {}, previous, next)));
     const actions = node('div', {class: 'sc-access-actions'});
     if (accessFileResult.cursor) {const more = button(accessError ? 'Retry / continue file search' : 'Continue file search', () => discoverAccessFiles(true), 'btn primary small'); more.disabled = blocked || accessLoading; actions.append(more);}
     const exportAll = button('Save all ' + files.length + ' file links + manifest', exportAccessManifest, 'btn small'); exportAll.disabled = blocked || accessLoading; actions.append(exportAll); section.append(actions);
@@ -2501,7 +2503,8 @@
     if(selectedId!=='usgs_streamflow')return [];
     const value=station.drainageArea;
     const sqMiles=value!=null&&String(value).trim()!==''?Number(value):NaN;
-    const areas=[['Gauge drainage area (USGS)',Number.isFinite(sqMiles)&&sqMiles>=0?areaFormat.format(sqMiles)+' mi²':'Unavailable']];
+    const missing=SiteProviders.needsUSGSDetails(station)?'Not loaded yet':'Unavailable';
+    const areas=[['Gauge drainage area (USGS)',Number.isFinite(sqMiles)&&sqMiles>=0?areaFormat.format(sqMiles)+' mi²':missing]];
     if(query.mode==='area'){
       if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/2.589988110336);
       areas.push(['Project polygon area (unbuffered)',areaFormat.format(projectAreas.get(query.geometry))+' mi²']);
@@ -2568,7 +2571,9 @@
     const ghcn = selectedId === 'ghcn_daily';
     const metadataLimited = ghcn && preview.available !== false && (preview.start > preview.requestedStart || preview.end < preview.requestedEnd && preview.days < preview.maxDays);
     details = node('div', {class: 'sc-selected-station'}, node('span', {class: 'sc-label'}, 'Selected candidate'), node('strong', {}, station.name || station.id),
-      node('dl', {class: 'sc-facts'}, fact('Location', siteLabel(station)), checkedCoops ? fact((coopsStatus(station).productLabel || 'Six-minute') + ' inventory (metadata)', (coopsStatus(station).selectedPeriods || coopsStatus(station).periods)?.length ? (coopsStatus(station).selectedPeriods || coopsStatus(station).periods).length + ' listed intervals; exact bounds below.' : 'No interval confirmed; see the metadata result below.') : fact('Station record (metadata)', station.start || station.end ? (station.start || 'Unknown start') + ' → ' + (station.end || 'Unknown end') : 'Not established by this lookup'), station.variables?.length ? fact('Record elements (metadata)', station.variables.map(variable => variable.key + ': ' + (variable.start || '?') + ' → ' + (variable.end || '?')).join('; ')) : null),
+      node('dl', {class: 'sc-facts'}, fact('Location', siteLabel(station)), checkedCoops ? fact((coopsStatus(station).productLabel || 'Six-minute') + ' inventory (metadata)', (coopsStatus(station).selectedPeriods || coopsStatus(station).periods)?.length ? (coopsStatus(station).selectedPeriods || coopsStatus(station).periods).length + ' listed intervals; exact bounds below.' : 'No interval confirmed; see the metadata result below.') : fact('Station record (metadata)', station.start || station.end ? (station.start || 'Unknown start') + ' → ' + (station.end || 'Unknown end') : 'Not established by this lookup'),
+        gaugeAreaFacts(station).map(([label,value])=>fact(label,value)),
+        station.variables?.length ? fact('Record elements (metadata)', station.variables.map(variable => variable.key + ': ' + (variable.start || '?') + ' → ' + (variable.end || '?')).join('; ')) : null),
       station.note && !checkedCoops ? p(station.note, 'sc-station-note') : null,
       ghcn ? p('Selected period: ' + dateRange(query) + '.', 'sc-station-note') : null,
       ghcn ? link('https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt', 'Station numbering system · '+SiteProviders.ghcnNetwork(station.id).networkLabel+' ↗') : null,
@@ -2590,12 +2595,12 @@
         link(SiteGhcnArchive.stationUrl(station.id),'NOAA station archive (.csv.gz) ↗'))));
     if (!sample) renderStationDownload(details, station, preview);
     }
-    const missingDetails = selectedId === 'usgs_streamflow' ? page.filter(station=>station.name===station.id) : [];
+    const missingDetails = selectedId === 'usgs_streamflow' ? page.filter(SiteProviders.needsUSGSDetails) : [];
     const loadDetails = missingDetails.length ? button('Load names and catchment details for this page',()=>runStationDetails(missingDetails),'btn small',{id:'sc-station-details'}) : null;
     if (loadDetails) loadDetails.disabled=dirty||!!loading;
     const compareReporting=selectedId==='ghcn_daily' && filtered.length>1 ? button('Compare reporting at up to 3 stations',()=>checkGhcnReporting(filtered.slice(0,3)),'btn small',{disabled:loading||dirty?'':undefined}) : null;
     return node('div', {class: 'sc-station-box'}, node('div', {class: 'sc-station-filters'}, stationFind, relationSelect, networkSelect,sortSelect), compareReporting, rows, loadDetails,
-      node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-station-page-status', tabindex: '-1'}, filtered.length + (coops ? ' listed' : ' matches') + ' · display page ' + (stationPage + 1) + ' / ' + pages), node('span', {}, previous, next)),
+      node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-station-page-status', tabindex: '-1'}, filtered.length + (coops ? ' listed' : filtered.length === 1 ? ' match' : ' matches') + ' · display page ' + (stationPage + 1) + ' / ' + pages), node('span', {}, previous, next)),
       details);
   }
   function stationNetworkBadge(id) {

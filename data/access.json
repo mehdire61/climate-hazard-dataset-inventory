@@ -29812,18 +29812,19 @@
       "providerUrl": "https://doi.org/10.5067/THUF4J1RLSYG",
       "docsUrl": "https://ldas.gsfc.nasa.gov/nldas/v2/forcing",
       "spatialDelivery": "1/8° grid over central North America, approximately 12–14 km. This record selects precipitation in File A.",
-      "temporalDelivery": "File A hourly precipitation is an amount in kg m⁻², equivalent to mm of liquid water. Check the native interval bounds and time zone. For a 24-hour total, sum 24 valid, non-overlapping hourly amounts spanning the chosen reporting period. Flag incomplete periods.",
+      "temporalDelivery": "File A Rainf is precipitation over the hour ending at each timestamp, in kg m⁻², equivalent to mm of liquid water. Check the native interval bounds and time zone. Sum 24 valid, non-overlapping hourly amounts for each reporting day. Flag incomplete periods. A UTC day uses 01:00–23:00 plus 00:00 on the following date.",
       "verification": {
         "status": "metadata-checked",
         "label": "Exact collection and a provider granule link checked; protected data values unverified.",
         "checkedAt": "2026-11-23"
       },
       "notes": [
-        "Temporal disaggregation depends on available radar, satellite and other inputs. Methods change across regions and eras."
+        "Temporal disaggregation depends on available radar, satellite and other inputs. Methods change across regions and eras.",
+        "The search uses file timestamps. For UTC daily Rainf totals, omit the first 00:00 and include the 00:00 file after the final day. Extend the search by one date if needed. NASA NLDAS-2 tables 3 and 8: https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/NLDAS2_README.pdf"
       ],
       "steps": [
         "Find hourly File A granules and select total precipitation. Read per-file field names, units and temporal bounds.",
-        "For a daily comparison, check each interval against the chosen reporting day and time zone. Sum the complete set of hourly precipitation amounts and record any gaps."
+        "For UTC daily totals, search through the date after the last day. Use the amounts ending at 01:00–23:00 and the following 00:00. For other reporting days, align the intervals to the chosen time zone and cutoff."
       ],
       "options": [],
       "files": [],

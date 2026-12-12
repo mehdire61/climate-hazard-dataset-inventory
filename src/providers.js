@@ -356,9 +356,11 @@
     }
     return { stations, unlocatedRecords };
   }
+  // A successful metadata response can have neither a station name nor an area.
+  function needsUSGSDetails(station) { return !station.detailsLoaded && station.name === station.id; }
   function enrichStation(station, p) {
     const name=p.monitoring_location_name || station.id;
-    return { ...station, name, siteType: p.site_type, drainageArea: p.drainage_area, hydrologicUnitCode: p.hydrologic_unit_code, timeZone: p.time_zone_abbreviation, adjustedRecord:/\bADJUSTED\b/i.test(name) };
+    return { ...station, name, detailsLoaded: true, siteType: p.site_type, drainageArea: p.drainage_area, hydrologicUnitCode: p.hydrologic_unit_code, timeZone: p.time_zone_abbreviation, adjustedRecord:/\bADJUSTED\b/i.test(name) };
   }
   async function describeStation(productId, station, options = {}) {
     const requests = [];
@@ -369,7 +371,7 @@
     return { station: { ...enrichStation(station, r.data.properties), metadataRequests: requests }, requests, notes: [] };
   }
   async function enrichBatch(stations, options, requests, notes) {
-    const selected = stations.filter(s => s.name === s.id).slice(0, NAME_BATCH_SIZE);
+    const selected = stations.filter(needsUSGSDetails).slice(0, NAME_BATCH_SIZE);
     if (!selected.length || options.signal?.aborted) return;
     try {
       const filter = 'id IN (' + selected.map(s => "'" + s.id + "'").join(',') + ')';
@@ -380,7 +382,7 @@
     } catch (e) {
       notes.push('Station-name enrichment did not complete: ' + e.message + ' All located candidate IDs have been retained.');
     }
-    if (stations.some(s => s.name === s.id)) notes.push('Some candidates are identified by station ID. Names/details can be loaded for a selected station; no candidates were removed to limit name requests.');
+    if (stations.some(needsUSGSDetails)) notes.push('Some candidates are identified by station ID. Names/details can be loaded for a selected station; no candidates were removed to limit name requests.');
   }
   async function describeStations(productId, stations, options = {}) {
     if (productId !== 'usgs_streamflow' || !Array.isArray(stations) || stations.length > NAME_BATCH_SIZE || stations.some(s => !/^USGS-\d{8,15}$/.test(s.id))) fail('Choose up to 50 USGS stations for a detail check.', 'INPUT');
@@ -666,7 +668,7 @@
     const query = copy(submittedQuery), requests = [], metadataNotes = [];
     let station = { ...submittedStation };
     const requestUrl = requestURL(productId, station, query, options);
-    if (productId === 'usgs_streamflow' && station.name === station.id) {
+    if (productId === 'usgs_streamflow' && needsUSGSDetails(station)) {
       try {
         const detail = await describeStation(productId, station, options);
         station = detail.station; requests.push(...detail.requests);
@@ -733,7 +735,7 @@
     }
     return result;
   }
-  const api = { supported, discover, mergeStations, retrieve, describeStation, describeStations, requestURL, usgsStationLinks, ghcnStationFileUrl, ghcnNetwork, previewWindow, checkCoopsStations, assessCoopsStation, knownLocationConflict, nearbyLocationConflicts };
+  const api = { supported, discover, mergeStations, retrieve, describeStation, describeStations, needsUSGSDetails, requestURL, usgsStationLinks, ghcnStationFileUrl, ghcnNetwork, previewWindow, checkCoopsStations, assessCoopsStation, knownLocationConflict, nearbyLocationConflicts };
   root.SiteProviders = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = { ...api, _test: { dateValid, numeric, distance, boxes, checkedURL, parseGHCN, parseCOOPS, parseUSGS, makeResult } };
 })(typeof window !== 'undefined' ? window : globalThis);
