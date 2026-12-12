@@ -50,6 +50,13 @@ module.exports=async function guidedCases(browser,base,download){
       const evidence=JSON.parse(await download(page,'Export screening evidence (JSON)'));
       assert.deepEqual(evidence.keptResults,expected.keptResults);
       assert.equal(evidence.observationPreview,null);
+      assert.equal(evidence.speiWindow,expected.speiWindow);
+      if(item.id==='salina'){
+        await page.locator('[data-hazard-group="flood"]').click();
+        await button('View current screening').click();
+        assert.match(await page.locator('#sc-overview:focus .sc-overview-heading').innerText(),/Flood & coast/);
+        assert.match(await page.locator('.sc-case-review').innerText(),/Salina/);
+      }
       await button('Back to case studies').click();
       assert.equal(await study(item.id).getAttribute('aria-pressed'),'true');
     }

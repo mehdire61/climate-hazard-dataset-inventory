@@ -46,7 +46,7 @@
       ]
     }];
   const regionalStorage=['storage-anomaly','Regional terrestrial water-storage anomaly',['grace_jpl_mascon_cri_rl063_v04'],
-    'Use a monthly regional storage anomaly for a basin large enough to resolve with GRACE. The water-equivalent thickness integrates multiple stores.',{
+    'Use a monthly regional storage anomaly for a basin large enough to resolve with GRACE. The water-equivalent thickness integrates multiple stores. Check the land mask. Ocean mass changes cannot establish terrestrial water storage.',{
       grace_jpl_mascon_cri_rl063_v04:[
         ['Storage reference','JPL describes anomalies relative to the January 2004–December 2009 mean. Record the reference used for the selected RL06.3Mv04 series and any rebaselining.'],
         ['Spatial and time support','Monthly lwe_thickness in cm of liquid-water-equivalent thickness across terrestrial stores. The 0.5° grid posts 3° mascon estimates. Check basin size, leakage, missing months and actual solution bounds.']
@@ -172,7 +172,7 @@
       waterLevelScope={product,datum};
     }
     const detail=[result.station.id,result.window.start+' to '+result.window.end,scope,...qualifications].filter(Boolean).join(' · ');
-    if (days.size) return {level:3,label:'Observations returned · '+days.size+' '+(days.size===1?'day':'days')+(scope?' · '+result.station.id+' · '+scope:''),detail,
+    if (days.size) return {level:3,label:(id==='ghcn_daily'?'Quantified values':'Observations returned')+' · '+days.size+' '+(days.size===1?'day':'days')+(scope?' · '+result.station.id+' · '+scope:''),detail,
       ...(waterLevelScope?{waterLevelScope}:{}),
       stationId:result.station.id,observationDays:[...days].sort(),window:{start:result.window.start,end:result.window.end}};
     if (wanted && ['precipitation','snow'].includes(hazard) && result.series.some(s=>s.key===wanted[0] && s.points.some(p=>Number.isFinite(p.multiDay?.value))))

@@ -138,6 +138,11 @@ async function checkTemperaturePreview(page){
   assert.equal(await prcp.getAttribute('aria-pressed'),'true');
   const rain=(await fullReport(page)).availability.ghcn_daily;
   assert.deepEqual(rain.observationDays,['2020-07-01']);
+  assert.equal(rain.label,'Quantified values · 1 day');
+  const matrix=page.locator('[data-overview-product="ghcn_daily"]');
+  assert.match(await matrix.innerText(),/1 of 3 project days with quantified values at US1GABE0003/);
+  assert.equal(await matrix.locator('[data-day]').getAttribute('title'),'Quantified station value on 2020-07-01');
+  assert.match(await sample.innerText(),/2 of 3 days reported · 1 multi-day total/);
   assert.equal(rain.checkedAt,temperature.observationPreview.result.requests.at(-1).retrievedAt);
   await min.click();
   assert.equal(await min.getAttribute('aria-pressed'),'true');

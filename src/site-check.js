@@ -343,7 +343,8 @@
       announce.textContent=study.title+' case opened. Review the saved evidence in Kept results.';
     }catch(error){status.textContent='Case could not open. '+userError(error);}
   }
-  remember.addEventListener('change',()=>{if(remember.checked)saveRecent();else clearRecent();});
+  remember.addEventListener('change',()=>{if(remember.checked)saveRecent(true);else clearRecent();});
+  window.addEventListener('storage',event=>{if(event.key===recentKey||event.key===null)loadRecent();});
   projectFile.addEventListener('change',async()=>{
     const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;screeningController?.abort();cancelAreaLookup();invalidateShare();
     let state;
@@ -622,7 +623,7 @@
         node('strong',{},activeCase.title+' · '+activeCase.topic),
         p([activeCase.selection,activeCase.check].filter(Boolean).join(' ')),node('div',{class:'sc-case-actions'},
           button('Back to case studies',()=>{previewCase(activeCase);caseGuide.open=true;reveal(caseSummary);}),
-          button('View case screening',()=>reveal(overview)))):'',
+          button('View current screening',()=>reveal(overview)))):'',
       p(unsavedKept?'Unsaved kept results. Download the project file before refreshing, closing this page or opening another project. Recent projects and share links save inputs only.':'Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
       button('Save reopenable project',downloadProject,'btn small',{id:'sc-save-kept'}),
       node('span',{id:'sc-save-kept-status',role:'status'}),lineageSection()||'',
@@ -824,8 +825,8 @@
       const encoded=location.hash.slice('#site-check?project='.length);
       if(encoded.length>12000)throw Error('This project link is too large. Open a project file instead.');
       const saved=decodeURIComponent(encoded);
-      // Returning from record details should preserve the observations in the open project.
-      if(event?.oldURL && new URL(event.oldURL).hash.startsWith('#inventory?record=')) {
+      // Returning to the same inputs from another view must not reload an inputs-only link.
+      if(event?.oldURL) {
         let current;try{current=SiteProjectState.fragment(projectState());}catch{/* The open project requires a file. */}
         if(hash===current)return;
       }
@@ -846,12 +847,23 @@
   function loadRecent(){
     const state=readRecent();remember.checked=!!state;
     recentSelect.replaceChildren(node('option',{value:''},'Choose a recent project…'));
-    for(const [i,item]of (state?.projects||[]).slice(0,5).entries()){try{const checked=SiteProjectState.validate(item,[...byId.keys()],data.hazard_groups.map(g=>g.id));recentSelect.append(node('option',{value:i},siteLabel(checked.query)+' · '+dateRange(checked.query)));}catch(_){projectMessage.textContent='A stored project is invalid and was skipped. Clear recent projects to remove it.';}}
+    for(const [i,item]of (state?.projects||[]).slice(0,5).entries()){
+      try{
+        const checked=SiteProjectState.validate(item,[...byId.keys()],data.hazard_groups.map(g=>g.id));
+        const scope=checked.speiWindow?'SPEI · '+checked.speiWindow+' days':SiteShortlist.measurement(checked.hazard,checked.measurement)?.[1];
+        const product=shortNames[checked.selectedId]||byId.get(checked.selectedId).product_name;
+        recentSelect.append(node('option',{value:i},[scope,siteLabel(checked.query),dateRange(checked.query),product].filter(Boolean).join(' · ')));
+      }catch(_){projectMessage.textContent='A stored project is invalid and was skipped. Clear recent projects to remove it.';}
+    }
   }
-  function saveRecent(){
-    if(restoringProject||dirty||!remember.checked)return;
-    try{const current=projectState(),existing=readRecent()?.projects||[],key=SiteProjectState.key(current);
-      const projects=[current,...existing.filter(s=>{try{return SiteProjectState.key(s)!==key;}catch(_){return false;}})].slice(0,5),value=JSON.stringify({enabled:true,projects});
+  function saveRecent(optIn=false){
+    if(restoringProject||(dirty&&!optIn)||!remember.checked)return;
+    try{
+      const state=readRecent();
+      // A second tab may have cleared storage before its storage event arrives.
+      if(!state&&!optIn){loadRecent();return;}
+      const current=projectState(),existing=state?.projects||[],key=SiteProjectState.key(current);
+      const projects=dirty?existing:[current,...existing.filter(s=>{try{return SiteProjectState.key(s)!==key;}catch(_){return false;}})].slice(0,5),value=JSON.stringify({enabled:true,projects});
       if(new TextEncoder().encode(value).length>2*1024*1024)throw Error('These boundaries exceed the 2 MB recent-project limit. Download a project file instead.');
       localStorage.setItem(recentKey,value);loadRecent();
     }catch(error){projectMessage.textContent='Recent project could not be saved: '+error.message;}
@@ -1047,7 +1059,8 @@
     const observation=evidenceFor(result.productId);
     if(observation?.observationDays?.length) {
       const count=observation.observationDays.length, total=(Date.parse(query.end)-Date.parse(query.start))/86400000+1;
-      return count+' of '+total+' project '+(total===1?'day':'days')+' with '+(observation.savedPreview?'saved':'returned')+' values at '+observation.stationId;
+      const kind=result.productId==='ghcn_daily'?(observation.savedPreview?'saved quantified':'quantified'):observation.savedPreview?'saved':'returned';
+      return count+' of '+total+' project '+(total===1?'day':'days')+' with '+kind+' values at '+observation.stationId;
     }
     const segments = result.temporalSegments || [];
     if (!segments.length) return 'Dates not assessed';
@@ -1113,7 +1126,7 @@
       const coverage=matrixDates(result,dates);
       for(const date of evidenceFor(result.productId)?.observationDays||[]) {
         const ms=Date.parse(date);
-        if(ms>=start && ms<end) track.append(node('span',{class:'sc-observed-day',title:'Station value returned on '+date,
+        if(ms>=start && ms<end) track.append(node('span',{class:'sc-observed-day',title:(result.productId==='ghcn_daily'?'Quantified station value on ':'Station value returned on ')+date,
           'data-day':date,style:'left:'+((ms-start)/span*100)+'%;width:'+(86400000/span*100)+'%'}));
       }
       const label=product.product_name+' · '+result.label+' · '+coverage+(result.notices?.length?' · '+result.notices.join('; '):'');
@@ -1141,7 +1154,7 @@
     }
     const patterns=node('ul',{class:'sc-matrix-legend-items'});
     const datePatterns=[['solid','Documented dates'],['striped','Dates to check'],['blank','Outside documented dates']];
-    if(scoped.some(result=>evidenceFor(result.productId)?.observationDays?.length)) datePatterns.push(['observed','Station values returned']);
+    if(scoped.some(result=>evidenceFor(result.productId)?.observationDays?.length)) datePatterns.push(['observed',evidenceFor('ghcn_daily')?.observationDays?.length?'Quantified station values':'Station values returned']);
     for(const [kind,label] of datePatterns){
       const swatch=node('span',{class:'sc-matrix-track','aria-hidden':'true'});
       if(kind!=='blank')swatch.append(node('span',{class:kind==='striped'?'sc-matrix-unchecked':kind==='observed'?'sc-observed-day':'sc-matrix-bar',style:'left:0;width:100%'}));
@@ -1153,7 +1166,15 @@
     const extra=compact&&explicitSelection&&!picks.has(selectedId)&&scoped.some(r=>r.productId===selectedId);
     const summaryText=compact?shortlistText+(extra?' · 1 additional dataset shown for comparison':'')+' · '+scopeText:
       'Showing all '+scopeText+(choice?' · '+shortlistText:'');
-    const noFit=compact&&!picks.size?p(measurementId==='measured-swe'?'No station-measured SWE candidate in the reviewed NRCS directory for this footprint and period. Choose modelled snow water equivalent to inspect alternatives.':choice?'No direct candidate for “'+choice[1]+'” in this footprint and period. Compare all datasets to inspect the coverage findings.':'No starting point identified for these dates and location. You can still open any record.','sc-matrix-empty'):null;
+    let noFit=null;
+    if(compact&&!picks.size){
+      const volume=measurementId==='design-rain'&&scoped.find(r=>r.productId==='noaa_atlas14_precip_frequency'&&r.label==='Check published PFDS volume');
+      const message=volume?'Verify local coverage for “'+choice[1]+'”. '+volume.reasons[0]+' Choose NOAA Atlas 14 above for details.':
+        measurementId==='measured-swe'?'No station-measured SWE candidate in the reviewed NRCS directory for this footprint and period. Choose modelled snow water equivalent to inspect alternatives.':
+        choice?'No direct candidate for “'+choice[1]+'” in this footprint and period. Compare all datasets to inspect the coverage findings.':
+        'No starting point identified for these dates and location. You can still open any record.';
+      noFit=p(message,'sc-matrix-empty');
+    }
     if(refreshResults && overview.querySelector('#sc-matrix-results')){
       // Keep the picker and its Open button attached while the user operates them.
       overview.querySelector('.sc-overview-heading span').textContent=summaryText+' · '+projectDates;
@@ -2384,7 +2405,7 @@
   }
   function renderProvider(body, product, screening) {
     const guidance = {
-      ghcn_daily: 'Choose a station using element coverage, elevation and distance. Compare reporting to count actual days for the first 31 project days at up to three candidates.',
+      ghcn_daily: 'Choose a station using element coverage, elevation and distance. Compare up to three stations by days with quantified values in the first 31 project days.',
       noaa_coops_water_level: 'Choose a water-level product and gauge. Compare elevations using the same vertical datum. These gauges measure total water level.',
       usgs_streamflow: 'Check the river and contributing catchment. The nearest gauge may drain a different basin.'
     }[selectedId];
@@ -2525,7 +2546,7 @@
       if(context)rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-context'},context));
       if(selectedId==='ghcn_daily'){
         const checked=station.checkedReporting?.[stationHazard()],hint=SiteShortlist.ghcnHint(station,stationHazard(),query);
-        if(checked) rows.lastChild.firstElementChild.append(node('small',{},checked.count+' reporting days · '+checked.start+' to '+checked.end));
+        if(checked) rows.lastChild.firstElementChild.append(node('small',{},checked.count+(checked.count===1?' day':' days')+' with quantified values · '+checked.start+' to '+checked.end));
         else if(hint) rows.lastChild.firstElementChild.append(node('small',{},hint.key+' · '+hint.percent.toFixed(1)+'% across NOAA’s element record. Project days unchecked.'));
       }
       if (station.elevationNote) rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-note'},'Elevation conflicts with local terrain · check station metadata'));
@@ -3553,7 +3574,8 @@
     download(JSON.stringify({tool: 'Climate-Hazard Dataset Inventory ' + data.meta.revision, exportedAt: new Date().toISOString(),
       catalogRevision: data.meta.revision, inventoryBuild:buildIdentity, screeningMetadata, hazardGroup: hazardFilter || 'all', screeningRules: Object.fromEntries(scoped.map(r => [r.productId, rules[r.productId]])), referencedSources: hazardFilter === '' ? data.sources : Object.fromEntries([...ids].filter(id => data.sources[id]).map(id => [id, data.sources[id]])), query, candidateSearch:selected?candidateSnapshot():null,
       reuse:data.meta.reuse,...keptExport(),...(measurementId?{measurement:{id:measurementId,label:measurementChoice()[1],guidance:measurementChoice()[3],selectedFacts:selected?measurementFacts():[]}}:{}),shortlist:[...picks],availability:Object.fromEntries(scoped.filter(r=>evidenceFor(r.productId)).map(r=>[r.productId,evidenceFor(r.productId)])),
-      selectedProductId:selected?selectedId:null, measurementFit:selected?measurementFitNote()||null:null,selectedStationId:selected&&selectedStationId||null, observationPreview:selected&&sample?{source:savedLabel?'saved':'retrieved',selectedSeries:sample.series?.[activeSeries]?.key||null,result:sample}:null,
+      selectedProductId:selected?selectedId:null, speiWindow:selected?projectState().speiWindow:undefined,
+      measurementFit:selected?measurementFitNote()||null:null,selectedStationId:selected&&selectedStationId||null, observationPreview:selected&&sample?{source:savedLabel?'saved':'retrieved',selectedSeries:sample.series?.[activeSeries]?.key||null,result:sample}:null,
       scope: screeningScope(scoped)+'. Date and area matches require separate checks of site observations and scientific suitability. The export includes every screened record regardless of display filters.', records: scoped.map(result => ({...result, productName: byId.get(result.productId).product_name, accessUrl: byId.get(result.productId).access_url, evidenceIds: (rules[result.productId] || {}).evidence_ids || byId.get(result.productId).evidence_ids}))}, null, 2) + '\n', 'application/json', 'site-screen_' + query.start + '_' + query.end + '.json');
   }
   window.SiteCheck = {

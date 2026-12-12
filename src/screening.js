@@ -104,7 +104,7 @@
     last.setUTCMonth(last.getUTCMonth()+(last.getUTCDate()===1?1:2),0);
     return last.toISOString().slice(0,10)<=query.end;
   }
-  function resolutionChecks(product,rule,query) {
+  function resolutionChecks(product,rule,query,segments) {
     const checks=[];
     // Package cadence is distinct from observation cadence. MCD64A1's monthly
     // file, for example, carries a day-of-year estimate for each burned pixel.
@@ -117,16 +117,27 @@
       grace_jpl_mascon_cri_rl063_v04:['Monthly storage estimates','A GRACE solution integrates observations over its sampling interval. It cannot isolate storage change over these shorter dates.']
     };
     const aggregate=aggregates[product.product_id];
-    if(aggregate&&!containsFullMonth(query))checks.push({dimension:'time',label:aggregate[0],detail:aggregate[1]});
-    if (product.product_id==='usdm_weekly_drought' && Date.parse(query.end)-Date.parse(query.start)<6*86400000)
-      checks.push({dimension:'time',label:'Weekly drought classification',detail:'Use the map valid Tuesday for weekly drought context. Its classes give no daily onset or change within this shorter period.'});
-    if (product.product_id==='modis_mod16a2gf_actual_et') {
-      const first=Date.parse(query.start),year=Number(query.start.slice(0,4)),jan1=Date.UTC(year,0,1),nextYear=Date.UTC(year+1,0,1),day=86400000;
+    if(!aggregate && product.product_id!=='usdm_weekly_drought' && product.product_id!=='modis_mod16a2gf_actual_et' && !rule.time.solution_calendar)return checks;
+    // Only documented gaps split a possible aggregate. A change in verification
+    // status, such as the latest checked date, does not break the calendar.
+    const spans=[];
+    let span;
+    for(const segment of segments){
+      if(segment.kind==='outside'){span=null;continue;}
+      if(!span){span={start:segment.start};spans.push(span);}
+      span.end=segment.end;
+    }
+    if(aggregate&&!spans.some(containsFullMonth))checks.push({dimension:'time',label:aggregate[0],
+      detail:(segments.some(s=>s.kind==='outside')?'The overlapping dates contain no complete calendar month. ':'')+aggregate[1]});
+    if (product.product_id==='usdm_weekly_drought' && !spans.some(s=>Date.parse(s.end)-Date.parse(s.start)>=6*86400000))
+      checks.push({dimension:'time',label:'Weekly drought classification',detail:'Use the map valid Tuesday for weekly drought context. Its classes give no daily onset or change within the overlapping dates.'});
+    if (product.product_id==='modis_mod16a2gf_actual_et' && !spans.some(s=>{
+      const first=Date.parse(s.start),year=Number(s.start.slice(0,4)),jan1=Date.UTC(year,0,1),nextYear=Date.UTC(year+1,0,1),day=86400000;
       // Composites restart on January 1. The final composite spans five or six days.
       const start=Math.min(nextYear,jan1+Math.ceil((first-jan1)/(8*day))*8*day);
       const end=start===nextYear?start+7*day:Math.min(start+8*day,nextYear)-day;
-      if (end>Date.parse(query.end)) checks.push({dimension:'time',label:'Composite ET totals only',detail:'MOD16 ET integrates over an 8-day composite, or the shorter final composite of the year. The request contains no complete composite. Inspect the composite dates and quality flags.'});
-    }
+      return end<=Date.parse(s.end);
+    }))checks.push({dimension:'time',label:'Composite ET totals only',detail:'MOD16 ET integrates over an 8-day composite, or the shorter final composite of the year. The overlapping dates contain no complete composite. Inspect the composite dates and quality flags.'});
     if(rule.time.solution_calendar){
       // JPL solves 4,551 equal-area mascons. Mean spherical area provides a
       // screening comparison independent of latitude or the 0.5° output grid.
@@ -840,7 +851,8 @@
       if (adjacent.length) decisions.push('The processing window for a neighboring monthly solution overlaps the requested dates. Its nominal month is '+adjacent.map(s=>s.month).join(', ')+'. Individual days may be missing.');
     } else if (status==='possible') reasons.unshift(partial?'The documented dates and footprint overlap part of this request. Data presence still needs checking.':'Inside the documented dates and extent; data presence has not been checked.');
     const notices=[datesPartial?'Part of dates fit':'',areaPartial?'Part of area fits':'',recent?(query.start<=confirmedThrough?'Latest dates unchecked':'Check recent files'):'',checkLabel].filter(text=>text&&text!==label);
-    const resolution=spatialExcluded||timeExcluded?[]:resolutionChecks(product,rule,query);
+    const segments=temporalSegments(period,dateRegions,query,confirmedThrough,uncheckedFrom);
+    const resolution=spatialExcluded||timeExcluded?[]:resolutionChecks(product,rule,query,segments);
     if(resolution.length){
       // Preserve documented date coverage and any lookup action independently
       // of whether the product can resolve the requested time and footprint.
@@ -858,7 +870,7 @@
     return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
       ...(partialFromLimitedLakes && status==='possible' && !datesPartial && !temporalQualifications.length?{partialFromLimitedLakes:true}:{}),
       ...(domesticLandAssessment && (status==='possible'||label==='Check extent edge') && !landResult?.withinLake && !recent && !datesPartial && !temporalQualifications.length?{domesticLandAssessment:true}:{}),
-      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:temporalSegments(period,dateRegions,query,confirmedThrough,uncheckedFrom),...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
+      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:segments,...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
     // Scope query-keyed land, radar and storm-zone caches to this run. Callers can edit a point in place.

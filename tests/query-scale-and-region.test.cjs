@@ -55,6 +55,28 @@ test('short submonthly requests preserve archive dates and distinguish aggregate
   assert.equal(check('stage_iv',harvey).resolutionChecks.length,0);
 });
 
+test('outside dates and missing GRACE months cannot complete an aggregate within the archive',()=>{
+  for(const [id,start,end,warning] of [
+    ['openet_ensemble_monthly_v2','2024-12-31','2025-01-31','Monthly ET totals only'],
+    ['gpcc_monthly_v2025','1890-12-01','1891-01-01','Monthly totals only'],
+    ['grace_jpl_mascon_cri_rl063_v04','2017-06-30','2018-06-01','Monthly storage estimates'],
+    ['usdm_weekly_drought','1999-12-01','2000-01-04','Weekly drought classification'],
+    ['modis_mod16a2gf_actual_et','1999-12-01','2000-01-07','Composite ET totals only']
+  ]){
+    const r=check(id,{...harvey,start,end});
+    assert.equal(r.label,'Part of dates fit',id);
+    assert.ok(r.notices.includes(warning),id);
+    assert.ok(r.temporalSegments.some(s=>s.kind==='outside'),id);
+  }
+  for(const [id,start,end] of [
+    ['openet_ensemble_monthly_v2','2024-12-01','2025-01-31'],
+    ['openet_ensemble_monthly_v2','2025-01-01','2025-01-02'],
+    ['grace_jpl_mascon_cri_rl063_v04','2017-06-30','2018-06-30'],
+    ['modis_mod16a2gf_actual_et','1999-12-01','2000-01-08'],
+    ['usdm_weekly_drought','1999-12-01','2000-01-10']
+  ])assert.ok(!check(id,{...harvey,start,end}).resolutionChecks.some(c=>c.dimension==='time'),id);
+});
+
 test('GRACE warns about point and small-polygon support independently of monthly solutions',()=>{
   const id='grace_jpl_mascon_cri_rl063_v04';
   const period={start:'2020-07-01',end:'2020-07-31'};

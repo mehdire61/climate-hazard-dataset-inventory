@@ -25,6 +25,10 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       ['Potomac flow','drought','daily-flow',38.95,-77.12,'2020-07-01','2020-07-31',['usgs_streamflow']],
       ['California actual ET','drought','actual-et',36.74,-119.78,'2020-07-01','2020-07-31',['gleam_v4_2a_actual_evaporation','openet_ensemble_monthly_v2','modis_mod16a2gf_actual_et']],
       ['Nile storage','drought','storage-anomaly',30.04,31.24,'2020-07-01','2020-07-31',['grace_jpl_mascon_cri_rl063_v04']],
+      ['Atlantic storage','drought','storage-anomaly',20,-45,'2020-07-01','2020-07-31',['grace_jpl_mascon_cri_rl063_v04']],
+      ['Guam','flood','design-rain',13.46,144.78,'2020-07-01','2020-07-31',[]],
+      ['Seattle','precipitation','design-rain',47.61,-122.33,'2020-07-01','2020-07-31',[]],
+      ['Toronto','precipitation','design-rain',43.65,-79.38,'2020-07-01','2020-07-31',[]],
       ['Maryland SPEI','drought','spei',39,-77,'2022-07-01','2022-07-31',['spei_gd_v2']],
       ['Nile outage','drought','root-zone',30.0,31.2,'2019-07-01','2019-07-05',['smap_l4_surface_rootzone_moisture']],
       ['Historical Atlantic rainfall','precipitation','subdaily-rain',30,-45,'1960-07-01','1960-07-03',['era5_single_level_water_balance']],
@@ -64,6 +68,13 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
         }
       }
       if(name==='Patagonia cover')assert(!full.shortlist.includes('ims_snow_ice'));
+      if(name==='Atlantic storage')assert.match(full.measurement.guidance,/land mask.*Ocean mass/);
+      if(choice==='design-rain'){
+        const message=await page.locator('.sc-matrix-empty').innerText();
+        if(name==='Guam')assert.match(message,/Volume 5.*PFDS.*NOAA Atlas 14/);
+        if(name==='Seattle')assert.match(message,/Washington and Oregon.*Atlas 2/);
+        if(name==='Toronto')assert.match(message,/No direct candidate/);
+      }
       if(name==='Nile outage')assert(full.records.find(r=>r.productId===expected[0]).temporalQualifications.some(t=>/SMAP/.test(t)));
       if(name==='Ahr'||name==='Patagonia'){
         const brief=await read(page,'Download screening brief (HTML)'),csv=await read(page,'Download screening results (CSV)');

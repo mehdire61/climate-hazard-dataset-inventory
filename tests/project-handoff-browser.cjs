@@ -76,7 +76,7 @@ async function checkBrief(page, html) {
 
 module.exports = async function checkProjectHandoff(browser, base) {
   const errors = [];
-  async function offline(check, initial=project) {
+  async function offline(check, initial=project, withPeer=false) {
     const context = await browser.newContext({serviceWorkers:'block'});
     try {
       const page = await context.newPage();
@@ -84,6 +84,8 @@ module.exports = async function checkProjectHandoff(browser, base) {
       const fragment = '#site-check?project=' + encodeURIComponent(JSON.stringify(initial));
       await page.goto(new URL(fragment, base).href);
       await page.waitForFunction(start => document.querySelector('#sc-start')?.value===start, initial.query.start);
+      const peer=withPeer?await context.newPage():null;
+      if(peer)await peer.goto(new URL('#site-check',base).href);
       // WebKit 2336's offline emulator also blocks reading local File objects.
       // Block every HTTP(S) request there so the browser can still open the user's disk file.
       if (browser.browserType().name()==='webkit') {
@@ -91,7 +93,7 @@ module.exports = async function checkProjectHandoff(browser, base) {
       } else {
         await context.setOffline(true);
       }
-      return await check(page);
+      return await check(page,peer);
     } finally {
       await context.close();
     }
@@ -144,6 +146,15 @@ module.exports = async function checkProjectHandoff(browser, base) {
     const [record] = saved.sharedInputEvidence.snapshots[0].records;
     checkPair(record, saved.keptResults);
     assert.deepEqual(saved.sharedInputs, [record.text]);
+    const projectURL=page.url();
+    for(const hash of ['#inventory','#about','#top','#site-check']){
+      await page.locator('header a[href="'+hash+'"]').click();
+      await page.waitForURL(url=>url.hash===hash);
+      await page.goBack();
+      await page.waitForURL(projectURL);
+      await page.locator('#site-check-view').waitFor();
+      assert.equal(await page.locator('.sc-kept-item').count(),2);
+    }
     const screening = JSON.parse(await download(page, 'Export screening evidence (JSON)'));
     assertCredit(screening.reuse);
     assert.deepEqual(screening.sharedInputEvidence, saved.sharedInputEvidence);
@@ -273,6 +284,35 @@ module.exports = async function checkProjectHandoff(browser, base) {
   }, gleamProject);
   const salina={schema:project.schema,query:{...query,lat:38.83,lon:-97.61,start:'2012-06-01',end:'2012-06-30'},
     hazard:'drought',measurement:'spei',selectedId:'spei_gd_v2',selectionMode:'automatic'};
+  await offline(async (page,peer)=>{
+    for(const tab of [page,peer]){
+      await tab.locator('.sc-project-tools summary').click();
+      assert.equal(await tab.locator('#sc-remember-projects').isChecked(),false);
+    }
+    await page.locator('#sc-remember-projects').check();
+    const windowDays=page.locator('#sc-access-option-window');
+    for(const days of ['5','30','90','180','360'])await windowDays.selectOption(days);
+    const recent=peer.getByRole('combobox',{name:'Recent projects'});
+    await recent.locator('option').filter({hasText:'360 days'}).waitFor({state:'attached'});
+    const labels=(await recent.locator('option').allTextContents()).slice(1);
+    assert.equal(labels.length,5);
+    assert.equal(new Set(labels).size,5);
+    await peer.getByRole('button',{name:'Clear recent projects'}).click();
+    await page.locator('#sc-remember-projects:not(:checked)').waitFor();
+    await windowDays.selectOption('90');
+    assert.equal(await page.locator('select[aria-label="Recent projects"] option').count(),1);
+    assert.equal(await peer.locator('#sc-remember-projects').isChecked(),false);
+  },salina,true);
+  for(const hazard of ['drought','']){
+    await offline(async page=>{
+      for(const days of ['90','5']){
+        await page.locator('#sc-access-option-window').selectOption(days);
+        const screen=JSON.parse(await download(page,'Export screening evidence (JSON)'));
+        assert.equal(screen.measurement,undefined);
+        assert.equal(screen.speiWindow,days);
+      }
+    },{...project,query:salina.query,hazard,selectedId:salina.selectedId});
+  }
   async function compareExport(page,scope,description,shown){
     const heading=await page.locator('.sc-overview-heading span').innerText();
     assert(heading.includes(scope)&&heading.includes(description),heading);

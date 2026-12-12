@@ -223,8 +223,10 @@ test('file lists, valid zeroes, QC failures and multi-day amounts carry differen
     data.series[0].points=[{time:q.start,value:0,flags:{measurementFlag:flag}}];
     const evidence=S.previewEvidence('ghcn_daily','precipitation',data);
     assert.equal(evidence.level,2);assert.match(evidence.detail,new RegExp(label));assert.equal(evidence.observationDays,undefined);
+    assert.match(evidence.label,/^No quantified daily amount/);
     data.series[0].points.push({time:q.end,value:0,flags:{}});
     assert.deepEqual(S.previewEvidence('ghcn_daily','precipitation',data).observationDays,[q.end]);
+    assert.equal(S.previewEvidence('ghcn_daily','precipitation',data).label,'Quantified values · 1 day');
   }
   data.series[0].points=[{time:q.start,value:null,multiDay:{value:7.4,days:7}}];assert.equal(S.previewEvidence('ghcn_daily','precipitation',data).level,2);
   assert.equal(S.fileEvidence({spatialMode:'global'},{files:[{}]},q).label,'Files listed · global files');
