@@ -9,7 +9,7 @@
     "facts": [["27", "Acquisitions"], ["162", "Layer links"], ["136", "Distinct files"]],
     "answer": "All 27 scenes link to the same reference-water file. Counting it once removes 26 duplicate links. The other layers include flood extent, water extent, likelihood, exclusions and advisory flags. Closely spaced acquisitions can also overlap.",
     "selection": "The project keeps one of the 27 scenes from the search.",
-    "check": "Inspect the 18 July acquisition time, GFM v3.1.0 processing and V04 reference water. A scene listing alone cannot establish flooding at this point. Check the native pixels, masks and timing against the event."
+    "check": "The kept scene is from 18 July at 17:24:54 UTC, days after the 14–15 July flood peak. The V04 reference period includes July 2021. A tile match cannot establish flooding at this point. Check native pixels, radar shadow, exclusion masks and the GFM v3.1.0 mapping threshold."
   },
   {
     "id": "battery",
@@ -19,8 +19,9 @@
     "question": "Why does the same peak have two heights?",
     "prompt": "Compare two six-minute water-level records from NOAA station 8518750 during Hurricane Sandy. Each has 480 values and peaks on 30 October 2012 at 01:24 UTC.",
     "facts": [["3.501 m", "Above mean sea level"], ["4.284 m", "Above mean lower low water"], ["0.783 m", "Difference at the peak"]],
-    "answer": "The same water surface is measured from two vertical reference levels, MSL and MLLW. The offset here is specific to this station and these datums. Counting both records as independent observations would double-count the gauge.",
-    "check": "Compare station ID, time, units and datum in both summaries. To estimate inundation depth, first relate the water surface and ground elevation to the same vertical datum and check local hydraulic connectivity."
+    "answer": "Both records describe one water surface. NOAA’s 1983–2001 National Tidal Datum Epoch (NTDE) places MSL 0.783 m above MLLW at this station. Counting the series twice would double-count the gauge.",
+    "datumReference": {"epoch": "1983–2001", "source": "https://tidesandcurrents.noaa.gov/benchmarks/8518750.html", "checked": "2026-12-13"},
+    "check": "Check station, time, datum and epoch before reusing this offset. Water level alone gives neither storm surge nor flood depth. Align water and ground elevations to one vertical datum and check hydraulic connectivity."
   },
   {
     "id": "salina",
@@ -30,8 +31,8 @@
     "question": "Does a 180-day SPEI request establish drought?",
     "prompt": "The June 2012 project asks for daily values of the Standardized Precipitation Evapotranspiration Index (SPEI). Separate the dates of interest from the accumulation period behind each day.",
     "facts": [["June 2012", "Requested dates"], ["180 days", "Accumulation window"], ["0.25°", "Grid spacing"]],
-    "answer": "This project records a request. It contains no local index values. Each daily index uses a 180-day window that extends before June. The earlier 30-day file inspection in the catalog cannot confirm this case.",
-    "check": "Check SPEI-GD v2, the 180-day file, local dates, cell coordinates and missing values. Establish the fitting reference before interpreting severity or comparing editions."
+    "answer": "This request contains no local index values. A trailing 180-day window includes the target day and 179 earlier days. For 1 June 2012 it starts on 5 December 2011. For 30 June it starts on 3 January 2012.",
+    "check": "To check the full June series, inspect the local daily inputs from 5 December through 30 June, including leap day. For the published index, verify the v2 file, cell, local dates, gaps and fitting reference. A 30-day sample cannot establish this result."
   },
   {
     "id": "nairobi",

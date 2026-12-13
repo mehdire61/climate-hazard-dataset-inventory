@@ -5,6 +5,16 @@ const geometry=require('../src/geometry.js');
 require('../src/screening.js');
 const project=require('../src/project-state.js');
 const products=['ghcn_daily'], hazards=['flood'];
+test('the boundary notice preserves distinct credits for the original layers and prepared Inventory data',()=>{
+  const credits=require('../data/global-basin-credits.json');
+  const notice=require('node:fs').readFileSync(require('node:path').join(__dirname,'../basins/v1/NOTICE.txt'),'utf8');
+  assert.match(notice,/^Climate-Hazard Dataset Inventory v0\.4/);
+  assert.ok(notice.includes(credits.mrb)&&notice.includes(credits.atlas));
+  assert.match(credits.mrb,/Major River Basins of the World/);
+  assert.match(credits.atlas,/Climate-Hazard Dataset Inventory.*BasinATLAS/);
+  assert.match(credits.atlas,/HYBAS_ID, NEXT_DOWN, MAIN_BAS, SUB_AREA, UP_AREA, PFAF_ID, ENDO and COAST/);
+  assert.doesNotMatch(credits.atlas,/Major River Basins of the World/);
+});
 const state=area=>({schema:'climate-inventory-project/1',selectedId:products[0],hazard:'flood',query:{
   mode:'area',start:'2020-07-01',end:'2020-07-31',bufferKm:0,areaName:area.name,areaSource:area.source,geometry:area.geometry}});
 

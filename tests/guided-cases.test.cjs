@@ -37,6 +37,9 @@ test('Ahr separates acquisitions, selected layer links and the shared reference-
   assert.equal(row['Scene acquisition (UTC)'],'2021-07-18T17:24:54Z');
   assert.equal(row['Parent processing version'],'GFM v3.1.0');
   assert.equal(row['Reference-water asset version'],'V04');
+  const info=guide.find(c=>c.id==='ahr');
+  assert.match(info.check,/18 July.*14–15 July.*V04.*July 2021/);
+  assert.equal(row['Reference-water period'],'2017-07-01 to 2021-07-31');
 });
 
 test('The Battery compares one peak with two reference levels in metres',()=>{
@@ -51,6 +54,11 @@ test('The Battery compares one peak with two reference levels in metres',()=>{
   }
   const [a,b]=pair.map(r=>Number(r['Highest quantified value']));
   assert.deepEqual(values('battery'),[a,b,b-a].map(n=>n.toFixed(3)+' m'));
+  const {datumReference,answer}=guide.find(c=>c.id==='battery');
+  const table=require('../data/examples.json').examples.find(c=>c.id==='battery-sandy').result.provenance.coopsAvailability;
+  assert.equal(datumReference.epoch.replace('–','-'),table.datumMetadata.epoch);
+  assert.ok(datumReference.source.endsWith('/'+table.stationId+'.html'));
+  assert.ok(answer.includes(datumReference.epoch));
 });
 
 test('Salina and Nairobi are catalog checks with no retrieved local observations',()=>{
@@ -58,6 +66,9 @@ test('Salina and Nairobi are catalog checks with no retrieved local observations
   assert.equal(salina.speiWindow,'180');
   assert.equal(salina.selectedId,'spei_gd_v2');
   assert.equal(facts(salina.keptResults[0])['SPEI accumulation window'],'180-day accumulation');
+  const windowStart=date=>new Date(Date.parse(date)-(Number(salina.speiWindow)-1)*86400000).toISOString().slice(0,10);
+  assert.deepEqual([salina.query.start,salina.query.end].map(windowStart),['2011-12-05','2012-01-03']);
+  assert.match(guide.find(c=>c.id==='salina').answer,/179 earlier days.*5 December 2011.*3 January 2012/);
   assert.deepEqual(nairobi.keptResults.map(k=>k.productId),['chirps_v3_daily_sat','chirps_v3_daily_rnl']);
   assert.match(nairobi.sharedInputs.join(' '),/share each pentad.*IMERG Late V07.*ERA5/);
   assert([...salina.keptResults,...nairobi.keptResults].every(k=>k.kind==='Catalog screening'));

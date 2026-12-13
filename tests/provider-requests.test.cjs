@@ -100,6 +100,22 @@ test('MRMS choices expose both multisensor passes and use the verified MESH 00.5
   assert.ok(plan('mrms_mesh',q,{mrmsField:'CONUS/MESH_00.00/'}).errors.length); assert.deepEqual(R.describeOptions('era5_t2m'),[]);
 });
 
+test('MultiSensor explains the gauge tradeoff without changing archive prefixes or other fields',()=>{
+  const id='mrms_multisensor_qpe';
+  for(const {label,value} of R.describeOptions(id,mrmsDates,'daily-rain')[0].choices){
+    assert.equal(label.split(' · ')[0],value.split('/')[0]);
+    assert.equal(label.split(' · ')[1],value.includes('_24H_')?'24 h':'1 h');
+    assert.match(label,value.includes('_Pass1_')?/Pass 1 \(earlier\)/:/Pass 2 \(later\)/);
+    const cfg=config(plan(id,mrmsDates,{mrmsField:value}));
+    assert.equal(cfg.prefix,value);
+    assert.match(cfg.qualification,/Pass 2 can incorporate more gauge reports.*v12\.2.*20 and 60 minutes/);
+  }
+  for(const other of ['mrms_radaronly_qpe','mrms_mesh']){
+    assert(!R.describeOptions(other)[0].choices.some(c=>/gauges/.test(c.label)));
+    assert.doesNotMatch(config(plan(other,mrmsDates)).qualification,/Pass 2 can incorporate/);
+  }
+});
+
 test('daily MRMS prepares each verified 24-hour field and pass across the five reviewed domains',()=>{
   const proof=require('../docs/evidence/access/mrms-24h-prefixes.json');
   const fields={RadarOnly_QPE_24H:6,MultiSensor_QPE_24H_Pass1:34,MultiSensor_QPE_24H_Pass2:41};

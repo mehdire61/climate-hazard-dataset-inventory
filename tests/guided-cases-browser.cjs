@@ -40,6 +40,14 @@ module.exports=async function guidedCases(browser,base,download){
         await page.locator('.sc-kept-item summary').click();
         assert.match(await page.locator('.sc-kept-item').innerText(),/file links listed/i);
       }
+      if(item.id==='battery'){
+        for(const detail of await page.locator('.sc-kept-item').all()){
+          await detail.locator('summary').click();
+          assert.match(await detail.innerText(),/NTDE 1983–2001/);
+          assert.equal(await detail.getByRole('link',{name:'NOAA station datums'}).getAttribute('href'),item.datumReference.source);
+          await detail.locator('summary').click();
+        }
+      }
       assert.equal(await page.locator('#sc-cases').evaluate(e=>e.open),false);
       const saved=JSON.parse(await download(page,'Save reopenable project'));
       assert.deepEqual(saved.query,expected.query);

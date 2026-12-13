@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.4 | 2026-12-11 | Scientific and usability review",
+  "catalog_revision": "v0.4 | 2026-12-13 | Scientific and technical review",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -740,6 +740,7 @@
       ],
       "limitations": [
         "The versioned deposit and sampled native metadata leave the v2 fitting reference unspecified. The published original dataset covers 1982–2021.",
+        "Singer hPET uses ERA5-Land net solar radiation in a reference-crop Penman–Monteith calculation. Results can differ from FAO-56 estimates using a fixed albedo of 0.23. Native ERA5-Land potential evaporation (pev) is a different quantity.",
         "The 1982 time axes include dates with missing values. On June 30, two sampled U.S. land cells had finite 180-day SPEI and NaN for 360-day SPEI. Check each project cell and accumulation window.",
         "Five global archives per accumulation window. A prepared list establishes candidate files. Project-wide coverage requires sampling the selected dates and cells."
       ],
@@ -765,7 +766,7 @@
         "Which fitting reference and seasonal standardization were used for v2 and the selected window?",
         "Which selected project cells and local dates have finite values, including the initial accumulation period?"
       ],
-      "last_checked_date": "2026-12-10",
+      "last_checked_date": "2026-12-13",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "license_url_label": "Creative Commons Attribution 4.0"
     },
@@ -2646,6 +2647,7 @@
       ],
       "limitations": [
         "Selected field, pass, units, accumulation, grid/mask, algorithm and archive revision must be pinned.",
+        "Pass 1 arrives earlier. Pass 2 can include more gauge reports. NOAA’s v12.2 field table gives nominal delays of 20 and 60 minutes, respectively. Confirm actual availability and gauge support for the event.",
         "Gauge/radar support, beam blockage, precipitation phase and infilling vary; quantify representativeness and observation error.",
         "Retain cell-level source information where available. NWP-filled or blended cells are not automatically independent rainfall observations. Treat cells with unknown source information as mixed analysis."
       ],
@@ -2674,7 +2676,7 @@
         "The v12.2 field table and archive prefixes were checked. Confirm the MultiSensor pass, accumulation interval, units and algorithm revision for the requested file using the GRIB2 metadata and dated provider documentation.",
         "At the comparison cell, what does the source information say about radar, gauge adjustment or model gap filling? Could the evaluation gauge have contributed to the estimate?"
       ],
-      "last_checked_date": "2026-12-10",
+      "last_checked_date": "2026-12-13",
       "search_aliases": [
         "weather radar"
       ]

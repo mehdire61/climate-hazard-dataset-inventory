@@ -28,6 +28,11 @@
     const domains=query ? rules[id].domain.regions.filter(region=>['within','partial'].includes(geometry().domainRelation(query,region.bounds))).map(region=>region.name) : ['CONUS'];
     const choices=domains.flatMap(domain=>MRMS[id].map(field=>{
       const name=field.split('/')[1];
+      if(id==='mrms_multisensor_qpe'){
+        const hours=name.includes('_24H_')?'24 h':'1 h';
+        const pass=name.includes('_Pass1_')?'Pass 1 (earlier)':'Pass 2 (later)';
+        return {value:domain+'/'+name+'/',label:domain+' · '+hours+' · '+pass};
+      }
       return {value:domain+'/'+name+'/',label:domain+' · '+name};
     }));
     const daily=measurementId==='daily-rain'&&choices.find(c=>c.value.includes('_24H_'));
@@ -479,6 +484,7 @@ if __name__ == '__main__':
         'The script iterates available archive dates in the project and follows all continuation tokens. Empty or failed listings do not establish absence of observations in other archives.',
         'Payload selections of at least 1 GB or more than 100 files require explicit --confirm-transfer after reviewing the totals. --file N can restrict the transfer to individual listed files; listing JSON/HTML alone never starts a payload download.',
         'Pin field, pass, accumulation window and algorithm/date. An MRMS field timestamp or refresh interval does not redefine its accumulation period.');
+      if(id==='mrms_multisensor_qpe') notes.push('Pass 1 arrives earlier. Pass 2 can incorporate more gauge reports. The NOAA v12.2 field table lists nominal delays of 20 and 60 minutes, respectively. Verify the pass, gauge support and algorithm for the date and domain. A gauge used in the analysis cannot provide independent validation.');
       if(dailyField) notes.push('For daily totals, select one 24-hour accumulation per day at a common ending hour. Successive hourly updates overlap. Include each ending timestamp in the requested UTC dates, including the following date for a day ending at 00 UTC.');
       config = {productId: id, endpoint, prefix, start, end: query.end, originalQuery: copy(query), archiveReview, archiveWarnings, temporalDelivery: profile.temporalDelivery || null, parameterMetadata: copy(mapping.fields || {}), missingValue: mapping.missing ?? null, outsideCoverageValue: mapping.outsideCoverage ?? null, documentationUrls: copy(profile.documentationUrls || []), qualification: notes.join(' ')};
       const firstPrefix = prefix + start.replace(/-/g, '') + '/';

@@ -499,6 +499,20 @@ test('USGS distinguishes a loaded null area without a station name from a missin
   })});
   assert.deepEqual(r.stations.map(P.needsUSGSDetails),[false,true]);
   assert.equal(r.stations[0].drainageArea,null);
+  assert.equal(r.stations[0].contributingDrainageArea,null);
+});
+test('USGS detail responses preserve independent drainage areas in square miles, including zero',async()=>{
+  const id='USGS-00000001';
+  for(const [total,contributing,expected] of [
+    [336,336,[336,336]],['62.2',40,[62.2,40]],[9,0,[9,0]],[null,7,[null,7]],[11,undefined,[11,null]],
+    [' ',false,[null,null]],[-1,[2],[null,null]],['not reported','-1',[null,null]]
+  ]){
+    const {station}=await P.describeStation('usgs_streamflow',{id,name:id},{fetchImpl:async()=>response({
+      type:'Feature',properties:{id,drainage_area:total,contributing_drainage_area:contributing}
+    })});
+    assert.equal(P.needsUSGSDetails(station),false);
+    assert.deepEqual([station.drainageArea,station.contributingDrainageArea],expected);
+  }
 });
 test('USGS continuation keeps fixed spatial/parameter filters and uses only the opaque next cursor', async () => {
   const requests = [], fetchImpl = async u => {

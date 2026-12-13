@@ -28,6 +28,8 @@ To share a preview, append the case fragment to the address of a v0.4 page the r
 
 For U.S. watersheds, the app offers USGS hydrologic units from HUC2 through HUC12. The global picker includes 520 GRDC major basins and BasinATLAS level 5 and 6 polygons. A unit containing your site can differ from the drainage area upstream of a gauge. For an outlet-specific study, obtain a delineation from StreamStats or NLDI and upload the polygon. Large, detailed basins can take longer on their initial screening. [Basin editions and acknowledgments](basins/v1/NOTICE.txt)
 
+For USGS streamflow, compare the unbuffered polygon with the station’s total drainage area. The app also shows the contributing area when USGS supplies it. The two station areas can differ. Check upstream inflows, storage, diversions and tidal effects before applying a gauge record to a project. [How to interpret the measurements](docs/RELEASE-v0.4.md#what-changed)
+
 ## Browse and compare
 
 In **Inventory**, search and filter records or compare two to four editions by measurement, scale, shared inputs and terms. If two products use the same gauges or model inputs, agreement may reflect that common source. An unverified relationship leaves independence unresolved.
@@ -50,6 +52,8 @@ To reopen a check, use **Save reopenable project** under **Kept results** or **D
 | **Create project link** | Screening inputs only. A local preview link works only where that preview is reachable. |
 
 Review coordinates, boundaries and notes before sharing. [Project size limits and migration guidance](docs/RELEASE-v0.4.md#opening-a-v03-project)
+
+Saved projects can contain a complete boundary. Check [the source terms for that layer](basins/v1/NOTICE.txt) before redistributing polygons, project files or copies of the app. The code and catalog licenses cover only the original work identified below.
 
 ## Run this version locally
 

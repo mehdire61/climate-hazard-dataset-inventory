@@ -124,8 +124,22 @@ test('repeat observations identify station and datums without matching a directo
   const record=(id,datum,kind='Station observations')=>({...item,kind,facts:[['Station ID',id],['Station','The Battery'],['Datum',datum]]});
   const msl=record('8518750','MSL','Saved observation example'),mllw=record('8518750','MLLW');
   assert.match(kept.sharedInputs([msl,mllw])[0],/same station and product.*8518750.*MSL and MLLW/);
+  assert.match(kept.sharedInputs([mllw,record('8518750','NAVD'),msl,mllw])[0],/MSL, MLLW, and NAVD\./);
   assert.deepEqual(kept.sharedInputs([msl,record('other','MSL'),record('8518750','MSL','Station directory')]),[]);
   assert.deepEqual(kept.sharedInputs([item,item]),[]);
+});
+
+test('a kept tidal reading carries its own station metadata without inventing an epoch',()=>{
+  const saved=require('../data/examples.json').examples.find(e=>e.id==='battery-sandy').result;
+  const field=sample=>Object.fromEntries(kept.observation(sample,null,product))['NOAA datum-table epoch'];
+  assert.equal(field(saved),'1983-2001');
+  for(const mutate of [
+    p=>{p.datumCode='NAVD';}, p=>{p.coopsAvailability.datumMetadata.epoch='0000-0000';},
+    p=>{p.coopsAvailability.metadataStatus='unresolved';}, p=>{p.coopsAvailability.stationId='another';},
+    p=>{p.coopsAvailability.datumMetadata.sourceNames=['MLLW'];}, p=>{delete p.coopsAvailability;}
+  ]){
+    const sample=structuredClone(saved); mutate(sample.provenance); assert.equal(field(sample),undefined);
+  }
 });
 
 test('legacy observation cards explain the actual provider fields and preserve the stored facts',()=>{
@@ -152,6 +166,25 @@ const pair=[catalogResult(daymet),catalogResult(ghcn)];
 const handoff={...base,selectedId:daymet,keptResults:pair};
 const reopen=doc=>state.openFile(typeof doc==='string'?doc:JSON.stringify(doc),[daymet,ghcn,other],['flood']);
 const freshExport=()=>({...handoff,...kept.lineageExport(pair)});
+
+test('new forcing and ET comparisons remain edition-specific and distinguish indirect relationships',async()=>{
+  for(const [a,b,pattern] of [
+    ...['spei_gd_v1','spei_gd_v2'].flatMap(s=>['era5_t2m','era5_wind10'].map(e=>[s,e,/hPET.*ERA5-Land.*Direct use.*unverified/])),
+    ['openet_ensemble_monthly_v2','modis_mod16a2gf_actual_et',/MODIS.*bits 0 and 3.*cannot prove/]
+  ]){
+    const entries=[a,b].map(catalogResult);
+    const [record]=kept.lineageView(entries).current;
+    assert.match(record.text,pattern);
+    assert.ok(record.sources.length>=3);
+    assert.deepEqual(kept.lineageView([...entries].reverse()).current,[record]);
+    assert.equal(kept.lineageView([entries[0],{...entries[1],edition:'unreviewed'}]).current[0].basis,'Relationship unverified');
+  }
+  const saved=[catalogResult('spei_gd_v2'),catalogResult('era5_t2m')];
+  const earlier=await kept.open({...base,keptResults:saved,sharedInputs:['Earlier guidance']},query,[...productsById.keys()]);
+  const view=kept.lineageView(earlier.keptResults,earlier.keptLineage);
+  assert.equal(view.recorded[0].text,'Earlier guidance');
+  assert.match(view.current[0].text,/hPET/);
+});
 
 test('a new project records method, product editions and scope in an offline, repeatable handoff',async()=>{
   const view=kept.lineageView(pair),doc=freshExport(),opened=await reopen(doc);

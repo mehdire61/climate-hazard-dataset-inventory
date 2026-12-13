@@ -47,6 +47,7 @@
 <dt>Temporal support</dt><dd>Pass- and field-specific accumulation, refresh and latency; do not borrow radar-only cadence</dd></dl>
 <h2>Limitations</h2>
 <ul><li>Selected field, pass, units, accumulation, grid/mask, algorithm and archive revision must be pinned.</li>
+<li>Pass 1 arrives earlier. Pass 2 can include more gauge reports. NOAA’s v12.2 field table gives nominal delays of 20 and 60 minutes, respectively. Confirm actual availability and gauge support for the event.</li>
 <li>Gauge/radar support, beam blockage, precipitation phase and infilling vary; quantify representativeness and observation error.</li>
 <li>Retain cell-level source information where available. NWP-filled or blended cells are not automatically independent rainfall observations. Treat cells with unknown source information as mixed analysis.</li></ul>
 <h3>Shared inputs</h3>

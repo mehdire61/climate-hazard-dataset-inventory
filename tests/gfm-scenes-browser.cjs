@@ -51,7 +51,12 @@ module.exports = async function checkGfmScenes(browser, base) {
     await other.goto(new URL('#site-check', base).href);
     await page.getByRole('button', {name: 'Find matching provider files'}).waitFor();
     await other.locator('#sc-start').waitFor();
-    await Promise.all([context.setOffline(true), reopened.setOffline(true)]);
+    await reopened.setOffline(true);
+    // Firefox rejects fetch before a mock can answer in offline mode. During
+    // the three page-level STAC fixtures, deny all other network requests.
+    const firefox = browser.browserType().name() === 'firefox';
+    if (firefox) await context.route('**/*', route => route.abort('internetdisconnected'));
+    else await context.setOffline(true);
 
     const listing = page.locator('.sc-provider-files'), search = listing.getByRole('searchbox');
     const scene = record => listing.locator('[data-scene-id="' + record.id + '"]');
@@ -68,6 +73,9 @@ module.exports = async function checkGfmScenes(browser, base) {
     await listing.getByRole('button', {name: 'Retry / continue file search'}).click();
     await page.locator('#sc-file-page-status').getByText('21 scenes · display page 1 / 2').waitFor();
     assert.deepEqual(requests, [null, 'next-ahr', 'next-ahr'].map(token => ({token, bbox: '7.112,50.544,7.112,50.544'})));
+    if (firefox) await context.setOffline(true);
+    assert.equal(await page.evaluate(() => navigator.onLine), false);
+    assert.equal(await other.evaluate(() => navigator.onLine), false);
     assert.equal(await scene(first).count(), 0);
     await listing.getByRole('button', {name: 'Next →'}).click();
     assert.ok(await refRow(first).getByRole('checkbox').isChecked());

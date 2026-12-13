@@ -54,12 +54,20 @@ The inventory suite also covers flood scene metadata, gauge and polygon areas, a
 
 The [guide](../data/cases/guide.json) and four project JSON files are embedded at build time. Each project retains its original build, retrieval dates, summaries and source references. Reopening refreshes the catalog screening. Review any changes to kept evidence separately from changes to the current catalog.
 
+The Ahr, Battery and Salina projects were captured on `v0.4-75d491e7c0c2fea5`, Nairobi on `v0.4-93ba4a02d8fc0020`. Preserve these identifiers and the original NOAA documentation URL in the Battery project. The guide supplies dated [NOAA station context](https://tidesandcurrents.noaa.gov/benchmarks/8518750.html) separately for matching Battery responses. A new save records the running build.
+
 The practitioner browser suite opens the guide, disconnects the network, checks all four projects and verifies that cancelling a replacement preserves existing work. To check a cold offline start, disconnect first, open the local `index.html` and choose **Guided case studies**.
 
 - **Ahr.** The [saved scene](../data/cases/ahr.json) includes a STAC request. For each of the 27 records returned at capture, count links for the six keys in `profiles.cems_gfm.assetKeys` in [access.json](../data/access.json). Counting distinct URLs yields 136 files across 162 links. All 27 scenes use one reference-water URL. Other provider layers are outside this count.
 - **The Battery.** The [two summaries](../data/cases/battery.json) carry the request URLs, response hashes and peak timestamps. Compare the 480 six-minute values for each requested datum. Subtract 3.501 m from 4.284 m only for the recorded station and instant.
-- **Salina.** The [saved request](../data/cases/salina.json) uses a 180-day accumulation. The separate 30-day sample in the catalog addresses a different time and location.
+- **Salina.** Count the target day and 179 previous days for the [saved 180-day request](../data/cases/salina.json). The windows ending 1 and 30 June 2012 begin 5 December 2011 and 3 January 2012. The separate 30-day sample in the catalog addresses a different time and location.
 - **Nairobi.** The [comparison](../data/cases/nairobi.json) records both editions and the shared five-day input. Check the [producer’s daily method](https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt) before drawing conclusions from agreement.
+
+## Check station and rainfall metadata
+
+- Preserve USGS `drainage_area` and `contributing_drainage_area` separately in square miles. A missing contributing area stays unknown. Multiply the unrounded value by 2.589988110336 for km². For example, [Buffalo Bayou](https://waterdata.usgs.gov/monitoring-location/USGS-08074000/) reports 336 mi² for both fields, while [James River at New Rockford](https://waterdata.usgs.gov/monitoring-location/USGS-06468000/) reports 714 and 279 mi² respectively.
+- Check the MRMS variable and the actual archive together. [NOAA’s v12.2 table](https://www.nssl.noaa.gov/projects/mrms/operational/tables.php) lists nominal latencies of 20 and 60 minutes for the two MultiSensor passes. [Earlier versions differed](https://inside.nssl.noaa.gov/mrms/build_timeline/). These timings cannot establish how many gauges contributed to a given grid cell.
+- For a UTC day, a backward hourly accumulation includes the hour ending at the following midnight. Compare [NLDAS-2 forcing conventions](https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/NLDAS2_README.pdf#page=22) with each field’s request and its time bounds. Instantaneous fields and running accumulations require different handling.
 
 ## Package a handoff
 

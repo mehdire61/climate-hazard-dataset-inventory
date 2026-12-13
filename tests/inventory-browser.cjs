@@ -652,6 +652,8 @@ async function checkHydrologicUnit(context) {
     assert.notEqual(points.at(-1),'-77.04,38.9');
     assert.equal(await page.getByRole('button',{name:/Adjacent unit/}).getAttribute('aria-current'),null);
     assert.equal(await page.locator('#sc-mode').inputValue(),'area');
+    // Finishing an earlier area check must preserve a newer lookup pin.
+    await page.locator('#sc-run:not([aria-busy])').waitFor({state:'attached'});
     assert.equal(await page.locator('.sc-huc-pin').count(),1);
     await page.getByRole('button',{name:/Adjacent unit/}).click();
     await page.getByText(/Boundary not loaded.*Try Full USGS geometry for this unit/).waitFor();

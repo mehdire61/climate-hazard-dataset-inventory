@@ -93,12 +93,17 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       await page.goto(new URL('#site-check?project='+encodeURIComponent(JSON.stringify(state)),url).href);
       const field=page.locator('#sc-access-option-mrmsField');
       assert.match(await field.inputValue(),/_24H_Pass1/);
+      const passHelp=page.locator('#sc-access-option-mrmsField-detail');
+      assert.equal(await field.getAttribute('aria-describedby'),await passHelp.getAttribute('id'));
+      assert.match(await passHelp.innerText(),/MultiSensor_QPE_24H_Pass1_00.00.*earlier.*more gauge reports/);
       await field.selectOption('CONUS/MultiSensor_QPE_24H_Pass2_00.00/');
+      assert.match(await passHelp.innerText(),/MultiSensor_QPE_24H_Pass2_00.00/);
       await page.locator('#sc-prepare-access').click();
       assert.match(await field.inputValue(),/_24H_Pass2/);
       await page.locator('#sc-dataset-picker').selectOption('mrms_radaronly_qpe');
       await page.getByRole('button',{name:'Open dataset',exact:true}).click();
       assert.match(await field.inputValue(),/RadarOnly_QPE_24H/);
+      assert.equal(await passHelp.count(),0);
       await page.close();
     }
     for(const hazard of ['drought','']){

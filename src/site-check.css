@@ -302,6 +302,8 @@
 .sc-access-facts{font-size:12px;margin:10px 0;gap:10px 15px}.sc-access-facts>div:last-child:nth-child(odd){grid-column:1/-1}
 .sc-access-scope{font-size:12px;line-height:1.65;color:#796340;border-left:2px solid #d3ae78;background:#fbf5e9;padding:9px 11px;margin:12px 0}
 .sc-access-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+.sc-access-options .sc-field:has(#sc-access-option-mrmsField){grid-column:1/-1}
+#sc-access-option-mrmsField-detail{overflow-wrap:anywhere;margin:5px 0 0}
 .sc-access-options .sc-select{font-size:12px;min-height:35px;padding:7px 9px;background:#fff}.sc-access-options .sc-field label{font-size:12px}
 .sc-access-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 0}.sc-access-actions .btn{font-size:12px;padding:8px 10px;min-height:35px}
 .sc-access-output{border-top:1px solid #dbe5d5;padding-top:14px;margin-top:16px}.sc-access-output h4,.sc-provider-files h4{font-size:13px;margin:0 0 7px;line-height:1.5;letter-spacing:-.15px}

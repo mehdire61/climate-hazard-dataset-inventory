@@ -52,10 +52,17 @@
   }
   function observation(sample,series,id){
     const prov=sample.provenance||{},w=sample.window||{},station=sample.station;
+    const availability=prov.coopsAvailability,meta=availability?.datumMetadata;
+    const epoch=String(meta?.epoch||'').trim();
+    const tidalEpoch=id==='noaa_coops_water_level'&&availability?.metadataStatus==='ok'&&
+      availability.stationId===station.id&&availability.datumTableStatus==='listed'&&
+      ['MSL','MHHW','MHW','MTL','MLW','MLLW'].includes(prov.datumCode)&&meta?.sourceNames?.includes(prov.datumCode)&&
+      /^[12]\d{3}\s*[-–]\s*[12]\d{3}$/.test(epoch);
     const entries=[['Station',station.name],['Station ID',station.id],['Station location',[station.lat,station.lon].filter(Number.isFinite).join(', ')],
       ['Retrieved period',[w.startTime||w.start,w.endTime||w.end].filter(Boolean).join(' to ')],['Time convention',prov.timeConvention],
       ['Retrieved at',sample.requests?.at(-1)?.retrievedAt||prov.retrievedAt],['Datum',prov.datumCode||prov.datum],
-      ['Sampling product',w.product],['Raw response SHA-256',prov.rawSha256],['Extract SHA-256',prov.extractSha256]];
+      ['NOAA datum-table epoch',tidalEpoch?epoch:null],['Sampling product',w.product],
+      ['Raw response SHA-256',prov.rawSha256],['Extract SHA-256',prov.extractSha256]];
     if(!series)return observationFacts(id,facts([...entries,['Observation series','No series returned']]));
     const chart=root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js'));
     const m=chart.model(series,w,id),flags=new Map();
@@ -366,6 +373,20 @@
       text:'ESA CCI COMBINED v09.2 and SMAP L3 can share SMAP radiometer observations. Inspect the CCI native sensor bitmask for the cell and date. A sensor tag identifies a contributing instrument. Direct ingestion of NASA’s catalogued L3 product is unverified.'
     },
     {
+      left:['spei_gd_v1','spei_gd_v2'], right:['era5_t2m','era5_wind10'],
+      variable:'Meteorological inputs to potential evapotranspiration', period:'Overlapping SPEI-GD windows and ERA5 dates. Check the local day and release.',
+      basis:'Common reanalysis forcing through ERA5-Land',
+      sources:['https://zenodo.org/records/24197933','https://www.nature.com/articles/s41597-024-03047-z','https://www.nature.com/articles/s41597-021-01003-9','https://essd.copernicus.org/articles/13/4349/2021/'],
+      text:'Singer hPET uses ERA5-Land temperature and wind. ERA5 drives ERA5-Land, so SPEI-GD and the selected ERA5 field have a common upstream source. Direct use of the catalogued ERA5 2 m temperature or 10 m wind file is unverified.'
+    },
+    {
+      left:['openet_ensemble_monthly_v2','modis_mod16a2gf_actual_et'],
+      variable:'Vegetation and reflectance inputs to actual evapotranspiration', period:'Overlapping CONUS months from 2000. DisALEXI enters the OpenET record in 2001.',
+      basis:'Possible MODIS sensor overlap, dependent on model and period',
+      sources:['https://doi.org/10.1111/1752-1688.12956','https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD16A2GF'],
+      text:'Published OpenET methods describe MODIS inputs to DisALEXI and PT-JPL. MOD16A2GF also uses MODIS land properties. Check v2.0 member inputs and et_ensemble_mad_index bits 0 and 3 for each pixel and month. Model inclusion alone cannot prove a shared observation or direct use of MOD16 ET.'
+    },
+    {
       left:['spei_gd_v2'], right:['era5_single_level_water_balance','era5_land_water_balance'],
       variable:'Precipitation and potential evapotranspiration', period:'SPEI-GD v2 archive from 1982 through 2025, for the selected accumulation window.',
       basis:'Documented climate inputs', sources:['https://zenodo.org/records/24197933','https://www.nature.com/articles/s41597-021-01003-9'],
@@ -404,6 +425,7 @@
     isd_global_hourly:'Legacy ISD snapshot; superseded by GHCN-hourly',
     mcd64a1:'Collection 6.1 (061)',
     modis_active_fire_standard:'Collection 6.1 (061)',
+    modis_mod16a2gf_actual_et:'MOD16A2GF Collection 6.1 (061), Terra',
     mrms_multisensor_qpe:'Pin required: operational algorithm, Pass1/Pass2, field, archive date and input sources',
     mrms_mesh:'Selected operational field MESH; pin algorithm, domain, archive and timestamp. The reviewed field table describes v12.2, not necessarily the current deployed algorithm.',
     mrms_radaronly_qpe:'Pin required: operational algorithm, field and archive date; the inspected official table describes v12.2',
@@ -468,7 +490,7 @@
       if(s.count<2)continue;
       const label=[[...s.names].sort()[0],s.id].filter(Boolean).join(' · ');
       const datums=[...s.datums].sort((a,b)=>a===b?0:a==='MSL'?-1:b==='MSL'?1:compareText(a,b));
-      const detail=datums.length>1?'The recorded vertical datums are '+datums.join(' and ')+'. ':'';
+      const detail=datums.length>1?'The recorded vertical datums are '+new Intl.ListFormat('en-US').format(datums)+'. ':'';
       records.push({text:s.count+' kept observations use the same station and product at '+label+'. '+detail+'Check the dates, variable and reference before counting independent observations.',
         products:sortProducts(s.products.values()),variable:'Station observations',period:s.dates.size===1?[...s.dates][0]:'Check the returned periods in the kept station summaries.',
         basis:'Identical station and product IDs in the kept evidence',sources:[...s.sources].sort()});

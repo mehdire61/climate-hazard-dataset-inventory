@@ -358,9 +358,15 @@
   }
   // A successful metadata response can have neither a station name nor an area.
   function needsUSGSDetails(station) { return !station.detailsLoaded && station.name === station.id; }
+  function usgsArea(value) {
+    const miles = numeric(value);
+    return miles !== null && miles >= 0 ? miles : null;
+  }
   function enrichStation(station, p) {
     const name=p.monitoring_location_name || station.id;
-    return { ...station, name, detailsLoaded: true, siteType: p.site_type, drainageArea: p.drainage_area, hydrologicUnitCode: p.hydrologic_unit_code, timeZone: p.time_zone_abbreviation, adjustedRecord:/\bADJUSTED\b/i.test(name) };
+    return { ...station, name, detailsLoaded: true, siteType: p.site_type,
+      drainageArea: usgsArea(p.drainage_area), contributingDrainageArea: usgsArea(p.contributing_drainage_area),
+      hydrologicUnitCode: p.hydrologic_unit_code, timeZone: p.time_zone_abbreviation, adjustedRecord:/\bADJUSTED\b/i.test(name) };
   }
   async function describeStation(productId, station, options = {}) {
     const requests = [];

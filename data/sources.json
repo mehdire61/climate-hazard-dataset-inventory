@@ -1145,8 +1145,8 @@
     "evidence_id": "OBS19",
     "title": "NOAA NSSL: MRMS operational GRIB2 field table",
     "url": "https://www.nssl.noaa.gov/projects/mrms/operational/tables.php",
-    "claims": "Official v12.2 field names, GRIB units and update frequencies. This documents a table version, not the latest deployed algorithm.",
-    "checked_date": "2026-11-03",
+    "claims": "Official v12.2 field names, GRIB units and update frequencies. MultiSensor QPE 01H and 24H refresh hourly. The table lists 20 minutes of latency for Pass 1 and one hour for Pass 2. Confirm the algorithm and delivery time for the selected stream and date.",
+    "checked_date": "2026-12-13",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -2508,8 +2508,8 @@
     "evidence_id": "V03_MRMS_OPERATIONS",
     "title": "NOAA NSSL operational MRMS build timeline",
     "url": "https://inside.nssl.noaa.gov/mrms/build_timeline/",
-    "claims": "Initial operating capability in September 2014. Individual fields and archives require separate checks.",
-    "checked_date": "2026-11-24",
+    "claims": "Initial operating capability in September 2014. MultiSensor QPE appeared with v12.0 in October 2020. Version 12.1 reduced the two nominal pass delays to 20 and 60 minutes on February 24, 2021. Check individual fields, archives and dates.",
+    "checked_date": "2026-12-13",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {

@@ -383,6 +383,8 @@
       reveal(inputError);
       return;
     }
+    // Clear the submitted drawing now. A new map lookup can start while the area worker runs.
+    mapApi?.cancelDrawing();
     const lookupGeneration=areaGeneration;
     const prepared=next.mode==='area'?await screenArea(next):null;
     if(next.mode==='area'&&!prepared)return;
@@ -577,12 +579,19 @@
   function keptDetails(item,credits){
     const f=Object.fromEntries(item.facts),guide=SiteKeptResults.flagGuide(item);
     const rows=SiteKeptResults.observationFacts(item.productId,item.facts);
+    // Match the reviewed response, never a station ID alone. Preserve the original saved facts.
+    const reference=item.productId==='noaa_coops_water_level'&&!f['NOAA datum-table epoch']&&f['Raw response SHA-256']&&
+      caseStudies.find(c=>c.datumReference&&c.project.keptResults.some(k=>{
+        const saved=Object.fromEntries(k.facts);
+        return k.productId===item.productId&&['Station ID','Datum','Raw response SHA-256'].every(key=>saved[key]===f[key]);
+      }))?.datumReference;
     const product=byId.get(item.productId);
     const extra=item.kind==='Catalog screening'&&product?.version===item.edition?catalogFacts(product).filter(([key])=>!Object.hasOwn(f,key)):[];
     return node('details',{class:'sc-disclosure sc-kept-item'},node('summary',{},[item.kind,item.productName,f['Station ID'],f.Datum].filter(Boolean).join(' · ')),
       p('Recorded for '+SiteKeptResults.scopeLabel(item.scope)),p('Kept '+item.keptAt+' · '+item.edition+' · '+item.build),
       item.note?p(item.note):null,node('dl',{class:'sc-facts'},rows.map(([key,value])=>
         key===creditLabel?fact('Boundary credit','See boundary credit '+(credits.indexOf(value)+1)+' below.'):fact(key,value))),
+      reference?node('p',{},'Case reference · NTDE '+reference.epoch+' · ',link(reference.source,'NOAA station datums'),' · checked '+reference.checked):null,
       extra.length?node('div',{},node('h3',{},'Current catalog details for this edition'),node('dl',{class:'sc-facts'},extra.map(([key,value])=>fact(key,value)))):null,
       guide?node('p',{},guide.text?guide.text+' ':'',link(guide.url,'Provider flag definitions')):null,
       node('div',{class:'sc-source-links'},item.sources.map((url,i)=>link(url,'Source '+(i+1)+' · '+new URL(url).hostname))));
@@ -722,7 +731,7 @@
       sources.push(inspection.source);
     }
     const station=discovery?.stations?.find(s=>s.id===selectedStationId)||sample?.station;
-    if(station)facts.push(...gaugeAreaFacts(station));
+    if(station)facts.push(...gaugeAreaFacts(station,{nativeOnly:true}));
     if(r.maskQualification)facts.push(['Coverage check','Generalized map overlay. Check native cells, quality flags and coverage for the requested dates.']);
     if(['Catalog screening','Listed file','Prepared file link','Prepared request','Provider file listing'].includes(kind)){
       const rule=rules[selectedId];
@@ -1663,10 +1672,7 @@
     pointChosen = next.mode !== 'area' && source !== 'initial';
     projectImportGeneration++;invalidateShare();
     const boundary = next.areaSource;
-    if (submitted) {
-      // Applying the draft keeps the current search, page and provider receipts available for the next selection.
-      mapApi?.cancelDrawing();
-    } else {
+    if (!submitted) {
       clearAreaSearch();
       const hucKind = boundary?.hucKind || boundary?.kind;
       if (next.mode === 'area' && boundary?.kind === 'global-basin') {
@@ -2062,8 +2068,11 @@
           for (const choice of option.choices || []) select.append(node('option', {value: choice.value}, choice.label));
           select.value = String(accessOptions[option.key] ?? '');
           const field=node('div', {class:'sc-field'},node('label',{for:id},option.label),select);
-          if (option.key==='stationTriplet' && select.value) {
-            const detail=p(select.selectedOptions[0].textContent,'sc-access-output-note');
+          const multiSensor=option.key==='mrmsField'&&selectedId==='mrms_multisensor_qpe';
+          if (multiSensor || (option.key==='stationTriplet' && select.value)) {
+            const detail=p(multiSensor
+              ? (select.value?select.value.split('/')[1]+' · ':'')+'Pass 1 arrives earlier. Pass 2 can include more gauge reports.'
+              : select.selectedOptions[0].textContent,'sc-access-output-note');
             detail.id=id+'-detail';select.setAttribute('aria-describedby',detail.id);field.append(detail);
           }
           choices.append(field);
@@ -2498,17 +2507,23 @@
     renderPanel();
   }
   const projectAreas=new WeakMap();
+  const km2PerMi2=2.589988110336;
   const areaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:5});
-  function gaugeAreaFacts(station){
+  const metricAreaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:3});
+  const gaugeAreaNote='USGS drainage area is the basin total. Contributing area excludes land that normally drains internally. Before transferring flow, check upstream connections, regulation, diversions and station remarks.';
+  function gaugeAreaFacts(station,{nativeOnly=false}={}){
     if(selectedId!=='usgs_streamflow')return [];
-    const value=station.drainageArea;
-    const sqMiles=value!=null&&String(value).trim()!==''?Number(value):NaN;
     const missing=SiteProviders.needsUSGSDetails(station)?'Not loaded yet':'Unavailable';
-    const areas=[['Gauge drainage area (USGS)',Number.isFinite(sqMiles)&&sqMiles>=0?areaFormat.format(sqMiles)+' mi²':missing]];
-    if(query.mode==='area'){
-      if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/2.589988110336);
-      areas.push(['Project polygon area (unbuffered)',areaFormat.format(projectAreas.get(query.geometry))+' mi²']);
+    function area(mi2){
+      if(!Number.isFinite(mi2)||mi2<0)return missing;
+      return areaFormat.format(mi2)+' mi²'+(nativeOnly?'':' ('+metricAreaFormat.format(mi2*km2PerMi2)+' km²)');
     }
+    const areas=[['Gauge drainage area (USGS)',area(station.drainageArea)]];
+    if(query.mode==='area'){
+      if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/km2PerMi2);
+      areas.push(['Project polygon area (unbuffered)',area(projectAreas.get(query.geometry))]);
+    }
+    areas.push(['Contributing area (USGS)',area(station.contributingDrainageArea)]);
     return areas;
   }
   function renderStationBrowser() {
@@ -2581,7 +2596,7 @@
       ...(preview.notes || []).filter(note => !coops || note !== coopsStatus(station).message && !note.startsWith('Preview request:')).map(note => p(note, 'sc-station-note')));
     if (ghcn && Number.isFinite(station.elevationM)) details.append(p('NOAA inventory elevation · '+station.elevationM+' m','sc-station-note'));
     if(selectedId==='usgs_streamflow')details.append(node('p',{class:'sc-station-note'},
-      'USGS reports total upstream drainage area. Before transferring flow, check the tributary, regulation, diversions and station remarks. ',
+      gaugeAreaNote+' ',
       link('https://waterdata.usgs.gov/monitoring-location/'+encodeURIComponent(station.id)+'/','USGS station record')));
     if (station.locationConflict) details.append(p(station.locationConflict.message,'sc-callout'),link(station.locationConflict.source,'Location conflict source ↗'));
     if (coops) renderCoopsStationDetails(details, station, preview); else details.append(retrieveButton);
@@ -3374,6 +3389,7 @@
     const rows = [['Station ID','Station name','Dataset','Provider','ID network code','ID network','Latitude','Longitude','Distance (km)','Distance reference','Spatial relation',
       'Elevation (m)','Elevation note','Drainage area (mi²)','Hydrologic unit code','Site type','Station record start','Station record end','Element or series periods','Reported series units','Catalog unit guidance',
       'Water-level product','Datum','Inventory status','Location caution','Project','Requested start','Requested end','Search status','Documentation','Inventory build']];
+    if(selectedId==='usgs_streamflow')rows[0].push('Contributing drainage area (mi²)');
     const searchStatus = discovery.savedExample ? 'Saved example only' : discovery.complete ? 'Complete for provider query' : 'Incomplete provider search';
     const reference = query.mode==='area' ? 'Original footprint (0 inside or on boundary)' : 'Project point';
     for (const s of discovery.stations) {
@@ -3385,6 +3401,7 @@
         s.elevationM??(selectedId==='ghcn_daily'?s.elevation:null),s.elevationNote,s.drainageArea,s.hydrologicUnitCode,s.siteType,s.start,s.end,periods,
         [...new Set(series.map(v=>v.unit).filter(Boolean))].join(' | '),product.units,s.coopsProduct,coops?.selectedDatum,coops?.label,s.locationConflict?.message,
         siteLabel(query),query.start,query.end,searchStatus,product.documentation_url,buildIdentity.id]);
+      if(selectedId==='usgs_streamflow')rows.at(-1).push(s.contributingDrainageArea);
     }
     download(app.makeCSV(rows),'text/csv;charset=utf-8',selectedId+'_stations_'+query.start+'_'+query.end+'.csv');
   }
@@ -3452,7 +3469,7 @@
     const coops=selectedId==='noaa_coops_water_level';
     const areaFacts=gaugeAreaFacts(station);
     if(areaFacts.length)block.append(node('dl',{class:'sc-facts'},areaFacts.map(([key,value])=>fact(key,value))),
-      p('USGS reports total upstream drainage area. Check upstream connectivity, diversions, regulation and station remarks before transferring flow information.'));
+      p(gaugeAreaNote));
     if (coops) {
       const availability=coopsStatus(station);
       block.append(p('Current selection · '+SiteCoopsAvailability.productSpec({coopsProduct}).label+' · '+(availability.selectedDatum?'datum '+availability.selectedDatum:'datum unselected')));

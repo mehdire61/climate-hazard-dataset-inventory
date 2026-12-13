@@ -47,6 +47,7 @@
 <dt>Temporal support</dt><dd>Daily local dates for 5-, 30-, 90-, 180- or 360-day accumulation windows. The sampled 30-day native files use fixed hPET UTC offsets and a proleptic Gregorian calendar.</dd></dl>
 <h2>Limitations</h2>
 <ul><li>The versioned deposit and sampled native metadata leave the v2 fitting reference unspecified. The published original dataset covers 1982–2021.</li>
+<li>Singer hPET uses ERA5-Land net solar radiation in a reference-crop Penman–Monteith calculation. Results can differ from FAO-56 estimates using a fixed albedo of 0.23. Native ERA5-Land potential evaporation (pev) is a different quantity.</li>
 <li>The 1982 time axes include dates with missing values. On June 30, two sampled U.S. land cells had finite 180-day SPEI and NaN for 360-day SPEI. Check each project cell and accumulation window.</li>
 <li>Five global archives per accumulation window. A prepared list establishes candidate files. Project-wide coverage requires sampling the selected dates and cells.</li></ul>
 <h3>Shared inputs</h3>
