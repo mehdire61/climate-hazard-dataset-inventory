@@ -1,4 +1,4 @@
-/* Historical summaries deliberately stay separate from live availability and input-only links. */
+/* Kept summaries and selected readings stay separate from live availability and input-only links. */
 (function(root){
   'use strict';
   const schema='climate-inventory-kept-result/1';
@@ -110,7 +110,15 @@
       if(s.mode!=='area'||b.id!==s.boundaryId||b.sha256!==s.geometrySha256||!['mrb','l5','l6'].includes(b.layer)||![b.edition,b.revision].every(text))invalid();
       scope.basin={layer:b.layer,id:b.id,revision:b.revision,edition:b.edition,sha256:b.sha256};
     }
-    return {schema,productId:v.productId,productName:v.productName,edition:v.edition,build:v.build,keptAt:v.keptAt,kind:v.kind,scope,facts:v.facts.map(f=>[...f]),sources:[...v.sources],note:v.note};
+    const item={schema,productId:v.productId,productName:v.productName,edition:v.edition,build:v.build,keptAt:v.keptAt,kind:v.kind,scope,facts:v.facts.map(f=>[...f]),sources:[...v.sources],note:v.note};
+    if(Object.hasOwn(v,'observations')||Object.hasOwn(v,'observationsSha256')){
+      if(!['Station observations','Saved observation example'].includes(item.kind)||!digest.test(v.observationsSha256))invalid();
+      const codec=root.SiteKeptSeries||(typeof require==='function'&&require('./kept-series.js'));
+      codec.unpack(v.observations,item);
+      item.observationsSha256=v.observationsSha256;
+      item.observations=v.observations;
+    }
+    return item;
   }
   // A single group applies within it. Separate groups apply only across them.
   const inputRelationships=[
@@ -623,6 +631,10 @@
     const keptResults=value.keptResults.map(v=>validate(v,products)),keptFootprints={};
     const hashes=new Set(keptResults.filter(r=>r.scope.mode==='area').map(r=>r.scope.geometrySha256));
     const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
+    for(const item of keptResults){
+      if(item.observations&&await areas.sha256(JSON.stringify(item.observations))!==item.observationsSha256)
+        throw Error('A kept station preview does not match its SHA-256. Open the original project locally or over HTTPS.');
+    }
     const current=hashes.size&&query.mode==='area'?await areas.sha256(JSON.stringify(query.geometry)):null;
     for(const hash of hashes){
       if(hash===current){keptFootprints[hash]=query.geometry;continue;}

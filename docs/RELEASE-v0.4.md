@@ -4,6 +4,8 @@ Version 0.4 retains all 71 records from v0.3 and adds SPEI-GD v2. The catalog no
 
 ## What changed
 
+- **Compare kept results.** [Choose any two saved results](../README.md#compare-kept-results) to review their details. Compatible station previews support synchronized plots, differences and CSV download. The Battery case includes both original six-minute series. View the same storm tide relative to two different zeros, then swap the order.
+
 - **Station searches.** The map and station list keep locations whose listed records fall outside the project dates. Results distinguish stations inside or on a boundary, stations outside it within a buffer and stations within a point radius. A provider can return several rows for one station. The location count uses each station ID once. A search with more pages, an error or unknown dates cannot confirm zero matches.
 - **Record availability.** USGS checks individual daily mean discharge series. GHCN-Daily searches all dates and checks the selected weather elements locally. NOAA CO-OPS checks the selected product, period and datum. GRDC uses the years in the imported catalogue, and SNOTEL uses listed station operating dates. These are metadata checks. The station CSV and JSON include the date check for each listed location. Verify actual readings and gaps separately.
 
@@ -21,7 +23,9 @@ Version 0.4 retains all 71 records from v0.3 and adds SPEI-GD v2. The catalog no
 3. Check the boundary note. For a USGS hydrologic unit (HUC), the app uses the saved polygon and reconstructs available metadata from the project. It checks the identifier and geometry against a known fingerprint or a fresh provider lookup where possible. Other saved attributes remain as reported. A compact HUC link can require USGS access.
 4. Choose **Save reopenable project** or **Download project file** and use a new filename. Use v0.4 to reopen it. Version 0.3 can drop new measurement choices and cannot open projects selecting SPEI-GD v2.
 
-The project stores summaries of kept station checks. Save individual readings and provenance separately. The [screening evidence JSON](../README.md#save-or-share-a-project) records the screening for review and cannot reopen a project.
+New projects can keep the selected station preview, including flags, for offline comparison. The app checks the saved readings against the summary and a SHA-256 checksum when reopening. Store the original provider response and provenance separately. Links and recent projects retain inputs only.
+
+Older summaries remain readable. Where the original response checksum and metadata match a bundled example, the comparison identifies readings drawn from that example. Otherwise retrieve the preview and keep it again to plot it. A new retrieval may reflect provider revisions. The [screening evidence JSON](../README.md#save-or-share-a-project) records the screening for review and cannot reopen a project.
 
 ### If a project is too large to save
 

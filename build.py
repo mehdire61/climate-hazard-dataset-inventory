@@ -86,6 +86,9 @@ PAGE_ASSETS = {
     "station-download-code": ("script", "src/station-download.js"),
     "observation-chart-code": ("script", "src/observation-chart.js"),
     "kept-results-code": ("script", "src/kept-results.js"),
+    "kept-series-code": ("script", "src/kept-series.js"),
+    "observation-comparison-code": ("script", "src/observation-comparison.js"),
+    "kept-comparison-code": ("script", "src/kept-comparison.js"),
     "project-state-code": ("script", "src/project-state.js"),
     "coverage-timeline-code": ("script", "src/coverage-timeline.js"),
     "snow-map-code": ("script", "src/snow-map.js"),
@@ -822,6 +825,9 @@ def main():
         page = page.replace('<script id="ghcn-archive-code">', '<script id="ghcn-gzip-code"></script>\n<script id="ghcn-archive-code">')
     if '<script id="shortlist-code">' not in page:
         page = page.replace('<script id="screening-code">', '<script id="shortlist-code"></script>\n<script id="screening-code">')
+    for script in ("kept-series-code", "observation-comparison-code", "kept-comparison-code"):
+        if f'<script id="{script}">' not in page:
+            page = page.replace('<script id="project-state-code">', f'<script id="{script}"></script>\n<script id="project-state-code">')
     for asset_id, (tag, filename) in PAGE_ASSETS.items():
         content = (ROOT / filename).read_text(encoding="utf-8")
         if asset_id == "global-basin-edition":

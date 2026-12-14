@@ -1,0 +1,361 @@
+/* Inspect a pair of kept results without changing the active site, provider preview or saved evidence. */
+(function(root){
+  'use strict';
+  const number=value=>Number(value.toPrecision(12));
+  const amount=(value,unit)=>Number.isFinite(value)?number(value).toLocaleString('en-US',{maximumSignificantDigits:12})+' '+unit:'—';
+  const stamp=(ms,daily)=>new Date(ms).toISOString().slice(0,daily?10:16).replace('T',' ')+(daily?'':' UTC');
+  const colors={a:'#106452',b:'#ad4719',delta:'#564497'};
+  const names={a:'A',b:'B',delta:'B − A'};
+  function timeTicks(start,end,step,width){
+    const limit=Math.max(2,Math.floor(width/92)),day=86400000;
+    const steps=[6,12,30,60,120,180,240,360,720,1440,2880,4320,7200,10080,20160].map(m=>m*60000);
+    const first=Math.ceil(start/step)*step,last=Math.floor(end/step)*step;
+    if(first>=last)return [first];
+    const spacing=steps.find(n=>n>=step&&(last-first)/n<limit)||day*28;
+    const ticks=[];
+    for(let t=Math.ceil(first/spacing)*spacing;t<=last;t+=spacing)ticks.push(t);
+    return ticks.length<2?[first,last]:ticks;
+  }
+  function svg(tag,attrs,text){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+    if(text!==undefined)el.textContent=text;
+    return el;
+  }
+  function reason(row){
+    if(!row)return 'No reading';
+    if(row.duplicate)return 'Duplicate time';
+    if(row.failed)return 'QC flag';
+    if(row.trace)return 'Trace';
+    if(row.presumedZero)return 'Presumed zero';
+    if(row.ambiguousRain)return 'Amount unclear';
+    if(!row.usable)return row.multiDay?'Multi-day total':'Missing';
+    return '';
+  }
+  function create({node,button,reveal,flagText,multiDayFlagText,chartTickScale,formatChartTick,unit,caseStudies,save}){
+    const panel=node('section',{id:'sc-comparison',hidden:'',tabindex:'-1','aria-label':'Kept result comparison'});
+    const toggle=button('Compare kept results',()=>panel.hidden?show():hide(),'btn primary small',
+      {id:'sc-compare-kept','aria-controls':panel.id,'aria-expanded':'false'});
+    let items=[],pair=[],view='overlay',cursor=null;
+    let mouseX,mouseY;
+    function rememberPointer(e){
+      if(e.pointerType==='mouse'){mouseX=e.clientX;mouseY=e.clientY;}
+    }
+    // Bubble after a plot has checked the previous position. WebKit may always report zero movementX/Y.
+    root.addEventListener('pointermove',rememberPointer,{passive:true});
+    root.addEventListener('pointerdown',rememberPointer,{passive:true});
+    const observer=root.ResizeObserver&&new ResizeObserver(entries=>{
+      for(const {target,contentRect} of entries){
+        if(target.isConnected&&contentRect.width>0&&target.lastWidth!==contentRect.width){
+          target.lastWidth=contentRect.width;
+          // Changing an SVG viewBox can resize its height. Draw outside the observer callback.
+          requestAnimationFrame(()=>{if(target.isConnected&&target.lastWidth===contentRect.width)target.draw(contentRect.width);});
+        }
+      }
+    });
+    function hide(){
+      observer?.disconnect();
+      panel.replaceChildren();panel.hidden=true;
+      toggle.setAttribute('aria-expanded','false');toggle.textContent='Compare kept results';
+    }
+    function show(){
+      if(items.length<2)return;
+      if(panel.hidden){
+        panel.hidden=false;
+        toggle.setAttribute('aria-expanded','true');toggle.textContent='Close comparison';
+        render();
+      }
+      reveal(panel);
+    }
+    function update(results){
+      // Keep the selection on save. A replacement or removal cannot leave an old chart behind.
+      if(results.length!==items.length||results.some((item,i)=>item!==items[i])){
+        hide();
+        items=results.slice();pair=items.slice(-2);
+        view='overlay';cursor=null;
+      }
+      toggle.hidden=items.length<2;
+    }
+    const title=item=>{
+      const f=Object.fromEntries(item.facts);
+      const variable=f.Datum||f['Variable / statistic']||f['Sampling product'];
+      return [items.indexOf(item)+1+'. '+(f.Station||item.productName),variable,f['Station ID'],
+        item.scope.start+(item.scope.start===item.scope.end?'':' – '+item.scope.end),f.Datum&&f['Sampling interval'],item.note].filter(Boolean).join(' · ');
+    };
+    function selected(item){
+      const facts=Object.fromEntries(item.facts);
+      const record={item,facts};
+      // Old projects can reuse an exact archived response, never a station/date guess.
+      const study=caseStudies.find(c=>c.project.keptResults.some(r=>matches(r)));
+      function matches(r){
+        if(r.productId!==item.productId||!r.observations||!facts['Raw response SHA-256'])return false;
+        const saved=Object.fromEntries(r.facts);
+        return ['Station ID','Datum','Raw response SHA-256','Series ID','Retrieved period'].every(k=>saved[k]===facts[k]);
+      }
+      const snapshot=item.observations||study?.project.keptResults.find(matches)?.observations;
+      if(snapshot){
+        try{
+          Object.assign(record,SiteKeptSeries.unpack(snapshot,item));
+          record.archived=!item.observations;
+          if(study?.datumReference&&!facts['NOAA datum-table epoch']){
+            facts['NOAA datum-table epoch']=study.datumReference.epoch;
+            record.item={...item,facts:[...item.facts,['NOAA datum-table epoch',study.datumReference.epoch]]};
+          }
+        }catch(error){
+          if(item.observations)throw error;
+          // Historical summary differs from the archive. Leave it as recorded.
+        }
+      }
+      return record;
+    }
+    function selector(k,i){
+      const select=node('select',{id:'sc-result-'+k,class:'sc-select','aria-label':'Result '+names[k]},items.map((item,n)=>
+        node('option',{value:n,disabled:item===pair[1-i]?'':undefined},title(item))));
+      select.value=String(items.indexOf(pair[i]));
+      select.addEventListener('change',()=>{
+        pair[i]=items[Number(select.value)];cursor=null;view='overlay';render(select.id);
+      });
+      return node('label',{class:'kc-picker'},node('span',{'data-series':k},'Result '+names[k]),select);
+    }
+    function drawTable(records,models){
+      const table=node('table',{class:'kc-table'},node('caption',{},models?'Preview statistics':'Saved details'),
+        node('thead',{},node('tr',{},...['Measure','Result A','Result B'].map(text=>node('th',{scope:'col'},text)))));
+      const body=node('tbody');table.append(body);
+      function add(label,values){
+        if(values.some(v=>v!==undefined&&v!==null&&v!==''))body.append(node('tr',{},node('th',{scope:'row'},label),
+          values.map(v=>node('td',{},v===undefined||v===null||v===''?'—':v))));
+      }
+      const fact=(key,label=key)=>add(label,records.map(r=>r.facts[key]));
+      add('Dataset',records.map(r=>r.item.productName));
+      add('Station',records.map(r=>[r.facts.Station,r.facts['Station ID']].filter(Boolean).join(' · ')));
+      fact('Variable / statistic','Variable');
+      fact('Datum');fact('NOAA datum-table epoch','Datum epoch');
+      add('Project dates',records.map(({item:{scope:s}})=>s.start+(s.end===s.start?'':' to '+s.end)));
+      if(models){
+        add('Preview',models.map(m=>stamp(m.start,m.daily)+' to '+stamp(m.end,m.daily)));
+        fact('Sampling interval','Interval');
+        add('Peak',models.map((m,i)=>m.peak?amount(m.peak.value,unit(records[i].series.unit)):'—'));
+        add('Peak time',models.map(m=>m.peak?stamp(m.peak.ms,m.daily)+(m.peakRows.length>1?' (first of '+m.peakRows.length+')':''):'—'));
+        add('Quantified / expected',models.map(m=>m.quantifiedCount+' / '+(m.expected??'unknown')));
+        add('Missing slots',models.map(m=>m.missing?.length??'Unknown'));
+        for(const key of ['Reported total','Reported subtotal','Lower-bound subtotal']){
+          add(key,records.map(r=>r.facts[key]&&amount(Number(r.facts[key]),unit(r.series.unit))));
+        }
+        for(const [key,label] of [['failedCount','Failed QC'],['traceCount','Traces'],['multiDay','Multi-day reports'],['presumedZeroCount','Presumed zero'],['ambiguousRainCount','Uncertain amounts'],['estimatedCount','Estimated'],['revisedCount','Revised']]){
+          const counts=models.map(m=>key==='multiDay'?m.multiDay.length:m[key]);
+          if(counts.some(Boolean))add(label,counts);
+        }
+        fact('Provider flag counts','Provider flags');
+      }else{
+        add('Saved as',records.map(r=>r.item.kind));
+        add('Location',records.map(({item:{scope:s}})=>s.mode==='point'?s.lat+', '+s.lon+' · '+s.radiusKm+' km':s.areaName));
+        const fields=new Map();
+        records.forEach((r,i)=>{
+          for(const [key,v] of r.item.facts){
+            if(['Station','Station ID','Variable / statistic','Datum','NOAA datum-table epoch'].includes(key))continue;
+            if(!fields.has(key))fields.set(key,[[],[]]);
+            fields.get(key)[i].push(v);
+          }
+        });
+        for(const [key,values] of fields)add(key,values.map(v=>v.join(' ')));
+      }
+      add('Notes',records.map(r=>r.item.note));
+      return table;
+    }
+    function render(focus){
+      observer?.disconnect();
+      const records=pair.map(selected);
+      const swap=button('Swap',()=>{
+        pair.reverse();render('sc-swap-results');
+      },'btn small',{id:'sc-swap-results','aria-label':'Swap results A and B'});
+      panel.replaceChildren(node('div',{class:'kc-selectors'},selector('a',0),swap,selector('b',1)));
+      if(!records.every(r=>r.series)){
+        const missing=records.some(r=>!r.series&&['Station observations','Saved observation example'].includes(r.item.kind));
+        panel.append(node('p',{class:'kc-notice'},missing?
+          'Only a summary is available for at least one result. Retrieve that preview again and keep it to compare readings.':
+          'Compare the saved details below. For plots, select two station previews with saved readings.'));
+        for(const text of SiteKeptResults.sharedInputs(pair))panel.append(node('p',{class:'kc-guidance'},text));
+        panel.append(drawTable(records));
+      }else{
+        const c=SiteObservationComparison.compare(...records);
+        if(!c.overlay)view='side';
+        const toolbar=node('div',{class:'kc-toolbar'});
+        const modes=node('div',{class:'kc-modes',role:'group','aria-label':'Comparison view'});
+        for(const [key,label] of [['overlay','Overlay'],['side','Side by side'],['delta','Difference']]){
+          const id='sc-compare-'+key;
+          modes.append(button(label,()=>{if(view!==key){view=key;render(id);}},'btn small',{
+            id,'aria-pressed':String(view===key),disabled:key!=='side'&&!c.difference?'':undefined}));
+        }
+        toolbar.append(modes);
+        if(c.difference)toolbar.append(button('Download comparison CSV',()=>exportCSV(records,c),'btn small'));
+        panel.append(toolbar);
+        if(c.reason)panel.append(node('p',{class:'kc-notice'},c.reason+' Each plot uses its own scale and cursor.'));
+        else{
+          const {min,max,mean}=c.stats,u=unit(records[0].series.unit);
+          const spread=number(min)===number(max)?amount(mean,u):amount(min,u)+' to '+amount(max,u)+' · mean '+amount(mean,u);
+          panel.append(node('div',{class:'kc-report',role:'status'},
+            node('span',{},node('strong',{},c.paired.toLocaleString('en-US')),c.daily?' paired reporting date':' paired UTC timestamp',c.paired===1?'':'s'),node('span',{},'B − A  ',node('strong',{},spread))));
+        }
+        if(records.some(r=>r.archived))panel.append(node('p',{class:'kc-guidance'},'For an older summary, the readings come from the bundled case with the same response checksum and matching metadata.'));
+        if(c.difference)panel.append(plot(records,c,view));
+        else panel.append(node('div',{class:'kc-independent'},plot(records,c,'a'),plot(records,c,'b')));
+        const notes=c.warnings.slice();
+        if(c.difference)notes.push('Only exact matches contribute to B − A. Gaps and unquantified or failed readings are excluded.');
+        if(notes.length)panel.append(node('ul',{class:'kc-notes'},notes.map(t=>node('li',{},t))));
+        panel.append(drawTable(records,[c.left,c.right]));
+      }
+      if(focus)document.getElementById(focus)?.focus({preventScroll:true});
+    }
+    function exportCSV(records,c){
+      const headers=['Time ('+(c.daily?'provider date':'UTC')+')'];
+      for(const letter of ['A','B'])for(const field of ['Station ID','Series ID','Variable','Datum','Datum epoch','Units','Value','Exclusion','Flags','Multi-day report'])headers.push(letter+' '+field);
+      headers.push('B minus A ('+unit(records[0].series.unit)+')');
+      const rows=c.timeline.map(t=>{
+        const out=[new Date(t.ms).toISOString().slice(0,c.daily?10:19)+(c.daily?'':'Z')];
+        records.forEach(({facts,series},i)=>{
+          const row=t[i?'b':'a'];
+          out.push(facts['Station ID'],series.key,series.label,facts.Datum,facts['NOAA datum-table epoch'],series.unit,
+            row?.duplicate?null:row?.value,reason(row),row?.flags?JSON.stringify(row.flags):'',row?.multiDay?JSON.stringify(row.multiDay):'');
+        });
+        out.push(t.delta===null?null:number(t.delta));
+        return out;
+      });
+      save([headers,...rows]);
+    }
+    function plot(records,c,mode){
+      const single=mode==='a'||mode==='b',delta=mode==='delta',models={a:c.left,b:c.right};
+      const sides=single?[mode]:['a','b'],first=models[sides[0]],daily=first.daily,step=first.cadence;
+      const lineKeys=delta?['delta']:sides;
+      const timeline=single?first.rows.map(r=>({ms:r.ms,[mode]:r})):c.timeline;
+      const info=k=>records[k==='b'?1:0],units=k=>unit(info(k).series.unit);
+      const value=(t,k)=>k==='delta'?(Number.isFinite(t.delta)?number(t.delta):null):t[k]?.usable?t[k].value:null;
+      const label=k=>names[k]+' · '+(k==='delta'?'Difference':info(k).facts.Datum||info(k).series.label);
+      const container=node('div',{class:'kc-inspector'});
+      if(!timeline.length)return node('p',{class:'kc-notice'},'No observation times to plot.');
+      const graphs=node('div',{class:'kc-graphs'+(mode==='side'?' kc-split':'')});
+      const cells=mode==='side'?[['a'],['b']]:[lineKeys];
+      const points=sides.some(k=>models[k].kind==='points');
+      const bars=first.kind==='bars'&&!delta&&!points;
+      const domain=lineKeys.flatMap(k=>timeline.map(t=>value(t,k)).filter(Number.isFinite));
+      const scale=chartTickScale(delta?[0,...domain]:domain.length?domain:[0],bars);
+      const padding=daily||timeline.length===1?step/2:0;
+      const start=Math.min(...sides.map(k=>models[k].start))-padding;
+      const end=Math.max(...sides.map(k=>models[k].end))+padding;
+      let idx=single?-1:timeline.findIndex(t=>t.ms===cursor);
+      if(idx<0)idx=timeline.findIndex(t=>t.ms===first.peak?.ms&&(single||t.delta!==null));
+      if(idx<0)idx=Math.max(0,timeline.findIndex(t=>single?t[mode].usable:t.delta!==null));
+      const marks=[];
+      const readout=node('output',{class:'kc-readout','aria-live':'off'});
+      const flags=node('div',{class:'kc-flags'});
+      const slider=node('input',{type:'range',min:0,max:timeline.length-1,step:1,value:idx,
+        'aria-label':single?'Inspect result '+names[mode]:'Inspect both results at the same time'});
+      function inspect(i){
+        idx=i;slider.value=i;
+        const t=timeline[i],text=stamp(t.ms,daily);
+        if(!single)cursor=t.ms;
+        const reading=k=>reason(t[k])||amount(value(t,k),units(k));
+        readout.replaceChildren(node('strong',{},text),...sides.map(k=>node('span',{'data-series':k},names[k]+'  '+reading(k))));
+        if(!single)readout.append(node('span',{'data-series':'delta'},'B − A  '+amount(t.delta,units('a'))));
+        slider.setAttribute('aria-valuetext',[...readout.children].map(e=>e.textContent).join(', '));
+        flags.replaceChildren(...sides.map(k=>{
+          const row=t[k],report=row?.multiDay;
+          const details=report?amount(report.value,units(k))+' over '+(report.days?report.days+' days':'an unknown period')+' · '+multiDayFlagText(row):
+            row?flagText(row.flags,info(k).series.key):'No reading';
+          return node('div',{},names[k]+' · '+details);
+        }));
+        for(const move of marks)move(t);
+      }
+      slider.addEventListener('input',()=>inspect(Number(slider.value)));
+      for(const keys of cells){
+        const title=keys.map(k=>node('span',{'data-series':k},label(k)+' ('+units(k)+')'));
+        const graph=svg('svg',{role:'img','aria-label':keys.map(k=>label(k)+' in '+units(k)).join(' and ')+(daily?' by reporting date':' over time, UTC')});
+        const caption=node('div',{class:'kc-key'},title);
+        graphs.append(node('div',{class:'kc-chart'},caption,graph));
+        let move,locate;
+        marks.push(t=>move?.(t));
+        graph.draw=width=>{
+          const height=width<480?205:239;
+          graph.setAttribute('viewBox','0 0 '+width+' '+height);
+          graph.replaceChildren();
+          const ticks=scale.ticks.map(v=>formatChartTick(v,scale.step));
+          const L=Math.min(width*.32,Math.max(34,...ticks.map(t=>t.length*7.5+12))),R=width-12,T=12,B=height-41;
+          const x=time=>L+(time-start)/(end-start)*(R-L);
+          const y=v=>B-(v-scale.min)/(scale.max-scale.min)*(B-T);
+          const rule=(x1,y1,x2,y2,stroke)=>svg('line',{x1,y1,x2,y2,stroke});
+          for(const [j,tick] of scale.ticks.entries()){
+            const yy=y(tick);
+            graph.append(rule(L,yy,R,yy,tick===0?'#839b93':'#dce5e1'),svg('text',{x:L-7,y:yy+4,'text-anchor':'end'},ticks[j]));
+          }
+          for(const ms of timeTicks(start,end,step,R-L)){
+            const xx=x(ms),iso=new Date(ms).toISOString();
+            const attrs={x:Math.max(42,Math.min(width-42,xx)),'text-anchor':'middle'};
+            graph.append(rule(xx,T,xx,B,'#e6ece9'),svg('text',{...attrs,y:B+17},iso.slice(0,10)));
+            if(!daily)graph.append(svg('text',{...attrs,y:B+32},iso.slice(11,16)+' UTC'));
+          }
+          const dots=[];
+          for(const k of keys){
+            const color=colors[k],line=[],circles=[],barWidth=Math.min(28,(R-L)*step/(end-start)*.76/keys.length);
+            let previous=null;
+            const missing=[];
+            for(const [i,t] of timeline.entries()){
+              const v=value(t,k),xx=x(t.ms);
+              if(v===null){
+                if(t[k]||delta)missing.push('M'+(xx-2.5)+' '+(B-5)+'l5 5m-5 0l5 -5');
+                previous=null;continue;
+              }
+              const yy=y(v);
+              if(bars){
+                const bx=xx+(keys.length===2?(k==='a'?-barWidth/2:barWidth/2):0);
+                graph.append(svg('rect',{x:bx-barWidth*.46,y:Math.min(yy,y(0)),width:barWidth*.92,height:Math.max(1.5,Math.abs(yy-y(0))),fill:color}));
+              }else{
+                const continues=!points&&previous!==null&&t.ms-previous===step;
+                line.push((continues?'L':'M')+xx.toFixed(3)+' '+yy.toFixed(3));
+                if(points||timeline.length<50||!continues&&(timeline[i+1]?.ms!==t.ms+step||value(timeline[i+1],k)===null))
+                  circles.push(svg('circle',{cx:xx,cy:yy,r:2.8,fill:color}));
+                previous=t.ms;
+              }
+            }
+            if(line.length)graph.append(svg('path',{'data-curve':k,d:line.join(''),stroke:color,'stroke-width':2.35,fill:'none',
+              'stroke-linejoin':'round','stroke-dasharray':k==='b'&&keys.length===2?'8 3':'none'}),...circles);
+            if(missing.length)graph.append(svg('path',{d:missing.join(''),stroke:'#953f39','stroke-width':1.5,fill:'none'}));
+            const dot=svg('circle',{r:4.5,fill:color,stroke:'#fff','stroke-width':1.75});dots.push([k,dot]);
+          }
+          const guide=rule(L,T,L,B,'#415750');guide.setAttribute('stroke-dasharray','3 3');
+          graph.append(guide,...dots.map(d=>d[1]));
+          move=t=>{
+            const xx=x(t.ms);
+            guide.setAttribute('x1',xx);guide.setAttribute('x2',xx);
+            for(const [k,dot] of dots){
+              const v=value(t,k);
+              dot.setAttribute('visibility',v===null?'hidden':'visible');
+              if(v!==null){dot.setAttribute('cx',xx);dot.setAttribute('cy',y(v));}
+            }
+          };
+          move(timeline[idx]);
+          locate=event=>{
+            const bounds=graph.getBoundingClientRect();
+            const time=start+(end-start)*((event.clientX-bounds.left)*width/bounds.width-L)/(R-L);
+            let low=0,high=timeline.length-1;
+            while(low<high){const mid=(low+high)>>1;if(timeline[mid].ms<time)low=mid+1;else high=mid;}
+            const i=low&&time-timeline[low-1].ms<timeline[low].ms-time?low-1:low;
+            if(i!==idx)inspect(i);
+          };
+        };
+        graph.addEventListener('pointermove',event=>{
+          // Scrolling a focused control into view can deliver a move from a stationary mouse.
+          if(event.pointerType==='mouse'&&event.clientX===mouseX&&event.clientY===mouseY)return;
+          locate?.(event);
+        });
+        graph.addEventListener('pointerdown',event=>locate?.(event));
+        if(observer)observer.observe(graph);
+        else requestAnimationFrame(()=>{if(graph.isConnected)graph.draw(graph.getBoundingClientRect().width||560);});
+      }
+      inspect(idx);
+      container.append(graphs,readout,slider,node('details',{class:'kc-flag-detail'},
+        node('summary',{},'Flags at the cursor'),flags));
+      return container;
+    }
+    return {toggle,panel,update,show};
+  }
+  root.SiteKeptComparison={create};
+})(globalThis);

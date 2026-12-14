@@ -387,6 +387,7 @@ async function checkOffline(browser) {
     const legacy=JSON.parse(project),era=products.find(p=>p.product_id==='era5_land_water_balance');
     delete legacy.sharedInputEvidence; // v0.3 project files carried the plain sharedInputs list.
     const screening={...legacy.keptResults[0],kind:'Catalog screening',productId:era.product_id,productName:era.product_name,edition:era.version,facts:[['Screening','Check date and area']]};
+    delete screening.observations;delete screening.observationsSha256; // v0.3 catalog results never carried station readings.
     legacy.keptResults=[screening,{...screening,edition:'Different edition'}];
     await filtered.locator('#sc-project-file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
     await kept.getByRole('heading',{name:'Kept results (2)'}).waitFor();
@@ -960,6 +961,7 @@ async function main() {
     await require('./gfm-scenes-browser.cjs')(browser,address);
     await require('./gauge-area-browser.cjs')(browser,address,downloadBytes);
     await require('./station-coverage-browser.cjs')(browser,address,downloadBytes);
+    await require('./kept-comparison-browser.cjs')(browser,address,downloadBytes);
     await require('./project-handoff-browser.cjs')(browser,address);
     await require('./review-workflows.cjs')(context,address,downloadBytes);
     const chartPage=await context.newPage();

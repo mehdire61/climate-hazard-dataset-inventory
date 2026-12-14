@@ -295,13 +295,15 @@
   const shareField=node('input',{type:'text',readonly:'',hidden:'','aria-label':'Project link',class:'sc-share-url'});
   const projectLinkButton=button('Create project link',shareProject),projectSaveButton=button('Download project file',downloadProject);
   const projectTools=node('details',{class:'sc-project-tools'},node('summary',{},'Share or reopen a project'),
-    p('Links carry project inputs. Download the project file to include the results you explicitly kept, their source references and original footprints. Share it only with people who should receive these locations.'),
+    p('Links carry project inputs. The downloaded project includes kept results, selected station readings, sources and original footprints. Share it only with people who should receive these locations and data.'),
     node('div',{class:'sc-project-actions'},projectLinkButton,projectSaveButton,node('label',{for:'sc-project-file'},'Open project file'),projectFile),shareField,
-    node('label',{class:'sc-remember',for:'sc-remember-projects'},remember,'Remember recent projects on this browser'),p('Off by default. When enabled, keeps your five most recent projects on this browser. Unchecking removes them; observations are never saved.'),
+    node('label',{class:'sc-remember',for:'sc-remember-projects'},remember,'Remember recent projects on this browser'),p('Off by default. The recent list stores only inputs for five projects. Unchecking removes them.'),
     node('div',{class:'sc-project-actions'},recentSelect,button('Open selected project',openRecent),button('Clear recent projects',clearRecent)),projectMessage);
   const bottom = node('div', {class: 'sc-bottom-note'},briefExport,scopedExport,summaryExport,button('Screening definitions ↑',()=>{guide.open=true;reveal(guide.querySelector('summary'));}));
   const workspace = node('div', {class: 'sc-workspace'}, catalog, panel);
   const keptSection=node('section',{id:'sc-kept-results',hidden:'',tabindex:'-1','aria-label':'Kept results'});
+  const comparison=SiteKeptComparison.create({node,button,reveal,flagText,multiDayFlagText,chartTickScale,formatChartTick,
+    unit:value=>displayUnit(value),caseStudies,save:rows=>saveDownload(app.makeCSV(rows),'text/csv;charset=utf-8','kept-comparison.csv')});
   const caseNav=node('div',{class:'sc-case-nav',role:'group','aria-label':'Choose a case study'});
   const casePanel=node('section',{class:'sc-case-panel',id:'sc-case-panel','aria-labelledby':'sc-case-question'});
   const caseSummary=node('summary',{},'Guided case studies',node('span',{},'Floods, water levels, drought and rainfall'));
@@ -632,15 +634,21 @@
   function renderKept(){
     keptSection.hidden=!keptResults.length&&!unsavedKept;
     const credits=boundaryCredits();
+    comparison.update(keptResults);
+    const jump=document.getElementById('sc-compare-now');
+    if(jump)jump.hidden=keptResults.length<2;
     keptSection.replaceChildren(node('h2',{},'Kept results ('+keptResults.length+')'),
       activeCase?node('div',{class:'sc-case-review'},
         node('strong',{},activeCase.title+' · '+activeCase.topic),
         p([activeCase.selection,activeCase.check].filter(Boolean).join(' ')),node('div',{class:'sc-case-actions'},
           button('Back to case studies',()=>{previewCase(activeCase);caseGuide.open=true;reveal(caseSummary);}),
           button('View current screening',()=>reveal(overview)))):'',
-      p(unsavedKept?'Unsaved kept results. Download the project file before refreshing, closing this page or opening another project. Recent projects and share links save inputs only.':'Historical evidence from the recorded checks. Download the project file to reopen these summaries offline.'),
-      button('Save reopenable project',downloadProject,'btn small',{id:'sc-save-kept'}),
-      node('span',{id:'sc-save-kept-status',role:'status'}),lineageSection()||'',
+      node('div',{class:'sc-project-actions'},comparison.toggle,
+        button('Save reopenable project',downloadProject,'btn small',{id:'sc-save-kept'}),
+        node('span',{id:'sc-save-kept-status',role:'status'})),
+      keptResults.length===1?p('Keep one more result to compare. For plots, keep each station preview with the desired variable selected.'):'',
+      p(unsavedKept?'Unsaved results. Save the project before leaving. Links and recent projects keep inputs only.':'Saved evidence from earlier checks. Reopen the project file offline to review it.'),
+      comparison.panel,lineageSection()||'',
       ...keptResults.map((item,i)=>node('div',{},keptDetails(item,credits),button('Remove',()=>{
         keptResults.splice(i,1);keptChanged(true);
         if(!keptResults.length)keptLineage=null;
@@ -663,12 +671,13 @@
     else if(boundary)facts.push(['Boundary source',boundary.dataset||boundary.kind],['Boundary feature date',boundary.featureLoadDate],['Boundary tolerance in degrees',boundary.maxAllowableOffsetDegrees],['Boundary processing',typeof boundary.processing==='string'?boundary.processing:null],['Boundary attribution',boundary.note]);
     if(boundary?.url)sources.push(boundary.url);
     if(measurementId==='annual-peak'&&selectedId==='usgs_streamflow')facts.push(['Peak record','Inspect the station’s annual peak record separately. The preview statistic is daily mean discharge.']);
-    let kind='Catalog screening';
+    let kind='Catalog screening',observations;
     if(sample){
       const series=sample.series?.[activeSeries], hasValue=series?.points.some(p=>Number.isFinite(p.value)||Number.isFinite(p.multiDay?.value));
       kind=hasValue?(savedLabel?'Saved observation example':'Station observations'):'Station observation check';
       if(!hasValue)facts.push(['Outcome','No numeric values for '+(series?.label||'the selected variable')+' in this preview.'],['Preview source',savedLabel?'Saved example':'Provider response']);
       facts.push(...SiteKeptResults.observation(sample,series,selectedId));
+      if(hasValue)observations=SiteKeptSeries.pack(sample,series,selectedId);
       sources.push(...(sample.requests||[]).map(x=>x.url));
     }else if(selectedId==='grdc_discharge'&&grdc.catalogue&&grdc.query===q){
       kind='Station directory';
@@ -757,6 +766,10 @@
     const item={schema:SiteKeptResults.schema,productId:selectedId,productName:v.product_name,edition:v.version,build:buildIdentity.id,keptAt:stamp,kind,
       note:(noteInput?.value||'').trim(),facts:SiteKeptResults.facts(facts),sources:[...new Set(sources.map(SiteKeptResults.sourceUrl).filter(Boolean))]};
     try{
+      if(observations){
+        const digest=await SiteAreas.sha256(JSON.stringify(observations));
+        if(digest)Object.assign(item,{observationsSha256:digest,observations});
+      }
       let hash;
       if(q.mode==='area')hash=keptShapeHashes.get(q.geometry)||await SiteAreas.sha256(JSON.stringify(q.geometry));
       if(epoch!==keptGeneration)return;
@@ -765,7 +778,8 @@
       if(hash){keptShapeHashes.set(q.geometry,hash);keptFootprints[hash]=q.geometry;}
       keptResults.push(valid);keptChanged(true);renderKept();
       if(noteInput)noteInput.value='';
-      announce.textContent='Kept '+kind.toLowerCase()+' for '+v.product_name+'.';
+      announce.textContent='Kept '+kind.toLowerCase()+' for '+v.product_name+'.'+
+        (valid.observations?' Saved the selected preview for comparison.':['Station observations','Saved observation example'].includes(kind)?' Summary only. This preview could not be stored for plotting.':'');
       const feedback=document.getElementById('sc-keep-status');if(feedback)feedback.textContent=announce.textContent;
     }catch(error){announce.textContent=userError(error);const feedback=document.getElementById('sc-keep-status');if(feedback)feedback.textContent=announce.textContent;}
   }
@@ -1924,7 +1938,8 @@
     if(selectedId==='ghcn_daily') why.append(p(product.limitations[0]));
     body.append(terms);
     const keepNote=node('input',{type:'text',maxlength:500,id:'sc-keep-note','aria-label':'Optional reason for keeping this result',placeholder:'Optional note'});
-    head.append(node('div',{class:'sc-project-actions'},keepNote,button('Keep this result',()=>keepResult(null,keepNote),'btn small',{id:'sc-keep-result',disabled:dirty?'':undefined})));
+    head.append(node('div',{class:'sc-project-actions'},keepNote,button('Keep this result',()=>keepResult(null,keepNote),'btn small',{id:'sc-keep-result',disabled:dirty?'':undefined}),
+      button('Compare now',comparison.show,'btn small',{id:'sc-compare-now',hidden:keptResults.length<2?'':undefined,'aria-controls':'sc-comparison'})));
     head.append(node('span',{id:'sc-keep-status',class:'sc-help',role:'status'}));
     panel.replaceChildren(head, body);
     if(discovery?.stations?.length||sample)showProjectMap();

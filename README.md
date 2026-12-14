@@ -24,7 +24,7 @@ To share a preview, append the case fragment to the address of a v0.4 page the r
 1. In **Site check**, set the dates and choose a point, a named boundary or a polygon you upload. Select **Check site**.
 2. Choose a hazard and, where available, the measurement you need. The shortlist explains which datasets may fit and what you still need to verify.
 3. Inspect a station series or provider file. Check units, time intervals, missing values, quality flags and any vertical datum. A catalog match alone cannot confirm valid observations at your site.
-4. Choose **Keep this result** to record a summary, source links, footprint and optional note. Save the project before leaving the page.
+4. Choose **Keep this result** to record a summary, source links, footprint and optional note. For station plots, first select the variable you want to keep. Save the project before leaving the page.
 
 For U.S. watersheds, the app offers USGS hydrologic units from HUC2 through HUC12. The global picker includes 520 GRDC major basins and BasinATLAS level 5 and 6 polygons. A unit containing your site can differ from the drainage area upstream of a gauge. For an outlet-specific study, obtain a delineation from StreamStats or NLDI and upload the polygon. Large, detailed basins can take longer on their initial screening. [Basin editions and acknowledgments](basins/v1/NOTICE.txt)
 
@@ -33,6 +33,14 @@ For U.S. watersheds, the app offers USGS hydrologic units from HUC2 through HUC1
 For USGS streamflow, the directory covers stations with a listed daily mean discharge series. A gauge can report continuous readings after its listed daily series ends. Use **Continuous flow, stage and annual peaks at USGS** to inspect those products separately.
 
 Compare the unbuffered polygon with the station’s total drainage area. The app also shows the contributing area when USGS supplies it. The two station areas can differ. Check upstream inflows, storage, diversions and tidal effects before applying a gauge record to a project. [How to interpret the measurements](docs/RELEASE-v0.4.md#what-changed)
+
+## Compare kept results
+
+1. Keep two results, then choose **Compare now** beside **Keep this result**. You can also choose **Compare kept results** beside **Save reopenable project**. For an offline example, open **The Battery** under **Guided case studies** and choose **Open case project**.
+2. Choose **Result A** and **Result B**. The two most recent results are selected first. Compare the saved details for any pair. For NOAA CO-OPS water levels, USGS daily mean discharge and GHCN-Daily readings, inspect the plots and **Flags at the cursor**.
+3. For compatible series, choose **Overlay**, **Side by side** or **Difference**. Point, tap or use the slider and arrow keys to inspect the same time on both plots. **Swap** reverses B − A without changing the saved results.
+
+Only matching UTC timestamps or matching provider reporting dates with quantified values contribute to B − A. Daily reporting hours may differ. Gaps stay open. Traces, presumed zeros, uncertain amounts, failed quality checks and duplicate timestamps are excluded from differences. Review provisional, estimated and inferred values and any shared inputs. For different variables, units, sampling intervals or incompatible vertical references, inspect the plots separately. At The Battery the difference measures a change of vertical reference.
 
 ## Browse and compare
 
@@ -48,14 +56,15 @@ To reopen a check, use **Save reopenable project** under **Kept results** or **D
 
 | File or link | What it contains |
 | --- | --- |
-| `inventory-project.json` | Reopenable inputs and the summaries you kept, including notes, source links, original footprints and saved shared-input guidance. Station results contain summary statistics and flag information. |
-| **Export screening evidence (JSON)** | A separate audit record of the current screening, rules, sources, kept summaries and any active observation preview. The project reader accepts only project files. |
+| `inventory-project.json` | Reopenable inputs and kept results including notes, source links, original footprints and shared-input guidance. Kept station previews include the selected series, timestamps, flags and a checksum when available. |
+| **Download comparison CSV** | Times, station and series identifiers, reference, units, values, exclusions, flags, multi-day reports and B − A for the selected compatible pair. An empty difference means the pair could not be quantified. |
+| **Export screening evidence (JSON)** | A separate audit record of the current screening, rules, sources, kept results and any active observation preview. The project reader accepts only project files. |
 | Station downloads | Save the original provider response or available CSV separately for individual readings. Use **Download sources and request details** to retain provenance. Check the file units, which can differ from the displayed units. |
 | **Download screening brief (HTML)** | A standalone, printable report with screening results, kept summaries and shared inputs. |
 | **Download screening results (CSV)** | One row per screened product, plus rows for kept products outside the current selection. Some cells contain structured JSON. |
 | **Create project link** | Screening inputs only. A local preview link works only where that preview is reachable. |
 
-Review coordinates, boundaries and notes before sharing. [Project size limits and migration guidance](docs/RELEASE-v0.4.md#opening-a-v03-project)
+Review coordinates, boundaries, readings and notes before sharing. [Project size limits and migration guidance](docs/RELEASE-v0.4.md#opening-a-v03-project)
 
 Saved projects can contain a complete boundary. Check [the source terms for that layer](basins/v1/NOTICE.txt) before redistributing polygons, project files or copies of the app. The code and catalog licenses cover only the original work identified below.
 
