@@ -30,6 +30,7 @@ function scope(){
   const access={fileCoverage:require('../src/access.js').fileCoverage,transferSummary:require('../src/access.js').transferSummary,fileScript:()=>({artifact:{name:'fixture_files.py',mime:'text/x-python',text:'# isolated fixture',role:'request'},reason:null})};
   const context=vm.createContext({Node:FakeNode,URL,console,SiteProviders:require('../src/providers.js'),SiteObservationChart:require('../src/observation-chart.js'),SiteShortlist:require('../src/shortlist.js'),SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js'),
     SiteAccessGuide:require('../src/access-guide.js'),
+    SiteKeptResults:require('../src/kept-results.js'),
     document:{createElement:tag=>new FakeElement(tag),createElementNS:(_ns,tag)=>new FakeElement(tag),createTextNode:text=>new FakeText(text),getElementById:()=>null},
     navigator:{clipboard:{writeText:async text=>copied.push(text)}},window:{SiteAccess:access,SiteCoverageTimeline:require('../src/coverage-timeline.js')}});
   context.saved=saved;context.copied=copied;
@@ -91,7 +92,10 @@ test('station messages preserve readable error source, literal text and recovere
 });
 
 test('a supported default is visibly labeled and has no empty datum option',()=>{
-  const c=scope();c.details=tree(c);c.candidate=station(1);run(c,'renderCoopsStationDetails(details,candidate,{available:true})');
+  const c=scope();c.details=tree(c);c.candidate=station(1);
+  c.candidate.coopsAvailability.datumMetadata={epoch:'1983-2001'};
+  run(c,'renderCoopsStationDetails(details,candidate,{available:true})');
+  assert.match(c.details.textContent,/NOAA datum-table epoch: 1983–2001/);
   const select=byId(c.details,'sc-coops-datum');assert.equal(select.value,'MSL');assert.equal(select.children.some(option=>option.value===''),false);
   assert.match(select.children.find(option=>option.value==='MSL').textContent,/MSL \(default\)/);
   c.details=tree(c);c.candidate.coopsAvailability=availability('datum_required',{selectedDatum:null,availableDatums:[{code:'STND',label:'Station Datum'}]});

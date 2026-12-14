@@ -962,6 +962,7 @@ async function main() {
     await require('./gauge-area-browser.cjs')(browser,address,downloadBytes);
     await require('./station-coverage-browser.cjs')(browser,address,downloadBytes);
     await require('./kept-comparison-browser.cjs')(browser,address,downloadBytes);
+    await require('./keep-workflow-browser.cjs')(browser,address,downloadBytes);
     await require('./project-handoff-browser.cjs')(browser,address);
     await require('./review-workflows.cjs')(context,address,downloadBytes);
     const chartPage=await context.newPage();

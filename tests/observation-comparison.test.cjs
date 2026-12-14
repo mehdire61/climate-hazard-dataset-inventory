@@ -1,6 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {compare}=require('../src/observation-comparison.js');
+const {compare,singleTimeline}=require('../src/observation-comparison.js');
+const returned=c=>c.timeline.filter(t=>t.a||t.b);
 
 const day=86400000;
 const period={start:'2020-07-01',end:'2020-07-12'};
@@ -23,12 +24,15 @@ function sideBySide(result,why){
   assert.ok(result.left.rows.length&&result.right.rows.length);
 }
 
-test('the timeline is the sorted union of reported times and statistics use only exact B minus A pairs',()=>{
+test('the timeline covers both previews and statistics use only exact B minus A pairs',()=>{
   const a=weather([point(6,5),point(1,0),point(3,null),point(5,8)]);
   const b=weather([point(6,5),point(1,4),point(2,10),point(3,1),point(5,1)]);
   const before=structuredClone({a,b});
   const result=compare(a,b);
-  assert.deepEqual(result.timeline.map(r=>[r.ms,r.delta]),[1,2,3,5,6].map((d,i)=>[Date.parse(point(d).time),[4,null,null,-7,0][i]]));
+  assert.deepEqual(returned(result).map(r=>[r.ms,r.delta]),[1,2,3,5,6].map((d,i)=>[Date.parse(point(d).time),[4,null,null,-7,0][i]]));
+  assert.deepEqual(result.timeline.map(r=>r.ms),Array.from({length:12},(_,i)=>Date.parse(point(i+1).time)));
+  assert.deepEqual(result.timeline[3],{ms:Date.parse(point(4).time),a:null,b:null,aExpected:true,bExpected:true,delta:null});
+  assert.ok(result.timeline.slice(6).every(r=>r.a===null&&r.b===null&&r.delta===null));
   assert.equal(result.timeline[1].a,null);
   assert.equal(result.timeline[2].a.value,null);
   assert.ok(result.daily&&result.overlay&&result.difference);
@@ -42,7 +46,8 @@ test('flags, unquantified reports, traces and multi-day totals survive inspectio
   const rows=[point(1,0),point(2,91,{qualityFlag:'X'}),point(3,0,{measurementFlag:'T'}),point(4,0,{measurementFlag:'P'}),
     point(5,0,{measurementFlag:'H'}),{...point(6,null),multiDay:{value:9,days:3}},point(7,2,{sourceFlag:'D'})];
   const result=compare(weather(rows),weather(rows.map((r,i)=>point(i+1,1))));
-  assert.deepEqual(result.timeline.map(r=>r.delta),[1,null,null,null,null,null,-1]);
+  assert.deepEqual(returned(result).map(r=>r.delta),[1,null,null,null,null,null,-1]);
+  assert.deepEqual(result.timeline.slice(7).map(r=>r.delta),Array(5).fill(null));
   assert.deepEqual(result.left.rows.filter(r=>r.usable).map(r=>r.value),[0,2]);
   assert.equal(result.left.quantifiedCount,result.paired);
   assert.equal(result.timeline[1].a.flags.qualityFlag,'X');
@@ -52,7 +57,10 @@ test('flags, unquantified reports, traces and multi-day totals survive inspectio
 
 test('a duplicate invalidates every row at that time without suppressing unrelated pairs',()=>{
   const result=compare(weather([point(2,3),point(1,4),point(1,5)]),weather([point(1,11),point(2,4)]));
-  assert.deepEqual(result.timeline.map(r=>r.delta),[null,1]);
+  assert.deepEqual(returned(result).map(r=>r.delta),[null,1]);
+  assert.equal(result.timeline.length,12);
+  assert.ok(result.timeline.every(t=>t.aExpected===null&&t.bExpected===true));
+  assert.deepEqual(singleTimeline(result.left,'a').map(t=>t.a.value),[4,5,3]);
   assert.equal(result.left.rows.length,3);
   assert.ok(result.left.rows.slice(0,2).every(r=>r.duplicate&&!r.usable));
   assert.match(result.warnings.join(' '),/Repeated timestamps/);
@@ -118,7 +126,8 @@ test('the two Battery peak facts give opposite signs in opposite orders at the s
   });
   const result=compare(a,b);
   assert.equal(result.paired,1);
-  assert.equal(result.timeline[0].ms,Date.parse('2012-10-30T01:24:00Z'));
+  assert.equal(result.timeline.length,480);
+  assert.deepEqual(returned(result).map(t=>t.ms),[Date.parse('2012-10-30T01:24:00Z')]);
   assert.ok(Math.abs(result.stats.mean-0.783)<1e-12);
   assert.equal(compare(b,a).stats.mean,-result.stats.mean);
   assert.match(result.warnings.join(' '),/MLLW.*MSL/);
@@ -131,7 +140,9 @@ test('same-station datum differences use exact returned values and times, includ
   a.series.points.push({time:'2020-07-01T00:06:00Z',value:7},{time:'2020-07-01T00:18:00Z',value:9});
   b.series.points.push({time:'2020-07-01T00:12:00Z',value:6},{time:'2020-07-01T00:18:00Z',value:11});
   const result=compare(a,b);
-  assert.deepEqual(result.timeline.map(r=>r.delta),[0,null,null,2]);
+  assert.deepEqual(returned(result).map(r=>r.delta),[0,null,null,2]);
+  assert.equal(result.timeline.length,240);
+  assert.ok(result.timeline.slice(4).every(t=>t.aExpected&&t.bExpected&&!t.a&&!t.b&&t.delta===null));
   assert.deepEqual(result.stats,{min:0,max:2,mean:1});
   assert.match(result.warnings.join(' '),/1983–2001/);
 });
@@ -142,7 +153,44 @@ test('an irregular six-minute response keeps only exact pairs and warns about ca
   const c=compare(a,b);
   assert.equal(c.left.kind,'points');
   assert.equal(c.paired,4);
+  assert.equal(c.timeline.length,4);
+  assert.ok(c.timeline.every(t=>t.aExpected===null&&t.bExpected===null));
   assert.match(c.warnings.join(' '),/irregular/);
+});
+
+test('expected slots use precise UTC windows without filling outside either preview',()=>{
+  const a=water(),b=water();
+  const time=m=>'2020-07-01T00:'+String(m).padStart(2,'0')+':00Z';
+  Object.assign(a.window,{startTime:time(4),endTime:time(24)});
+  Object.assign(b.window,{startTime:time(12),endTime:time(31)});
+  a.series.points=[{time:time(18),value:1}];
+  b.series.points=[{time:time(18),value:2},{time:time(24),value:null,flags:{quality:'p'}}];
+  const c=compare(a,b);
+  assert.deepEqual(c.timeline.map(t=>[t.ms,t.aExpected,t.bExpected,t.delta]),[
+    [Date.parse(time(6)),true,false,null],[Date.parse(time(12)),true,true,null],
+    [Date.parse(time(18)),true,true,1],[Date.parse(time(24)),true,true,null],[Date.parse(time(30)),false,true,null]]);
+  const separate=singleTimeline(c.right,'b');
+  assert.deepEqual(separate.map(t=>t.ms),[12,18,24,30].map(m=>Date.parse(time(m))));
+  assert.equal(separate[0].b,null);
+  assert.equal(separate[2].b.flags.quality,'p');
+  assert.ok(separate.every(t=>t.bExpected));
+  assert.equal(c.right.rows.length,2);
+  assert.equal(c.paired,1);
+});
+
+test('disjoint dates and different variables share station context without implying shared observations',()=>{
+  const a=weather([point(2,1)]),b=weather([point(11,2)]);
+  a.window={start:point(1).time,end:point(3).time};
+  b.window={start:point(10).time,end:point(12).time};
+  const apart=compare(a,b);
+  assert.deepEqual(apart.timeline.map(t=>t.ms),[1,2,3,10,11,12].map(d=>Date.parse(point(d).time)));
+  assert.ok(apart.timeline.every(t=>t.aExpected!==t.bExpected));
+  for(const result of [apart,compare(a,weather([point(2,2)],'TMAX','°C')),compare(a,weather([point(2,null)]))]){
+    assert.equal(result.paired,0);
+    assert.match(result.warnings.join(' '),/same station/);
+    assert.doesNotMatch(result.warnings.join(' '),/share observations|independent evidence/);
+  }
+  assert.match(compare(a,a).warnings.join(' '),/share observations/);
 });
 
 test('water levels need compatible stations, datums and epochs',()=>{

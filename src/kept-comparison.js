@@ -2,19 +2,25 @@
 (function(root){
   'use strict';
   const number=value=>Number(value.toPrecision(12));
-  const amount=(value,unit)=>Number.isFinite(value)?number(value).toLocaleString('en-US',{maximumSignificantDigits:12})+' '+unit:'—';
+  function amount(value,unit,mean=false){
+    if(!Number.isFinite(value))return '—';
+    // CO-OPS water levels are reported to 0.001 m. Round only the displayed value.
+    if(unit==='m')return number(value).toFixed(3).replace(/^-0\.000$/,'0.000')+' m';
+    return number(value).toLocaleString('en-US',{maximumSignificantDigits:mean?5:12})+' '+unit;
+  }
   const stamp=(ms,daily)=>new Date(ms).toISOString().slice(0,daily?10:16).replace('T',' ')+(daily?'':' UTC');
   const colors={a:'#106452',b:'#ad4719',delta:'#564497'};
   const names={a:'A',b:'B',delta:'B − A'};
   function timeTicks(start,end,step,width){
-    const limit=Math.max(2,Math.floor(width/92)),day=86400000;
-    const steps=[6,12,30,60,120,180,240,360,720,1440,2880,4320,7200,10080,20160].map(m=>m*60000);
+    // Always label the first and last slots. Anchor intermediate ticks to the preview.
     const first=Math.ceil(start/step)*step,last=Math.floor(end/step)*step;
-    if(first>=last)return [first];
-    const spacing=steps.find(n=>n>=step&&(last-first)/n<limit)||day*28;
-    const ticks=[];
-    for(let t=Math.ceil(first/spacing)*spacing;t<=last;t+=spacing)ticks.push(t);
-    return ticks.length<2?[first,last]:ticks;
+    if(first>=last)return [first===last?first:start];
+    const min=(end-start)*88/width;
+    const spacing=[6,12,30,60,120,180,240,360,720,1440,2880,4320,5760,7200,10080,20160]
+      .map(m=>m*60000).find(n=>n>=min&&n%step===0);
+    const ticks=[first];
+    if(spacing)for(let t=first+spacing;t<=last-min*1.35;t+=spacing)ticks.push(t);
+    return [...ticks,last];
   }
   function svg(tag,attrs,text){
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -31,6 +37,60 @@
     if(row.ambiguousRain)return 'Amount unclear';
     if(!row.usable)return row.multiDay?'Multi-day total':'Missing';
     return '';
+  }
+  const exclusion=(t,k)=>!t[k]&&t[k+'Expected']===false?'Outside preview':reason(t[k]);
+  // Annotation rows sit below the value axis. A symbol never represents a measured zero.
+  const symbols={
+    'No reading':['Missing time','#546372','m-3 -3h6v6h-6z'],
+    'Missing':['Missing value','#546372','m-3 0h6'],
+    'Trace':['Trace','#80540a','m0 -4l4 7h-8z'],
+    'Multi-day total':['Multi-day total','#6c409d','m0 -4l4 4l-4 4l-4 -4z'],
+    'QC flag':['Failed QC','#a03237','m-3 -3l6 6m-6 0l6 -6'],
+    'Presumed zero':['Presumed zero','#885609','m-3 0h6m-3 -3v6'],
+    'Amount unclear':['Uncertain amount','#885609','m0 -4v5m0 2v1'],
+    'Duplicate time':['Duplicate time','#993a43','m-2 -3v6m4 -6v6'],
+    'Flagged':['Flagged reading','#265890','m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0']
+  };
+  function symbol(key,d){
+    return svg('path',{'data-status':key,d,stroke:symbols[key][1],'stroke-width':1.8,'stroke-linecap':'round',fill:'none'});
+  }
+  function annotations(timeline,k){
+    const byType=new Map();
+    function mark(key,ms){
+      if(!byType.has(key))byType.set(key,[]);
+      byType.get(key).push(ms);
+    }
+    for(const t of timeline){
+      const row=t[k];
+      if(!row){
+        if(t[k+'Expected']===true)mark('No reading',t.ms);
+        continue;
+      }
+      const why=reason(row);
+      if(why)mark(why,t.ms);
+      if(row.multiDay&&why!=='Multi-day total')mark('Multi-day total',t.ms);
+      if(!why&&!row.multiDay&&(row.provisional||row.preliminarySource||row.estimated||row.revised||/[1-9]/.test(row.flags?.dataFlags||'')))
+        mark('Flagged',t.ms);
+    }
+    return byType;
+  }
+  const stationName=f=>f.Station||f['Selected station'];
+  function savedValue(key,v,id){
+    if(key==='Terms'){
+      if(v==='PROVIDER_LICENSE_TEXT_CONFLICT')return 'Provider license statements conflict. Check the source terms.';
+      if(v==='NOAA_NODD_OPEN_DATA')return 'NOAA Open Data Dissemination (NODD) · open data';
+    }
+    if(key==='Access options'){
+      let options;
+      try{options=JSON.parse(v);}catch{return v;}
+      if(!options||typeof options!=='object'||Array.isArray(options))return v;
+      const definitions=SiteProviderRequests.describeOptions(id);
+      return Object.entries(options).map(([key,value])=>{
+        const field=definitions.find(f=>f.key===key),choice=field?.choices.find(c=>c.value===value);
+        return choice?.label||(field?.label||key.replace(/([A-Z])/g,' $1'))+' · '+(typeof value==='object'?JSON.stringify(value):value);
+      }).join(' · ')||'No options recorded';
+    }
+    return v;
   }
   function create({node,button,reveal,flagText,multiDayFlagText,chartTickScale,formatChartTick,unit,caseStudies,save}){
     const panel=node('section',{id:'sc-comparison',hidden:'',tabindex:'-1','aria-label':'Kept result comparison'});
@@ -78,8 +138,9 @@
     }
     const title=item=>{
       const f=Object.fromEntries(item.facts);
-      const variable=f.Datum||f['Variable / statistic']||f['Sampling product'];
-      return [items.indexOf(item)+1+'. '+(f.Station||item.productName),variable,f['Station ID'],
+      const variable=f.Datum||f['Variable / statistic']||f['Sampling product']||
+        (f['Access options']&&savedValue('Access options',f['Access options'],item.productId));
+      return [items.indexOf(item)+1+'. '+(stationName(f)||item.productName),variable,f['Station ID'],
         item.scope.start+(item.scope.start===item.scope.end?'':' – '+item.scope.end),f.Datum&&f['Sampling interval'],item.note].filter(Boolean).join(' · ');
     };
     function selected(item){
@@ -110,10 +171,13 @@
     }
     function selector(k,i){
       const select=node('select',{id:'sc-result-'+k,class:'sc-select','aria-label':'Result '+names[k]},items.map((item,n)=>
-        node('option',{value:n,disabled:item===pair[1-i]?'':undefined},title(item))));
+        node('option',{value:n},title(item))));
       select.value=String(items.indexOf(pair[i]));
       select.addEventListener('change',()=>{
-        pair[i]=items[Number(select.value)];cursor=null;view='overlay';render(select.id);
+        const next=items[Number(select.value)];
+        if(next===pair[1-i])pair.reverse();
+        else{pair[i]=next;cursor=null;view='overlay';}
+        render(select.id);
       });
       return node('label',{class:'kc-picker'},node('span',{'data-series':k},'Result '+names[k]),select);
     }
@@ -127,13 +191,16 @@
       }
       const fact=(key,label=key)=>add(label,records.map(r=>r.facts[key]));
       add('Dataset',records.map(r=>r.item.productName));
-      add('Station',records.map(r=>[r.facts.Station,r.facts['Station ID']].filter(Boolean).join(' · ')));
+      add('Station',records.map(r=>[stationName(r.facts),r.facts['Station ID']].filter(Boolean).join(' · ')));
       fact('Variable / statistic','Variable');
-      fact('Datum');fact('NOAA datum-table epoch','Datum epoch');
+      fact('Datum');add('Datum epoch',records.map(r=>SiteKeptResults.displayEpoch(r.facts['NOAA datum-table epoch'])));
       add('Project dates',records.map(({item:{scope:s}})=>s.start+(s.end===s.start?'':' to '+s.end)));
       if(models){
         add('Preview',models.map(m=>stamp(m.start,m.daily)+' to '+stamp(m.end,m.daily)));
         fact('Sampling interval','Interval');
+        fact('Gauge drainage area (USGS)','Drainage area');
+        fact('Contributing area (USGS)','Contributing drainage area');
+        fact('Project polygon area (unbuffered)');
         add('Peak',models.map((m,i)=>m.peak?amount(m.peak.value,unit(records[i].series.unit)):'—'));
         add('Peak time',models.map(m=>m.peak?stamp(m.peak.ms,m.daily)+(m.peakRows.length>1?' (first of '+m.peakRows.length+')':''):'—'));
         add('Quantified / expected',models.map(m=>m.quantifiedCount+' / '+(m.expected??'unknown')));
@@ -152,9 +219,9 @@
         const fields=new Map();
         records.forEach((r,i)=>{
           for(const [key,v] of r.item.facts){
-            if(['Station','Station ID','Variable / statistic','Datum','NOAA datum-table epoch'].includes(key))continue;
+            if(['Station','Selected station','Station ID','Variable / statistic','Datum','NOAA datum-table epoch'].includes(key))continue;
             if(!fields.has(key))fields.set(key,[[],[]]);
-            fields.get(key)[i].push(v);
+            fields.get(key)[i].push(savedValue(key,v,r.item.productId));
           }
         });
         for(const [key,values] of fields)add(key,values.map(v=>v.join(' ')));
@@ -164,6 +231,7 @@
     }
     function render(focus){
       observer?.disconnect();
+      const expanded=new Set(Array.from(panel.querySelectorAll('.kc-flag-detail[open]'),el=>el.dataset.side));
       const records=pair.map(selected);
       const swap=button('Swap',()=>{
         pair.reverse();render('sc-swap-results');
@@ -192,7 +260,7 @@
         if(c.reason)panel.append(node('p',{class:'kc-notice'},c.reason+' Each plot uses its own scale and cursor.'));
         else{
           const {min,max,mean}=c.stats,u=unit(records[0].series.unit);
-          const spread=number(min)===number(max)?amount(mean,u):amount(min,u)+' to '+amount(max,u)+' · mean '+amount(mean,u);
+          const spread=number(min)===number(max)?amount(mean,u):amount(min,u)+' to '+amount(max,u)+' · mean '+amount(mean,u,true);
           panel.append(node('div',{class:'kc-report',role:'status'},
             node('span',{},node('strong',{},c.paired.toLocaleString('en-US')),c.daily?' paired reporting date':' paired UTC timestamp',c.paired===1?'':'s'),node('span',{},'B − A  ',node('strong',{},spread))));
         }
@@ -203,6 +271,13 @@
         if(c.difference)notes.push('Only exact matches contribute to B − A. Gaps and unquantified or failed readings are excluded.');
         if(notes.length)panel.append(node('ul',{class:'kc-notes'},notes.map(t=>node('li',{},t))));
         panel.append(drawTable(records,[c.left,c.right]));
+        for(const el of panel.querySelectorAll('.kc-flag-detail'))el.open=expanded.has(el.dataset.side);
+        // Paint this view immediately. The observer handles later changes in width.
+        for(const graph of panel.querySelectorAll('.kc-chart svg')){
+          graph.lastWidth=graph.getBoundingClientRect().width;
+          if(graph.lastWidth>0)graph.draw(graph.lastWidth);
+          observer?.observe(graph);
+        }
       }
       if(focus)document.getElementById(focus)?.focus({preventScroll:true});
     }
@@ -213,9 +288,9 @@
       const rows=c.timeline.map(t=>{
         const out=[new Date(t.ms).toISOString().slice(0,c.daily?10:19)+(c.daily?'':'Z')];
         records.forEach(({facts,series},i)=>{
-          const row=t[i?'b':'a'];
-          out.push(facts['Station ID'],series.key,series.label,facts.Datum,facts['NOAA datum-table epoch'],series.unit,
-            row?.duplicate?null:row?.value,reason(row),row?.flags?JSON.stringify(row.flags):'',row?.multiDay?JSON.stringify(row.multiDay):'');
+          const k=i?'b':'a',row=t[k];
+          out.push(facts['Station ID'],series.key,series.label,facts.Datum,SiteKeptResults.displayEpoch(facts['NOAA datum-table epoch']),unit(series.unit),
+            row?.duplicate?null:row?.value,exclusion(t,k),row?.flags?JSON.stringify(row.flags):'',row?.multiDay?JSON.stringify(row.multiDay):'');
         });
         out.push(t.delta===null?null:number(t.delta));
         return out;
@@ -226,7 +301,7 @@
       const single=mode==='a'||mode==='b',delta=mode==='delta',models={a:c.left,b:c.right};
       const sides=single?[mode]:['a','b'],first=models[sides[0]],daily=first.daily,step=first.cadence;
       const lineKeys=delta?['delta']:sides;
-      const timeline=single?first.rows.map(r=>({ms:r.ms,[mode]:r})):c.timeline;
+      const timeline=single?SiteObservationComparison.singleTimeline(first,mode):c.timeline;
       const info=k=>records[k==='b'?1:0],units=k=>unit(info(k).series.unit);
       const value=(t,k)=>k==='delta'?(Number.isFinite(t.delta)?number(t.delta):null):t[k]?.usable?t[k].value:null;
       const label=k=>names[k]+' · '+(k==='delta'?'Difference':info(k).facts.Datum||info(k).series.label);
@@ -237,13 +312,28 @@
       const points=sides.some(k=>models[k].kind==='points');
       const bars=first.kind==='bars'&&!delta&&!points;
       const domain=lineKeys.flatMap(k=>timeline.map(t=>value(t,k)).filter(Number.isFinite));
-      const scale=chartTickScale(delta?[0,...domain]:domain.length?domain:[0],bars);
+      const nonnegative=!delta&&(bars||info(sides[0]).item.productId==='usgs_streamflow'||
+        ['SNWD','AWND','WDF2','WDF5','WSF2','WSF5'].includes(info(sides[0]).series.key));
+      const scale=chartTickScale(delta?[0,...domain]:domain.length?domain:[0],nonnegative);
+      const statuses=Object.fromEntries(sides.map(k=>[k,annotations(timeline,k)]));
+      const legendKeys=Object.keys(symbols).filter(key=>sides.some(k=>statuses[k].has(key)));
+      const legend=legendKeys.length?node('div',{class:'kc-legend'},legendKeys.map(key=>{
+        const icon=svg('svg',{width:16,height:16,viewBox:'0 0 16 16','aria-hidden':'true'});
+        icon.append(symbol(key,'M8 8'+symbols[key][2]));
+        return node('span',{},icon,symbols[key][0]);
+      })):null;
       const padding=daily||timeline.length===1?step/2:0;
       const start=Math.min(...sides.map(k=>models[k].start))-padding;
       const end=Math.max(...sides.map(k=>models[k].end))+padding;
       let idx=single?-1:timeline.findIndex(t=>t.ms===cursor);
-      if(idx<0)idx=timeline.findIndex(t=>t.ms===first.peak?.ms&&(single||t.delta!==null));
-      if(idx<0)idx=Math.max(0,timeline.findIndex(t=>single?t[mode].usable:t.delta!==null));
+      if(idx<0){
+        // Use the highest available A reading among actual pairs, even during a B outage.
+        for(const [i,t] of timeline.entries()){
+          if(single?!t[mode]?.usable:t.delta===null)continue;
+          if(idx<0||t[sides[0]].value>timeline[idx][sides[0]].value)idx=i;
+        }
+        if(idx<0)idx=0;
+      }
       const marks=[];
       const readout=node('output',{class:'kc-readout','aria-live':'off'});
       const flags=node('div',{class:'kc-flags'});
@@ -253,14 +343,14 @@
         idx=i;slider.value=i;
         const t=timeline[i],text=stamp(t.ms,daily);
         if(!single)cursor=t.ms;
-        const reading=k=>reason(t[k])||amount(value(t,k),units(k));
+        const reading=k=>exclusion(t,k)||amount(value(t,k),units(k));
         readout.replaceChildren(node('strong',{},text),...sides.map(k=>node('span',{'data-series':k},names[k]+'  '+reading(k))));
         if(!single)readout.append(node('span',{'data-series':'delta'},'B − A  '+amount(t.delta,units('a'))));
         slider.setAttribute('aria-valuetext',[...readout.children].map(e=>e.textContent).join(', '));
         flags.replaceChildren(...sides.map(k=>{
           const row=t[k],report=row?.multiDay;
           const details=report?amount(report.value,units(k))+' over '+(report.days?report.days+' days':'an unknown period')+' · '+multiDayFlagText(row):
-            row?flagText(row.flags,info(k).series.key):'No reading';
+            row?flagText(row.flags,info(k).series.key):exclusion(t,k);
           return node('div',{},names[k]+' · '+details);
         }));
         for(const move of marks)move(t);
@@ -274,11 +364,12 @@
         let move,locate;
         marks.push(t=>move?.(t));
         graph.draw=width=>{
-          const height=width<480?205:239;
+          const lanes=legendKeys.length?(delta?sides:keys):[];
+          const extra=lanes.length?lanes.length*18+5:0,height=(width<480?205:239)+extra;
           graph.setAttribute('viewBox','0 0 '+width+' '+height);
           graph.replaceChildren();
           const ticks=scale.ticks.map(v=>formatChartTick(v,scale.step));
-          const L=Math.min(width*.32,Math.max(34,...ticks.map(t=>t.length*7.5+12))),R=width-12,T=12,B=height-41;
+          const L=Math.min(width*.32,Math.max(34,...ticks.map(t=>t.length*7.5+12))),R=width-12,T=12,B=height-41-extra;
           const x=time=>L+(time-start)/(end-start)*(R-L);
           const y=v=>B-(v-scale.min)/(scale.max-scale.min)*(B-T);
           const rule=(x1,y1,x2,y2,stroke)=>svg('line',{x1,y1,x2,y2,stroke});
@@ -289,24 +380,33 @@
           for(const ms of timeTicks(start,end,step,R-L)){
             const xx=x(ms),iso=new Date(ms).toISOString();
             const attrs={x:Math.max(42,Math.min(width-42,xx)),'text-anchor':'middle'};
-            graph.append(rule(xx,T,xx,B,'#e6ece9'),svg('text',{...attrs,y:B+17},iso.slice(0,10)));
-            if(!daily)graph.append(svg('text',{...attrs,y:B+32},iso.slice(11,16)+' UTC'));
+            graph.append(rule(xx,T,xx,B+extra,'#e6ece9'),svg('text',{...attrs,y:B+extra+17},iso.slice(0,10)));
+            if(!daily)graph.append(svg('text',{...attrs,y:B+extra+32},iso.slice(11,16)+' UTC'));
+          }
+          for(const [index,k] of lanes.entries()){
+            const yy=B+18*(index+1);
+            graph.append(svg('text',{x:L-7,y:yy+4,'text-anchor':'end'},names[k]),rule(L,yy,R,yy,'#e0e8e5'));
+            for(const [key,times] of statuses[k]){
+              const path=symbol(key,times.map(ms=>'M'+x(ms).toFixed(2)+' '+yy+symbols[key][2]).join(''));
+              path.setAttribute('data-side',k);
+              path.setAttribute('data-count',times.length);
+              graph.append(path);
+            }
           }
           const dots=[];
           for(const k of keys){
             const color=colors[k],line=[],circles=[],barWidth=Math.min(28,(R-L)*step/(end-start)*.76/keys.length);
             let previous=null;
-            const missing=[];
             for(const [i,t] of timeline.entries()){
               const v=value(t,k),xx=x(t.ms);
               if(v===null){
-                if(t[k]||delta)missing.push('M'+(xx-2.5)+' '+(B-5)+'l5 5m-5 0l5 -5');
                 previous=null;continue;
               }
               const yy=y(v);
               if(bars){
                 const bx=xx+(keys.length===2?(k==='a'?-barWidth/2:barWidth/2):0);
-                graph.append(svg('rect',{x:bx-barWidth*.46,y:Math.min(yy,y(0)),width:barWidth*.92,height:Math.max(1.5,Math.abs(yy-y(0))),fill:color}));
+                const h=Math.max(2,Math.abs(yy-y(0)));
+                graph.append(svg('rect',{x:bx-barWidth*.46,y:v<0?y(0):y(0)-h,width:barWidth*.92,height:h,fill:color}));
               }else{
                 const continues=!points&&previous!==null&&t.ms-previous===step;
                 line.push((continues?'L':'M')+xx.toFixed(3)+' '+yy.toFixed(3));
@@ -317,7 +417,6 @@
             }
             if(line.length)graph.append(svg('path',{'data-curve':k,d:line.join(''),stroke:color,'stroke-width':2.35,fill:'none',
               'stroke-linejoin':'round','stroke-dasharray':k==='b'&&keys.length===2?'8 3':'none'}),...circles);
-            if(missing.length)graph.append(svg('path',{d:missing.join(''),stroke:'#953f39','stroke-width':1.5,fill:'none'}));
             const dot=svg('circle',{r:4.5,fill:color,stroke:'#fff','stroke-width':1.75});dots.push([k,dot]);
           }
           const guide=rule(L,T,L,B,'#415750');guide.setAttribute('stroke-dasharray','3 3');
@@ -347,11 +446,11 @@
           locate?.(event);
         });
         graph.addEventListener('pointerdown',event=>locate?.(event));
-        if(observer)observer.observe(graph);
-        else requestAnimationFrame(()=>{if(graph.isConnected)graph.draw(graph.getBoundingClientRect().width||560);});
       }
       inspect(idx);
-      container.append(graphs,readout,slider,node('details',{class:'kc-flag-detail'},
+      container.append(graphs);
+      if(legend)container.append(legend);
+      container.append(readout,slider,node('details',{class:'kc-flag-detail','data-side':single?mode:'both'},
         node('summary',{},'Flags at the cursor'),flags));
       return container;
     }

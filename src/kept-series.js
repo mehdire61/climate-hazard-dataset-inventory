@@ -61,21 +61,29 @@
       from=timestamp(w.startTime,true);to=timestamp(w.endTime,true);
       check(from<=to&&w.startTime.startsWith(w.start)&&w.endTime.startsWith(w.end),'the precise UTC bounds');
     }
-    check(Array.isArray(rows)&&rows.length>0&&rows.length<=maxDays*day/cadence&&
+    // Reserve one extra row only for a repeated timestamp in a full preview.
+    const limit=maxDays*day/cadence;
+    check(Array.isArray(rows)&&rows.length>0&&rows.length<=limit+1&&
       Array.isArray(flags)&&flags.length>0&&flags.length<=rows.length,'the number of rows and flag records');
+    const overflow=rows.length>limit?new Set():null;
     const table=Array.from(flags,f=>flagsFor(f,id,key));
     const points=Array.from(rows,row=>{
       check(Array.isArray(row)&&(row.length===3||ghcn&&row.length===4),'the observation row');
       const [time,value,index]=row,ms=timestamp(time,coops);
       check(ms>=from&&ms<=to&&(value===null||Number.isFinite(value))&&Number.isInteger(index)&&index>=0&&index<table.length,'the observation time, value or flag reference');
+      if(overflow){
+        check(ms%cadence===0,'the timing of the full preview');
+        overflow.add(ms);
+      }
       return {time,value,...(table[index]?{flags:table[index]}:{}),...(row.length===4?{multiDay:multiDay(row[3],key)}:{})};
     });
+    if(overflow)check(overflow.size===limit,'the repeated timestamp in the full preview');
     check(points.some(p=>p.value!==null||p.multiDay),'the retained values');
     return {series:{key,label,unit,cadenceMs,points},window:{...w}};
   }
   function pack(sample,series,productId){
     const w=sample?.window,prov=sample?.provenance||{},points=series?.points;
-    if(typeof productId!=='string'||!Object.hasOwn(flagKeys,productId)||!w||!Array.isArray(points)||!points.length||points.length>28*240)return;
+    if(typeof productId!=='string'||!Object.hasOwn(flagKeys,productId)||!w||!Array.isArray(points)||!points.length||points.length>28*240+1)return;
     if(prov.productId&&prov.productId!==productId||w.cadenceMs&&w.cadenceMs!==series.cadenceMs)return;
     const {key,label,unit,cadenceMs}=series,window={start:w.start,end:w.end};
     if(productId==='noaa_coops_water_level'){

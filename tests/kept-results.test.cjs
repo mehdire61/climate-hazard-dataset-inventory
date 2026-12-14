@@ -21,6 +21,22 @@ test('a former Rhine footprint is hash checked even when reopened on a U.S. poin
   assert.deepEqual(opened.keptFootprints[hash],geometry);
   await assert.rejects(state.openFile(state.serialize({...project,keptFootprints:{}}),[product],['flood']),/boundary/);
 });
+test('unavailable SHA-256 stops verification with recovery instructions, distinct from a mismatched digest',async t=>{
+  const battery=require('../data/cases/battery.json');
+  const geometry=SiteGeometry.rectangle(7,47,9,49),hash=await areas.sha256(JSON.stringify(geometry));
+  const scope=kept.footprint({...query,mode:'area',geometry,bufferKm:0},hash);
+  const boundary={...base,keptFootprints:{[hash]:geometry},keptResults:[{...item,scope}]};
+  const open=doc=>kept.open(doc,doc.query,[product]);
+  const mock=t.mock.method(areas,'sha256',async()=>null);
+  const unavailable=/SHA-256 verification is unavailable.*127\.0\.0\.1.*HTTPS/;
+  await assert.rejects(open(battery),unavailable);
+  await assert.rejects(open(boundary),unavailable);
+  mock.mock.mockImplementation(async()=>{throw Error('digest unavailable');});
+  await assert.rejects(open(battery),unavailable);
+  mock.mock.mockImplementation(async()=>'0'.repeat(64));
+  await assert.rejects(open(battery),/does not match its SHA-256/);
+  assert.deepEqual((await open({...base,keptResults:[item]})).keptResults,[item]);
+});
 test('Paris indeterminate rain survives an evidence summary, shared-input dependence stays explicit',()=>{
   const day='2026-07-01',series={label:'Daily precipitation',unit:'mm',key:'PRCP',cadenceMs:86400000,points:[{time:day,value:0,flags:{measurementFlag:'H'}}]};
   const f=Object.fromEntries(kept.observation({station:{id:'FRM00007156'},window:{start:day,end:day}},series,'ghcn_daily'));
@@ -133,6 +149,9 @@ test('a kept tidal reading carries its own station metadata without inventing an
   const saved=require('../data/examples.json').examples.find(e=>e.id==='battery-sandy').result;
   const field=sample=>Object.fromEntries(kept.observation(sample,null,product))['NOAA datum-table epoch'];
   assert.equal(field(saved),'1983-2001');
+  assert.equal(kept.displayEpoch(field(saved)),'1983–2001');
+  assert.equal(kept.displayEpoch('1983 – 2001'),'1983–2001');
+  assert.equal(kept.displayEpoch(undefined),undefined);
   for(const mutate of [
     p=>{p.datumCode='NAVD';}, p=>{p.coopsAvailability.datumMetadata.epoch='0000-0000';},
     p=>{p.coopsAvailability.metadataStatus='unresolved';}, p=>{p.coopsAvailability.stationId='another';},
@@ -166,6 +185,50 @@ const pair=[catalogResult(daymet),catalogResult(ghcn)];
 const handoff={...base,selectedId:daymet,keptResults:pair};
 const reopen=doc=>state.openFile(typeof doc==='string'?doc:JSON.stringify(doc),[daymet,ghcn,other],['flood']);
 const freshExport=()=>({...handoff,...kept.lineageExport(pair)});
+
+test('same-station lineage distinguishes different elements and different periods',()=>{
+  const observation=(key,period)=>({...catalogResult(ghcn),kind:'Station observations',
+    facts:[['Station ID','USW00013743'],['Series ID',key],['Retrieved period',period]]});
+  const rain=observation('PRCP','2020-07-01 to 2020-07-15');
+  const temperature=observation('TMAX','2020-07-01 to 2020-07-15');
+  const later=observation('PRCP','2021-07-01 to 2021-07-15');
+  assert.match(kept.sharedInputs([rain,temperature])[0],/same station.*different variables/);
+  assert.match(kept.sharedInputs([rain,later])[0],/same station.*periods differ/);
+  assert.deepEqual(kept.sharedInputs([catalogResult(ghcn),catalogResult(ghcn)]),[]);
+  const battery=require('../data/cases/battery.json');
+  assert.deepEqual(kept.lineageView(battery.keptResults).current,battery.sharedInputEvidence.snapshots[0].records);
+});
+
+test('repeated nonstation results identify their edition and preserve earlier empty guidance',async()=>{
+  const spei='spei_gd_v2',mrms='mrms_multisensor_qpe';
+  const window=days=>({...catalogResult(spei),facts:[['SPEI accumulation window',days+'-day accumulation']]});
+  const pass=n=>({...catalogResult(mrms),kind:'Prepared request',facts:[['Access options',JSON.stringify({mrmsField:'Pass'+n})]]});
+  for(const [entries,pattern] of [
+    [[window(30),window(180)],/same dataset and edition.*Overlapping SPEI windows.*same grid cell/],
+    [[pass(1),pass(2)],/same dataset and edition.*Pass 1 and Pass 2.*radar.*overlap/]
+  ]){
+    const view=kept.lineageView(entries),[record]=view.current;
+    assert.equal(view.current.length,1);
+    assert.match(record.text,pattern);
+    assert.equal(record.products.length,1);
+    assert.deepEqual(record.sources,[entries[0].sources[0]]);
+    assert.deepEqual(kept.lineageView(entries.toReversed()).current,view.current);
+    const saved=await kept.open({keptResults:entries,sharedInputs:[]},query,[spei,mrms]);
+    const exported=kept.lineageExport(saved.keptResults,saved.keptLineage);
+    assert.deepEqual(exported.sharedInputs,[]);
+    assert.deepEqual(exported.sharedInputEvidence.currentAtExport,view.current);
+    const reopened=await kept.open({...exported,keptResults:entries},query,[spei,mrms]);
+    assert.deepEqual(kept.lineageView(entries,reopened.keptLineage).recorded,[]);
+  }
+  const old={...window(30),edition:'Unreviewed version'};
+  assert.equal(kept.lineageView([old,window(180)]).current[0].basis,'Relationship unverified');
+  const generic=kept.sharedInputs([old,old])[0];
+  assert.match(generic,/same dataset and edition/);
+  assert.doesNotMatch(generic,/reuse precipitation/);
+  const mixed=kept.lineageView([window(180),window(30),catalogResult('era5_land_water_balance')]).current;
+  assert.equal(mixed.length,2);
+  assert.ok(mixed.every(row=>row.basis!=='Relationship unverified'));
+});
 
 test('new forcing and ET comparisons remain edition-specific and distinguish indirect relationships',async()=>{
   for(const [a,b,pattern] of [

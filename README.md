@@ -24,7 +24,7 @@ To share a preview, append the case fragment to the address of a v0.4 page the r
 1. In **Site check**, set the dates and choose a point, a named boundary or a polygon you upload. Select **Check site**.
 2. Choose a hazard and, where available, the measurement you need. The shortlist explains which datasets may fit and what you still need to verify.
 3. Inspect a station series or provider file. Check units, time intervals, missing values, quality flags and any vertical datum. A catalog match alone cannot confirm valid observations at your site.
-4. Choose **Keep this result** to record a summary, source links, footprint and optional note. For station plots, first select the variable you want to keep. Save the project before leaving the page.
+4. Choose **Keep this result** for a screening summary. For station plots, load the readings, select the variable and choose **Keep observation preview** beside the plot. **Keep station directory only** saves the station search without a plot. Save the project before leaving the page.
 
 For U.S. watersheds, the app offers USGS hydrologic units from HUC2 through HUC12. The global picker includes 520 GRDC major basins and BasinATLAS level 5 and 6 polygons. A unit containing your site can differ from the drainage area upstream of a gauge. For an outlet-specific study, obtain a delineation from StreamStats or NLDI and upload the polygon. Large, detailed basins can take longer on their initial screening. [Basin editions and acknowledgments](basins/v1/NOTICE.txt)
 
@@ -36,11 +36,15 @@ Compare the unbuffered polygon with the station’s total drainage area. The app
 
 ## Compare kept results
 
-1. Keep two results, then choose **Compare now** beside **Keep this result**. You can also choose **Compare kept results** beside **Save reopenable project**. For an offline example, open **The Battery** under **Guided case studies** and choose **Open case project**.
+1. Keep two results and choose **Compare now** next to the save control, or choose **Compare kept results** beside **Save reopenable project**. For an offline example, open **The Battery** under **Guided case studies** and choose **Open case project**.
 2. Choose **Result A** and **Result B**. The two most recent results are selected first. Compare the saved details for any pair. For NOAA CO-OPS water levels, USGS daily mean discharge and GHCN-Daily readings, inspect the plots and **Flags at the cursor**.
-3. For compatible series, choose **Overlay**, **Side by side** or **Difference**. Point, tap or use the slider and arrow keys to inspect the same time on both plots. **Swap** reverses B − A without changing the saved results.
+3. For compatible series, choose **Overlay**, **Side by side** or **Difference**. Point, tap or use the slider and arrow keys to inspect the same time on both plots. The cursor starts at the highest A value with a matching B value. **Swap** or choosing the other result in a selector reverses B − A and keeps the cursor time.
 
-Only matching UTC timestamps or matching provider reporting dates with quantified values contribute to B − A. Daily reporting hours may differ. Gaps stay open. Traces, presumed zeros, uncertain amounts, failed quality checks and duplicate timestamps are excluded from differences. Review provisional, estimated and inferred values and any shared inputs. For different variables, units, sampling intervals or incompatible vertical references, inspect the plots separately. At The Battery the difference measures a change of vertical reference.
+To repeat the Battery comparison with live data, select NOAA CO-OPS station **8518750**, 29–30 October 2012, six-minute water levels and **MSL**. Load and keep the preview. Switch to **MLLW**, reload the preview for that datum and keep it. Compare the peak times and heights, then inspect the difference. Both readings refer to the same storm tide.
+
+Read the A and B symbols below the plots with their legend. Missing times, returned missing values, traces, multi-day totals and failed quality checks have distinct symbols. A missing day is never filled with zero. A multi-day amount is kept with its report date and is never divided across days. **Flags at the cursor** retains the provider codes and explains recognized flags. For USGS discharge, compare the drainage and contributing areas in **Preview statistics** before transferring a flow estimate between gauges.
+
+Only matching UTC timestamps or matching provider reporting dates with quantified values contribute to B − A. Daily reporting hours may differ. Gaps stay open. Traces, presumed zeros, uncertain amounts, failed quality checks and duplicate timestamps are excluded from differences. Review provisional, estimated and inferred values and any shared inputs. For different variables, units, sampling intervals or incompatible vertical references, inspect the plots separately.
 
 ## Browse and compare
 

@@ -210,6 +210,8 @@ async function check(browser) {
   await page.locator('#sc-huc-lon').fill('102.6331');
   await page.locator('#sc-huc-lon').press('Enter');
   const local=await apply(page,'4061075640');
+  const atlasCredit=require('../data/global-basin-credits.json').atlas;
+  assert.equal(local.q.areaSource.citation,atlasCredit);
   // Use an independently measured interior point for a screen-pixel pick.
   // The city coordinates above are close to a drainage divide at low zoom.
   await page.locator('#sc-huc-lat').fill('18.020091');
@@ -241,7 +243,9 @@ async function check(browser) {
   assert.equal(first['Boundary geometry SHA-256'],local.q.areaSource.geometrySha256);
   assert.equal(first['Provider upstream area at unit outlet (km²)'],'307488.1');
   assert.equal(first['Provider local area (km²)'],'16107.5');
+  assert.equal(first['Source citation and acknowledgments'],atlasCredit);
   const full=JSON.parse(await readDownload(page,'Export screening evidence (JSON)'));
+  assert.equal(full.query.areaSource.citation,atlasCredit);
   assert.equal(full.query.areaSource.geometrySha256,digest(full.query.geometry));
   await openTools(page);
   await page.getByRole('button',{name:'Create project link'}).click();
@@ -254,6 +258,7 @@ async function check(browser) {
   assert.equal(await restored.locator('#sc-basin-level').inputValue(),'l6');
   const back=JSON.parse(await readDownload(restored,'Download project file'));
   assert.equal(digest(back.query.geometry),digest(local.q.geometry));
+  assert.equal(back.query.areaSource.citation,atlasCredit);
   await restored.close();
   await page.locator('#sc-basin-level').selectOption('l5');
   await page.locator('[data-basin="4051073830"]').waitFor();

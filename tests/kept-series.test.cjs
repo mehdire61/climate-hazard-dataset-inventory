@@ -106,6 +106,22 @@ test('USGS qualifiers, repeated dates and revised records never turn into a regu
   assert.equal(m.estimatedCount,1);assert.equal(m.revisedCount,1);
 });
 
+test('a full daily preview can preserve one repeated date without counting it as a valid pair',()=>{
+  const source=example(usgs),sample={...source,window:{start:'2020-07-01',end:'2020-07-31'}};
+  const row=source.series[0].points[0];
+  const points=Array.from({length:31},(_,i)=>({...row,time:'2020-07-'+String(i+1).padStart(2,'0'),value:i}));
+  const a={...source.series[0],points},extra={...points[1],value:42,flags:{...row.flags,qualifier:'Revised'}};
+  const b={...a,points:[...points,extra]},opened=reopen(sample,b,usgs);
+  assert.deepEqual(opened.series,b);
+  const result=require('../src/observation-comparison.js').compare(
+    {item:record(sample,a,usgs),series:a,window:sample.window},{...opened,item:record(sample,b,usgs)});
+  assert.equal(result.paired,30);
+  assert.equal(result.timeline[1].delta,null);
+  assert.equal(result.right.rows.filter(r=>r.duplicate&&!r.usable).length,2);
+  assert.equal(pack(sample,{...a,points:[...points,extra,extra]},usgs),undefined);
+  assert.equal(pack(sample,{...a,points:Array(32).fill(extra)},usgs),undefined);
+});
+
 test('CO-OPS retains precise UTC bounds, flags and tied peaks in both 28-day preview cadences',()=>{
   for(const [key,cadenceMs] of [['water_level',360000],['hourly_height',3600000]]){
     const hourly=key==='hourly_height',n=28*86400000/cadenceMs;
@@ -122,6 +138,11 @@ test('CO-OPS retains precise UTC bounds, flags and tied peaks in both 28-day pre
     assert.deepEqual(result,{series,window});
     const m=chart.model(result.series,result.window,coops);
     assert.equal(m.expected,n);assert.equal(m.missing.length,1);assert.ok(m.peakRows.length>1);
+    const repeated={...series,points:[...points,{...points[0],value:-2}]};
+    assert.deepEqual(reopen(sample,repeated,coops).series,repeated);
+    const offGrid={...points[0],time:'2024-02-02T00:01:00Z'};
+    assert.equal(pack(sample,{...series,points:[...points,offGrid]},coops),undefined);
+    assert.equal(pack(sample,{...series,points:[...repeated.points,points[1]]},coops),undefined);
   }
 });
 

@@ -15,7 +15,21 @@
         first.usable=row.usable=false;
       }else rows.set(row.ms,row);
     }
+    // Use only slots assessed by the chart model. Never extrapolate a cadence,
+    // extend the preview, or replace a returned null (which can have flags).
+    for(const {ms} of model.missing||[])if(!rows.has(ms))rows.set(ms,null);
     return rows;
+  }
+  function expected(model,ms){
+    if(ms<model.start||ms>model.end)return false;
+    return model.expected===null?null:ms%model.cadence===0;
+  }
+  function singleTimeline(model,side){
+    const rows=index(model);
+    const slot=(ms,row)=>({ms,[side]:row,[side+'Expected']:expected(model,ms)});
+    // Irregular series can contain several actual rows at the same timestamp.
+    if(model.expected===null)return model.rows.filter(r=>Number.isFinite(r.ms)).map(r=>slot(r.ms,r));
+    return [...rows.keys()].sort((a,b)=>a-b).map(ms=>slot(ms,rows.get(ms)));
   }
 
   function waterReference(a,b,warnings){
@@ -62,12 +76,6 @@
     else if(id==='noaa_coops_water_level')reason=waterReference(factsA,factsB,warnings);
 
     if(daily)warnings.push('Dates follow each provider’s reporting day. The same date can cover different observation hours.');
-    if(sameProduct&&factsA['Station ID']&&factsB['Station ID']){
-      if(factsA['Station ID']===factsB['Station ID'])
-        warnings.push('These records come from the same station and may share observations. Avoid counting them as independent evidence.');
-      else warnings.push(id==='usgs_streamflow'?'Different gauges may drain different catchments. Check drainage area, regulation and travel time.':
-        'These observations come from different stations. Check location and local conditions.');
-    }
     if([left,right].some(m=>m.rows.some(r=>r.duplicate)))
       warnings.push('Repeated timestamps were excluded from the differences. Both original series retain all rows.');
     if([left,right].some(m=>m.irregular))
@@ -89,7 +97,14 @@
         correction+=Math.abs(sum)>=Math.abs(delta)?(sum-next)+delta:(delta-next)+sum;
         sum=next;magnitude+=Math.abs(delta);
       }
-      timeline.push({ms,a:x,b:y,delta});
+      timeline.push({ms,a:x,b:y,aExpected:expected(left,ms),bExpected:expected(right,ms),delta});
+    }
+    if(sameProduct&&factsA['Station ID']&&factsB['Station ID']){
+      if(factsA['Station ID']===factsB['Station ID']){
+        const same='These records come from the same station.';
+        warnings.push(paired?same+' The paired values may share observations. Avoid counting them as independent evidence.':same);
+      }else warnings.push(id==='usgs_streamflow'?'Different gauges may drain different catchments. Check drainage area, regulation and travel time.':
+        'These observations come from different stations. Check location and local conditions.');
     }
     if(!reason&&!paired)reason='No quantified values align on the same '+(daily?'reporting dates.':'UTC timestamps.');
     const total=sum+correction;
@@ -97,5 +112,5 @@
     return {left,right,timeline,paired,overlay:paired>0,difference:paired>0,warnings,reason,stats,daily};
   }
 
-  const api={compare};root.SiteObservationComparison=api;if(typeof module==='object'&&module.exports)module.exports=api;
+  const api={compare,singleTimeline};root.SiteObservationComparison=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

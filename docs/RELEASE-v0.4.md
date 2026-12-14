@@ -6,6 +6,10 @@ Version 0.4 retains all 71 records from v0.3 and adds SPEI-GD v2. The catalog no
 
 - **Compare kept results.** [Choose any two saved results](../README.md#compare-kept-results) to review their details. Compatible station previews support synchronized plots, differences and CSV download. The Battery case includes both original six-minute series. View the same storm tide relative to two different zeros, then swap the order.
 
+- **Read gaps and flags.** Symbols below each plot distinguish absent observations, reported missing values, failed quality checks, traces and multi-day totals. Inspect the cursor for the original flags. The CSV includes expected slots within regular previews, even if both stations lack a reading. Empty differences stay blank. The app never invents a cadence for irregular observations.
+
+- **Check the station and reference.** For NOAA CO-OPS, a change of product or datum clears the preview. Retrieve the new readings before choosing **Keep observation preview**. The directory has a separate save action. NOAA water levels display to 0.001 m. USGS comparisons show available drainage areas, retain real negative flows and use ft³/s in all three comparison unit labels.
+
 - **Station searches.** The map and station list keep locations whose listed records fall outside the project dates. Results distinguish stations inside or on a boundary, stations outside it within a buffer and stations within a point radius. A provider can return several rows for one station. The location count uses each station ID once. A search with more pages, an error or unknown dates cannot confirm zero matches.
 - **Record availability.** USGS checks individual daily mean discharge series. GHCN-Daily searches all dates and checks the selected weather elements locally. NOAA CO-OPS checks the selected product, period and datum. GRDC uses the years in the imported catalogue, and SNOTEL uses listed station operating dates. These are metadata checks. The station CSV and JSON include the date check for each listed location. Verify actual readings and gaps separately.
 
@@ -25,6 +29,8 @@ Version 0.4 retains all 71 records from v0.3 and adds SPEI-GD v2. The catalog no
 
 New projects can keep the selected station preview, including flags, for offline comparison. The app checks the saved readings against the summary and a SHA-256 checksum when reopening. Store the original provider response and provenance separately. Links and recent projects retain inputs only.
 
+If the browser does not provide SHA-256, the app explains when only a summary was kept. Use HTTPS or the [local preview](../README.md) on localhost and retrieve the readings again. To reopen a project that already contains readings, use the original file in a context that can check the checksum.
+
 Older summaries remain readable. Where the original response checksum and metadata match a bundled example, the comparison identifies readings drawn from that example. Otherwise retrieve the preview and keep it again to plot it. A new retrieval may reflect provider revisions. The [screening evidence JSON](../README.md#save-or-share-a-project) records the screening for review and cannot reopen a project.
 
 ### If a project is too large to save
@@ -35,4 +41,4 @@ Keep the original and leave unsaved results open. In **Kept results**, use **Rem
 
 ## Sources and reuse
 
-The [original code and catalog prose](../README.md#sources-attribution-and-corrections) have separate licenses. Provider data, maps, boundaries and libraries retain their own terms. Version 0.4 uses the [same global basin edition](../data/global-basin-edition.json) as v0.3. The [basin notice](../basins/v1/NOTICE.txt) separates the GRDC acknowledgment from the Inventory’s BasinATLAS credits. Check the terms for the specific geometry and fields before redistribution.
+The [original code and catalog prose](../README.md#sources-attribution-and-corrections) have separate licenses. Provider data, maps, boundaries and libraries retain their own terms. Version 0.4 uses the [same global basin edition](../data/global-basin-edition.json) as v0.3. The [basin notice](../basins/v1/NOTICE.txt) separates the GRDC acknowledgment from the Inventory’s BasinATLAS credits. The notice and project exports credit Bernhard Lehner, Simon Linke and Michele Thieme for the [HydroATLAS v1.0 deposit](https://doi.org/10.6084/m9.figshare.9890531), describe the modifications and link to the component terms and warranty disclaimer. Check the terms for the specific geometry and fields before redistribution.

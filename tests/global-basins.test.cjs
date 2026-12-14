@@ -13,6 +13,10 @@ test('the boundary notice preserves distinct credits for the original layers and
   assert.match(credits.mrb,/Major River Basins of the World/);
   assert.match(credits.atlas,/Climate-Hazard Dataset Inventory.*BasinATLAS/);
   assert.match(credits.atlas,/HYBAS_ID, NEXT_DOWN, MAIN_BAS, SUB_AREA, UP_AREA, PFAF_ID, ENDO and COAST/);
+  assert.match(credits.atlas,/Bernhard Lehner, Simon Linke and Michele Thieme \(2019\). HydroATLAS version 1\.0\. Figshare\./);
+  for(const disclosure of ['10.6084/m9.figshare.9890531','10.1038/s41597-019-0300-6','10.1002/hyp.9740',
+    'https://creativecommons.org/licenses/by/4.0/','Each component retains its own license','without warranty',
+    'columns are omitted','repairs to linework and antimeridian crossings','not endorsed'])assert.ok(credits.atlas.includes(disclosure),disclosure);
   assert.doesNotMatch(credits.atlas,/Major River Basins of the World/);
 });
 const state=area=>({schema:'climate-inventory-project/1',selectedId:products[0],hazard:'flood',query:{

@@ -12,6 +12,8 @@
     }catch(_){return '';}
   }
   function facts(entries){return entries.filter(([,value])=>value!==undefined&&value!==null&&value!=='').map(([key,value])=>[key,String(value)]);}
+  // Normalize only the displayed epoch. Keep the provider's original value in project files.
+  const displayEpoch=value=>value?.replace(/^(\d{4})\s*[-–]\s*(\d{4})$/,'$1–$2');
   function observationFacts(id,entries){
     const f=Object.fromEntries(entries),daily=id==='ghcn_daily',key=f['Series ID'];
     return entries.filter(([label])=>{
@@ -472,23 +474,30 @@
     if(items.length<2)return [];
     const catalog=root.InventoryApp?.data?.products||(typeof require==='function'&&require('../data/catalog.json').products)||[];
     const byId=new Map(catalog.map(product=>[product.product_id,product]));
-    const selected=new Map(),reviewed=new Map(),stations=new Map();
+    const rules=root.InventoryApp?.data?.screening?.rules||(typeof require==='function'&&require('../data/screening.json').rules)||{};
+    const selected=new Map(),reviewed=new Map(),stations=new Map(),nonstation=new Map();
     for(const item of items){
       const product=editionRef(item,byId),key=productKey(product);
       selected.set(key,product);
       const catalogEdition=byId.get(product.productId)?.version;
       if(product.edition===catalogEdition&&Object.hasOwn(reviewedEditions,product.productId)&&product.edition===reviewedEditions[product.productId])
         reviewed.set(product.productId,product);
-      if(!['Station observations','Saved observation example'].includes(item.kind))continue;
       const fields=Object.fromEntries(item.facts||[]),id=fields['Station ID'];
+      if(!['Station observations','Saved observation example'].includes(item.kind)){
+        if(product.edition&&!id&&!item.kind?.startsWith('Station ')&&rules[product.productId]?.support_type!=='station')
+          nonstation.set(key,(nonstation.get(key)||0)+1);
+        continue;
+      }
       if(!id)continue;
       const stationKey=JSON.stringify([product.productId,id]);
-      if(!stations.has(stationKey))stations.set(stationKey,{id,names:new Set(),datums:new Set(),products:new Map(),sources:new Set(),dates:new Set(),count:0});
+      if(!stations.has(stationKey))stations.set(stationKey,{id,names:new Set(),datums:new Set(),products:new Map(),sources:new Set(),dates:new Set(),variables:new Set(),count:0});
       const station=stations.get(stationKey);
       station.count++;
       station.products.set(key,product);
       if(fields.Station)station.names.add(fields.Station);
       if(fields.Datum)station.datums.add(fields.Datum);
+      const variable=product.productId==='usgs_streamflow'?'Daily mean discharge':fields['Series ID']||fields['Sampling product']||fields['Variable / statistic'];
+      if(variable)station.variables.add(variable);
       const period=fields['Retrieved period']||[item.scope?.start,item.scope?.end].filter(Boolean).join(' to ');
       if(period)station.dates.add(period);
       for(const url of item.sources||[])if(sourceUrl(url))station.sources.add(sourceUrl(url));
@@ -499,9 +508,27 @@
       const label=[[...s.names].sort()[0],s.id].filter(Boolean).join(' · ');
       const datums=[...s.datums].sort((a,b)=>a===b?0:a==='MSL'?-1:b==='MSL'?1:compareText(a,b));
       const detail=datums.length>1?'The recorded vertical datums are '+new Intl.ListFormat('en-US').format(datums)+'. ':'';
-      records.push({text:s.count+' kept observations use the same station and product at '+label+'. '+detail+'Check the dates, variable and reference before counting independent observations.',
+      const context=s.variables.size>1?'The entries include different variables or sampling products. A station ID alone cannot establish shared measurements.':
+        s.dates.size>1?'The recorded periods differ. Check the timestamps before treating any readings as repeated observations.':
+        'Check the dates, variable and reference before counting independent observations.';
+      records.push({text:s.count+' kept observations use the same station and product at '+label+'. '+detail+context,
         products:sortProducts(s.products.values()),variable:'Station observations',period:s.dates.size===1?[...s.dates][0]:'Check the returned periods in the kept station summaries.',
         basis:'Identical station and product IDs in the kept evidence',sources:[...s.sources].sort()});
+    }
+    // Repeated uses of one edition are distinct from relationships between two catalog products.
+    for(const [key,count] of [...nonstation].sort(([a],[b])=>compareText(a,b))){
+      if(count<2)continue;
+      const product=selected.get(key),id=product.productId,catalogEntry=byId.get(id);
+      const reviewedEdition=reviewed.get(id)?.edition===product.edition;
+      let guidance='Check the variables, locations, dates and processing choices before treating the results as independent.';
+      if(reviewedEdition&&id==='spei_gd_v2')
+        guidance='Overlapping SPEI windows at the same grid cell can reuse precipitation and potential evapotranspiration inputs. Check the accumulation windows and ending dates.';
+      if(reviewedEdition&&id==='mrms_multisensor_qpe')
+        guidance='MRMS Pass 1 and Pass 2 can reuse radar observations where their footprints and accumulation periods overlap. Check the field, pass and ending time.';
+      const url=catalogEntry?.version===product.edition&&sourceUrl(catalogEntry.documentation_url);
+      records.push({text:count+' kept results use the same dataset and edition ('+(catalogEntry?.product_name||id)+'). '+guidance,
+        products:[product],variable:'Selected variables',period:'Check each kept period and accumulation window.',
+        basis:'Identical dataset and edition in the kept results',sources:url?[url]:[]});
     }
     const covered=new Set();
     for(const rule of inputRelationships){
@@ -631,15 +658,21 @@
     const keptResults=value.keptResults.map(v=>validate(v,products)),keptFootprints={};
     const hashes=new Set(keptResults.filter(r=>r.scope.mode==='area').map(r=>r.scope.geometrySha256));
     const areas=root.SiteAreas||(typeof require==='function'&&require('./areas.js'));
+    async function verifiedDigest(data){
+      let hash;
+      try{hash=await areas.sha256(JSON.stringify(data));}catch(_){/* Unavailable verification must stop the import. */}
+      if(!digest.test(hash))throw Error('SHA-256 verification is unavailable. Open the inventory with preview.py on 127.0.0.1 or over HTTPS, then reopen the project.');
+      return hash;
+    }
     for(const item of keptResults){
-      if(item.observations&&await areas.sha256(JSON.stringify(item.observations))!==item.observationsSha256)
+      if(item.observations&&await verifiedDigest(item.observations)!==item.observationsSha256)
         throw Error('A kept station preview does not match its SHA-256. Open the original project locally or over HTTPS.');
     }
-    const current=hashes.size&&query.mode==='area'?await areas.sha256(JSON.stringify(query.geometry)):null;
+    const current=hashes.size&&query.mode==='area'?await verifiedDigest(query.geometry):null;
     for(const hash of hashes){
       if(hash===current){keptFootprints[hash]=query.geometry;continue;}
       const raw=value.keptFootprints?.[hash];
-      if(!raw||await areas.sha256(JSON.stringify(raw))!==hash)throw Error('A kept result’s boundary is missing or does not match its SHA-256.');
+      if(!raw||await verifiedDigest(raw)!==hash)throw Error('A kept result’s boundary is missing or does not match its SHA-256.');
       const ref=keptResults.find(r=>r.scope.geometrySha256===hash&&r.scope.basin)?.scope.basin;
       if(ref&&root.SiteGlobalBasins?.reference({...ref,geometrySha256:hash})){
         try{const bundled=await root.SiteGlobalBasins.load(ref.layer,ref.id);
@@ -651,7 +684,7 @@
     const keptLineage=openLineage(value,keptResults),recorded=keptLineage[0].records;
     return {keptResults,keptFootprints,keptLineage,...(recorded===null?{}:{sharedInputs:recorded.map(r=>r.text)})};
   }
-  const api={schema,facts,observation,observationFacts,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
+  const api={schema,facts,observation,observationFacts,displayEpoch,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
   root.SiteKeptResults=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
