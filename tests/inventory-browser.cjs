@@ -959,6 +959,7 @@ async function main() {
     await checkComparison(browser);
     await require('./gfm-scenes-browser.cjs')(browser,address);
     await require('./gauge-area-browser.cjs')(browser,address,downloadBytes);
+    await require('./station-coverage-browser.cjs')(browser,address,downloadBytes);
     await require('./project-handoff-browser.cjs')(browser,address);
     await require('./review-workflows.cjs')(context,address,downloadBytes);
     const chartPage=await context.newPage();

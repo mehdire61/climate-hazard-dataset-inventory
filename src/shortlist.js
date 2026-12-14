@@ -123,19 +123,71 @@
     }
     return best;
   }
-  function stationEvidence(id,hazard,result,query) {
-    const keys=id==='ghcn_daily' && elements(hazard);
-    const matches=result.stations.filter(s=>!s.locationConflict && (!keys || s.variables?.some(v=>keys.includes(v.key) &&
-      v.start && v.start<=query.end && (!v.end || v.end>=query.start))));
-    if (matches.length) {
-      const inside=query.mode==='area' && matches.some(s=>s.relation==='inside');
-      const label=query.mode==='point'?'In search radius':inside?'Inside project area':'In project buffer';
-      return {level:2,label:'Stations listed · '+label,detail:(id==='noaa_coops_water_level'?'Gauge locations. Check operating dates and datum.':'Station metadata overlap the project dates. Individual reports can have gaps.')};
+  // A directory hit is a location. Only its relevant series, element or
+  // product inventory can establish a period match, never a count of values.
+  function stationPeriod(id,hazard,station,query) {
+    if(station.locationConflict)return 'unresolved';
+    if(id==='grdc_discharge')return station.dateState==='Year ranges overlap'?'match':station.dateState==='Outside project years'?'outside_period':'unresolved';
+    if(id==='nrcs_snotel_daily_swe')return station.dateState;
+    if(id==='noaa_coops_water_level'){
+      const state=station.coopsAvailability?.state;
+      return ['match','partial'].includes(state)?'match':['outside_period','product_not_listed'].includes(state)?state:'unresolved';
     }
-    if (result.complete && !result.error && !result.cancelled && !result.stations.some(s=>s.locationConflict ||
-      (keys && (!s.variables?.length || s.variables.some(v=>keys.includes(v.key)&&!v.start)))))
-      return {level:-1,label:'No matching stations listed',detail:'The completed search found no matching station in this project search area.'};
-    return {level:0,label:'Station coverage unresolved',detail:'The available station metadata do not settle local coverage.'};
+    if(id==='ghcn_daily'){
+      if(!station.variables?.length)return station.unsupportedElementsOnly?'product_not_listed':'unresolved';
+      const keys=elements(hazard);
+      if(keys){
+        const variables=station.variables.filter(v=>keys.includes(v.key));
+        if(!variables.length)return 'product_not_listed';
+        station={...station,variables};
+      }
+    }
+    const providers=root.SiteProviders||(typeof require==='function'&&require('./providers.js'));
+    const status=providers.previewWindow(id,query,station).coverageStatus;
+    return status==='nominal_overlap'?'match':status==='no_overlap'?'outside_period':'unresolved';
+  }
+  function stationSummary(id,hazard,result,query) {
+    const located=result.otherStations?.length?result.stations.concat(result.otherStations):result.stations;
+    const area=query.mode==='area',total=located.length;
+    const complete=!!result.complete&&!result.error&&!result.cancelled&&!result.savedExample;
+    const scope=id==='usgs_streamflow'?'daily discharge':id==='noaa_coops_water_level'?'water level':
+      id==='grdc_discharge'?'discharge':id==='nrcs_snotel_daily_swe'?'station operating':
+      ({precipitation:'precipitation',temperature:'temperature',snow:'snowfall'})[hazard]||'weather';
+    const counts={total,inside:0,buffer:0,withinRadius:0,matching:0,matchingInside:0,outsidePeriod:0,unlisted:0,unresolved:0};
+    for(const s of located){
+      const inside=area&&s.relation==='inside';
+      counts[area?(inside?'inside':'buffer'):'withinRadius']++;
+      const period=stationPeriod(id,hazard,s,query);
+      if(period==='match'){counts.matching++;if(inside)counts.matchingInside++;}
+      else if(period==='outside_period')counts.outsidePeriod++;
+      else if(period==='product_not_listed')counts.unlisted++;
+      else counts.unresolved++;
+    }
+    const stations=n=>n.toLocaleString('en-US')+(n===1?' station':' stations');
+    const where=!complete&&!total?'No station locations confirmed yet':area?
+      stations(counts.inside)+' inside your boundary'+(counts.buffer||query.bufferKm>0?' · '+counts.buffer+' outside within the buffer':''):
+      stations(total)+' within your search radius';
+    const {matching,unresolved}=counts;
+    const unit=id==='grdc_discharge'?'years':'dates';
+    let dates;
+    if(matching)dates=stations(matching)+' with overlapping '+scope+' '+unit+(area&&!counts.matchingInside?' (buffer only)':'')+(unresolved?' · '+unresolved+' unresolved':'');
+    else if(!complete||unresolved)dates=unresolved?'Record coverage unresolved at '+stations(unresolved):'Record coverage unresolved';
+    else if(!total)dates='No listed stations to check for your '+unit;
+    else if(id==='nrcs_snotel_daily_swe')dates='0 station operating periods overlap your dates';
+    else dates='0 matching '+scope+' records for your '+unit;
+    const prefix=result.savedExample?'Saved example · ':complete?'':'Partial search · ';
+    return {...counts,scope,complete,summary:prefix+where+' · '+dates+'.'};
+  }
+  function stationEvidence(id,hazard,result,query) {
+    const coverage=stationSummary(id,hazard,result,query);
+    const detail=coverage.summary+' Listed periods can have gaps. Check observations separately.';
+    if(coverage.matching){
+      const label=query.mode==='point'?'In search radius':coverage.matchingInside?'Inside project area':'In project buffer';
+      return {level:2,label:'Stations listed · '+label,detail,coverage};
+    }
+    if(coverage.complete&&!coverage.unresolved)
+      return {level:-1,label:coverage.total?coverage.summary:'No stations listed in this area',detail,coverage};
+    return {level:0,label:coverage.total?'Stations listed · Coverage unresolved':'Station coverage unresolved',detail,coverage};
   }
   function fileEvidence(profile,response,query) {
     if (response.files?.length) {
@@ -294,7 +346,7 @@
     return {ids:new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId)),eligibleCount:candidates.length,catalogCount};
   }
   function rank(scoped,options){return rankDetails(scoped,options).ids;}
-  const api={publisher,key,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,rankDetails,measurements,measurement,measurementFacts,isObservationLookup};
+  const api={publisher,key,stationPeriod,stationSummary,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,rankDetails,measurements,measurement,measurementFacts,isObservationLookup};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

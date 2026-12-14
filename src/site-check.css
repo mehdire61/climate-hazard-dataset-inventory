@@ -252,7 +252,7 @@
 .sc-record h3{font-family:inherit;font-size:13px;font-weight:650;margin-bottom:7px}.sc-record-head{margin-bottom:6px}.sc-record-reason{font-size:12px;margin-top:6px}
 .sc-detail{background:#fffefa;border-color:#cddcc9}.sc-detail h2{font-family:inherit;font-size:23px;color:#123f36;letter-spacing:-.55px}
 .sc-detail-head{padding:20px 22px 16px}.sc-body{padding:17px 22px 22px}.sc-detail-provider{font-size:12px}
-.sc-station-totals{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;line-height:1.5;margin:13px 0 8px}
+.sc-station-totals{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;line-height:1.5;margin:13px 0 8px;padding:9px 11px;border:1px solid #d6e2d4;border-radius:6px;background:#eff6ed}
 .sc-station-totals>strong{font-size:13px;color:var(--ink)}.sc-station-totals>span:not(.sc-badge){color:var(--muted)}.sc-station-totals>.sc-badge{flex-basis:auto}
 .sc-station-filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:7px;margin-bottom:8px}.sc-station-filters .sc-search,.sc-station-filters .sc-select{font-size:12px;min-height:34px;padding:7px 8px}
 .sc-station-filters:has(select[hidden]):not(:has(#sc-station-network)){grid-template-columns:1fr}

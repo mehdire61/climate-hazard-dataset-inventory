@@ -71,22 +71,32 @@
       if (start && end && start > end) fail('Station or element metadata has a reversed period; no preview was prepared.', 'SCHEMA');
       return {start, end};
     };
-    const envelope = bounds(station), notes = [];
+    const notes = [];
     let entries = [], basis = station ? 'station_metadata' : 'project_dates';
     if (productId === 'ghcn_daily' && Array.isArray(station?.variables)) {
       entries = station.variables.filter(v => v && ghcnElements.includes(v.key));
+      if(!entries.length && station.unsupportedElementsOnly)
+        return {available:false,start:null,end:null,requestedStart:q.start,requestedEnd:q.end,basis:'element_metadata',coverageStatus:'product_not_listed',
+          notes:['NOAA lists other elements at this location. None of the weather elements used in this preview are listed.']};
       if (entries.length) basis = 'element_metadata';
     } else if (productId === 'usgs_streamflow' && Array.isArray(station?.seriesMetadata) && station.seriesMetadata.length) {
       entries = station.seriesMetadata; basis = 'series_metadata';
     }
-    if (!entries.length) entries = [envelope];
-    let unknown = false;
-    const intervals = entries.map(item => {
+    // A USGS station span is derived from its series. It cannot constrain a
+    // second, undated series or turn a gap between two series into coverage.
+    const limit = basis === 'series_metadata' ? {} : bounds(station);
+    if (!entries.length) entries = [limit];
+    let intervals = entries.map(item => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) fail('Station element/series metadata contains an invalid record.', 'SCHEMA');
       const b = bounds(item);
-      if (!b.start || !b.end) unknown = true;
-      return {start: [q.start, envelope.start, b.start].filter(Boolean).sort().at(-1), end: [q.end, envelope.end, b.end].filter(Boolean).sort()[0]};
+      return {start: [q.start, limit.start, b.start].filter(Boolean).sort().at(-1), end: [q.end, limit.end, b.end].filter(Boolean).sort()[0], unknown: !b.start || !b.end, key:item.key};
     }).filter(b => b.start <= b.end).sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
+    if(basis==='element_metadata' && options.preferredElements?.length){
+      const preferred=intervals.filter(b=>options.preferredElements.includes(b.key));
+      if(preferred.length)intervals=preferred;
+    }
+    const unknown = intervals.every(b => b.unknown);
+    if (!unknown) intervals = intervals.filter(b => !b.unknown);
     const metadata = {available: !!intervals.length, requestedStart: q.start, requestedEnd: q.end, maxDays: days, shifted: false, basis, coverageStatus: unknown ? 'unknown_boundaries' : 'nominal_overlap', notes};
     if (!intervals.length) {
       notes.push('The requested period has no overlap with the supplied station or relevant element/series periods. No preview request was prepared; this does not establish absence of the hazard.');
@@ -223,11 +233,19 @@
       const previous = unique.get(item.id);
       if (!previous) unique.set(item.id, { ...item });
       else {
-        if (item.start && (!previous.start || item.start < previous.start)) previous.start = item.start;
-        if (item.end && (!previous.end || item.end > previous.end)) previous.end = item.end;
-        for (const field of ['variables', 'seriesMetadata', 'listTypes']) {
-          if (item[field]) previous[field] = [...new Map([...(previous[field] || []), ...item[field]].map(v => [canonical(v), v])).values()];
+        const merged=item.detailsLoaded&&!previous.detailsLoaded?{...previous,...item}:previous;
+        if(item.seriesMetadata||item.variables){
+          // Missing bounds stay open. Two partial periods can otherwise
+          // manufacture a reversed span across an entirely legitimate gap.
+          merged.start=previous.start&&item.start?(previous.start<item.start?previous.start:item.start):null;
+          merged.end=previous.end&&item.end?(previous.end>item.end?previous.end:item.end):null;
+          if(merged.name===merged.id&&item.name)merged.name=item.name;
+          if(!item.unsupportedElementsOnly)delete merged.unsupportedElementsOnly;
         }
+        for (const field of ['variables', 'seriesMetadata', 'listTypes', 'metadataRequests']) {
+          if (item[field]) merged[field] = [...new Map([...(previous[field] || []), ...item[field]].map(v => [canonical(v), v])).values()];
+        }
+        unique.set(item.id,merged);
       }
     }
     for (const station of unique.values()) if (station.seriesMetadata) station.dailyRecordUndated=station.seriesMetadata.every(s=>!s.start&&!s.end);
@@ -250,7 +268,6 @@
     }
     return mergeStations(accepted);
   }
-  function periodOverlap(start, end, q) { return (!start || start.slice(0, 10) <= q.end) && (!end || end.slice(0, 10) >= q.start); }
   function metadataDate(value) {
     if (value === undefined || value === null || value === '') return null;
     if (typeof value !== 'string' || !dateValid(value.slice(0, 10))) fail('Provider station metadata contains an invalid period date; lookup is incomplete.', 'SCHEMA');
@@ -304,7 +321,9 @@
         const variables = s.dataTypes.filter(d => d && ghcnElements.includes(d.id)).map(d => ({ key: d.id, start: metadataDate(d.startDate), end: metadataDate(d.endDate), providerRecordCoveragePercent: numeric(d.coverage) }));
         const start = metadataDate(item.startDate), end = metadataDate(item.endDate);
         if (start && end && start > end || variables.some(v => v.start && v.end && v.start > v.end)) fail('Reversed station/element period.', 'SCHEMA');
-        stations.push({ id: s.id, name: s.name || s.id, lat: Number(c[1]), lon: Number(c[0]), start, end, variables, note: 'Station record spans can include gaps.' });
+        const unsupported=!variables.length&&s.dataTypes.length&&s.dataTypes.every(d=>typeof d?.id==='string'&&d.id.trim());
+        stations.push({ id: s.id, name: s.name || s.id, lat: Number(c[1]), lon: Number(c[0]), start, end, variables,
+          ...(unsupported?{unsupportedElementsOnly:true}:{}), note: 'Station record spans can include gaps.' });
         } catch (error) {if (error.code !== 'SCHEMA') throw error; malformedRecords++;}
       }
     }
@@ -352,6 +371,7 @@
       if (p.parameter_code !== '00060' || p.statistic_id !== '00003' || !/^USGS-\d{8,15}$/.test(p.monitoring_location_id)) continue;
       if (!coordinates(c)) { unlocatedRecords++; continue; }
       const start = metadataDate(p.begin), end = metadataDate(p.end);
+      if (start && end && start > end) fail('USGS returned a reversed daily series period. Station coverage is unresolved.', 'SCHEMA');
       stations.push({ id: p.monitoring_location_id, name: p.monitoring_location_id, lat: Number(c[1]), lon: Number(c[0]), start, end, seriesMetadata: [{ id: p.id || f.id || null, start: p.begin || null, end: p.end || null, unit: p.unit_of_measure || null, primary: p.primary || null }], note: start && end ? '' : 'Incomplete USGS record dates. Check the series for overlap.' });
     }
     return { stations, unlocatedRecords };
@@ -397,15 +417,15 @@
     return result;
   }
   const discoveryNotes = {
-    ghcn_daily: ['Candidates include stations whose temperature, precipitation, snowfall or multi-day amount or duration metadata could overlap the project. Retrieve observations to check the amounts, flags and reporting intervals.', 'Nearby climate stations may differ in elevation, exposure, observation time and representativeness.'],
+    ghcn_daily: ['NOAA station locations are searched across all dates. The selected weather elements and their listed periods are checked locally. Retrieve observations to check amounts, flags and reporting intervals.', 'Nearby climate stations may differ in elevation, exposure, observation time and representativeness.'],
     noaa_coops_water_level: ['Both active and historical water-level station lists are searched and deduplicated; active IDs can be absent from the historical list. Listing does not establish observations during your dates.', 'Preview requests IGLD for stations marked Great Lakes by NOAA metadata, otherwise MSL; metres, UTC. The exact datum is retained with the response. Datum availability, reference epoch and hydrologic setting require review.'],
-    usgs_streamflow: ['Search is restricted to USGS daily mean discharge (parameter 00060, statistic 00003) with metadata period overlap.', 'Polygon membership or distance does not establish hydrologic connectivity or catchment suitability. Daily means do not represent instantaneous flood peaks. Anonymous API requests can be rate limited.']
+    usgs_streamflow: ['Locations come from USGS daily mean discharge series (parameter 00060, statistic 00003) across all dates. A station with only continuous data is outside this directory. Each listed daily series is checked separately against your dates.', 'Polygon membership or distance does not establish hydrologic connectivity or catchment suitability. Daily means do not represent instantaneous flood peaks. Anonymous API requests can be rate limited.']
   };
   async function discover(productId, submittedQuery, options = {}) {
     validate(productId, submittedQuery);
     const query = copy(submittedQuery);
     if (query.mode === 'area') query.geometry = geometry().normalize(query.geometry);
-    const queryKey = await fingerprint({ productId, query });
+    const queryKey = await fingerprint({ productId, query, directory: 'all-dates' });
     const searchBoxes = productId === 'noaa_coops_water_level' ? COOPS_TYPES.map(() => [-180, -90, 180, 90]) : boxes(query);
     const state = readState(options.cursor, productId, queryKey, searchBoxes);
     const tiles = searchTiles(searchBoxes,state.splitPaths,productId);
@@ -438,7 +458,8 @@
           }
           advanceBox(state);
         } else if (productId === 'ghcn_daily') {
-          const parameters = { dataset: 'daily-summaries', bbox: [b[3], b[0], b[1], b[2]].join(','), startDate: query.start, endDate: query.end, limit: 1000, offset: state.offset };
+          // Date filters here would hide stations before the footprint check.
+          const parameters = { dataset: 'daily-summaries', bbox: [b[3], b[0], b[1], b[2]].join(','), limit: 1000, offset: state.offset };
           let r = await request(url(ENDPOINTS.ghcnSearch, parameters), ENDPOINTS.ghcnSearch, options, requests);
           let parsed = ghcnCandidates(r.data);
           if (r.data.count < state.offset + r.data.results.length) fail('NCEI returned more metadata records than its reported count. Lookup remains incomplete.', 'PAGINATION');
@@ -462,15 +483,14 @@
             if (r.data.count !== state.expectedCount || recordIds.length !== r.data.count || reconciled.size !== recordIds.length || state.seenRecords.some(id => !reconciled.has(id)))
               fail('NCEI overlapping pages could not be reconciled with a complete same-query response. Accepted candidates remain available; lookup is incomplete.', 'PAGINATION');
             seen.clear(); state.seenRecords = []; state.offset = 0;
-            notes.push('NCEI returned overlapping offset pages. A complete single response for the same bounding box and dates reconciled the reported count, unique record IDs and all previously accepted IDs. Provider records examined include rereads; candidates are deduplicated.');
+            notes.push('NCEI returned overlapping offset pages. A complete single response for the same bounding box reconciled the reported count, unique record IDs and all previously accepted IDs. Counts include rereads. Station IDs are deduplicated.');
           }
           for (const id of recordIds) {
             if (seen.has(id)) fail('NCEI repeated a metadata record within or across pages. Located candidates are retained; lookup is incomplete.', 'PAGINATION');
             seen.add(id);
           }
           if (!r.data.results.length && state.offset < r.data.count) fail('NCEI returned an empty page before its reported result count. Lookup remains incomplete.', 'PAGINATION');
-          const list = parsed.stations.filter(s => s.variables.some(v => periodOverlap(v.start, v.end, query)));
-          candidates.push(...await choose(list, query, options));
+          candidates.push(...await choose(parsed.stations, query, options));
           unlocatedRecords += parsed.unlocatedRecords; state.unlocatedRecordsTotal += parsed.unlocatedRecords;
           state.malformedRecordsTotal += parsed.malformedRecords;
           if (r.data.count >= 10000) state.countMayBeCapped = true;
@@ -482,7 +502,7 @@
           if (state.token) params.cursor = state.token;
           const currentUrl = url(ENDPOINTS.usgsSeries, params);
           const r = await request(currentUrl, ENDPOINTS.usgsSeries, options, requests);
-          const parsed = usgsCandidates(r.data), list = parsed.stations.filter(s => periodOverlap(s.start, s.end, query));
+          const parsed = usgsCandidates(r.data);
           const nextLink = (r.data.links || []).find(l => l && l.rel === 'next')?.href;
           let nextToken = null;
           if (nextLink) {
@@ -492,7 +512,7 @@
             if (nextToken === state.token || state.seenTokens.includes(state.boxIndex + ':' + nextToken)) fail('USGS repeated a pagination cursor; lookup is incomplete.', 'PAGINATION');
           }
           if (!r.data.features.length && nextToken) fail('USGS returned an empty page with another page pending; lookup is incomplete.', 'PAGINATION');
-          candidates.push(...await choose(list, query, options));
+          candidates.push(...await choose(parsed.stations, query, options));
           unlocatedRecords += parsed.unlocatedRecords; state.unlocatedRecordsTotal += parsed.unlocatedRecords;
           pagesAccepted++; searchedRecords += r.data.features.length; state.searchedRecordsTotal += r.data.features.length;
           if (nextToken) { state.seenTokens.push(state.boxIndex + ':' + nextToken); state.token = nextToken; }
@@ -505,8 +525,17 @@
         break;
       }
     }
-    const stations = mergeStations(candidates);
-    if (productId === 'usgs_streamflow' && !error) await enrichBatch(stations, options, requests, notes);
+    // Keep the existing preview-candidate contract. Other locations remain
+    // searchable and can acquire a matching series on a later page.
+    const stations = [], otherStations = [];
+    for (const s of mergeStations(candidates)) {
+      const possible = productId === 'noaa_coops_water_level' ||
+        (productId !== 'ghcn_daily' || s.variables.length) && previewWindow(productId,query,s).available;
+      (possible ? stations : otherStations).push(s);
+    }
+    if (productId === 'usgs_streamflow' && !error) {
+      await enrichBatch(stations.length ? stations : otherStations, options, requests, notes);
+    }
     const continuation = state.boxIndex < tiles.length ? copy(state) : null;
     if (state.unlocatedRecordsTotal) notes.push(`${state.unlocatedRecordsTotal} provider metadata records lacked valid coordinates and could not be classified against the project. Spatial search completeness is unresolved even if all pages have been read.`);
     if (state.malformedRecordsTotal) notes.push(`${state.malformedRecordsTotal} malformed station/element entries were skipped. Valid candidates are retained; metadata completeness remains unresolved.`);
@@ -514,9 +543,9 @@
     const complete = !continuation && !error && !state.unlocatedRecordsTotal && !state.malformedRecordsTotal && !state.countMayBeCapped;
     notes.unshift(query.mode === 'area' ? `Project polygon membership is checked against the exact submitted geometry. Area buffer: ${query.bufferKm ?? 0} km from polygon edges. Inside/on-boundary and nearby candidates are labeled separately.` : `Point search radius: ${query.radiusKm ?? 100} km. All returned candidates within that radius are retained; distance is not a suitability ranking.`);
     notes.push('There is no overall station-count cap. Each action reads a manageable batch of provider pages; continue while another page is available. Provider metadata rows read may include repeated station IDs across series, lists or boxes.');
-    if (state.countMayBeCapped) notes.push('NCEI still reported at least 10000 records after bounded subdivision (at most 85 splits and 8 levels). Loaded candidates are a nonrepresentative partial result. Narrow the project area or date range; search completeness remains unresolved.');
+    if (state.countMayBeCapped) notes.push('NCEI still reported at least 10000 records after bounded subdivision (at most 85 splits and 8 levels). Loaded candidates are a nonrepresentative partial result. Narrow the project area. Search completeness remains unresolved.');
     if (!complete && (error || continuation)) notes.push(error ? error.message : 'More provider pages remain. The loaded candidates are a partial search result, not a complete station census.');
-    return { stations, requests, continuation, complete, paginationComplete: !continuation && !state.countMayBeCapped, countMayBeCapped: state.countMayBeCapped, subdivisions: state.splitPaths.length, malformedRecordsTotal: state.malformedRecordsTotal, truncated: !complete, cancelled, error, searchedRecords, searchedRecordsTotal: state.searchedRecordsTotal, unlocatedRecords, unlocatedRecordsTotal: state.unlocatedRecordsTotal, candidateCount: stations.length, radiusKm: query.mode === 'area' ? null : (query.radiusKm ?? 100), bufferKm: query.mode === 'area' ? (query.bufferKm ?? 0) : null, query, notes };
+    return { stations, otherStations, requests, continuation, complete, paginationComplete: !continuation && !state.countMayBeCapped, countMayBeCapped: state.countMayBeCapped, subdivisions: state.splitPaths.length, malformedRecordsTotal: state.malformedRecordsTotal, truncated: !complete, cancelled, error, searchedRecords, searchedRecordsTotal: state.searchedRecordsTotal, unlocatedRecords, unlocatedRecordsTotal: state.unlocatedRecordsTotal, candidateCount: stations.length, radiusKm: query.mode === 'area' ? null : (query.radiusKm ?? 100), bufferKm: query.mode === 'area' ? (query.bufferKm ?? 0) : null, query, notes };
   }
   function sorted(points) { return points.sort((a, b) => a.time.localeCompare(b.time)); }
   function assertDate(date, w) { if (!dateValid(date) || date < w.start || date > w.end) fail('Provider returned a date outside the requested preview window; no preview was accepted.', 'SCHEMA'); }
@@ -696,7 +725,7 @@
       if (primary.code==='NO_DATA') requests.at(-1).outcome = 'No numeric preview values in Daily Summaries';
       else requests.push({url:requestUrl,retrievedAt:new Date().toISOString(),outcome:primary.code});
       const fileUrl = ghcnStationFileUrl(station.id);
-      const w = previewWindow(productId, query, station);
+      const w = previewWindow(productId, query, station, options);
       options.onStationFile?.();
       try {
         r = await request(fileUrl, fileUrl, {...options,timeoutMs:Math.min(options.timeoutMs || 25000,5000)}, requests, true);

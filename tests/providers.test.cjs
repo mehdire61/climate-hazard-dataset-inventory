@@ -260,6 +260,133 @@ const usgsFeature = (n, lat = 38.9, lon = -77.04) => ({ id: 'series-' + n, prope
 const rectangle = (w, s, e, n) => ({ type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
 const areaQuery = geometry => ({ mode: 'area', geometry, areaName: 'Test geometry', areaSource: { kind: 'test-fixture', vintage: 'test-only' }, bufferKm: 0, start: '2020-07-01', end: '2020-07-03' });
 
+test('daily discharge counts distinct in-footprint stations separately from series and eligible dates',async()=>{
+  const q=areaQuery(rectangle(-77.10,38.8,-77,39)),id='usgs_streamflow';
+  const before=usgsFeature(21),after=usgsFeature(22,39,-77.02),duplicate=usgsFeature(21);
+  before.properties.end='2020-06-30';after.properties.begin='2020-07-04';
+  Object.assign(duplicate.properties,{id:'another-interval',begin:'2021-02-01'});
+  const features=[before,duplicate,after,usgsFeature(23,39.01),usgsFeature(24,40)];
+  const fetchImpl=async url=>response({type:'FeatureCollection',features:url.includes('time-series-metadata')?features:[],links:[]});
+  const found=await P.discover(id,q,{fetchImpl});
+  assert.equal(found.searchedRecordsTotal,5);
+  assert.equal(found.candidateCount,0);
+  assert.deepEqual(found.otherStations.map(s=>s.id),['USGS-00000021','USGS-00000022']);
+  assert.equal(found.otherStations[0].seriesMetadata.length,2);
+  const S=require('../src/shortlist.js'),evidence=S.stationEvidence(id,'flood',found,q);
+  assert.equal(evidence.level,-1);
+  assert.equal(evidence.coverage.summary,'2 stations inside your boundary · 0 matching daily discharge records for your dates.');
+  for(const s of found.otherStations){
+    let calls=0;
+    await assert.rejects(P.retrieve(id,s,q,{fetchImpl:()=>{calls++;}}),failure('NO_OVERLAP'));
+    assert.equal(calls,0);
+  }
+  const buffered={...q,bufferKm:2};
+  const extended=await P.discover(id,buffered,{fetchImpl});
+  const hit=S.stationEvidence(id,'drought',extended,buffered);
+  assert.equal(hit.level,2);assert.match(hit.label,/buffer/);
+  const c=hit.coverage;
+  assert.deepEqual([c.total,c.inside,c.buffer,c.matching,c.matchingInside,c.outsidePeriod],[3,2,1,1,0,2]);
+});
+test('a later USGS page can supply a dated interval for an already listed station',async()=>{
+  const id='usgs_streamflow',q=areaQuery(rectangle(-77.1,38.8,-77,39));
+  const early=usgsFeature(31),current=usgsFeature(31);
+  early.properties.end='1990-12-31';
+  Object.assign(current.properties,{id:'second-series',begin:'2020-07-03'});
+  const fetchImpl=async url=>{
+    const next=new URL(url).searchParams.has('cursor'),series=url.includes('time-series-metadata');
+    return response({type:'FeatureCollection',features:series?[next?current:early]:[],links:series&&!next?[{rel:'next',href:url+'&cursor=page-two'}]:[]});
+  };
+  const result=await P.discover(id,q,{fetchImpl,pageBudget:2});
+  assert.equal(result.complete,true);assert.equal(result.stations.length,1);assert.equal(result.otherStations.length,0);
+  assert.equal(result.stations[0].seriesMetadata.length,2);
+  assert.equal(P.previewWindow(id,q,result.stations[0]).start,q.end);
+  const first=await P.discover(id,q,{fetchImpl,pageBudget:1});
+  assert.equal(first.otherStations.length,1);assert.equal(first.complete,false);
+  const e=require('../src/shortlist.js').stationEvidence(id,'flood',first,q);
+  assert.equal(e.level,0);assert.doesNotMatch(e.coverage.summary,/0 matching/);
+});
+test('USGS incomplete periods are independent of dated siblings, including gaps and reversed metadata',async()=>{
+  const id='usgs_streamflow',q=areaQuery(rectangle(-77.1,38.8,-77,39));
+  const old=usgsFeature(45),undated=usgsFeature(45),dated=usgsFeature(45);
+  old.properties.end='2019-12-31';
+  Object.assign(undated.properties,{begin:null,end:null,id:'undated'});
+  const search=features=>P.discover(id,q,{fetchImpl:async url=>response({type:'FeatureCollection',features:url.includes('time-series-metadata')?features:[],links:[]})});
+  const possible=await search([old,undated]);
+  assert.equal(P.previewWindow(id,q,possible.stations[0]).coverageStatus,'unknown_boundaries');
+  assert.equal(require('../src/shortlist.js').stationEvidence(id,'flood',possible,q).level,0);
+  const matched=await search([undated,dated]);
+  assert.equal(P.previewWindow(id,q,matched.stations[0]).coverageStatus,'nominal_overlap');
+  old.properties.begin='2020-02-01';
+  await assert.rejects(search([old]),failure('SCHEMA'));
+});
+test('complementary unknown series bounds cannot create a reversed station range',async()=>{
+  const q=areaQuery(rectangle(-77.1,38.8,-77,39)),id='usgs_streamflow';
+  const a=usgsFeature(50),b=usgsFeature(50);
+  Object.assign(a.properties,{begin:null,end:'2018-12-31'});
+  Object.assign(b.properties,{begin:'2021-01-01',end:null,id:'second-series'});
+  const found=await P.discover(id,q,{fetchImpl:async u=>response({type:'FeatureCollection',features:u.includes('time-series-metadata')?[a,b]:[],links:[]})});
+  const [station]=found.otherStations;
+  assert.equal(found.complete,true);assert.equal(found.stations.length,0);
+  assert.deepEqual([station.start,station.end],[null,null]);
+  assert.equal(P.previewWindow(id,q,station).coverageStatus,'no_overlap');
+  assert.equal(P.previewWindow(id,q,{...station,start:'2021-01-01',end:'2018-12-31'}).available,false);
+  assert.equal(P.previewWindow(id,{...q,start:'2018-01-01'},station).coverageStatus,'unknown_boundaries');
+});
+test('NOAA daily directory uses geographic search across all dates and keeps previews bounded',async()=>{
+  const q=areaQuery(rectangle(-77.1,38.8,-77,39));
+  const past=ghcnItem(11),current=ghcnItem(12),far=ghcnItem(13,44);
+  past.stations[0].dataTypes[0].endDate='2020-06-30';
+  const r=await P.discover('ghcn_daily',q,{fetchImpl:async url=>{
+    const p=new URL(url).searchParams;
+    assert(p.has('bbox'));assert.equal(p.has('startDate')||p.has('endDate'),false);
+    return response({count:3,results:[past,current,far]});
+  }});
+  assert.deepEqual(r.stations.map(s=>s.id),['USW00000012']);assert.deepEqual(r.otherStations.map(s=>s.id),['USW00000011']);
+  const request=new URL(P.requestURL('ghcn_daily',r.stations[0],q)).searchParams;
+  assert.deepEqual([request.get('startDate'),request.get('endDate')],[q.start,q.end]);
+  assert.equal(P.previewWindow('ghcn_daily',q,r.otherStations[0]).available,false);
+});
+test('NOAA explicitly unsupported elements differ from an unresolved listing and cannot initiate transfers',async()=>{
+  const q=areaQuery(rectangle(-77.1,38.8,-77,39)),id='ghcn_daily';
+  const unsupported=ghcnItem(19),empty=ghcnItem(20);
+  unsupported.stations[0].dataTypes=[{id:'AWND'}];
+  empty.stations[0].dataTypes=[];
+  const found=await P.discover(id,q,{fetchImpl:async()=>response({count:2,results:[unsupported,empty]})});
+  const S=require('../src/shortlist.js'),[a,b]=found.otherStations;
+  assert.equal(S.stationPeriod(id,'precipitation',a,q),'product_not_listed');
+  assert.equal(S.stationPeriod(id,'precipitation',b,q),'unresolved');
+  assert.equal(P.previewWindow(id,q,a).available,false);
+  assert.throws(()=>P.requestURL(id,a,q),failure('NO_OVERLAP'));
+  assert.ok(require('../src/station-download.js').prepare(id,a,q).errors.length);
+  const later={...a,variables:[{key:'PRCP',start:q.start,end:q.end}]};delete later.unsupportedElementsOnly;
+  for(const pair of [[a,later],[later,a]]){
+    const [merged]=P.mergeStations(pair);
+    assert.equal(S.stationPeriod(id,'precipitation',merged,q),'match');
+    assert(P.previewWindow(id,q,merged).available);
+  }
+});
+test('a requested weather element controls the bounded preview and station-file fallback when it overlaps',async()=>{
+  const q={...weather.query,start:'2020-01-01',end:'2020-12-31'},id='ghcn_daily';
+  const station={...weather.station,start:q.start,end:q.end,variables:[
+    {key:'TMAX',start:null,end:null},{key:'PRCP',start:'2020-11-01',end:'2020-12-31'}
+  ]};
+  assert.equal(P.previewWindow(id,q,station).start,'2020-11-01');
+  station.variables[0].start=q.start;station.variables[0].end=q.end;
+  const options={preferredElements:['PRCP','MDPR']};
+  assert.equal(P.previewWindow(id,q,station,options).start,'2020-11-01');
+  assert.equal(P.previewWindow(id,q,station).start,q.start);
+  const fetched=await P.retrieve(id,station,q,{...options,fetchImpl:async url=>{
+    assert.equal(new URL(url).searchParams.get('startDate'),'2020-11-01');
+    return response([{STATION:station.id,DATE:'2020-11-04',PRCP:1.2}]);
+  }});
+  assert.deepEqual([fetched.window.start,fetched.window.end],['2020-11-01','2020-12-01']);
+  const file=station.id+'202011PRCP'+'   12   '+'-9999   '.repeat(30);
+  const fallback=await P.retrieve(id,station,q,{...options,checkStationFile:true,
+    fetchImpl:async url=>url.endsWith('.dly')?response(file):response([])});
+  assert.equal(fallback.window.start,'2020-11-01');
+  assert.equal(fallback.observationCount,1);
+});
+
 test('more than ten candidates survive NCEI discovery without a hidden total cap', async () => {
   const r = await P.discover('ghcn_daily', weather.query, { fetchImpl: async () => response({ count: 57, results: Array.from({ length: 57 }, (_, n) => ghcnItem(n + 1)) }) });
   assert.equal(r.stations.length, 57); assert.equal(r.complete, true); assert.equal(r.continuation, null);

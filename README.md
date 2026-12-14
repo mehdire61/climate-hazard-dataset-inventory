@@ -28,7 +28,11 @@ To share a preview, append the case fragment to the address of a v0.4 page the r
 
 For U.S. watersheds, the app offers USGS hydrologic units from HUC2 through HUC12. The global picker includes 520 GRDC major basins and BasinATLAS level 5 and 6 polygons. A unit containing your site can differ from the drainage area upstream of a gauge. For an outlet-specific study, obtain a delineation from StreamStats or NLDI and upload the polygon. Large, detailed basins can take longer on their initial screening. [Basin editions and acknowledgments](basins/v1/NOTICE.txt)
 
-For USGS streamflow, compare the unbuffered polygon with the station’s total drainage area. The app also shows the contributing area when USGS supplies it. The two station areas can differ. Check upstream inflows, storage, diversions and tidal effects before applying a gauge record to a project. [How to interpret the measurements](docs/RELEASE-v0.4.md#what-changed)
+**Read station counts in two steps.** First, check how many distinct station locations fall in the boundary, outside it within the buffer, or in the point radius. Then check which listed records overlap your dates for the selected measurement. A station can appear on the map even when none of its listed periods overlap. A matching period can still have missing days. Review the observations and quality flags before using the data.
+
+For USGS streamflow, the directory covers stations with a listed daily mean discharge series. A gauge can report continuous readings after its listed daily series ends. Use **Continuous flow, stage and annual peaks at USGS** to inspect those products separately.
+
+Compare the unbuffered polygon with the station’s total drainage area. The app also shows the contributing area when USGS supplies it. The two station areas can differ. Check upstream inflows, storage, diversions and tidal effects before applying a gauge record to a project. [How to interpret the measurements](docs/RELEASE-v0.4.md#what-changed)
 
 ## Browse and compare
 

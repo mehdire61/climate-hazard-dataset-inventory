@@ -21,20 +21,21 @@ function context(overrides = {}) {
     startTime:q.start + 'T00:06:00Z', endTime:q.end + 'T23:54:00Z', notes:[],
     available:['match','partial'].includes(candidate.coopsAvailability.state) ||
       options.allowUnverified === true && candidate.coopsAvailability.state === 'unresolved' && candidate.coopsAvailability.canTryPreview === true}), ...overrides};
-  const scope = vm.createContext({AbortController, console, SiteShortlist:{previewEvidence:()=>null}, SiteProviders:providers, window:{SiteProviders:providers, SiteGeometry:{distanceMethod:'test fixture'}},
+  const scope = vm.createContext({AbortController, console, SiteShortlist:{...require('../src/shortlist.js'),previewEvidence:()=>null}, SiteProviders:providers, window:{SiteProviders:providers, SiteGeometry:{distanceMethod:'test fixture'}},
     document:{activeElement:null, getElementById:() => null}});
   vm.runInContext(`var hazardFilter='', measurementId='', stationChoiceRequired=false, coopsProduct='water_level', selectedId='noaa_coops_water_level', query=${JSON.stringify(query)}, discovery=null, sample=null,
     savedLabel='', selectedStationId='', stationDownloadPlan=null, activeSeries=0, loading='', loadingKind='', networkError='', controller=null,
-    generation=0, dirty=false, candidateDrawerOpen=false, renders=0, announce={textContent:''};
+    generation=0, dirty=false, candidateDrawerOpen=false, coopsFilter='matching', renders=0, announce={textContent:''};
     function renderPanel(){renders++;} function reveal(){} function renderOverview(){} function rememberEvidence(){} function recordStations(){}
     function clearProviderState(){cancelPending(); discovery=null; sample=null; selectedStationId=''; networkError='';}
     const previewWindow=(candidate,allowUnverified=false)=>SiteProviders.previewWindow(selectedId,query,candidate,{allowUnverified});
-    ${chunk('const evidenceScope=', 'const shortlistLimit')}
+    ${chunk('const stationHazard=', 'const shortlistLimit')}
     ${chunk('function recordPreview(', 'function recordStations(')}
     ${chunk('function scopedPreviewKeys(', '  function renderChart(')}
     ${chunk('function userError(', '  const button =')}
     ${chunk('function cancelPending()', 'function clearProviderState()')}
     ${chunk('function coopsStatus(', 'function renderCoopsSummary(')}
+    ${chunk('function directorySummary(', 'function renderProvider(')}
     ${chunk('function mergeDiscovery(', 'function cancelUserRequest(')}
     ${chunk('function cancelUserRequest(', 'function loadExample(')}
     ${chunk('function candidateSnapshot(', 'function exportStations(')}
@@ -117,6 +118,10 @@ test('metadata groups retain all candidates and separate live-response evidence'
   assert.equal(exported.stations.length, 7);
   assert.equal(exported.coopsScreening.found, 7);
   assert.equal(exported.coopsScreening.matching, 2);
+  assert.equal(exported.metadataScreening.total,7);
+  assert.equal(exported.metadataScreening.matching,2);
+  assert.equal(exported.metadataScreening.unresolved,3);
+  assert.equal(exported.metadataScreening.outsidePeriod+exported.metadataScreening.unlisted,2);
 });
 
 test('CO-OPS discovery automatically reads every page before checking a bounded batch', async () => {

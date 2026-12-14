@@ -215,6 +215,56 @@ test('station evidence distinguishes variables, buffers, incomplete listings and
   assert.equal(S.stationEvidence('ghcn_daily','precipitation',{stations:[],complete:false},q).level,0);
   assert.equal(S.stationEvidence('ghcn_daily','temperature',{stations:[{variables:[]}],complete:true},q).level,0);
 });
+test('station counts distinguish empty geography, open questions, conflicts and reviewed date mismatches',()=>{
+  const q=point(40,-77),id='usgs_streamflow',outside={start:'1990-01-01',end:'1990-12-31'};
+  const scan=(stations,extra={})=>S.stationEvidence(id,'drought',{stations,complete:true,...extra},q);
+  assert.equal(scan([]).level,-1);
+  assert.match(scan([]).coverage.summary,/0 stations within your search radius .*No listed stations/);
+  assert.equal(scan([outside]).coverage.summary,'1 station within your search radius · 0 matching daily discharge records for your dates.');
+  for(const n of [2,7,76]){
+    const result=scan(Array.from({length:n},(_,i)=>({...outside,id:'S'+i})));
+    assert.equal(result.coverage.withinRadius,n);assert.equal(result.coverage.outsidePeriod,n);
+    assert.equal(result.coverage.summary,n+' stations within your search radius · 0 matching daily discharge records for your dates.');
+  }
+  for(const e of [scan([{}]),scan([{...outside,locationConflict:{}}]),scan([{start:'2001-01-01'}]),scan([outside],{complete:false}),scan([outside],{cancelled:true}),scan([outside],{error:{}}),scan([outside],{savedExample:true})]){
+    assert.equal(e.level,0);assert.doesNotMatch(e.coverage.summary,/0 matching/);
+  }
+});
+test('weather coverage follows the requested element and does not count unrelated overlap as rain',()=>{
+  const q=point(45,-113),result={stations:[{variables:[
+    {key:'PRCP',start:'2001-01-01',end:'2016-12-31'},{key:'TMAX',start:q.end,end:'2020-04-01'}
+  ]}],complete:true};
+  const evidence=h=>S.stationEvidence('ghcn_daily',h,result,q);
+  assert.equal(evidence('temperature').level,2);
+  assert.equal(evidence('precipitation').coverage.outsidePeriod,1);
+  assert.match(evidence('precipitation').coverage.summary,/0 matching precipitation records/);
+  assert.equal(evidence('snow').coverage.unlisted,1);
+  result.stations[0].variables.push({key:'MDPR',start:q.start,end:null});
+  assert.equal(evidence('precipitation').coverage.unresolved,1);
+  assert.equal(evidence('precipitation').level,0);
+  result.stations[0].variables[2].end=q.start;
+  assert.equal(evidence('precipitation').coverage.matching,1);
+});
+test('NOAA water-level screening distinguishes mismatches from unchecked products and required datums',()=>{
+  const q=point(41,-73),id='noaa_coops_water_level';
+  const scan=(...states)=>S.stationEvidence(id,'flood',{complete:true,stations:states.map(state=>({coopsAvailability:{state}}))},q);
+  const miss=scan('outside_period','product_not_listed');
+  assert.equal(miss.level,-1);assert.match(miss.coverage.summary,/2 stations .*0 matching water level/);
+  for(const state of ['unchecked','unresolved','datum_required']){
+    const pending=scan('outside_period',state);
+    assert.equal(pending.level,0);assert.doesNotMatch(pending.coverage.summary,/0 matching/);
+  }
+  const mixed=scan('match','partial','unchecked','outside_period').coverage;
+  assert.deepEqual([mixed.total,mixed.matching,mixed.unresolved,mixed.outsidePeriod],[4,2,1,1]);
+});
+test('operating dates and GRDC catalogue years are not daily observation counts',()=>{
+  const q=point(40,-77);
+  const summarise=(id,...states)=>S.stationSummary(id,'',{complete:true,stations:states.map(dateState=>({dateState}))},q);
+  assert.match(summarise('grdc_discharge','Outside project years').summary,/0 matching discharge records for your years/);
+  const m=summarise('grdc_discharge','Outside project years','Check dates','Year ranges overlap');
+  assert.deepEqual([m.matching,m.unresolved,m.outsidePeriod],[1,1,1]);
+  assert.match(summarise('nrcs_snotel_daily_swe','outside_period').summary,/0 station operating periods/);
+});
 test('file lists, valid zeroes, QC failures and multi-day amounts carry different evidence',()=>{
   const q=point(38.9,-77.04),data={station:{id:'A'},window:q,series:[{key:'PRCP',points:[{time:q.start,value:0,flags:{}}]}]};
   assert.equal(S.previewEvidence('ghcn_daily','precipitation',data).level,3);

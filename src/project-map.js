@@ -102,7 +102,7 @@
     const projectLayer = L.featureGroup().addTo(map), bufferLayer = L.featureGroup().addTo(map), stationLayer = L.layerGroup().addTo(map), drawingLayer = L.layerGroup().addTo(map);
     const renderer = L.svg({padding: .3});
     let query = null, stations = [], selected = '', highlighted = '', referenceLongitude = -77.04, interaction = null, firstCorner = null;
-    let candidateSignature = '';
+    let candidateSignature = '', stationScope;
     let renderedStations = null, rendering = false, fitEnvelope = null;
     const wrap = lon => ((lon + 180) % 360 + 360) % 360 - 180;
     const shift = lon => referenceLongitude + wrap(lon - referenceLongitude);
@@ -250,14 +250,14 @@
       for (const members of bins.values()) {
         if (members.length > 1) {
           const ll = L.latLng(members.reduce((sum, item) => sum + item.ll.lat, 0) / members.length, members.reduce((sum, item) => sum + item.ll.lng, 0) / members.length);
-          const screened = members.some(item => item.station.coopsAvailability);
+          const screened = members.some(item => item.station.coopsAvailability || options.stationAvailability?.(item.station));
           const mark = L.circleMarker(ll, {renderer, radius: Math.min(18, 6 + Math.log2(members.length)), color: screened ? '#64716d' : '#3f6f62', fillColor: screened ? '#aeb8b3' : '#83a99a', fillOpacity: .8, weight: 1.5}).addTo(stationLayer);
           mark.bindTooltip(pointText('', members.length + ' loaded candidates grouped here. ' + (screened ? 'Availability varies; inspect the station list. ' : '') + 'Zoom in or use the searchable list.'));
           mark.on('click', () => {if (!interaction) map.setView(ll, Math.min(18, map.getZoom() + 2));});
         } else {
           const {station, ll} = members[0];
           const nearby = query?.mode === 'area' && station.relation === 'nearby';
-          const availability = station.coopsAvailability;
+          const availability = station.coopsAvailability || options.stationAvailability?.(station);
           const availabilityColor = availability ? ['match', 'partial'].includes(availability.state) ? '#5b9b80' : ['outside_period', 'product_not_listed'].includes(availability.state) ? '#aeb8b3' : '#d8aa68' : null;
           const mark = L.circleMarker(ll, {renderer, radius: station.id === selected ? 7 : 4.5, color: station.id === selected ? '#173e35' : nearby ? '#9a6c31' : availability ? '#64716d' : '#2b7660', fillColor: availabilityColor || (nearby ? '#d8aa68' : '#5b9b80'), fillOpacity: .95, weight: station.id === selected ? 3 : 1.3}).addTo(stationLayer);
           mark.bindTooltip(pointText('', (station.name || station.id) + ' [' + station.id + ']' + (availability ? ' · ' + availability.label : '') + (nearby ? ' · outside footprint, within buffer' : '')));
@@ -372,7 +372,7 @@
     container.addEventListener('keydown', event => {if (event.key === 'Escape') cancelDrawing();});
     return {
       setQuery,
-      setStations(next, selectedId) {if (renderedStations === next && selected === selectedId) return; stations = next || []; selected = selectedId || ''; const signature=stations.map(s=>s.id+':'+s.lat+':'+s.lon).join('|'); const changed=signature!==candidateSignature;candidateSignature=signature;updateProjection();renderStations();if(changed&&stations.length)fitCandidates();},
+      setStations(next, selectedId, scope) {if (renderedStations === next && selected === selectedId && stationScope===scope) return; stationScope=scope; stations = next || []; selected = selectedId || ''; const signature=stations.map(s=>s.id+':'+s.lat+':'+s.lon).join('|'); const changed=signature!==candidateSignature;candidateSignature=signature;updateProjection();renderStations();if(changed&&stations.length)fitCandidates();},
       highlightStation(id) {if (highlighted === id) return; highlighted = id; renderStations();},
       fit, fitCandidates, setOnline:reference.setOnline, setVisible:reference.setVisible,
       invalidate() {map.invalidateSize({pan: false}); renderStations();},

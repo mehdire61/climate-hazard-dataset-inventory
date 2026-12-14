@@ -16,20 +16,26 @@
   }
   function matchingSnotel(query,firstOnly=false) {
     const geo=moduleFor('SiteGeometry','geometry.js'), boxes=geo.searchBoxes(query);
-    const choices=[];
+    const stations=new Map();
     for(const s of data().snotelStations.stations) {
-      if((s.end&&s.end<query.start)||(s.start&&s.start>query.end))continue;
+      const outside=(s.end&&s.end<query.start)||(s.start&&s.start>query.end);
+      if(firstOnly&&outside)continue;
       if(!boxes.some(([w,south,e,n])=>s.lon>=w&&s.lon<=e&&s.lat>=south&&s.lat<=n)||!geo.includesStation(query,s))continue;
       if(firstOnly)return true;
+      if(stations.has(s.id))continue;
+      // Null end dates denote open station records. WTEQ observations need a separate check.
+      const dateState=outside?'outside_period':s.start&&query.start&&query.end?'match':'unresolved';
       const {distanceKm,relation}=geo.classify(query,s);
       const where=query.mode==='area'&&relation==='inside'?'inside project':distanceKm.toFixed(1)+' km '+(query.mode==='area'?'outside project':'from point');
-      choices.push({value:s.id,label:s.name+' ('+s.id+') · '+where+' · '+(Number.isFinite(s.elevationFt)?s.elevationFt+' ft':'elevation unlisted')+
-        ' · station '+(s.start||'start unknown')+' to '+(s.end||'open'),distanceKm});
+      const label=s.name+' ('+s.id+') · '+where+' · '+(Number.isFinite(s.elevationFt)?s.elevationFt+' ft':'elevation unlisted')+
+        ' · station '+(s.start||'start unknown')+' to '+(s.end||'open');
+      stations.set(s.id,{id:s.id,name:s.name,relation,distanceKm,start:s.start,end:s.end,label,dateState});
     }
     if(firstOnly)return false;
-    choices.sort((a,b)=>a.distanceKm-b.distanceKm||a.label.localeCompare(b.label));
-    choices.unshift({value:'',label:choices.length?'Choose a station…':'No matching station in the reviewed directory'});
-    return [{key:'stationTriplet',label:'SNOTEL station',value:'',required:true,choices}];
+    const stationDirectory=[...stations.values()].sort((a,b)=>a.distanceKm-b.distanceKm||a.label.localeCompare(b.label));
+    const choices=stationDirectory.filter(s=>s.dateState!=='outside_period').map(s=>({value:s.id,label:s.label,distanceKm:s.distanceKm}));
+    choices.unshift({value:'',label:choices.length?'Choose a station…':stationDirectory.length?'No overlap with listed operating dates':'No stations listed in the search area'});
+    return {stationDirectory,options:[{key:'stationTriplet',label:'SNOTEL station',value:'',required:true,choices}]};
   }
   const hadexIndices={
     precipitation:['CDD','CWD','PRCPTOT','R10mm','R20mm','R95p','R95pTOT','R99p','R99pTOT','Rx1day','Rx5day','SDII'],
@@ -48,7 +54,7 @@
       description.options=grid.resolutions.length>1?[{key:'resolution',label:'Grid resolution',value:grid.defaultResolution,choices:grid.resolutions.map(r=>({value:r.value,label:r.label}))}]:[];
     }
     if(['cds','mrms'].includes(profile.strategy)&&id!=='c3s_lake_water_level')description.options=moduleFor('SiteProviderRequests','provider-requests.js').describeOptions(id,query,measurementId);
-    if(profile.strategy==='awdb-daily'&&query)description.options=matchingSnotel(query);
+    if(profile.strategy==='awdb-daily'&&query)Object.assign(description,matchingSnotel(query));
     if(id==='hurdat2'&&query){
       const geo=moduleFor('SiteGeometry','geometry.js');
       const regions=data().screening.rules[id].domain.regions.filter(r=>geo.domainRelation(query,r.bounds)!=='outside'&&(!r.start||r.start<=query.end));

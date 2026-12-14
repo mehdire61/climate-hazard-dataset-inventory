@@ -92,10 +92,11 @@
   const supportLabels={area:'Mapped areas',station:'Station data',grid:'Gridded data',event:'Event reports',track:'Storm tracks',climate_state:'Climate scenarios',acquisition:'Satellite passes',model:'Model output'};
   const timeLabels={six_minute_hourly:'6-minute or hourly',daily:'Daily',daily_accumulations:'Daily totals',weekly:'Weekly',eight_day:'8-day composite',daily_index:'Daily index; selected accumulation window',daily_monthly:'Daily or monthly',monthly:'Monthly',monthly_annual:'Monthly or annual',monthly_seasonal_annual:'Monthly, seasonal or annual',annual_monthly_seasonal:'Annual, monthly or seasonal',hourly:'Hourly',hourly_interval:'Hourly intervals',hourly_or_finer:'Hourly or finer',hourly_synoptic:'Hourly or synoptic',half_hourly:'30-minute',three_hourly:'3-hourly',two_minute:'2-minute',accumulation_specific:'Accumulation depends on the field',mixed:'Timing depends on the variable',overpass:'Overpass times',irregular_track:'Track times',monthly_irregular:'Monthly with gaps',return_period_scenario:'Return-period scenarios'};
   const dateRange = q => q.start === q.end ? q.start : q.start + ' → ' + q.end;
+  const displayDates = q => new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).formatRange(Date.parse(q.start),Date.parse(q.end)).replace(/\s*–\s*/g,'–');
   const displayTimestamp = (value, zone = 'UTC') => String(value).replace(/\.000Z$/, 'Z').replace('T', ' ').replace(/Z$/, ' ' + zone);
   const previewPeriod = value => value.startTime && value.endTime ? displayTimestamp(value.startTime, 'UTC') + ' → ' + displayTimestamp(value.endTime, 'UTC') : dateRange(value);
   const previewWindow = (station, allowUnverified = false) => {
-    const window = SiteProviders.previewWindow(selectedId, query, station, {allowUnverified});
+    const window = SiteProviders.previewWindow(selectedId, query, station, {allowUnverified,preferredElements:scopedPreviewKeys()});
     return {...window, days: window.available === false ? 0 : Math.round((Date.parse(window.end) - Date.parse(window.start)) / 86400000) + 1};
   };
   function previewCounts() {
@@ -537,10 +538,14 @@
         if(picking!==pickingLocation){pickingLocation=picking;updateCheckGuidance();}
       },
       onLegend(text) {mapLegend.textContent = text;},
+      stationAvailability(station) {
+        if(selectedId==='grdc_discharge')return {state:SiteShortlist.stationPeriod(selectedId,'',station,query),label:station.dateState};
+        if(['ghcn_daily','usgs_streamflow'].includes(selectedId))return stationDateLabel(station);
+      },
       onStationSummary({loaded,grouped,markers}) {
         if (!loaded) mapStationSummary.textContent = 'No candidate stations loaded';
-        else if (loaded===1) mapStationSummary.textContent = markers ? '1 loaded candidate · plotted on map' : '1 loaded candidate · no map marker';
-        else mapStationSummary.textContent = loaded + ' loaded candidates' + (grouped ? ' · represented by ' + markers + (markers===1?' mark':' marks') + ' · zoom or use list' : ' · all plotted; some may overlap');
+        else if (loaded===1) mapStationSummary.textContent = markers ? '1 station location · plotted on map' : '1 station location · no map marker';
+        else mapStationSummary.textContent = loaded + ' station locations' + (grouped ? ' · represented by ' + markers + (markers===1?' mark':' marks') + ' · zoom or use list' : ' · all plotted, some may overlap');
       }
     });
   } catch (error) {hucPick.disabled = true; mapNotice.textContent = userError(error);}
@@ -670,8 +675,15 @@
       const station=grdc.stations.find(s=>s.id===grdc.selected);
       facts.push(['Directory',grdc.catalogue.name],['Stations listed in footprint',grdc.stations.length],
         ['Station ID',station?.id],['Selected station',station?.name],['River',station?.river],
-        ['Period check',station?.dateState],['Listed periods',station?JSON.stringify(station.periods):null],['Evidence','Imported catalogue metadata. Discharge values require a separate request.']);
+        ['Directory screening',grdcSummary().summary],['Period check',station?.dateState],['Listed periods',station?JSON.stringify(station.periods):null],['Evidence','Imported catalogue metadata. Discharge values require a separate request.']);
       sources.push('https://portal.grdc.bafg.de/');
+    }else if(selectedId==='nrcs_snotel_daily_swe'&&!accessFileResult&&!accessError){
+      kind='Station directory';
+      const stations=accessProfile(selectedId,q).stationDirectory,station=stations.find(s=>s.id===accessOptions.stationTriplet);
+      facts.push(['Directory','NRCS SNOTEL'],['Directory checked at',data.snotelStations.directoryCheckedAt],
+        ['Directory screening',snotelSummary(stations).summary],['Selected station',station?.name],['Station ID',station?.id],
+        ['Evidence','Listed operating dates only. Daily SWE values require a separate check.']);
+      sources.push(data.snotelStations.sourceUrl);
     }else if(accessError&&!accessFileResult){
       facts.push(['Request preparation','Request not prepared'],['Provider check',accessError],['Access options',JSON.stringify(accessOptions)]);
     }else if(accessFileResult||file){
@@ -719,6 +731,8 @@
       facts.push(['Directory',discovery.savedExample?'Saved example':discovery.complete?'Completed search':'Incomplete search'],
         ['Stations listed',discovery.stations?.length||0],['Selected station',station?.name],['Station ID',station?.id],['Directory notes',(discovery.notes||[]).join(' ')],
         ['Directory checked at',discovery.requests?.at(-1)?.retrievedAt]);
+      facts.push(['Directory screening',directorySummary().summary],['Period check',station&&stationDateLabel(station).label],
+        ['Listed periods',station&&listedPeriods(station)],['Evidence','Station metadata only. Individual observations have not been counted.']);
       if(station&&selectedId==='noaa_coops_water_level')facts.push(['Requested datum',coopsStatus(station).selectedDatum],['Sampling product',coopsProduct]);
       sources.push(...(discovery.requests||[]).map(x=>x.url));
     }
@@ -935,7 +949,7 @@
   function rememberEvidence(id,scope,value,requests=[]) {
     if (!value) return;
     const key=SiteShortlist.key(id,scope.hazard,scope.measurement), old=projectEvidence.get(key);
-    if (old?.level===3 && value.level<3 || old && value.level===0 && old.level!==0) return;
+    if (old?.level===3 && value.level<3 || old && value.level===0 && old.level!==0 && !(old.coverage&&value.coverage)) return;
     projectEvidence.set(key,{...value,checkedAt:value.checkedAt??(value.savedPreview?null:new Date().toISOString()),source:requests.at(-1)?.url || byId.get(id).documentation_url});
   }
   function recordPreview(id,response,scope,savedPreview=false) {
@@ -984,7 +998,10 @@
             if(!run.signal.aborted) collect(id,scope,SiteShortlist.fileEvidence(accessProfile(id),response,query),response.requests);
           }
         }catch(error){
-          if(!run.signal.aborted) collect(id,scope,{level:0,label:'Check unavailable',detail:userError(error)});
+          if(!run.signal.aborted){
+            const coverage=supported.has(id)?SiteShortlist.stationSummary(id,scope.hazard,{stations:[],complete:false,error},query):null;
+            collect(id,scope,{level:0,label:'Check unavailable',detail:userError(error),...(coverage?{coverage}:{})});
+          }
         }
       }
     };
@@ -1071,6 +1088,12 @@
       const kind=result.productId==='ghcn_daily'?(observation.savedPreview?'saved quantified':'quantified'):observation.savedPreview?'saved':'returned';
       return count+' of '+total+' project '+(total===1?'day':'days')+' with '+kind+' values at '+observation.stationId;
     }
+    if(observation?.coverage){
+      const c=observation.coverage;
+      if(c.matching)return (result.productId==='grdc_discharge'?'Listed years':'Listed dates')+' overlap at '+c.matching+(c.matching===1?' station':' stations')+(c.unresolved?' · '+c.unresolved+' unresolved':'');
+      if(!c.complete||c.unresolved)return 'Station dates unresolved';
+      return c.total?'No matching period listed':'No station dates to check';
+    }
     const segments = result.temporalSegments || [];
     if (!segments.length) return 'Dates not assessed';
     const time=rules[result.productId]?.time;
@@ -1118,7 +1141,7 @@
     grid.append(node('div',{class:'sc-matrix-head','aria-hidden':'true'},node('span',{},'Dataset'),node('span',{},'Screening result'),node('span',{},'Date coverage')),rows);
     const start=Date.parse(query.start),end=Date.parse(query.end)+86400000,span=end-start;
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC',...(query.start.slice(0,4)!==query.end.slice(0,4)?{year:'numeric'}:{})});
-    const projectDates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).formatRange(start,Date.parse(query.end)).replace(/\s*–\s*/g,'–');
+    const projectDates=displayDates(query);
     const order={fit:0,find:1,check:2,outside:3};
     const ordered=compact || hazardFilter&&!canExpand?[...picks]:[];
     const position=id=>ordered.includes(id)?ordered.indexOf(id):Infinity;
@@ -1146,7 +1169,8 @@
       const availability=evidenceFor(result.productId);
       const role=[SiteShortlist.publisher(product.provider).name,kind,timeLabels[rule.time_step]].filter(Boolean).join(' · ');
       const resolutionLabels=(result.resolutionChecks||[]).map(c=>c.label).filter(label=>label!==result.label);
-      control.append(node('span',{class:'sc-matrix-name'},product.product_name,compact?node('small',{},(extras?'Selected for inspection · ':'')+role):null),node('span',{class:'sc-matrix-status'},[result.label,...resolutionLabels].join(' · '),availability?node('small',{class:'sc-availability-note',title:availability.detail},availability.label):null),
+      const finding=availability?.coverage?.total?availability.coverage.summary:availability?.label;
+      control.append(node('span',{class:'sc-matrix-name'},product.product_name,compact?node('small',{},(extras?'Selected for inspection · ':'')+role):null),node('span',{class:'sc-matrix-status'},[result.label,...resolutionLabels].join(' · '),availability?node('small',{class:'sc-availability-note',title:availability.detail},finding):null),
         node('span',{class:'sc-matrix-period'},track,node('span',{class:'sc-matrix-date-text'},coverage)),node('span',{class:'sc-matrix-arrow','aria-hidden':'true'},'›'));
       rows.append(control);
     }
@@ -1179,7 +1203,7 @@
     if(compact&&!picks.size){
       const volume=measurementId==='design-rain'&&scoped.find(r=>r.productId==='noaa_atlas14_precip_frequency'&&r.label==='Check published PFDS volume');
       const message=volume?'Verify local coverage for “'+choice[1]+'”. '+volume.reasons[0]+' Choose NOAA Atlas 14 above for details.':
-        measurementId==='measured-swe'?'No station-measured SWE candidate in the reviewed NRCS directory for this footprint and period. Choose modelled snow water equivalent to inspect alternatives.':
+        measurementId==='measured-swe'?snotelSummary(accessProfile('nrcs_snotel_daily_swe',query).stationDirectory).summary+' Open SNOTEL to review station dates or choose modelled snow water equivalent.':
         choice?'No direct candidate for “'+choice[1]+'” in this footprint and period. Compare all datasets to inspect the coverage findings.':
         'No starting point identified for these dates and location. You can still open any record.';
       noFit=p(message,'sc-matrix-empty');
@@ -1906,8 +1930,14 @@
     if(discovery?.stations?.length||sample)showProjectMap();
     if (!dirty) {
       if(selectedId==='grdc_discharge') mapApi?.setStations(grdc.stations,grdc.selected);
-      else mapApi?.setStations(discovery?.stations || (sample ? [sample.station] : []), selectedStationId);
+      else mapApi?.setStations(discovery?.stations || (sample ? [sample.station] : []), selectedStationId,stationHazard());
     }
+  }
+  function grdcSummary(){
+    return SiteShortlist.stationSummary('grdc_discharge','',{stations:grdc.stations,complete:!grdc.catalogue.skipped},query);
+  }
+  function snotelSummary(stations){
+    return SiteShortlist.stationSummary('nrcs_snotel_daily_swe','',{stations,complete:true},query);
   }
   function renderGrdcCatalogue(body, product) {
     const card=node('section',{class:'sc-access-route','aria-label':'GRDC station catalogue'},node('h3',{},'Check GRDC stations'));
@@ -1939,12 +1969,12 @@
     if(grdc.catalogue){
       if(grdc.query!==query){
         grdc.stations=GrdcCatalogue.match(grdc.catalogue,query,SiteGeometry);grdc.query=query;grdc.selected='';grdc.page=0;
-        if(grdc.stations.some(s=>s.dateState==='Year ranges overlap'))
-          rememberEvidence('grdc_discharge',grdc.scope,{level:2,label:'Stations in imported catalog',detail:'GRDC-listed station years overlap the project. Check available discharge values.'});
+        const coverage=grdcSummary();
+        rememberEvidence('grdc_discharge',grdc.scope,{level:coverage.matching?2:0,label:coverage.summary,coverage,
+          detail:'Imported GRDC catalogue only. Check station years and available discharge values separately.'});
       }
       const {name,skipped,stations}=grdc.catalogue, matches=grdc.stations;
-      const allOutside=matches.length>0&&matches.every(s=>s.dateState==='Outside project years');
-      card.append(node('p',{class:'sc-status-line',role:'status'},matches.length.toLocaleString()+' spatial matches from '+stations.length.toLocaleString()+' stations in '+name+'.'+(allOutside?' All matched records fall outside the project years.':'')+(skipped?' Skipped '+skipped+' invalid rows.':'')));
+      card.append(node('p',{class:'sc-status-line',role:'status'},node('strong',{},grdcSummary().summary),' Checked listed years for '+stations.length.toLocaleString()+' stations in '+name+'.'+(skipped?' Skipped '+skipped+' invalid rows.':'')));
       if(matches.length){
         const pageStart=grdc.page*grdcPageSize, list=node('ul',{class:'sc-grdc-list','aria-label':'Matching GRDC stations'});
         for(const s of matches.slice(pageStart,pageStart+grdcPageSize)){
@@ -2079,7 +2109,13 @@
         }
       }
       card.append(choices);
-      if(profile.strategy==='awdb-daily')card.append(p('Station choices use the NRCS directory checked '+data.snotelStations.directoryCheckedAt.slice(0,10)+', project search bounds and station operating dates. Daily SWE availability must be checked in the response.','sc-access-output-note'));
+      if(profile.strategy==='awdb-daily'){
+        const stations=profile.stationDirectory,other=stations.filter(s=>s.dateState==='outside_period');
+        card.append(node('p',{class:'sc-status-line'},node('strong',{},snotelSummary(stations).summary)),
+          p('The NRCS directory was checked '+data.snotelStations.directoryCheckedAt.slice(0,10)+'. Station operating dates do not confirm daily SWE values. Check the response for gaps.','sc-access-output-note'));
+        if(other.length)card.append(node('details',{class:'sc-disclosure',...(other.length===stations.length&&other.length<=5?{open:''}:{})},
+          node('summary',{},'Outside your dates ('+other.length+')'),node('ul',{},other.map(s=>node('li',{},s.label)))));
+      }
     }
     const actions = node('div', {class: 'sc-access-actions'});
     const primaryLabel = profile.canDiscover ? 'Find matching provider files' : profile.kind === 'files' ? 'Show download files' : profile.kind === 'external' ? 'Show provider steps' : 'Show download steps';
@@ -2414,6 +2450,22 @@
     if (pending.length) {const retry = button('Check next '+Math.min(10,pending.length)+(pending.length===1?' station (':' stations (')+pending.length+' awaiting checks or retry)', () => runCoopsRetry(pending.map(station => station.id)), 'btn small', {id: 'sc-coops-retry'}); retry.disabled = !!loading || dirty; box.append(retry);}
     return box;
   }
+  function directorySummary(){
+    return SiteShortlist.stationSummary(selectedId,stationHazard(),discovery,query);
+  }
+  function stationDateLabel(station){
+    if(selectedId==='noaa_coops_water_level'){
+      const {state,label}=coopsStatus(station);
+      return {state,label};
+    }
+    const state=SiteShortlist.stationPeriod(selectedId,stationHazard(),station,query);
+    const label={match:'Listed dates overlap',outside_period:'Outside your dates',product_not_listed:'Requested element not listed',unresolved:station.locationConflict?'Location needs review':'Record dates unresolved'}[state];
+    return {state,label};
+  }
+  function listedPeriods(station){
+    const entries=station.seriesMetadata||station.variables||station.coopsAvailability?.selectedPeriods||[];
+    return entries.map(v=>[v.key||v.product||'',v.first||v.start?.slice(0,10)||'?', 'to',v.last||v.end?.slice(0,10)||'?'].filter(Boolean).join(' ')).join(' · ');
+  }
   function renderProvider(body, product, screening) {
     const guidance = {
       ghcn_daily: 'Choose a station using element coverage, elevation and distance. Compare up to three stations by days with quantified values in the first 31 project days.',
@@ -2440,6 +2492,10 @@
           if (updated.coopsAvailability) updated.coopsAvailability = SiteProviders.assessCoopsStation(updated,query);
           return updated;
         });
+        if(discovery){
+          if(!coopsCounts().matching)coopsFilter='all';
+          recordStations(selectedId,discovery,evidenceScope());renderOverview();
+        }
         renderPanel(); document.getElementById('sc-coops-product')?.focus({preventScroll:true});
       });
       body.append(node('div',{class:'sc-coops-product'},node('label',{for:'sc-coops-product'},'Water-level product'),productSelect,p('Hourly heights can miss short-lived peaks. NOAA also provides monthly and daily means.','sc-station-note'),p(coopsDateGuidance,'sc-station-note')));
@@ -2453,17 +2509,27 @@
     if (networkError) body.append(node('div', {class: 'sc-error', role: 'alert'}, networkError, discovery?.stations?.length ? ' Loaded candidates are retained.' : ' No candidates were accepted. Inspect the error before starting a fresh search.'));
     if (discovery) {
       const stations = discovery.stations || [];
-      const inside = stations.filter(station => station.relation === 'inside').length;
+      const coverage=directorySummary();
       const state = discovery.savedExample ? 'Saved example · not a live search census' : discovery.complete ? 'Provider search complete' : discovery.cancelled ? 'Search cancelled · results incomplete' : discovery.continuation ? 'More provider pages available' : discovery.paginationComplete ? 'All result pages read; some locations remain unresolved' : 'Search incomplete';
-      const stats = node('div', {class: 'sc-station-totals ' + (discovery.error ? 'failure' : discovery.complete && stations.length ? 'success' : 'warning')}, node('strong', {}, stations.length + (stations.length===1?' station found':' stations found')), node('span', {}, query.mode === 'area' ? inside + ' inside / on boundary · ' + (stations.length - inside) + ' outside within buffer' : 'Within the selected point radius'), badge(state, discovery.complete && !discovery.savedExample ? 'live' : 'unresolved'));
+      const stats = node('div', {class: 'sc-station-totals ' + (discovery.error ? 'failure' : coverage.complete && coverage.matching ? 'success' : 'warning')}, node('strong', {}, coverage.summary), badge(state, coverage.complete ? 'live' : 'unresolved'));
       body.append(stats);
       if (selectedId === 'noaa_coops_water_level' && stations.length) body.append(renderCoopsSummary());
-      if (Number.isFinite(discovery.searchedRecordsTotal)) body.append(p(discovery.searchedRecordsTotal + ' station records read from the provider.', 'sc-status-line'));
+      else if(stations.length){
+        const single=stations.length===1&&selectedId==='usgs_streamflow'&&stations[0].seriesMetadata?.length===1?stations[0]:null;
+        let note='The date check uses listed '+coverage.scope+' periods. Individual observations can have gaps.';
+        if(coverage.complete&&!coverage.matching&&!coverage.unresolved){
+          if(single?.end&&single.end<query.start)note='USGS lists daily means through '+displayDates({start:single.end,end:single.end})+'. For '+displayDates(query)+', check the separate continuous flow record below.';
+          else if(single?.start&&single.start>query.end)note='The listed daily mean series starts '+displayDates({start:single.start,end:single.start})+', after '+displayDates(query)+'.';
+          else note='No listed '+coverage.scope+' period overlaps '+displayDates(query)+'. Check another period or product.';
+        }
+        body.append(p(note,'sc-status-line'));
+      }
+      if (Number.isFinite(discovery.searchedRecordsTotal)) body.append(p(discovery.searchedRecordsTotal + (discovery.searchedRecordsTotal===1?' provider metadata row read':' provider metadata rows read')+' before spatial filtering and deduplication.', 'sc-status-line'));
       if (!stations.length) {
         const message = selectedId === 'noaa_coops_water_level'
           ? 'The current and historical NOAA water-level station lists have no mapped station in this search area. The date range applies when checking a station’s observations. Try a wider area or another tide-gauge network.'
-          : 'No stations matched these dates and this area. Nearby stations may have older or newer records, and provider coordinates can be wrong. Search the provider by name or ID and try without a date filter.';
-        body.append(node('div', {class: 'sc-empty'}, node('strong', {}, discovery.complete ? 'No candidate stations matched this provider search' : 'No matching candidates loaded yet'), discovery.complete ? message : discovery.error ? 'The search failed. An empty list is not evidence of no stations.' : 'The search is incomplete. Continue when another page is available.'));
+          : (selectedId==='usgs_streamflow'?'The USGS daily mean discharge directory':'The NOAA daily weather directory')+' lists no station in this search area across the available dates. Try a wider search or check the provider’s station coordinates.';
+        body.append(node('div', {class: 'sc-empty'}, node('strong', {}, coverage.complete ? 'No listed station in the search area' : 'No locations confirmed yet'), coverage.complete ? message : discovery.error ? 'The search failed. An empty list is not evidence of no stations.' : 'The search is incomplete. Continue when another page is available.'));
       }
       else body.append(renderStationBrowser());
       const searchActions = node('div', {class: 'sc-detail-actions'});
@@ -2477,8 +2543,10 @@
     if (selectedId === 'ghcn_daily') {
       const groups=SiteProviders.nearbyLocationConflicts(query);
       const recovery=node('details',{class:'sc-disclosure',...(groups.length || discovery && discovery.stations.length<3 ? {open:''}:{})},node('summary',{},'Missing a station? Search by name or ID'),
-        p('Station coordinates come from NOAA and can be wrong. Nearby records may also fall outside your dates. Search by name or ID, or remove the dates on the provider site.'),
+        p('The NOAA directory search covers all dates. Coordinates can be wrong. Search by name or ID to check the station history.'),
         link('https://www.ncei.noaa.gov/access/search/data-search/daily-summaries','Search NOAA by station name or ID ↗'));
+      if(discovery?.error)recovery.append(p('If search is unavailable, check NOAA’s station files. Inventory years give approximate coverage only.'),
+        link('https://www.ncei.noaa.gov/pub/data/ghcn/daily/','NOAA station files and element inventory ↗'));
       for (const group of groups) {
         recovery.append(p(group.name+': records nearly coincide after a coordinate sign flip. Nearby members are listed below. Check their history; neither location is assumed correct.','sc-callout'));
         for(const station of group.stations) recovery.append(p(station.id+' · '+station.lat+', '+station.lon+' · elevation '+station.elevationM+' m'),link(SiteProviders.requestURL('ghcn_daily',station,query),'View bounded observations for '+station.id+' ↗'));
@@ -2488,8 +2556,13 @@
   }
   function filteredStations() {
     const coops = selectedId === 'noaa_coops_water_level', rank = station => coopsStatus(station).state === 'match' ? 0 : coopsStatus(station).state === 'partial' ? 1 : coopsGroup(station) === 'unresolved' ? 2 : 3;
+    const order=new Map();
+    if(!coops)for(const s of discovery?.stations||[]){
+      const state=stationDateLabel(s).state;
+      order.set(s,state==='match'?0:state==='unresolved'?1:2);
+    }
     return (discovery?.stations || []).filter(station => (!coops || coopsFilter === 'all' || coopsGroup(station) === coopsFilter) && (stationRelation === 'all' || station.relation === stationRelation) && (selectedId !== 'ghcn_daily' || stationNetwork === 'all' || SiteProviders.ghcnNetwork(station.id).networkLabel === stationNetwork) && (!stationSearch || [station.name, station.id, ...(station.variables || []).map(variable => variable.key)].join(' ').toLowerCase().includes(stationSearch.toLowerCase())))
-      .sort((a,b) => (selectedId==='ghcn_daily' && stationSort==='distance'?(a.distanceKm??Infinity)-(b.distanceKm??Infinity):0) || (selectedId==='ghcn_daily' ? Number(!!a.locationConflict)-Number(!!b.locationConflict) ||
+      .sort((a,b) => (selectedId==='ghcn_daily' && stationSort==='distance'?(a.distanceKm??Infinity)-(b.distanceKm??Infinity):0) || (!coops && order.get(a)-order.get(b)) || (selectedId==='ghcn_daily' ? Number(!!a.locationConflict)-Number(!!b.locationConflict) ||
         Number(b.relation==='inside')-Number(a.relation==='inside') ||
         (b.checkedReporting?.[stationHazard()]?.count??-1)-(a.checkedReporting?.[stationHazard()]?.count??-1) ||
         (SiteShortlist.ghcnHint(b,stationHazard(),query)?.score??-1)-(SiteShortlist.ghcnHint(a,stationHazard(),query)?.score??-1) : 0) ||
@@ -2572,6 +2645,9 @@
       if (coops) {
         rows.lastChild.firstElementChild.append(node('span', {class: 'sc-coops-status ' + coopsGroup(station)}, coopsStatus(station).label));
         if (station.coopsPreview) rows.lastChild.firstElementChild.append(node('small', {class: 'sc-coops-preview-state'}, station.coopsPreview.state === 'retrieved' ? 'Live preview retrieved · ' + station.coopsPreview.datum : station.coopsPreview.state === 'no_data' ? 'No data in the attempted preview window' : 'Preview attempt failed'));
+      }else{
+        const period=stationDateLabel(station);
+        rows.lastChild.firstElementChild.append(node('span',{class:'sc-coops-status '+(period.state==='match'?'matching':period.state==='unresolved'?'unresolved':'incompatible')},period.label));
       }
     }
     if (!filtered.length) rows.append(p(coops && !stationSearch && stationRelation === 'all' && coopsFilter === 'matching' ? 'No metadata matches are available in this group. Open Mismatches to inspect exclusions, or Unresolved / choose datum for checks that need review. All stations remain available.' : discovery.complete ? 'No loaded candidates match these filters. The provider search is complete.' : 'No loaded candidates match these filters. The provider search is incomplete.', 'sc-status-line'));
@@ -2582,22 +2658,27 @@
     let details = null;
     if (station) {
     const checkedCoops = coops && !!station.coopsAvailability && coopsStatus(station).state !== 'unchecked';
-    const preview = previewWindow(station), retrieveButton = button(preview.available === false ? 'No overlapping preview window' : 'Retrieve ' + preview.days + '-day preview', () => runRetrieval(false), 'btn primary small'); retrieveButton.disabled = !!loading || dirty || preview.available === false;
+    const preview = previewWindow(station),missingElements=preview.coverageStatus==='product_not_listed';
+    const retrieveButton = button(missingElements?'No supported elements listed':preview.available === false ? 'No overlapping preview window' : 'Retrieve ' + preview.days + '-day preview', () => runRetrieval(false), 'btn primary small'); retrieveButton.disabled = !!loading || dirty || preview.available === false;
     const ghcn = selectedId === 'ghcn_daily';
     const metadataLimited = ghcn && preview.available !== false && (preview.start > preview.requestedStart || preview.end < preview.requestedEnd && preview.days < preview.maxDays);
-    details = node('div', {class: 'sc-selected-station'}, node('span', {class: 'sc-label'}, 'Selected candidate'), node('strong', {}, station.name || station.id),
+    details = node('div', {class: 'sc-selected-station'}, node('span', {class: 'sc-label'}, 'Selected station'), node('strong', {}, station.name || station.id),
       node('dl', {class: 'sc-facts'}, fact('Location', siteLabel(station)), checkedCoops ? fact((coopsStatus(station).productLabel || 'Six-minute') + ' inventory (metadata)', (coopsStatus(station).selectedPeriods || coopsStatus(station).periods)?.length ? (coopsStatus(station).selectedPeriods || coopsStatus(station).periods).length + ' listed intervals; exact bounds below.' : 'No interval confirmed; see the metadata result below.') : fact('Station record (metadata)', station.start || station.end ? (station.start || 'Unknown start') + ' → ' + (station.end || 'Unknown end') : 'Not established by this lookup'),
+        !coops?fact('Date check',stationDateLabel(station).label):null,
+        station.seriesMetadata?.length>1?fact('Daily discharge periods',listedPeriods(station)):null,
         gaugeAreaFacts(station).map(([label,value])=>fact(label,value)),
         station.variables?.length ? fact('Record elements (metadata)', station.variables.map(variable => variable.key + ': ' + (variable.start || '?') + ' → ' + (variable.end || '?')).join('; ')) : null),
       station.note && !checkedCoops ? p(station.note, 'sc-station-note') : null,
       ghcn ? p('Selected period: ' + dateRange(query) + '.', 'sc-station-note') : null,
       ghcn ? link('https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt', 'Station numbering system · '+SiteProviders.ghcnNetwork(station.id).networkLabel+' ↗') : null,
-      coops && preview.available === false ? null : p(preview.available === false ? 'No overlap with the project dates.' : 'Preview · '+previewPeriod(preview)+(metadataLimited?' · limited by NOAA station dates':preview.shifted?' · starts at the first overlapping record':''),'sc-station-note'),
+      preview.available === false ? null : p('Preview · '+previewPeriod(preview)+(metadataLimited?' · limited by NOAA station dates':preview.shifted?' · starts at the first overlapping record':''),'sc-station-note'),
       ...(preview.notes || []).filter(note => !coops || note !== coopsStatus(station).message && !note.startsWith('Preview request:')).map(note => p(note, 'sc-station-note')));
     if (ghcn && Number.isFinite(station.elevationM)) details.append(p('NOAA inventory elevation · '+station.elevationM+' m','sc-station-note'));
     if(selectedId==='usgs_streamflow')details.append(node('p',{class:'sc-station-note'},
       gaugeAreaNote+' ',
       link('https://waterdata.usgs.gov/monitoring-location/'+encodeURIComponent(station.id)+'/','USGS station record')));
+    if(ghcn&&preview.available!==false&&['outside_period','product_not_listed'].includes(stationDateLabel(station).state))
+      details.append(p('Other weather elements may be available. A preview checks the station file and may contain only those other elements.','sc-callout'));
     if (station.locationConflict) details.append(p(station.locationConflict.message,'sc-callout'),link(station.locationConflict.source,'Location conflict source ↗'));
     if (coops) renderCoopsStationDetails(details, station, preview); else details.append(retrieveButton);
     if (station.elevationNote) details.append(p(station.elevationNote,'sc-callout'),link(station.elevationCheckUrl,'USGS terrain at the NOAA coordinates ↗'));
@@ -2613,9 +2694,17 @@
     const missingDetails = selectedId === 'usgs_streamflow' ? page.filter(SiteProviders.needsUSGSDetails) : [];
     const loadDetails = missingDetails.length ? button('Load names and catchment details for this page',()=>runStationDetails(missingDetails),'btn small',{id:'sc-station-details'}) : null;
     if (loadDetails) loadDetails.disabled=dirty||!!loading;
-    const compareReporting=selectedId==='ghcn_daily' && filtered.length>1 ? button('Compare reporting at up to 3 stations',()=>checkGhcnReporting(filtered.slice(0,3)),'btn small',{disabled:loading||dirty?'':undefined}) : null;
+    const comparable=[];
+    if(selectedId==='ghcn_daily'){
+      const period=reportingPeriod();
+      for(const s of filtered){
+        if(SiteShortlist.stationPeriod(selectedId,stationHazard(),s,period)==='match')comparable.push(s);
+        if(comparable.length===3)break;
+      }
+    }
+    const compareReporting=comparable.length>1 ? button('Compare reporting at up to 3 stations',()=>checkGhcnReporting(comparable),'btn small',{disabled:loading||dirty?'':undefined}) : null;
     return node('div', {class: 'sc-station-box'}, node('div', {class: 'sc-station-filters'}, stationFind, relationSelect, networkSelect,sortSelect), compareReporting, rows, loadDetails,
-      node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-station-page-status', tabindex: '-1'}, filtered.length + (coops ? ' listed' : filtered.length === 1 ? ' match' : ' matches') + ' · display page ' + (stationPage + 1) + ' / ' + pages), node('span', {}, previous, next)),
+      node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-station-page-status', tabindex: '-1'}, filtered.length + (stationSearch ? filtered.length === 1 ? ' match' : ' matches' : ' listed') + ' · display page ' + (stationPage + 1) + ' / ' + pages), node('span', {}, previous, next)),
       details);
   }
   function stationNetworkBadge(id) {
@@ -2642,6 +2731,7 @@
           sample = null; stationDownloadPlan = null; savedLabel = ''; networkError = ''; activeSeries = 0;
           delete discovery.emptyPreview;
           if (coopsGroup(updated) === 'matching' && coopsFilter !== 'all') coopsFilter = 'matching';
+          recordStations(selectedId,discovery,evidenceScope());renderOverview();
           announce.textContent = 'Datum explicitly chosen: ' + select.value + '. ' + assessed.message;
           renderPanel(); document.getElementById('sc-coops-datum')?.focus({preventScroll: true});
         } catch (error) {networkError = userError(error); renderPanel();}
@@ -2689,8 +2779,8 @@
   function renderStationDownload(details, station, preview) {
     if (selectedId === 'usgs_streamflow') {
       const routes = SiteProviders.usgsStationLinks(station.id,query);
-      if (routes.length) details.append(node('details', {class:'sc-disclosure sc-usgs-routes'}, node('summary', {}, 'Continuous flow, stage and annual peaks at USGS'),
-        p((routes[0].projectDates?'Continuous records use the project dates in UTC. Annual peaks cover all years.':'These links browse all available dates.')+' USGS shows matching observations for this station. Follow the page links for more records.', 'sc-station-note'),
+      if (routes.length) details.append(node('details', {class:'sc-disclosure sc-usgs-routes',...(preview.available===false?{open:''}:{})}, node('summary', {}, 'Continuous flow, stage and annual peaks at USGS'),
+        p((routes[0].projectDates?'Continuous records use the project dates in UTC. Annual peaks cover all years.':'These links browse all available dates.')+' Check each product separately. Continuous readings do not establish a published daily mean.', 'sc-station-note'),
         node('div', {class:'sc-source-links'}, routes.map(route=>link(route.url, route.label+' ↗')))));
     }
     if (!window.SiteStationDownload) return;
@@ -2784,7 +2874,7 @@
     selectedStationId = id; sample = null; stationDownloadPlan = null; savedLabel = ''; activeSeries = 0;
     delete discovery.emptyPreview;
     networkError = discovery.error?.message || '';
-    announce.textContent = networkError || 'Station selected. Retrieve a preview to check this station and period.';
+    announce.textContent = networkError || 'Station selected. '+stationDateLabel(discovery.stations.find(s=>s.id===id)).label+'.';
     if (fromMap) {stationSearch = ''; stationRelation = 'all'; stationNetwork = 'all'; if (selectedId === 'noaa_coops_water_level') coopsFilter = 'all'; stationPage = Math.max(0, Math.floor(filteredStations().findIndex(station => station.id === id) / stationPageSize));}
     renderPanel();
     const selected = panel.querySelector('.sc-station-row[aria-pressed="true"]');
@@ -2792,32 +2882,17 @@
   }
   function mergeDiscovery(response) {
     const previous = discovery || {stations: [], requests: [], notes: []};
-    const updates = response.stations || [];
-    // A resumed CO-OPS directory must use the same list precedence and ordering as an uninterrupted lookup.
-    const stations = selectedId === 'noaa_coops_water_level' && previous.stations.length
-      ? SiteProviders.mergeStations([...previous.stations, ...updates])
-      : mergeStationUpdates(previous.stations, updates);
-    discovery = {...previous, ...response, stations, requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [],
+    const {otherStations=[],...batch}=response;
+    const updates = (response.stations || []).concat(otherStations);
+    // A resumed directory must classify duplicate IDs and periods exactly
+    // like an uninterrupted search, including entries from the other list.
+    const stations = SiteProviders.mergeStations([...previous.stations, ...updates]);
+    discovery = {...previous, ...batch, stations, candidateCount:stations.length, requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [],
       batchHistory: [...(previous.batchHistory || []), {candidateCount: updates.length, notes: response.notes || [], complete: response.complete === true, cancelled: response.cancelled === true, error: response.error || null, requests: response.requests || []}],
       complete: response.complete === true, paginationComplete: response.paginationComplete ?? response.complete === true,
       error: response.error || null, cancelled: response.cancelled === true, continuation: response.continuation || null,
       searchedRecordsTotal: response.searchedRecordsTotal ?? ((previous.searchedRecordsTotal || 0) + (response.searchedRecords || 0)), savedExample: false};
     if (!stationChoiceRequired && !selectedStationId && discovery.stations.length && selectedId !== 'noaa_coops_water_level' && !stationSearch && stationRelation === 'all' && stationNetwork === 'all') selectedStationId = filteredStations()[0]?.id||'';
-  }
-  function mergeStationUpdates(previous, updates) {
-    const stations = new Map(previous.map(station => [station.id, station]));
-    for (const station of updates) {
-      const existing = stations.get(station.id), merged = {...existing, ...station};
-      if (existing?.name && existing.name !== existing.id && (!station.name || station.name === station.id)) merged.name = existing.name;
-      for (const field of ['variables', 'seriesMetadata', 'metadataRequests']) {
-        const values = [...(existing?.[field] || []), ...(station[field] || [])];
-        if (values.length) merged[field] = [...new Map(values.map(value => [JSON.stringify(value), value])).values()];
-      }
-      const starts = [existing?.start, station.start].filter(Boolean).sort(), ends = [existing?.end, station.end].filter(Boolean).sort();
-      if (starts.length) merged.start = starts[0]; if (ends.length) merged.end = ends[ends.length - 1];
-      stations.set(station.id, merged);
-    }
-    return [...stations.values()];
   }
   function cancelUserRequest() {
     if (['discovery', 'coops-preflight'].includes(loadingKind) && controller) {controller.abort(); loading = loadingKind === 'coops-preflight' ? 'Stopping metadata checks and retaining completed results…' : 'Stopping search and retaining accepted pages…'; renderPanel();}
@@ -2846,7 +2921,8 @@
       update(result); discovery.coopsPreflight.running = false;
       if (result.error) networkError = result.error.message || 'Station metadata checks stopped before all candidates were attempted.';
       const counts = coopsCounts();
-      announce.textContent = counts.found + ' stations found; ' + counts.matching + ' metadata matches (' + counts.partial + ' partial), ' + counts.incompatible + ' mismatches, ' + counts.unresolved + ' unresolved or awaiting a datum choice.';
+      if(!counts.matching&&coopsFilter==='matching')coopsFilter='all';
+      announce.textContent = networkError||directorySummary().summary;
     } catch (error) {
       if (token !== generation) return;
       networkError = error.name === 'AbortError' ? 'Station metadata checks cancelled. Completed checks are retained.' : 'Station metadata check failed: ' + (userError(error) || 'provider unavailable');
@@ -2858,7 +2934,8 @@
     if (selectedId !== 'noaa_coops_water_level' || dirty || loading || !discovery) return;
     const stations = discovery.stations.filter(station => ids.includes(station.id));
     cancelPending(); networkError = ''; controller = new AbortController(); const token = generation;
-    try {await checkCoopsCandidates(stations, token, controller.signal, true);}
+    try {await checkCoopsCandidates(stations, token, controller.signal, true);
+      if(token===generation){recordStations(selectedId,discovery,evidenceScope());renderOverview();}}
     finally {if (token === generation) {loading = ''; loadingKind = ''; controller = null; renderPanel();}}
   }
   async function runDiscovery(resume = false) {
@@ -2883,18 +2960,21 @@
       if (selectedId === 'noaa_coops_water_level' && discovery.stations.length && !controller.signal.aborted) await checkCoopsCandidates(discovery.stations, token, controller.signal);
       if (token !== generation) return;
       recordStations(selectedId,discovery,scope);renderOverview();
-      if (selectedId !== 'noaa_coops_water_level') announce.textContent = discovery.stations.length + ' candidates loaded. ' + (discovery.complete ? 'Provider search complete.' : 'Search incomplete; inspect its scope and continuation.');
+      announce.textContent = networkError || directorySummary().summary;
     } catch (error) {
       if (token !== generation) return;
       networkError = error.name === 'AbortError' ? 'Station search cancelled.' : userError(error) || 'Station lookup failed.';
       discovery = {...(discovery || {stations: [], requests: [], notes: []}), complete: false, truncated: true, cancelled: error.name === 'AbortError', error: {message: networkError, code: error.code || error.name || 'LOOKUP'}};
+      recordStations(selectedId,discovery,scope);renderOverview();
       announce.textContent = networkError;
     } finally { if (token === generation) {loading = ''; loadingKind = ''; controller = null; renderPanel();} }
   }
+  function reportingPeriod(){
+    return {...query,end:new Date(Math.min(Date.parse(query.end),Date.parse(query.start)+30*86400000)).toISOString().slice(0,10)};
+  }
   async function checkGhcnReporting(stations) {
     if(dirty||loading||selectedId!=='ghcn_daily')return;
-    const hazard=stationHazard(), start=query.start, end=new Date(Math.min(Date.parse(query.end),Date.parse(start)+30*86400000)).toISOString().slice(0,10);
-    const period={...query,start,end};
+    const hazard=stationHazard(),period=reportingPeriod(),{start,end}=period;
     cancelPending();controller=new AbortController();const token=generation, signal=controller.signal;
     loadingKind='retrieval';loading='Checking reporting for '+start+' to '+end+'…';networkError='';renderPanel();
     const failures=[];
@@ -2902,7 +2982,7 @@
       for(const station of stations) {
         let count=0;
         try {
-          const response=await SiteProviders.retrieve('ghcn_daily',station,period,{signal});
+          const response=await SiteProviders.retrieve('ghcn_daily',station,period,{signal,preferredElements:SiteShortlist.elements(hazard)});
           count=SiteShortlist.previewEvidence('ghcn_daily',hazard,response)?.observationDays?.length||0;
         } catch(error) {
           if(token!==generation||signal.aborted)return;
@@ -2931,7 +3011,7 @@
     loading = 'Retrieving a bounded sample from the provider…'; loadingKind = 'retrieval'; renderPanel();
     try {
       const progress = text => {if (token===generation) {loading=text; renderPanel();}};
-      const response = await window.SiteProviders.retrieve(selectedId, station, query, {signal: controller.signal, allowUnverified, checkStationFile: true,
+      const response = await window.SiteProviders.retrieve(selectedId, station, query, {signal: controller.signal, allowUnverified, preferredElements:scopedPreviewKeys(), checkStationFile: true,
         onStationFile: () => progress('Checking NOAA’s original station file…'),
         onOpenArchive: () => progress('Checking the NOAA Open Data station archive…'),
         onAnnualArchive: () => progress('Checking the dates in NOAA’s annual archive…')});
@@ -3117,6 +3197,7 @@
     return rain>=0?rain:Math.max(0,series.findIndex(s=>s.points.some(hasValue)));
   }
   function alignGhcnPreview() {
+    if(selectedId==='ghcn_daily'&&discovery&&!discovery.savedExample&&!sample)recordStations(selectedId,discovery,evidenceScope());
     if (!sample || !scopedPreviewKeys()) return;
     activeSeries=preferredSeries(sample.series);
     recordPreview(selectedId,sample,evidenceScope(),Boolean(savedLabel));
@@ -3347,17 +3428,24 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function candidateSnapshot(includeStations = true) {
-    if (!discovery) return null;
-    return {productId: selectedId, query, loadedCandidateCount: discovery.stations.length,
+    if (!discovery) {
+      if(selectedId==='nrcs_snotel_daily_swe')return {productId:selectedId,query,metadataScreening:snotelSummary(accessProfile(selectedId,query).stationDirectory),
+        directoryCheckedAt:data.snotelStations.directoryCheckedAt,source:data.snotelStations.sourceUrl,qualification:'Operating dates only. Daily SWE must be checked separately.'};
+      if(selectedId==='grdc_discharge'&&grdc.catalogue&&grdc.query===query)return {productId:selectedId,query,metadataScreening:grdcSummary(),
+        directory:grdc.catalogue.name,qualification:'Year ranges from the imported catalogue only. Daily and monthly values must be checked separately.'};
+      return null;
+    }
+    return {productId: selectedId, query, loadedCandidateCount: discovery.stations.length, metadataScreening:directorySummary(),
       distanceDefinition: query.mode === 'area' ? 'Zero inside/on boundary; otherwise minimum distance to original polygon boundary, including holes.' : 'Distance to submitted project point.',
       distanceMethod: window.SiteGeometry.distanceMethod, complete: discovery.complete === true, paginationComplete: discovery.paginationComplete === true,
       incomplete: discovery.complete !== true, savedExample: !!discovery.savedExample, cancelled: !!discovery.cancelled, error: discovery.error || null,
       searchedRecordsTotal: discovery.searchedRecordsTotal ?? null, unlocatedRecordsTotal: discovery.unlocatedRecordsTotal ?? null, continuation: discovery.continuation || null,
-      requests: discovery.requests || [], notes: discovery.notes || [], historicalBatches: discovery.batchHistory || [], stations: includeStations ? discovery.stations : undefined,
+      requests: discovery.requests || [], notes: discovery.notes || [], historicalBatches: discovery.batchHistory || [],
+      stations: includeStations ? discovery.stations.map(s=>({...s,periodCheck:stationDateLabel(s)})) : undefined,
       ...(discovery.emptyPreview ? {emptyPreview:discovery.emptyPreview} : {}),
       ...(selectedId === 'noaa_coops_water_level' ? {coopsScreening: {...coopsCounts(), lastCheck: discovery.coopsPreflight || null,
         qualification: 'Metadata matches describe the explicitly selected water-level product/date/datum inventory only. Directory completion, attempted checks and actual preview responses are separate. Every loaded station remains exported, including mismatches and unchecked stations.'}} : {}),
-      qualification: 'All loaded candidates are exported without the display-page or text-filter limit. Completion is scoped to this provider route and query; it does not establish representative observations or complete data coverage.'};
+      qualification: 'Counts describe unique station locations and listed periods across all pages read, including stations outside the requested dates. A metadata match is not a count of observations. Check individual values, gaps and station suitability separately.'};
   }
   function exportStations() {
     if (!discovery || dirty) return;
@@ -3390,6 +3478,8 @@
       'Elevation (m)','Elevation note','Drainage area (mi²)','Hydrologic unit code','Site type','Station record start','Station record end','Element or series periods','Reported series units','Catalog unit guidance',
       'Water-level product','Datum','Inventory status','Location caution','Project','Requested start','Requested end','Search status','Documentation','Inventory build']];
     if(selectedId==='usgs_streamflow')rows[0].push('Contributing drainage area (mi²)');
+    rows[0].push('Record checked','Period check (metadata)');
+    const {scope}=directorySummary();
     const searchStatus = discovery.savedExample ? 'Saved example only' : discovery.complete ? 'Complete for provider query' : 'Incomplete provider search';
     const reference = query.mode==='area' ? 'Original footprint (0 inside or on boundary)' : 'Project point';
     for (const s of discovery.stations) {
@@ -3402,6 +3492,7 @@
         [...new Set(series.map(v=>v.unit).filter(Boolean))].join(' | '),product.units,s.coopsProduct,coops?.selectedDatum,coops?.label,s.locationConflict?.message,
         siteLabel(query),query.start,query.end,searchStatus,product.documentation_url,buildIdentity.id]);
       if(selectedId==='usgs_streamflow')rows.at(-1).push(s.contributingDrainageArea);
+      rows.at(-1).push(scope,stationDateLabel(s).label);
     }
     download(app.makeCSV(rows),'text/csv;charset=utf-8',selectedId+'_stations_'+query.start+'_'+query.end+'.csv');
   }
@@ -3462,10 +3553,15 @@
   }
   function briefStation() {
     const station=discovery?.stations.find(s=>s.id===selectedStationId) || sample?.station;
-    if (!station) return null;
+    if (!station) {
+      const coverage=discovery?directorySummary():selectedId==='grdc_discharge'&&grdc.catalogue&&grdc.query===query?grdcSummary():
+        selectedId==='nrcs_snotel_daily_swe'?snotelSummary(accessProfile(selectedId,query).stationDirectory):null;
+      return coverage?node('section',{},node('h2',{},'Station directory'),p(coverage.summary+' These checks use listed periods only.')):null;
+    }
     const location=query.mode==='area' && station.relation==='inside'?'Inside project area':
       Number.isFinite(station.distanceKm)?station.distanceKm.toFixed(2)+' km from the project '+(query.mode==='area'?'boundary':'point'):'';
     const block=node('section',{},node('h2',{},'Selected station'),p([station.name,station.id,location].filter(Boolean).join(' · ')));
+    if(discovery)block.append(p(directorySummary().summary),p(['Metadata',stationDateLabel(station).label,listedPeriods(station)].filter(Boolean).join(' · ')));
     const coops=selectedId==='noaa_coops_water_level';
     const areaFacts=gaugeAreaFacts(station);
     if(areaFacts.length)block.append(node('dl',{class:'sc-facts'},areaFacts.map(([key,value])=>fact(key,value))),

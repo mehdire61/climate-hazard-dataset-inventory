@@ -133,6 +133,40 @@ test('GLEAM screens the frozen archive and separates grid-cell values, time unit
  assert.ok(manifest.verification.label.includes(receipt.annual.cells[0].value.toFixed(3)));
  assert.equal(receipt.annual.cells[1].value,null);
 });
+test('SNOTEL keeps spatial hits before opening and after closure without offering out-of-period requests',()=>{
+ const id='nrcs_snotel_daily_swe';
+ const arrow={...point,lat:39.9155,lon:-105.76083,radiusKm:1,start:'2026-12-07',end:'2026-12-13'};
+ const brundage={...point,lat:45.04315,lon:-116.13253,radiusKm:1,start:'1983-04-01',end:'1983-04-02'};
+ for(const [q,stationTriplet,bound] of [[arrow,'305:CO:SNTL','2013-10-01'],[brundage,'370:ID:SNTL','1985-10-01']]){
+   const {stationDirectory,options}=access.describe(id,q);
+   assert.deepEqual(stationDirectory.map(s=>[s.id,s.distanceKm,s.dateState]),[[stationTriplet,0,'outside_period']]);
+   assert.ok(stationDirectory[0].label.includes(bound));
+   assert.deepEqual(options[0].choices.map(c=>c.value),['']);
+   assert.match(options[0].choices[0].label,/operating dates/);
+   assert.equal(access.hasSnotelStation(q),false);
+   assert.ok(access.prepare(id,q,{stationTriplet}).errors.length);
+   const onDate={...q,start:bound,end:bound},eligible=access.describe(id,onDate);
+   assert.equal(eligible.stationDirectory[0].dateState,'match');
+   assert.deepEqual(eligible.options[0].choices.map(c=>c.value),['',stationTriplet]);
+   assert.equal(access.hasSnotelStation(onDate),true);
+   assert.deepEqual(access.prepare(id,onDate,{stationTriplet}).errors,[]);
+ }
+ const mixed=access.describe(id,{...arrow,radiusKm:25});
+ assert.equal(mixed.stationDirectory[0].id,'305:CO:SNTL');
+ assert.ok(mixed.stationDirectory.some(s=>s.dateState==='match'&&s.end===null));
+ assert.deepEqual(mixed.options[0].choices.slice(1).map(c=>c.value),mixed.stationDirectory.filter(s=>s.dateState==='match').map(s=>s.id));
+});
+test('SNOTEL retains one unresolved directory entry for a station with an unknown start',()=>{
+ const id='nrcs_snotel_daily_swe',s={id:'test',name:'Unknown start',lat:point.lat,lon:point.lon,start:null,end:null};
+ const context={SiteGeometry:require('../src/geometry.js'),InventoryApp:{data:{access:require('../data/access.json'),snotelStations:{stations:[s,s]}}}};
+ require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../src/access.js'),'utf8'),context);
+ const {stationDirectory,options}=context.SiteAccess.describe(id,point);
+ assert.equal(stationDirectory.length,1);
+ assert.equal(stationDirectory[0].dateState,'unresolved');
+ assert.match(stationDirectory[0].label,/start unknown/);
+ assert.deepEqual(Array.from(options[0].choices,c=>c.value),['',s.id]);
+ assert.equal(context.SiteAccess.hasSnotelStation(point),true);
+});
 test('SNOTEL links use the selected station, original project dates, daily WTEQ and provider flags',()=>{
  const id='nrcs_snotel_daily_swe',q={...point,lat:45.04315,lon:-116.13253,start:'2024-04-01',end:'2024-04-03'};
  const choice={stationTriplet:'370:ID:SNTL'};
@@ -152,9 +186,16 @@ test('SNOTEL links use the selected station, original project dates, daily WTEQ 
  const geometry=require('../src/geometry.js');
  const polygon={...q,mode:'area',geometry:geometry.rectangle(-116.2,45,-116.1,45.1),bufferKm:0};
  assert.deepEqual(access.prepare(id,polygon,choice).errors,[]);
+ const [station]=access.describe(id,polygon).stationDirectory;
+ assert.deepEqual([station.id,station.name,station.relation,station.dateState,station.start,station.end],
+   [choice.stationTriplet,'Brundage Reservoir','inside','match','1985-10-01',null]);
  const hole=[...geometry.rectangle(-116.15,45.02,-116.12,45.06).coordinates[0]].reverse();
  const withHole={...polygon,geometry:{type:'Polygon',coordinates:[...polygon.geometry.coordinates,hole]}};
  assert.ok(access.prepare(id,withHole,choice).errors.length);
+ assert.deepEqual(access.describe(id,withHole).stationDirectory,[]);
+ const [nearby]=access.describe(id,{...withHole,bufferKm:2,start:'1983-04-01',end:'1983-04-02'}).stationDirectory;
+ assert.deepEqual([nearby.id,nearby.relation,nearby.dateState],[choice.stationTriplet,'nearby','outside_period']);
+ assert.ok(nearby.distanceKm>0&&nearby.distanceKm<=2);
  const folder=require('node:path').join(__dirname,'../docs/evidence/snotel');
  const receipts=JSON.parse(fs.readFileSync(folder+'/receipts.json'));
  for(const receipt of receipts){
