@@ -693,3 +693,16 @@
   .sc-plot-x,.sc-plot-y{font-size:11px}
   .sc-plot-footer button{min-height:42px}
 }
+@media(forced-colors:active){
+  .sc-case-choice[aria-pressed=true]{border-inline-start:6px solid ButtonText}
+  .sc-case-choice[aria-pressed=true] strong{text-decoration:underline;text-underline-offset:3px}
+  .sc-plot{--case-0:CanvasText;--case-1:LinkText}
+  .sc-plot-canvas svg path:not([fill]){stroke:GrayText;stroke-dasharray:1 4}
+  .sc-plot-point,.sc-plot-dot,.sc-plot-flag,.sc-plot-key:before{forced-color-adjust:none}
+  .sc-plot-flag{background:CanvasText}
+  .sc-plot-dot{box-shadow:0 0 0 2px Canvas}
+  .sc-plot-key-1:before{border-color:var(--case-1)}
+  /* Keep the two rainfall series distinguishable in monochrome palettes. */
+  .sc-plot-nairobi rect[fill="var(--case-1)"]{fill:Canvas;stroke:var(--case-1);stroke-width:2;vector-effect:non-scaling-stroke}
+  .sc-plot-nairobi .sc-plot-key-1:before{height:5px;border:2px solid var(--case-1)}
+}
