@@ -14,6 +14,17 @@
   function facts(entries){return entries.filter(([,value])=>value!==undefined&&value!==null&&value!=='').map(([key,value])=>[key,String(value)]);}
   // Normalize only the displayed epoch. Keep the provider's original value in project files.
   const displayEpoch=value=>value?.replace(/^(\d{4})\s*[-–]\s*(\d{4})$/,'$1–$2');
+  const km2PerMi2=2.589988110336;
+  const metricAreaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:3});
+  const metricArea=mi2=>' ('+metricAreaFormat.format(mi2*km2PerMi2)+' km²)';
+  // Keep native values in saved projects. Convert exact USGS area fields only when displayed.
+  function displayArea(label,value){
+    if(!['Gauge drainage area (USGS)','Contributing area (USGS)','Project polygon area (unbuffered)'].includes(label))return value;
+    const match=/^((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?) mi²$/.exec(value);
+    if(!match)return value;
+    const mi2=Number(match[1].replaceAll(',',''));
+    return Number.isFinite(mi2*km2PerMi2)?value+metricArea(mi2):value;
+  }
   function observationFacts(id,entries){
     const f=Object.fromEntries(entries),daily=id==='ghcn_daily',key=f['Series ID'];
     return entries.filter(([label])=>{
@@ -684,7 +695,7 @@
     const keptLineage=openLineage(value,keptResults),recorded=keptLineage[0].records;
     return {keptResults,keptFootprints,keptLineage,...(recorded===null?{}:{sharedInputs:recorded.map(r=>r.text)})};
   }
-  const api={schema,facts,observation,observationFacts,displayEpoch,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
+  const api={schema,facts,observation,observationFacts,displayEpoch,km2PerMi2,metricArea,displayArea,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
   root.SiteKeptResults=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

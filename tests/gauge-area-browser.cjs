@@ -87,6 +87,9 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
         await page.reload();
         await page.locator('#sc-project-file').setInputFiles({name:'gauge.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
         await page.getByRole('heading',{name:'Kept results (1)'}).waitFor();
+        await page.locator('.sc-kept-item summary').click();
+        const displayed=await page.locator('.sc-kept-item').innerText();
+        for(const text of ['62.2 mi² (161 km²)','47.4 mi² (123 km²)',expected+' ('+metric+')'])assert(displayed.includes(text),text);
         const reopened=JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Save reopenable project'})));
         assert.deepEqual(reopened.keptResults,saved.keptResults);
       }

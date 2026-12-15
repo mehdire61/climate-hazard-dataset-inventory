@@ -181,6 +181,7 @@ module.exports=async function compareKept(browser,base,download){
     await open({...fixture,keptResults:[primary,secondary]});
     assert.match(await panel.locator('table').innerText(),/Drainage area.*714 mi².*550 mi².*Contributing drainage area.*0 mi².*Unavailable/s);
     assert.match(await slider.getAttribute('aria-valuetext'),/2020-07-04.*5 ft³\/s.*3 ft³\/s/);
+    assert.match(await panel.locator('table').innerText(),/714 mi² \(1,850 km²\).*550 mi² \(1,420 km²\).*0 mi² \(0 km²\).*Unavailable/s);
     const gaps=await csv();
     assert.equal(gaps.length,5);
     assert.equal(gaps[1]['B minus A (ft³/s)'],'');

@@ -90,7 +90,7 @@
         return choice?.label||(field?.label||key.replace(/([A-Z])/g,' $1'))+' · '+(typeof value==='object'?JSON.stringify(value):value);
       }).join(' · ')||'No options recorded';
     }
-    return v;
+    return SiteKeptResults.displayArea(key,v);
   }
   function create({node,button,reveal,flagText,multiDayFlagText,chartTickScale,formatChartTick,unit,caseStudies,save}){
     const panel=node('section',{id:'sc-comparison',hidden:'',tabindex:'-1','aria-label':'Kept result comparison'});
@@ -189,7 +189,7 @@
         if(values.some(v=>v!==undefined&&v!==null&&v!==''))body.append(node('tr',{},node('th',{scope:'row'},label),
           values.map(v=>node('td',{},v===undefined||v===null||v===''?'—':v))));
       }
-      const fact=(key,label=key)=>add(label,records.map(r=>r.facts[key]));
+      const fact=(key,label=key)=>add(label,records.map(r=>SiteKeptResults.displayArea(key,r.facts[key])));
       add('Dataset',records.map(r=>r.item.productName));
       add('Station',records.map(r=>[stationName(r.facts),r.facts['Station ID']].filter(Boolean).join(' · ')));
       fact('Variable / statistic','Variable');

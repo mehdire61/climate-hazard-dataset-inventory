@@ -18,7 +18,7 @@
   const geography = data.geography || {examples: [], states: []};
   let query = {mode: 'point', lat: 38.9, lon: -77.04, radiusKm: 100, start: '2020-07-01', end: '2020-07-03'};
   let draftMode = 'point', draftPoint = {...query}, draftArea = null, draftBufferKm = 0;
-  let pointChosen = false, rectangleEdited = false;
+  let pointChosen = false, rectangleEdited = false, checkedCustomSite = false;
   let mapApi = null, areaController = null, areaGeneration = 0, areaLookup = null, hucDetailTarget = null;
   let pendingBoundary = null, boundaryCheckError = '', activeHucSearch = null, pickingLocation = false;
   let screeningWorker=null,workerGeometry=null,screeningController=null;
@@ -601,7 +601,7 @@
       p('Recorded for '+SiteKeptResults.scopeLabel(item.scope)),p('Kept '+item.keptAt+' · '+item.edition+' · '+item.build),
       item.note?p(item.note):null,node('dl',{class:'sc-facts'},rows.map(([key,value])=>
         key===creditLabel?fact('Boundary credit','See boundary credit '+(credits.indexOf(value)+1)+' below.'):
-          fact(key,key==='NOAA datum-table epoch'?SiteKeptResults.displayEpoch(value):value))),
+          fact(key,key==='NOAA datum-table epoch'?SiteKeptResults.displayEpoch(value):SiteKeptResults.displayArea(key,value)))),
       reference?node('p',{},'Case reference · NTDE '+reference.epoch+' · ',link(reference.source,'NOAA station datums'),' · checked '+reference.checked):null,
       extra.length?node('div',{},node('h3',{},'Current catalog details for this edition'),node('dl',{class:'sc-facts'},extra.map(([key,value])=>fact(key,value)))):null,
       guide?node('p',{},guide.text?guide.text+' ':'',link(guide.url,'Provider flag definitions')):null,
@@ -832,7 +832,7 @@
   }
   async function restoreProject(state,study=null){
     const prompt=unsavedKept?'Open this project and discard the unsaved changes to kept results? Cancel to download the current project first.':
-      study&&(dirty||sample||pendingBoundary)?'Open the case and replace your current inputs and preview? Cancel to keep working on this site.':'';
+      study&&(dirty||checkedCustomSite||sample||pendingBoundary)?'Open the case and replace your current site and any preview? Cancel to keep working on this site.':'';
     if(prompt && !window.confirm(prompt)){
       projectMessage.textContent='Current project and kept results retained.';updateSharedProject();return false;
     }
@@ -852,7 +852,7 @@
     renderKept();
     projectImportGeneration++;invalidateShare();
     restoringProject=true;
-    try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query,'load',prepared);selectScopedRecord();
+    try{clearProviderState();hazardFilter=state.hazard;compareAllDatasets=hazardFilter==='';catalog.open=false;clearFilters();selectedId=state.selectedId;explicitSelection=state.selectionMode!=='automatic';setQuery(state.query,study?'case':'project',prepared);selectScopedRecord();
       if(state.speiWindow&&selectedId==='spei_gd_v2')accessOptions.window=state.speiWindow;
       app.setHazardGroup(hazardFilter||'');renderSummary();renderList();renderOverview();renderPanel();}
     finally{restoringProject=false;}
@@ -1723,6 +1723,7 @@
     projectImportGeneration++;invalidateShare();
     const boundary = next.areaSource;
     if (!submitted) {
+      checkedCustomSite = source === 'project';
       clearAreaSearch();
       const hucKind = boundary?.hucKind || boundary?.kind;
       if (next.mode === 'area' && boundary?.kind === 'global-basin') {
@@ -1741,7 +1742,8 @@
     const applyCurrent = submitted || (!dirty && draftMode===next.mode);
     if (applyCurrent && results.length && sameScreeningQuery(next)) {dirty=false;updateCheckGuidance();inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
     cancelAvailability();projectEvidence.clear();projectFileSearches.clear();
-    if (submitted) explicitSelection = false;
+    // Rechecking unchanged inputs above preserves the distinction between a case and a user's site.
+    if (submitted) {explicitSelection = false; checkedCustomSite = true;}
     clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
     dirty = false; updateCheckGuidance(); inputError.hidden = true;
     draftMode = query.mode;if(draftMode==='area'&&!(restoringProject&&keptResults.length))showProjectMap();
@@ -2632,20 +2634,18 @@
     renderPanel();
   }
   const projectAreas=new WeakMap();
-  const km2PerMi2=2.589988110336;
   const areaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:5});
-  const metricAreaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:3});
   const gaugeAreaNote='USGS drainage area is the basin total. Contributing area excludes land that normally drains internally. Before transferring flow, check upstream connections, regulation, diversions and station remarks.';
   function gaugeAreaFacts(station,{nativeOnly=false}={}){
     if(selectedId!=='usgs_streamflow')return [];
     const missing=SiteProviders.needsUSGSDetails(station)?'Not loaded yet':'Unavailable';
     function area(mi2){
       if(!Number.isFinite(mi2)||mi2<0)return missing;
-      return areaFormat.format(mi2)+' mi²'+(nativeOnly?'':' ('+metricAreaFormat.format(mi2*km2PerMi2)+' km²)');
+      return areaFormat.format(mi2)+' mi²'+(nativeOnly?'':SiteKeptResults.metricArea(mi2));
     }
     const areas=[['Gauge drainage area (USGS)',area(station.drainageArea)]];
     if(query.mode==='area'){
-      if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/km2PerMi2);
+      if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/SiteKeptResults.km2PerMi2);
       areas.push(['Project polygon area (unbuffered)',area(projectAreas.get(query.geometry))]);
     }
     areas.push(['Contributing area (USGS)',area(station.contributingDrainageArea)]);

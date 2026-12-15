@@ -8,7 +8,7 @@ Mehdi Rezaeianzadeh created and maintains the inventory. Public links open the v
 
 ## Try a guided case
 
-In **Site check**, expand **Guided case studies** and choose a case. Use **Show interpretation** or **Download case JSON** without changing your project. Save your work before choosing **Open case project**, which replaces your current site. Review the example in **Kept results**. All five plots work offline. Drag the cursor or use the arrow keys. **Download plot CSV** exports the plotted data. **How to reproduce this plot** traces the provider and extraction steps. A project file preserves the original screen or observations. The case card also includes the verified grid extracts or scene counts when relevant.
+In **Site check**, expand **Guided case studies** and choose a case. Use **Show interpretation** or **Download case JSON** without changing your project. Save your work before choosing **Open case project**, which replaces your current site. The app asks before replacing a checked custom site. In **Kept results**, choose **View current screening** to trace the source, **View case plot** to return to the plot or **Back to case studies** to choose another case. All five plots work offline. Drag the cursor or use the arrow keys. **Download plot CSV** exports the plotted data. **How to reproduce this plot** traces the provider and extraction steps. A project file preserves the original screen or observations. The case card also includes the verified grid extracts or scene counts when relevant.
 
 To share a preview, append the case fragment to the address of a v0.4 page the recipient can reach.
 

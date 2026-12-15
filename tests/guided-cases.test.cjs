@@ -113,6 +113,27 @@ test('Ahr bins 27 timestamped scene IDs in UTC independently of the six links pe
   assert.deepEqual(m.assetKeys,require('../data/access.json').profiles.cems_gfm.assetKeys);
   assert(plot.csv[plot.focus+1][2].includes('2021-07-18T17:24:54Z'));
 });
+test('Ahr matches every scene to a Sentinel-1 GRD start and groups by spacecraft and absolute orbit',()=>{
+  const m=require('../data/cases/ahr-native.json');
+  assert.equal(m.orbitCheck.products.length,m.samples.length);
+  const passes=new Map();
+  for(const [i,product] of m.orbitCheck.products.entries()){
+    const [sat,mode,level,,start,,orbit,take]=product.split('_');
+    assert.match(sat,/^S1[AB]$/);
+    assert.equal(mode,'IW');assert.equal(level,'GRDH');
+    assert.equal(start,m.samples[i][0].replace(/[-:Z]/g,''));
+    const key=sat+'-'+orbit;
+    if(!passes.has(key))passes.set(key,{take,times:[]});
+    const group=passes.get(key);
+    assert.equal(group.take,take);
+    const t=Date.parse(m.samples[i][0]);
+    if(group.times.length)assert.equal(t-group.times.at(-1),25000);
+    group.times.push(t);
+  }
+  assert.equal(passes.size,11);
+  assert.deepEqual([...passes.values()].map(p=>p.times.length),[2,3,3,3,3,2,1,2,3,2,3]);
+  assert.match(guide.find(c=>c.id==='ahr').answer,/11 satellite passes/);
+});
 test('Houston preserves the absent daily slot, qualifiers, provider time labels and drainage ratio',()=>{
   const p=getPlot('houston'),k=require('../data/cases/houston.json').keptResults[0],f=facts(k);
   assert.equal(k.observations.stationId,'USGS-08074000');

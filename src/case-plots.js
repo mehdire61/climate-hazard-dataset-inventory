@@ -29,10 +29,10 @@
     if(id==='ahr'){
       const groups=calendar.map(day=>sample.samples.filter(([t])=>t.startsWith(day)));
       const held=Object.fromEntries(keptResults[0].facts)['Scene acquisition (UTC)'];
-      return {title:'Sentinel-1 acquisitions per day · UTC',ticks:[0,1,2,3,4,5],bars:true,
-        lines:['Acquisitions'],unit:'',focus:calendar.indexOf(held.slice(0,10)),precision:0,
+      return {title:'Sentinel-1 scenes per day · UTC',ticks:[0,1,2,3,4,5],bars:true,
+        lines:['Scenes'],unit:'',focus:calendar.indexOf(held.slice(0,10)),precision:0,
         series:calendar.map((day,i)=>[day,groups[i].length]),
-        note:'The saved scene is from 18 July at 17:24 UTC. Counts describe image timing, not flood depth or extent.',
+        note:'One satellite pass can supply several scenes. These counts describe imaging times. Check the pixels for flooding.',
         source:['Copernicus Emergency Management Service · GFM','https://extwiki.eodc.eu/GFM/PUM/Products'],
         csv:matrix(['date_utc','acquisitions','acquisition_times_utc','scene_ids','selected_layers_per_scene','source'],
           calendar.map((day,i)=>[day,groups[i].length,groups[i].map(a=>a[0]).join(' | '),groups[i].map(a=>a[1]).join(' | '),sample.assetKeys.length,sample.source]))};
@@ -124,7 +124,7 @@
       if(s)plot.append(node('span',{class:'sc-plot-flag',style:'left:'+x(i)*100+'%','aria-hidden':true}));
     });
     // The native slider supports touch, mouse and arrow keys. Its readout includes the original date and unit.
-    const range=node('input',{type:'range',min:0,max:last,step:1,value:d.focus,'aria-label':'Inspect '+study.title+' plot by date'});
+    const range=node('input',{type:'range',min:0,max:last,step:1,value:d.focus,'aria-label':'Inspect '+study.title+' plot by date'+(study.id==='battery'?' and time':'')});
     function inspect(){
       const i=Number(range.value),row=series[i];
       cursor.style.left=x(i)*100+'%';

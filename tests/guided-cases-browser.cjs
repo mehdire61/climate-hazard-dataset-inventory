@@ -14,20 +14,45 @@ module.exports=async function guidedCases(browser,base,download){
     await page.locator('#sc-cases[open]').waitFor();
     await context.setOffline(true);
     assert.equal(await study('battery').getAttribute('aria-pressed'),'true');
+    async function cancelCase(){
+      await study('ahr').click();
+      assert.equal(new URL(page.url()).hash,'#site-check?case=ahr');
+      page.once('dialog',dialog=>dialog.dismiss());
+      await button('Open case project').click();
+      await page.getByText('Current project retained.',{exact:true}).waitFor();
+      assert.equal(await page.locator('.sc-kept-item').count(),0);
+    }
+    // Checking a site clears draft warnings. Keep protecting the user's inputs even before they keep a result.
+    const run=page.locator('#sc-run'),start=page.locator('#sc-start');
+    await start.fill('2020-07-02');
+    await run.click();
+    await cancelCase();
+    assert.equal(await start.inputValue(),'2020-07-02');
     const draft=page.locator('#sc-lat');
     await draft.fill('45.25');
-    await study('ahr').click();
-    assert.equal(new URL(page.url()).hash,'#site-check?case=ahr');
-    page.once('dialog',dialog=>dialog.dismiss());
-    await button('Open case project').click();
-    await page.getByText('Current project retained.',{exact:true}).waitFor();
+    await cancelCase();
     assert.equal(await draft.inputValue(),'45.25');
+    await run.click();
+    await run.click();
+    await cancelCase();
+    assert.equal(await draft.inputValue(),'45.25');
+    await page.locator('#sc-mode').selectOption('area');
+    await page.locator('#sc-area-method').selectOption('rectangle');
+    await button('Use rectangle').click();
+    await run.click();
+    await page.locator('#sc-run:not([aria-busy])').waitFor();
+    await page.locator('.sc-project-tools > summary').click();
+    const currentQuery=async()=>JSON.parse(await download(page,'Download project file')).query;
+    const area=await currentQuery();
+    assert.equal(area.mode,'area');
+    await cancelCase();
+    assert.deepEqual(await currentQuery(),area);
     page.once('dialog',dialog=>dialog.accept());
     for(const item of guide){
       const expected=require('../data/cases/'+item.id+'.json');
       await study(item.id).click();
       assert.equal(new URL(page.url()).hash,'#site-check?case='+item.id);
-      const cursor=page.getByRole('slider',{name:'Inspect '+item.title+' plot by date'}),data=page.locator('.sc-plot-readout');
+      const cursor=page.getByRole('slider',{name:'Inspect '+item.title+' plot by date'+(item.id==='battery'?' and time':''),exact:true}),data=page.locator('.sc-plot-readout');
       assert.equal(await cursor.getAttribute('max'),String(({ahr:7,battery:480,houston:7,salina:30,nairobi:5})[item.id]-1));
       await cursor.press('Home');
       if(item.id==='houston')assert.match(await data.textContent(),/25 Aug.*missing/);

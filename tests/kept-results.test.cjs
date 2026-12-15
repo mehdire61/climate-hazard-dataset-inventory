@@ -5,6 +5,14 @@ const kept=require('../src/kept-results.js'),state=require('../src/project-state
 const query={mode:'point',lat:40.7,lon:-74,radiusKm:25,start:'2012-10-29',end:'2012-10-30'};
 const product='noaa_coops_water_level',base={schema:'climate-inventory-project/1',query,selectedId:product,hazard:'flood'};
 const item={schema:kept.schema,productId:product,productName:'NOAA water levels',edition:'CO-OPS',build:'v0.3',keptAt:'2026-11-25T10:00:00Z',kind:'Station observations',note:'The Battery',scope:kept.footprint(query),facts:[['Datum','MSL']],sources:['https://api.tidesandcurrents.noaa.gov/']};
+test('saved USGS areas display native and metric units once and distinguish zero from missing',()=>{
+  const key='Project polygon area (unbuffered)';
+  assert.equal(kept.displayArea(key,'20.411 mi²'),'20.411 mi² (52.9 km²)');
+  assert.equal(kept.displayArea('Gauge drainage area (USGS)','1,200.1 mi²'),'1,200.1 mi² (3,110 km²)');
+  assert.equal(kept.displayArea('Contributing area (USGS)','0 mi²'),'0 mi² (0 km²)');
+  assert.equal(kept.displayArea('Note','3 mi²'),'3 mi²');
+  for(const v of ['Unavailable','Not loaded yet','1,2 mi²','5 mi² (13 km²)','-1 mi²',undefined])assert.equal(kept.displayArea(key,v),v);
+});
 test('two historical datums survive a project file and cannot enter the input-only link',async()=>{
   const text=state.serialize({...base,keptResults:[item,{...item,facts:[['Datum','MLLW']]}]});
   assert.deepEqual((await state.openFile(text,[product],['flood'])).keptResults.map(x=>x.facts[0][1]),['MSL','MLLW']);

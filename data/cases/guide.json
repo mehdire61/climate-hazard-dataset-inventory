@@ -5,11 +5,11 @@
     "topic": "Flood imagery",
     "evidence": "Provider file listing",
     "question": "Do 162 file links mean 162 flood observations?",
-    "prompt": "During the July 2021 flood, each Sentinel-1 acquisition linked to six selected layers. The reference-water file repeats across all 27 scenes.",
+    "prompt": "Each of the 27 scenes links to six layers. Some scenes are adjacent slices from the same satellite pass.",
     "facts": [
       [
         "27",
-        "Acquisitions"
+        "Scenes"
       ],
       [
         "162",
@@ -20,14 +20,14 @@
         "Distinct files"
       ]
     ],
-    "answer": "All 27 scenes link to the same reference-water file. Counting it once removes 26 duplicate links. The other layers include flood extent, water extent, likelihood, exclusions and advisory flags. Closely spaced acquisitions can also overlap.",
+    "answer": "The 27 scenes come from 11 satellite passes. On July 18 the last two start 25 seconds apart on the same orbit. They share a 300 km square map tile, but radar coverage can differ within it. All 27 scenes link to the same reference-water file, leaving 136 distinct files.",
     "selection": "The project keeps one of the 27 scenes from the search.",
     "check": "The kept scene is from 18 July at 17:24:54 UTC, days after the 14–15 July flood peak. The V04 reference period includes July 2021. A tile match cannot establish flooding at this point. Check native pixels, radar shadow, exclusion masks and the GFM v3.1.0 mapping threshold.",
     "nativeSample": true,
     "steps": [
       "Choose Open case project. Expand Provider file listing to see the retained scene.",
       "To repeat the search, choose View current screening → Find matching provider files. Enter 2021-07-18 in Search loaded provider files. Expand the 17:24:54Z scene to inspect its six layers.",
-      "Count each unique scene ID once by UTC date. Count distinct file URLs separately. The plot CSV includes the scene IDs and acquisition times."
+      "The CSV lists scene IDs and UTC times. Count distinct scene IDs per day. To count passes, match each start time to a Sentinel-1 GRD product and group by satellite and absolute orbit."
     ]
   },
   {
@@ -120,7 +120,7 @@
     "steps": [
       "Choose Open case project → View current screening. The point is 38.830° N, 97.610° W for 1–30 June 2012. Select SPEI-GD v2 in the shortlist.",
       "Under Access this dataset, confirm 180 days and choose Show download files. In SPEI_180Day_2012_2021.zip, the 2012 NetCDF member contains daily values. Read spei for June at 38.875° N, 97.625° W by local calendar date.",
-      "To repeat the extraction, run python scripts/extract_salina.py in the extracted inventory folder with Python and netCDF4. The script retrieves about 1.25 MB of the archive and checks the cell and dates. For the saved values alone, choose Download plot CSV."
+      "For an online check, unzip the v0.4 app and open a terminal in Climate_Inventory. With Python 3 and netCDF4 installed, run python scripts/extract_salina.py. It reads about 1.25 MB from Zenodo. Download plot CSV gives you the saved values offline."
     ]
   },
   {
@@ -151,7 +151,7 @@
       "Choose Open case project. Under Shared inputs, expand Evidence for this relationship to see why the products share a five-day amount.",
       "Choose View current screening → Show download files for RNL. From the dataset list choose CHIRPS v3 daily sat → Open dataset → Show download files. Check the /rnl/ and /sat/ paths. The files have the same name.",
       "For 1–5 June 2020, read precip at 1.275° S, 36.825° E in both files. Sum before rounding. SAT uses IMERG Late V07 timing. RNL uses ERA5.",
-      "To repeat the check with Python and netCDF4, run python scripts/check-nairobi.py data/cases/nairobi-native.json from the extracted inventory folder. This also checks the original five-day grid."
+      "For an online check, unzip the v0.4 app and open a terminal in Climate_Inventory. With Python 3 and netCDF4 installed, run python scripts/check-nairobi.py. This checks both series and the original five-day grid."
     ]
   }
 ]

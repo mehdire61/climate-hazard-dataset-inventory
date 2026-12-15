@@ -20,8 +20,8 @@ from urllib.request import Request, urlopen
 try:
     import netCDF4
     import numpy as np
-except ImportError as exc:
-    raise SystemExit("This script needs netCDF4. Run python -m pip install netCDF4.") from exc
+except ImportError:
+    netCDF4 = None
 
 MANIFEST = Path(__file__).resolve().parents[1] / "data/cases/salina-native.json"
 ARCHIVE = "SPEI_180Day_2012_2021.zip"
@@ -104,6 +104,8 @@ def main():
     source.add_argument("--netcdf", type=Path, help="Offline 2012 SPEI-GD v2 180-day NetCDF file")
     parser.add_argument("--output", type=Path, default=Path("salina-spei-180.csv"))
     args = parser.parse_args()
+    if netCDF4 is None:
+        raise SystemExit("This script needs netCDF4. Run python -m pip install netCDF4.")
     meta = json.loads(MANIFEST.read_bytes())
     if meta["url"] != URL or meta["windowDays"] != 180 or meta["doi"] != "10.5281/zenodo.24197933":
         raise ValueError("Unexpected source for this case")
@@ -130,7 +132,7 @@ def main():
     else:
         with args.output.open("xb") as f:
             f.write(data)
-    print(f"Grid centre   {lat} N, {-lon} W   |   SPEI is dimensionless")
+    print(f"Grid center   {lat} N, {-lon} W   |   SPEI is dimensionless")
     print(f"{len(rows)}/30 local dates with finite values   |   All match the guided case")
     for label, (day, value) in [("First", rows[0]), ("Last", rows[-1]), ("Minimum", min(rows, key=lambda r: r[1]))]:
         print(f"{label:8} {day}   {value:.3f}")
