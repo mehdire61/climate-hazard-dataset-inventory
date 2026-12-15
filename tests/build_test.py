@@ -62,6 +62,8 @@ class BuildChecks(unittest.TestCase):
         guide = json.loads((cases / "guide.json").read_bytes())
         for entry in guide:
             entry["project"] = json.loads((cases / (entry["id"] + ".json")).read_bytes())
+            if entry.get("nativeSample"):
+                entry["sample"] = json.loads((cases / (entry["id"] + "-native.json")).read_bytes())
         self.assertEqual(payload["caseStudies"], guide)
         availability_block = re.search(r'<script id="coops-availability-code">(.*?)</script>', page, re.S)
         self.assertIsNotNone(availability_block)

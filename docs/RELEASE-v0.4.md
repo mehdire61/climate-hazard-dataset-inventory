@@ -4,6 +4,8 @@ Version 0.4 retains all 71 records from v0.3 and adds SPEI-GD v2. The catalog no
 
 ## What changed
 
+- **Five guided plots.** Inspect Ahr Valley acquisition counts, The Battery water levels, Buffalo Bayou daily flows, Salina’s 180-day SPEI and Nairobi daily rainfall in **Site check → Guided case studies**. Choose **How to reproduce this plot** for the source steps or **Download plot CSV** for the plotted rows. [Reproduce the grid extracts](development.md#reproduce-the-grid-extracts) separately with Python.
+
 - **Compare kept results.** [Choose any two saved results](../README.md#compare-kept-results) to review their details. Compatible station previews support synchronized plots, differences and CSV download. The Battery case includes both original six-minute series. View the same storm tide relative to two different zeros, then swap the order.
 
 - **Read gaps and flags.** Symbols below each plot distinguish absent observations, reported missing values, failed quality checks, traces and multi-day totals. Inspect the cursor for the original flags. The CSV includes expected slots within regular previews, even if both stations lack a reading. Empty differences stay blank. The app never invents a cadence for irregular observations.

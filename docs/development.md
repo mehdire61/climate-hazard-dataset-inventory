@@ -52,16 +52,30 @@ The inventory suite also covers flood scene metadata, gauge and polygon areas, a
 
 ## Verify the guided cases
 
-The [guide](../data/cases/guide.json) and four project JSON files are embedded at build time. Each project retains its original build, retrieval dates, summaries and source references. Reopening refreshes the catalog screening. Review any changes to kept evidence separately from changes to the current catalog.
+The [guide](../data/cases/guide.json) and five project JSON files are embedded at build time. Each project retains its original build, retrieval dates, summaries and source references. Reopening refreshes the catalog screening. Review any changes to kept evidence separately from changes to the current catalog.
 
 The Ahr, Battery and Salina projects were captured on `v0.4-75d491e7c0c2fea5`, Nairobi on `v0.4-93ba4a02d8fc0020`. Preserve these identifiers and the original NOAA documentation URL in the Battery project. The guide supplies dated [NOAA station context](https://tidesandcurrents.noaa.gov/benchmarks/8518750.html) separately for matching Battery responses. A new save records the running build.
 
-The practitioner browser suite opens the guide, disconnects the network, checks all four projects and verifies that cancelling a replacement preserves existing work. To check a cold offline start, disconnect first, open the local `index.html` and choose **Guided case studies**.
+The practitioner browser suite opens the guide, disconnects the network, checks all five projects and verifies that cancelling a replacement preserves existing work. To check a cold offline start, disconnect first, open the local `index.html` and choose **Guided case studies**.
 
 - **Ahr.** The [saved scene](../data/cases/ahr.json) includes a STAC request. For each of the 27 records returned at capture, count links for the six keys in `profiles.cems_gfm.assetKeys` in [access.json](../data/access.json). Counting distinct URLs yields 136 files across 162 links. All 27 scenes use one reference-water URL. Other provider layers are outside this count.
 - **The Battery.** The [two summaries](../data/cases/battery.json) carry the request URLs, response hashes and peak timestamps. Compare the 480 six-minute values for each requested datum. Subtract 3.501 m from 4.284 m only for the recorded station and instant.
+- **Houston.** The [Harvey project](../data/cases/houston.json) retains the screening HUC12 shape and six USGS daily means. Verify the original WBD and observation hashes. Keep 25 August empty and the estimated and revised qualifiers on 26–28 August. Its saved inputs were captured on `v0.4-d76e7d32ec09ab23`.
 - **Salina.** Count the target day and 179 previous days for the [saved 180-day request](../data/cases/salina.json). The windows ending 1 and 30 June 2012 begin 5 December 2011 and 3 January 2012. The separate 30-day sample in the catalog addresses a different time and location.
 - **Nairobi.** The [comparison](../data/cases/nairobi.json) records both editions and the shared five-day input. Check the [producer’s daily method](https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt) before drawing conclusions from agreement.
+
+### Reproduce the grid extracts
+
+Choose **Site check → Guided case studies**. All five previews use bundled evidence. Use **Download plot CSV** to inspect the plotted rows. The original Salina and Nairobi projects retain their catalog checks. The plots add point samples that were extracted separately. Opening a project for another location does not run these extractions.
+
+From the inventory root with Python 3 and netCDF4 installed, the following optional checks request only the byte ranges needed for the saved cells. They compare the downloaded bytes with the recorded SHA-256 hashes. If a source changes, investigate before refreshing the sample.
+
+    python scripts/extract_salina.py
+    python scripts/check-nairobi.py data/cases/nairobi-native.json
+
+- **Salina.** Xuebang Liu, [SPEI-GD v2](https://doi.org/10.5281/zenodo.24197933), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [sample](../data/cases/salina-native.json) extracts the existing 180-day dimensionless index for the cell around 38.83° N, 97.61° W. The script writes salina-spei-180.csv using local dates and no interpolation. It can use --netcdf with the extracted 2012 member. The 1.25 MB range check does not verify the entire ZIP or recompute the index. The fitting period remains unspecified.
+- **Nairobi.** UCSB Climate Hazards Center, [CHIRPS v3 Final](https://www.chc.ucsb.edu/data/chirps3), [data DOI](https://doi.org/10.15780/G2JQ0P). See the [sample and attribution](../data/cases/nairobi-native.json) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). About 9.83 MB across three files verifies two sets of daily values and one five-day amount. Read the native cell containing 1.286° S, 36.817° E. Each daily sum differs from the original five-day amount by less than 0.000001 mm. Rounding to 7.69 mm for display preserves the distinction between a shared total and different daily timing.
+- **Ahr Valley.** The [GFM sample](../data/cases/ahr-native.json) holds UTC acquisition times and scene IDs from Copernicus Emergency Management Service. The chart counts the saved search results. It makes no claim about water detected at the point.
 
 ## Check station and rainfall metadata
 

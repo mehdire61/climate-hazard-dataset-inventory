@@ -305,14 +305,14 @@
   const comparison=SiteKeptComparison.create({node,button,reveal,flagText,multiDayFlagText,chartTickScale,formatChartTick,
     unit:value=>displayUnit(value),caseStudies,save:rows=>saveDownload(app.makeCSV(rows),'text/csv;charset=utf-8','kept-comparison.csv')});
   const caseNav=node('div',{class:'sc-case-nav',role:'group','aria-label':'Choose a case study'});
-  const casePanel=node('section',{class:'sc-case-panel',id:'sc-case-panel','aria-labelledby':'sc-case-question'});
-  const caseSummary=node('summary',{},'Guided case studies',node('span',{},'Floods, water levels, drought and rainfall'));
+  const casePanel=node('section',{class:'sc-case-panel',id:'sc-case-panel',tabindex:'-1','aria-labelledby':'sc-case-question'});
+  const caseSummary=node('summary',{},'Guided case studies',node('span',{},'Five plots · Explore the data and repeat each check'));
   const caseGuide=node('details',{id:'sc-cases'},caseSummary,node('div',{class:'sc-case-layout'},caseNav,casePanel));
   caseGuide.hidden=!caseStudies.length;
   for(const [i,study] of caseStudies.entries()){
     const choice=button('',()=>{
       previewCase(study);
-      if(location.hash.startsWith('#site-check?case='))history.replaceState(null,'','#site-check?case='+study.id);
+      if(location.hash==='#site-check'||location.hash.startsWith('#site-check?case='))history.replaceState(null,'','#site-check?case='+study.id);
     },'sc-case-choice',{'data-case-id':study.id,'aria-controls':casePanel.id});
     choice.append(node('span',{'aria-hidden':'true'},String(i+1).padStart(2,'0')),
       node('span',{},node('strong',{},study.title),node('small',{},study.topic)));
@@ -327,12 +327,15 @@
     casePanel.replaceChildren(
       p(study.evidence+' · '+dateRange(study.project.query),'sc-case-type'),
       node('h2',{id:'sc-case-question'},study.question),p(study.prompt),
+      SiteCasePlots.render(study,{node,button,link,save:(rows,name)=>saveDownload(app.makeCSV(rows),'text/csv;charset=utf-8',name)}),
       node('dl',{class:'sc-case-facts'},study.facts.map(([value,label])=>fact(label,value))),
+      node('details',{class:'sc-case-how'},node('summary',{},'How to reproduce this plot'),
+        node('ol',{},study.steps.map(step=>node('li',{},step)))),
       node('details',{class:'sc-case-answer'},node('summary',{},'Show interpretation'),p(study.answer),p(study.check)),
       node('div',{class:'sc-case-actions'},
         button('Open case project',()=>openCase(study,status),'btn primary'),
         button('Download case JSON',()=>saveDownload(SiteProjectState.serialize(study.project),'application/json',study.id+'-project.json'))),
-      p('Opens a saved example offline and replaces the current site. Download the JSON to review it separately.'),status);
+      p('Opening a project replaces your site. The JSON contains the original project. Use Download plot CSV for the plotted data.'),status);
     if(caseGuide.open)announce.textContent=study.title+'. '+study.question;
   }
 
@@ -643,7 +646,8 @@
         node('strong',{},activeCase.title+' · '+activeCase.topic),
         p([activeCase.selection,activeCase.check].filter(Boolean).join(' ')),node('div',{class:'sc-case-actions'},
           button('Back to case studies',()=>{previewCase(activeCase);caseGuide.open=true;reveal(caseSummary);}),
-          button('View current screening',()=>reveal(overview)))):'',
+          button('View current screening',()=>reveal(overview)),
+          button('View case plot',()=>{previewCase(activeCase);caseGuide.open=true;reveal(casePanel);}))):'',
       node('div',{class:'sc-project-actions'},comparison.toggle,
         button('Save reopenable project',downloadProject,'btn small',{id:'sc-save-kept'}),
         node('span',{id:'sc-save-kept-status',role:'status'})),

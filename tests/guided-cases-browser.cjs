@@ -26,13 +26,27 @@ module.exports=async function guidedCases(browser,base,download){
     for(const item of guide){
       const expected=require('../data/cases/'+item.id+'.json');
       await study(item.id).click();
+      assert.equal(new URL(page.url()).hash,'#site-check?case='+item.id);
+      const cursor=page.getByRole('slider',{name:'Inspect '+item.title+' plot by date'}),data=page.locator('.sc-plot-readout');
+      assert.equal(await cursor.getAttribute('max'),String(({ahr:7,battery:480,houston:7,salina:30,nairobi:5})[item.id]-1));
+      await cursor.press('Home');
+      if(item.id==='houston')assert.match(await data.textContent(),/25 Aug.*missing/);
+      if(item.id==='salina')assert.match(await data.textContent(),/1 Jun.*−1.173/);
+      await cursor.press('End');
+      if(item.id==='salina')assert.match(await data.textContent(),/30 Jun.*−2.014/);
+      if(item.id==='nairobi')assert.match(await data.textContent(),/5 Jun.*0.004/);
+      const csv=(await download(page,'Download plot CSV')).trim().split(/\r?\n/);
+      assert.equal(csv.length,Number(await cursor.getAttribute('max'))+2);
+      assert(csv[1].includes(expected.query.start)&&csv.at(-1).includes(expected.query.end));
+      await page.getByText('How to reproduce this plot',{exact:true}).click();
+      assert((await page.locator('.sc-case-how li').count())>=3);
       await page.getByText('Show interpretation',{exact:true}).click();
       assert((await page.locator('.sc-case-answer').innerText()).includes(item.answer));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const raw=JSON.parse(await download(page,'Download case JSON'));
       assert.deepEqual(raw,expected);
       await button('Open case project').click();
-      await page.locator('.sc-case-review').waitFor();
+      await page.locator('.sc-case-review strong').filter({hasText:item.title}).waitFor();
       assert.equal(await page.locator('.sc-kept-item').count(),expected.keptResults.length);
       const top=await page.locator('.sc-case-review').boundingBox();
       assert(top.y>=0&&top.y<425,'Case guidance must be visible after opening');
@@ -50,7 +64,13 @@ module.exports=async function guidedCases(browser,base,download){
       }
       assert.equal(await page.locator('#sc-cases').evaluate(e=>e.open),false);
       const saved=JSON.parse(await download(page,'Save reopenable project'));
-      assert.deepEqual(saved.query,expected.query);
+      if(item.id==='houston'){
+        const {areaSource,...rest}=saved.query,{areaSource:original,...target}=expected.query;
+        assert.deepEqual(rest,target);
+        assert.equal(areaSource.id,original.id);
+        assert.equal(areaSource.reportedGeometrySha256,original.geometrySha256);
+        assert.equal(areaSource.footprintVerified,true);
+      }else assert.deepEqual(saved.query,expected.query);
       assert.deepEqual(saved.keptResults,expected.keptResults);
       assert.equal(saved.selectedId,expected.selectedId);
       assert.equal(saved.speiWindow,expected.speiWindow);

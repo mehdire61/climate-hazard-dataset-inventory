@@ -106,6 +106,7 @@ PAGE_ASSETS = {
     "access-code": ("script", "src/access.js"),
     "access-guide-code": ("script", "src/access-guide.js"),
     "grdc-catalogue-code": ("script", "src/grdc-catalogue.js"),
+    "case-plots-code": ("script", "src/case-plots.js"),
     "site-check-code": ("script", "src/site-check.js"),
 }
 SUPPORT_TYPES = {"station", "grid", "area", "event", "track", "climate_state", "acquisition", "model"}
@@ -700,6 +701,8 @@ def main():
         sys.exit("Guided case IDs must be unique lowercase names")
     for case in case_studies:
         case["project"] = load("cases/" + case["id"] + ".json")
+        if case.get("nativeSample"):
+            case["sample"] = load("cases/" + case["id"] + "-native.json")
     geography = load("geography.json")
     country_boundaries = load("country-boundaries.json")
     lake_boundaries = load("lake-boundaries.json")
@@ -825,7 +828,7 @@ def main():
         page = page.replace('<script id="ghcn-archive-code">', '<script id="ghcn-gzip-code"></script>\n<script id="ghcn-archive-code">')
     if '<script id="shortlist-code">' not in page:
         page = page.replace('<script id="screening-code">', '<script id="shortlist-code"></script>\n<script id="screening-code">')
-    for script in ("kept-series-code", "observation-comparison-code", "kept-comparison-code"):
+    for script in ("case-plots-code", "kept-series-code", "observation-comparison-code", "kept-comparison-code"):
         if f'<script id="{script}">' not in page:
             page = page.replace('<script id="project-state-code">', f'<script id="{script}"></script>\n<script id="project-state-code">')
     for asset_id, (tag, filename) in PAGE_ASSETS.items():

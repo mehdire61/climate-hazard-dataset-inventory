@@ -30372,7 +30372,7 @@
           "sizeBytes": 2426997580,
           "checksum": "md5:70d47c52c950ed89bf1f5cc733173138",
           "checkedAt": "2026-12-09T02:56:40.720649+00:00",
-          "verificationLabel": "Provider-reported archive, size and MD5. Native members were not inspected in this archive.",
+          "verificationLabel": "Provider-reported archive, size and MD5. The Salina case separately checks one cell in the 2012 member for June. Other cells and dates need inspection.",
           "selection": {
             "window": "180"
           }

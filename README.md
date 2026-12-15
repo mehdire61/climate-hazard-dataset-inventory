@@ -8,7 +8,7 @@ Mehdi Rezaeianzadeh created and maintains the inventory. Public links open the v
 
 ## Try a guided case
 
-In **Site check**, expand **Guided case studies** and choose a case. Use **Show interpretation** or **Download case JSON** without changing your project. Save your work before choosing **Open case project**, which replaces your current site. Review the example in **Kept results**. All four cases work offline.
+In **Site check**, expand **Guided case studies** and choose a case. Use **Show interpretation** or **Download case JSON** without changing your project. Save your work before choosing **Open case project**, which replaces your current site. Review the example in **Kept results**. All five plots work offline. Drag the cursor or use the arrow keys. **Download plot CSV** exports the plotted data. **How to reproduce this plot** traces the provider and extraction steps. A project file preserves the original screen or observations. The case card also includes the verified grid extracts or scene counts when relevant.
 
 To share a preview, append the case fragment to the address of a v0.4 page the recipient can reach.
 
@@ -16,7 +16,8 @@ To share a preview, append the case fragment to the address of a v0.4 page the r
 | --- | --- | --- |
 | Ahr Valley, Germany | Which satellite files describe the same acquisition during the July 2021 flood? | `#site-check?case=ahr` |
 | The Battery, New York | Why does the same storm tide have two reported heights? | `#site-check?case=battery` |
-| Salina, Kansas | How far back does a 180-day drought index for June 2012 reach? | `#site-check?case=salina` |
+| Houston, Texas | Which daily means are missing or estimated inside the selected HUC12? | `#site-check?case=houston` |
+| Salina, Kansas | How did the 180-day SPEI change during June 2012? | `#site-check?case=salina` |
 | Nairobi, Kenya | Why can two daily rainfall products agree on a five-day total but differ by day? | `#site-check?case=nairobi` |
 
 ## Screen a site

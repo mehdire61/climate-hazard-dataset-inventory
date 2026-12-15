@@ -1,0 +1,895 @@
+{
+  "schema": "climate-inventory-project/1",
+  "query": {
+    "mode": "area",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -95.358416,
+            29.764922
+          ],
+          [
+            -95.358852,
+            29.76514
+          ],
+          [
+            -95.359293,
+            29.766156
+          ],
+          [
+            -95.363081,
+            29.766097
+          ],
+          [
+            -95.365102,
+            29.766492
+          ],
+          [
+            -95.367073,
+            29.767171
+          ],
+          [
+            -95.367912,
+            29.768039
+          ],
+          [
+            -95.37202,
+            29.768739
+          ],
+          [
+            -95.372838,
+            29.768724
+          ],
+          [
+            -95.375444,
+            29.769322
+          ],
+          [
+            -95.377103,
+            29.769292
+          ],
+          [
+            -95.379441,
+            29.770093
+          ],
+          [
+            -95.381917,
+            29.770048
+          ],
+          [
+            -95.382698,
+            29.771323
+          ],
+          [
+            -95.382718,
+            29.772166
+          ],
+          [
+            -95.386399,
+            29.772099
+          ],
+          [
+            -95.388729,
+            29.771611
+          ],
+          [
+            -95.3906,
+            29.771895
+          ],
+          [
+            -95.390963,
+            29.770877
+          ],
+          [
+            -95.391308,
+            29.770117
+          ],
+          [
+            -95.393649,
+            29.770074
+          ],
+          [
+            -95.395786,
+            29.771027
+          ],
+          [
+            -95.397763,
+            29.770991
+          ],
+          [
+            -95.39803,
+            29.769826
+          ],
+          [
+            -95.399485,
+            29.7698
+          ],
+          [
+            -95.400833,
+            29.772017
+          ],
+          [
+            -95.403313,
+            29.773052
+          ],
+          [
+            -95.40639,
+            29.772402
+          ],
+          [
+            -95.412871,
+            29.773454
+          ],
+          [
+            -95.418043,
+            29.774866
+          ],
+          [
+            -95.423513,
+            29.776844
+          ],
+          [
+            -95.423548,
+            29.777339
+          ],
+          [
+            -95.426706,
+            29.777261
+          ],
+          [
+            -95.430261,
+            29.777612
+          ],
+          [
+            -95.443299,
+            29.778959
+          ],
+          [
+            -95.449752,
+            29.778839
+          ],
+          [
+            -95.451857,
+            29.779355
+          ],
+          [
+            -95.455551,
+            29.781687
+          ],
+          [
+            -95.459414,
+            29.783439
+          ],
+          [
+            -95.461607,
+            29.783874
+          ],
+          [
+            -95.464704,
+            29.784055
+          ],
+          [
+            -95.469522,
+            29.783985
+          ],
+          [
+            -95.475658,
+            29.78385
+          ],
+          [
+            -95.47558,
+            29.781413
+          ],
+          [
+            -95.477807,
+            29.780017
+          ],
+          [
+            -95.477765,
+            29.778339
+          ],
+          [
+            -95.477662,
+            29.777051
+          ],
+          [
+            -95.477644,
+            29.776286
+          ],
+          [
+            -95.477694,
+            29.775808
+          ],
+          [
+            -95.477814,
+            29.774948
+          ],
+          [
+            -95.478051,
+            29.774298
+          ],
+          [
+            -95.478351,
+            29.773756
+          ],
+          [
+            -95.478606,
+            29.773538
+          ],
+          [
+            -95.478883,
+            29.773341
+          ],
+          [
+            -95.479075,
+            29.772955
+          ],
+          [
+            -95.479327,
+            29.772521
+          ],
+          [
+            -95.47951,
+            29.772418
+          ],
+          [
+            -95.479814,
+            29.772387
+          ],
+          [
+            -95.480043,
+            29.772275
+          ],
+          [
+            -95.480083,
+            29.77209
+          ],
+          [
+            -95.480089,
+            29.771914
+          ],
+          [
+            -95.479997,
+            29.771666
+          ],
+          [
+            -95.479779,
+            29.771474
+          ],
+          [
+            -95.479671,
+            29.771344
+          ],
+          [
+            -95.47961,
+            29.771175
+          ],
+          [
+            -95.479698,
+            29.77059
+          ],
+          [
+            -95.480151,
+            29.769683
+          ],
+          [
+            -95.480105,
+            29.768506
+          ],
+          [
+            -95.480488,
+            29.766938
+          ],
+          [
+            -95.480334,
+            29.76067
+          ],
+          [
+            -95.481532,
+            29.76
+          ],
+          [
+            -95.482195,
+            29.760871
+          ],
+          [
+            -95.484143,
+            29.759126
+          ],
+          [
+            -95.485778,
+            29.761127
+          ],
+          [
+            -95.489181,
+            29.759562
+          ],
+          [
+            -95.491958,
+            29.755873
+          ],
+          [
+            -95.496679,
+            29.755769
+          ],
+          [
+            -95.496398,
+            29.74441
+          ],
+          [
+            -95.497076,
+            29.741821
+          ],
+          [
+            -95.510196,
+            29.737583
+          ],
+          [
+            -95.510157,
+            29.736024
+          ],
+          [
+            -95.516861,
+            29.732952
+          ],
+          [
+            -95.523023,
+            29.731127
+          ],
+          [
+            -95.545545,
+            29.730666
+          ],
+          [
+            -95.559096,
+            29.728583
+          ],
+          [
+            -95.549905,
+            29.71867
+          ],
+          [
+            -95.482628,
+            29.724122
+          ],
+          [
+            -95.473286,
+            29.724961
+          ],
+          [
+            -95.460274,
+            29.725996
+          ],
+          [
+            -95.455729,
+            29.726749
+          ],
+          [
+            -95.448883,
+            29.727285
+          ],
+          [
+            -95.44842,
+            29.727555
+          ],
+          [
+            -95.448201,
+            29.727919
+          ],
+          [
+            -95.44811,
+            29.728256
+          ],
+          [
+            -95.448331,
+            29.741188
+          ],
+          [
+            -95.445031,
+            29.741249
+          ],
+          [
+            -95.4446,
+            29.742275
+          ],
+          [
+            -95.442921,
+            29.742306
+          ],
+          [
+            -95.442221,
+            29.74335
+          ],
+          [
+            -95.438067,
+            29.743427
+          ],
+          [
+            -95.435835,
+            29.745306
+          ],
+          [
+            -95.430259,
+            29.745459
+          ],
+          [
+            -95.424633,
+            29.750629
+          ],
+          [
+            -95.423165,
+            29.751153
+          ],
+          [
+            -95.420718,
+            29.751198
+          ],
+          [
+            -95.418711,
+            29.752973
+          ],
+          [
+            -95.417509,
+            29.752697
+          ],
+          [
+            -95.416861,
+            29.753007
+          ],
+          [
+            -95.414215,
+            29.753056
+          ],
+          [
+            -95.411237,
+            29.753532
+          ],
+          [
+            -95.409117,
+            29.753583
+          ],
+          [
+            -95.407794,
+            29.754204
+          ],
+          [
+            -95.406024,
+            29.755788
+          ],
+          [
+            -95.401585,
+            29.755869
+          ],
+          [
+            -95.400978,
+            29.754899
+          ],
+          [
+            -95.392697,
+            29.755049
+          ],
+          [
+            -95.390057,
+            29.754287
+          ],
+          [
+            -95.388648,
+            29.754313
+          ],
+          [
+            -95.388212,
+            29.755114
+          ],
+          [
+            -95.384668,
+            29.755178
+          ],
+          [
+            -95.384693,
+            29.756229
+          ],
+          [
+            -95.383466,
+            29.756251
+          ],
+          [
+            -95.382698,
+            29.756463
+          ],
+          [
+            -95.38188,
+            29.756478
+          ],
+          [
+            -95.381871,
+            29.756081
+          ],
+          [
+            -95.376553,
+            29.756185
+          ],
+          [
+            -95.374735,
+            29.755174
+          ],
+          [
+            -95.371177,
+            29.757598
+          ],
+          [
+            -95.370353,
+            29.757078
+          ],
+          [
+            -95.369433,
+            29.757306
+          ],
+          [
+            -95.367099,
+            29.757348
+          ],
+          [
+            -95.365129,
+            29.756793
+          ],
+          [
+            -95.359013,
+            29.764089
+          ],
+          [
+            -95.358878,
+            29.764412
+          ],
+          [
+            -95.358865,
+            29.764627
+          ],
+          [
+            -95.358416,
+            29.764922
+          ]
+        ]
+      ]
+    },
+    "areaName": "HUC12 120401040305 · City of Houston-Buffalo Bayou (TX)",
+    "areaSource": {
+      "provider": "U.S. Geological Survey",
+      "dataset": "Watershed Boundary Dataset (WBD)",
+      "kind": "huc12",
+      "id": "120401040305",
+      "level": 12,
+      "states": "TX",
+      "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6",
+      "fullGeometryUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27120401040305%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326",
+      "generalized": true,
+      "maxAllowableOffsetDegrees": 0.00001,
+      "featureLoadDate": "2024-08-15",
+      "vintage": "USGS feature load 2024-08-15",
+      "coordinateReferenceSystem": "WGS84 longitude/latitude (EPSG:4326)",
+      "providerAreaKm2": 52.8,
+      "processing": "USGS generalized the screening boundary with a 0.00001° output tolerance. Near-edge station selections may differ at full detail.",
+      "terms": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "request": {
+        "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27120401040305%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+        "resolvedUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=geojson&where=huc12%3D%27120401040305%27&outFields=huc12%2Cname%2Cstates%2Careasqkm%2Cloaddate%2Cglobalid&returnGeometry=true&outSR=4326&maxAllowableOffset=0.00001",
+        "retrievedAt": "2026-12-12T04:05:27.300Z",
+        "rawSha256": "3f818cd4fe8b81c0dc95751eb841ca5beae109f9ab1a13caff5ab3930a53a7eb"
+      },
+      "retrievedAt": "2026-12-12T04:05:27.300Z",
+      "geometrySha256": "eee67bc33eeaf9e0196ee5e6e6a0ce5feda9332bef608e0616c9c738fde5a458",
+      "searchRequests": [
+        {
+          "url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&geometryType=esriGeometryPoint&geometry=-95.40855%2C29.760228&inSR=4326&spatialRel=esriSpatialRelIntersects",
+          "resolvedUrl": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6/query?f=json&outFields=huc12%2Cname%2Cstates&returnGeometry=false&orderByFields=name%2Chuc12&resultRecordCount=6&resultOffset=0&geometryType=esriGeometryPoint&geometry=-95.40855%2C29.760228&inSR=4326&spatialRel=esriSpatialRelIntersects",
+          "retrievedAt": "2026-12-12T04:05:25.768Z",
+          "rawSha256": "b46cbea6adf21a4fe533b0a9ec5785dc8bd8201d60c7700b32bfd6ad213630cc"
+        }
+      ]
+    },
+    "bufferKm": 0,
+    "start": "2017-08-25",
+    "end": "2017-08-31"
+  },
+  "selectedId": "usgs_streamflow",
+  "hazard": "flood",
+  "measurement": "daily-flow",
+  "inventoryBuild": {
+    "id": "v0.4-d76e7d32ec09ab23",
+    "version": "v0.4",
+    "catalogSnapshotDate": "2026-12-11"
+  },
+  "reuse": {
+    "credit": "Mehdi Rezaeianzadeh, Climate-Hazard Dataset Inventory",
+    "source": "https://mehdire61.github.io/climate-hazard-dataset-inventory/",
+    "originalCode": {
+      "license": "MIT",
+      "url": "https://opensource.org/license/mit"
+    },
+    "originalCatalogProse": {
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "conditions": "Credit the original catalog text, link the license and indicate any changes."
+    },
+    "thirdParty": "Provider observations, third-party text, basin geometry, map tiles and bundled libraries retain their respective source terms."
+  },
+  "keptResults": [
+    {
+      "schema": "climate-inventory-kept-result/1",
+      "productId": "usgs_streamflow",
+      "productName": "USGS streamgages · daily mean discharge",
+      "edition": "Live service; pin the response timestamp and API version",
+      "build": "v0.4-d76e7d32ec09ab23",
+      "keptAt": "2026-12-12T04:05:39.033Z",
+      "kind": "Station observations",
+      "scope": {
+        "mode": "area",
+        "start": "2017-08-25",
+        "end": "2017-08-31",
+        "areaName": "HUC12 120401040305 · City of Houston-Buffalo Bayou (TX)",
+        "boundaryId": "120401040305",
+        "geometrySha256": "eee67bc33eeaf9e0196ee5e6e6a0ce5feda9332bef608e0616c9c738fde5a458",
+        "bufferKm": 0
+      },
+      "facts": [
+        [
+          "Screening",
+          "Find a station"
+        ],
+        [
+          "Spatial finding",
+          "Inside mapped provider region"
+        ],
+        [
+          "Temporal finding",
+          "Check each station and variable period"
+        ],
+        [
+          "Qualification",
+          "The project lies inside the generalized provider region. Verify local stations, event locations or valid grid cells for the requested dates."
+        ],
+        [
+          "Qualification",
+          "USGS primarily serves U.S. locations and territories and holds some international historical records. Broad boxes describe its usual service area. Search the provider to check exact station and series availability."
+        ],
+        [
+          "Qualification",
+          "Period of record and available statistics must be checked per station and variable."
+        ],
+        [
+          "Qualification",
+          "A nearby gauge may drain a different catchment. Daily mean discharge is not an instantaneous flood peak."
+        ],
+        [
+          "Shared inputs",
+          "Check station and time overlap with model forcing, calibration, assimilation, tuning, and evaluation. Stage and discharge derived from that stage are not fully independent."
+        ],
+        [
+          "Hazard",
+          "flood"
+        ],
+        [
+          "Requested measurement",
+          "Daily mean river discharge"
+        ],
+        [
+          "Terms",
+          "US_GOVERNMENT_DATA_TERMS"
+        ],
+        [
+          "Boundary source",
+          "Watershed Boundary Dataset (WBD)"
+        ],
+        [
+          "Boundary feature date",
+          "2024-08-15"
+        ],
+        [
+          "Boundary tolerance in degrees",
+          "0.00001"
+        ],
+        [
+          "Boundary processing",
+          "USGS generalized the screening boundary with a 0.00001° output tolerance. Near-edge station selections may differ at full detail."
+        ],
+        [
+          "Station",
+          "Buffalo Bayou at Houston, TX"
+        ],
+        [
+          "Station ID",
+          "USGS-08074000"
+        ],
+        [
+          "Station location",
+          "29.760228293141, -95.4085504835729"
+        ],
+        [
+          "Retrieved period",
+          "2017-08-25 to 2017-08-31"
+        ],
+        [
+          "Time convention",
+          "Provider daily date labels; not normalized to UTC observation days"
+        ],
+        [
+          "Retrieved at",
+          "2026-12-12T04:05:37.356Z"
+        ],
+        [
+          "Raw response SHA-256",
+          "31da9491473accfae1b766d32cf2466e061c3b5132d124802de9b9ba7cce6643"
+        ],
+        [
+          "Variable / statistic",
+          "Daily mean discharge"
+        ],
+        [
+          "Series ID",
+          "b32069124ff24bc0887e92567cffce37|ft^3/s"
+        ],
+        [
+          "Units",
+          "ft^3/s"
+        ],
+        [
+          "Sampling interval",
+          "1 day"
+        ],
+        [
+          "Returned rows",
+          "6"
+        ],
+        [
+          "Numeric values",
+          "6"
+        ],
+        [
+          "Expected slots",
+          "7"
+        ],
+        [
+          "Quantified values",
+          "6"
+        ],
+        [
+          "Missing slots",
+          "1"
+        ],
+        [
+          "Highest quantified value",
+          "27600"
+        ],
+        [
+          "Peak observation time",
+          "2017-08-28"
+        ],
+        [
+          "Peak flags",
+          "{\"approvalStatus\":\"Approved\",\"qualifier\":[\"ESTIMATED\",\"REVISED\"],\"lastModified\":\"2025-07-03T22:57:04.085990+00:00\",\"timeSeriesId\":\"b32069124ff24bc0887e92567cffce37\"}"
+        ],
+        [
+          "Provider flag counts",
+          "approvalStatus=Approved (6), qualifier=ESTIMATED (3), qualifier=REVISED (3)"
+        ],
+        [
+          "Project inspection level",
+          "Station observations"
+        ],
+        [
+          "Documented limitation",
+          "Rating shifts, peak extrapolation, backwater, regulation, and provisional or revised records. Rating-derived discharge is not error-free."
+        ],
+        [
+          "Gauge drainage area (USGS)",
+          "336 mi²"
+        ],
+        [
+          "Project polygon area (unbuffered)",
+          "20.411 mi²"
+        ]
+      ],
+      "sources": [
+        "https://api.waterdata.usgs.gov/docs/ogcapi/migration/",
+        "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/6",
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-08074000&parameter_code=00060&statistic_id=00003&time=2017-08-25%2F2017-08-31&limit=10000"
+      ],
+      "note": "",
+      "observationsSha256": "6e61d24ef24202b9c395dd45e0c5b7f7f9bc0eafc20cc3db2807f12977fc365e",
+      "observations": {
+        "schema": "climate-inventory-kept-series/1",
+        "productId": "usgs_streamflow",
+        "stationId": "USGS-08074000",
+        "key": "b32069124ff24bc0887e92567cffce37|ft^3/s",
+        "label": "Daily mean discharge",
+        "unit": "ft^3/s",
+        "cadenceMs": 86400000,
+        "window": {
+          "start": "2017-08-25",
+          "end": "2017-08-31"
+        },
+        "flags": [
+          {
+            "approvalStatus": "Approved",
+            "qualifier": [
+              "ESTIMATED",
+              "REVISED"
+            ],
+            "lastModified": "2025-07-03T22:57:04.085990+00:00",
+            "timeSeriesId": "b32069124ff24bc0887e92567cffce37"
+          },
+          {
+            "approvalStatus": "Approved",
+            "qualifier": null,
+            "lastModified": "2025-08-22T02:27:27.807753+00:00",
+            "timeSeriesId": "b32069124ff24bc0887e92567cffce37"
+          },
+          {
+            "approvalStatus": "Approved",
+            "qualifier": null,
+            "lastModified": "2025-07-03T22:57:04.085990+00:00",
+            "timeSeriesId": "b32069124ff24bc0887e92567cffce37"
+          }
+        ],
+        "rows": [
+          [
+            "2017-08-26",
+            2760,
+            0
+          ],
+          [
+            "2017-08-27",
+            3670,
+            0
+          ],
+          [
+            "2017-08-28",
+            27600,
+            0
+          ],
+          [
+            "2017-08-29",
+            23100,
+            1
+          ],
+          [
+            "2017-08-30",
+            15400,
+            2
+          ],
+          [
+            "2017-08-31",
+            15400,
+            2
+          ]
+        ],
+        "timeConvention": "Provider daily date labels; not normalized to UTC observation days"
+      }
+    }
+  ],
+  "sharedInputs": [],
+  "sharedInputEvidence": {
+    "schema": "climate-inventory-shared-inputs/1",
+    "snapshots": [
+      {
+        "selection": [
+          {
+            "productId": "usgs_streamflow",
+            "edition": "Live service; pin the response timestamp and API version",
+            "keptAt": "2026-12-12T04:05:39.033Z",
+            "kind": "Station observations",
+            "start": "2017-08-25",
+            "end": "2017-08-31",
+            "footprint": "eee67bc33eeaf9e0196ee5e6e6a0ce5feda9332bef608e0616c9c738fde5a458 · 0 km buffer",
+            "stationId": "USGS-08074000",
+            "seriesId": "b32069124ff24bc0887e92567cffce37|ft^3/s",
+            "retrievedAt": "2026-12-12T04:05:37.356Z",
+            "responseDigest": "31da9491473accfae1b766d32cf2466e061c3b5132d124802de9b9ba7cce6643"
+          }
+        ],
+        "records": []
+      }
+    ]
+  }
+}

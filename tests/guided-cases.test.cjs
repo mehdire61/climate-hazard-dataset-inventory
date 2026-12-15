@@ -10,15 +10,26 @@ const values=id=>guide.find(c=>c.id===id).facts.map(([value])=>value);
 const facts=result=>Object.fromEntries(result.facts);
 
 test('each guided case is a complete unmodified offline project with located evidence',async()=>{
-  assert.deepEqual(guide.map(c=>c.id),['ahr','battery','salina','nairobi']);
+  assert.deepEqual(guide.map(c=>c.id),['ahr','battery','houston','salina','nairobi']);
   for(const study of guide){
     const saved=require('../data/cases/'+study.id+'.json');
     const opened=await state.openFile(state.serialize(saved),products,hazards,true,{fromFilePicker:true});
     assert.deepEqual(opened.keptResults,saved.keptResults);
-    assert.deepEqual(opened.query,saved.query);
+    if(study.id==='houston'){
+      const {areaSource,...query}=opened.query, {areaSource:original,...expected}=saved.query;
+      assert.deepEqual(query,expected);
+      assert.equal(areaSource.footprintVerified,true);
+      assert.equal(areaSource.id,original.id);
+      assert.equal(areaSource.reportedGeometrySha256,original.geometrySha256);
+      assert.deepEqual(opened.keptFootprints[original.geometrySha256],expected.geometry);
+    }else assert.deepEqual(opened.query,saved.query);
     assert.equal(opened.selectedId,saved.selectedId);
     for(const item of opened.keptResults){
-      assert.deepEqual(item.scope,opened.query);
+      if(study.id==='houston'){
+        const {mode,start,end,areaName,bufferKm,areaSource}=opened.query;
+        assert.equal(areaSource.reportedGeometrySha256,'eee67bc33eeaf9e0196ee5e6e6a0ce5feda9332bef608e0616c9c738fde5a458');
+        assert.deepEqual(item.scope,{mode,start,end,areaName,bufferKm,boundaryId:'120401040305',geometrySha256:areaSource.reportedGeometrySha256});
+      }else assert.deepEqual(item.scope,opened.query);
       assert(item.sources.length&&item.sources.every(url=>url.startsWith('https://')));
       assert(item.build===saved.inventoryBuild.id);
     }
@@ -61,7 +72,7 @@ test('The Battery compares one peak with two reference levels in metres',()=>{
   assert.ok(answer.includes(datumReference.epoch));
 });
 
-test('Salina and Nairobi are catalog checks with no retrieved local observations',()=>{
+test('Salina and Nairobi retain their original catalog projects separately from the native samples',()=>{
   const salina=require('../data/cases/salina.json'),nairobi=require('../data/cases/nairobi.json');
   assert.equal(salina.speiWindow,'180');
   assert.equal(salina.selectedId,'spei_gd_v2');
@@ -72,4 +83,77 @@ test('Salina and Nairobi are catalog checks with no retrieved local observations
   assert.deepEqual(nairobi.keptResults.map(k=>k.productId),['chirps_v3_daily_sat','chirps_v3_daily_rnl']);
   assert.match(nairobi.sharedInputs.join(' '),/share each pentad.*IMERG Late V07.*ERA5/);
   assert([...salina.keptResults,...nairobi.keptResults].every(k=>k.kind==='Catalog screening'));
+});
+
+
+const {plotData}=require('../src/case-plots.js');
+const getPlot=id=>plotData({...guide.find(c=>c.id===id),project:require('../data/cases/'+id+'.json'),
+  sample:guide.find(c=>c.id===id).nativeSample?require('../data/cases/'+id+'-native.json'):undefined});
+
+test('each case plots only its own dated observations or sampled metadata, with full row exports',()=>{
+  for(const study of guide){
+    const data=getPlot(study.id),project=require('../data/cases/'+study.id+'.json');
+    assert.equal(data.csv.length,data.series.length+1);
+    assert.equal(data.series[0][0].slice(0,10),project.query.start);
+    assert.equal(data.series.at(-1)[0].slice(0,10),project.query.end);
+    for(const [i,row] of data.series.entries()){
+      assert.equal(row[0],data.csv[i+1][0]);
+      assert.equal(data.csv[i+1].length,data.csv[0].length);
+      if(i)assert.equal(Date.parse(row[0])-Date.parse(data.series[i-1][0]),study.id==='battery'?360000:86400000);
+      for(const value of row.slice(1))if(value!==null)assert(value>=(data.bottom??data.ticks[0])&&value<=data.ticks.at(-1));
+    }
+  }
+});
+test('Ahr bins 27 timestamped scene IDs in UTC independently of the six links per acquisition',()=>{
+  const m=require('../data/cases/ahr-native.json'),plot=getPlot('ahr');
+  assert.deepEqual(plot.series.map(r=>r[1]),[5,3,3,5,3,3,5]);
+  assert.equal(new Set(m.samples.map(r=>r[1])).size,27);
+  assert.equal(new Set(m.samples.map(r=>r[0])).size,27);
+  assert.equal(plot.csv.slice(1).reduce((n,r)=>n+r[1]*r[4],0),162);
+  assert.deepEqual(m.assetKeys,require('../data/access.json').profiles.cems_gfm.assetKeys);
+  assert(plot.csv[plot.focus+1][2].includes('2021-07-18T17:24:54Z'));
+});
+test('Houston preserves the absent daily slot, qualifiers, provider time labels and drainage ratio',()=>{
+  const p=getPlot('houston'),k=require('../data/cases/houston.json').keptResults[0],f=facts(k);
+  assert.equal(k.observations.stationId,'USGS-08074000');
+  assert.deepEqual(p.series.map(row=>row[1]),[null,2760,3670,27600,23100,15400,15400]);
+  assert.deepEqual(p.csv[1].slice(0,3),['2017-08-25',null,'Missing']);
+  assert.deepEqual(p.csv[p.focus+1].slice(0,4),['2017-08-28',27600,'Approved','ESTIMATED · REVISED']);
+  assert.equal(values('houston')[2],(parseFloat(f['Gauge drainage area (USGS)'])/parseFloat(f['Project polygon area (unbuffered)'])).toFixed(2)+'×');
+});
+test('Battery displays the same pair, 480 offsets and six inferred verified times, in UTC',()=>{
+  const p=getPlot('battery');
+  assert.equal(p.series.length,480);
+  assert.deepEqual(p.series[p.focus],['2012-10-30T01:24:00Z',3.501,4.284]);
+  assert.equal(p.labels.filter(Boolean).length,6);
+  for(const [,a,b,d,q,fa,r,fb] of p.csv.slice(1)){
+    assert.equal(d,0.783);assert.equal(Math.round((b-a)*1000),783);
+    assert.equal(q,'v');assert.equal(r,'v');assert.equal(fa,fb);
+  }
+});
+test('Salina reads the 180-day local series, never the unrelated 30-day catalog sample',()=>{
+  const m=require('../data/cases/salina-native.json'),q=require('../data/cases/salina.json').query,p=getPlot('salina');
+  assert.deepEqual(m.point,[q.lat,q.lon]);assert.deepEqual(m.cell,[38.875,-97.625]);
+  assert.deepEqual(m.startIndex,[152,204,329]);assert.equal(m.calendar,'proleptic_gregorian');
+  assert.equal(m.windowDays,180);assert.equal(m.units,'1');assert.equal(m.samples.length,30);
+  assert(m.samples.every(r=>Number.isFinite(r[1])&&r[1]<0));
+  assert.deepEqual([m.samples[0][1],Math.max(...m.samples.map(r=>r[1])),m.samples.at(-1)[1]].map(n=>n.toFixed(3)),['-1.173','-1.163','-2.014']);
+  assert.equal(Math.min(...m.samples.map(r=>r[1])),m.samples.at(-1)[1]);
+  for(const [i,r] of m.samples.entries())assert.deepEqual(p.csv[i+1],[...r,'1',...m.cell,m.doi]);
+  const f=require('../data/access.json').profiles.spei_gd_v2.files.find(f=>f.url===m.url);
+  assert.equal(f.checksum,m.providerFileMD5);assert.equal(f.sizeBytes,m.providerFileSize);
+});
+test('Nairobi daily totals are close to the native pentad, but the rainfall peaks are two days apart',()=>{
+  const m=require('../data/cases/nairobi-native.json'),p=getPlot('nairobi');
+  assert.deepEqual(m.cell,m.sat.cell);assert.deepEqual(m.cell,m.rnl.cell);
+  for(const [idx,product] of [[1,m.sat],[2,m.rnl]]){
+    const total=p.series.reduce((s,row)=>s+row[idx],0);
+    assert(Math.abs(total-m.pentad.amount)<1e-6);
+    assert.equal(total,product.totalMm);assert.equal(total.toFixed(2),'7.69');
+    assert.equal(product.units,'mm/day');
+    assert.equal(p.series.reduce((a,b)=>a[idx]>b[idx]?a:b)[0],idx===1?'2020-06-05':'2020-06-03');
+  }
+  assert.notEqual(m.sat.totalMm,m.rnl.totalMm);
+  assert(p.series.at(-1)[2]>0&&p.series.at(-1)[2]<0.005);
+  assert.deepEqual(p.series[p.focus].slice(1).map(n=>n.toFixed(2)),['1.35','4.07']);
 });

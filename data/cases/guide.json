@@ -5,11 +5,30 @@
     "topic": "Flood imagery",
     "evidence": "Provider file listing",
     "question": "Do 162 file links mean 162 flood observations?",
-    "prompt": "For the July 2021 flood, group the Sentinel-1 files by acquisition. Compare the six selected layers for each scene and check which file repeats.",
-    "facts": [["27", "Acquisitions"], ["162", "Layer links"], ["136", "Distinct files"]],
+    "prompt": "During the July 2021 flood, each Sentinel-1 acquisition linked to six selected layers. The reference-water file repeats across all 27 scenes.",
+    "facts": [
+      [
+        "27",
+        "Acquisitions"
+      ],
+      [
+        "162",
+        "Layer links"
+      ],
+      [
+        "136",
+        "Distinct files"
+      ]
+    ],
     "answer": "All 27 scenes link to the same reference-water file. Counting it once removes 26 duplicate links. The other layers include flood extent, water extent, likelihood, exclusions and advisory flags. Closely spaced acquisitions can also overlap.",
     "selection": "The project keeps one of the 27 scenes from the search.",
-    "check": "The kept scene is from 18 July at 17:24:54 UTC, days after the 14–15 July flood peak. The V04 reference period includes July 2021. A tile match cannot establish flooding at this point. Check native pixels, radar shadow, exclusion masks and the GFM v3.1.0 mapping threshold."
+    "check": "The kept scene is from 18 July at 17:24:54 UTC, days after the 14–15 July flood peak. The V04 reference period includes July 2021. A tile match cannot establish flooding at this point. Check native pixels, radar shadow, exclusion masks and the GFM v3.1.0 mapping threshold.",
+    "nativeSample": true,
+    "steps": [
+      "Choose Open case project. Expand Provider file listing to see the retained scene.",
+      "To repeat the search, choose View current screening → Find matching provider files. Enter 2021-07-18 in Search loaded provider files. Expand the 17:24:54Z scene to inspect its six layers.",
+      "Count each unique scene ID once by UTC date. Count distinct file URLs separately. The plot CSV includes the scene IDs and acquisition times."
+    ]
   },
   {
     "id": "battery",
@@ -17,32 +36,122 @@
     "topic": "Coastal water levels",
     "evidence": "Station observations",
     "question": "Why does the same peak have two heights?",
-    "prompt": "Compare two six-minute water-level records from NOAA station 8518750 during Hurricane Sandy. Each has 480 values and peaks on 30 October 2012 at 01:24 UTC.",
-    "facts": [["3.501 m", "Above mean sea level"], ["4.284 m", "Above mean lower low water"], ["0.783 m", "Difference at the peak"]],
+    "prompt": "At The Battery during Hurricane Sandy, NOAA measured one water surface relative to two different zeros. The gap stays at 0.783 m across all 480 paired readings.",
+    "facts": [
+      [
+        "3.501 m",
+        "Above mean sea level"
+      ],
+      [
+        "4.284 m",
+        "Above mean lower low water"
+      ],
+      [
+        "0.783 m",
+        "Difference at the peak"
+      ]
+    ],
     "answer": "Both records describe one water surface. NOAA’s 1983–2001 National Tidal Datum Epoch (NTDE) places MSL 0.783 m above MLLW at this station. Counting the series twice would double-count the gauge.",
-    "datumReference": {"epoch": "1983–2001", "source": "https://tidesandcurrents.noaa.gov/benchmarks/8518750.html", "checked": "2026-12-13"},
-    "check": "Check station, time, datum and epoch before reusing this offset. Water level alone gives neither storm surge nor flood depth. Align water and ground elevations to one vertical datum and check hydraulic connectivity."
+    "datumReference": {
+      "epoch": "1983–2001",
+      "source": "https://tidesandcurrents.noaa.gov/benchmarks/8518750.html",
+      "checked": "2026-12-13"
+    },
+    "check": "Check station, time, datum and epoch before reusing this offset. Water level alone gives neither storm surge nor flood depth. Align water and ground elevations to one vertical datum and check hydraulic connectivity.",
+    "steps": [
+      "Choose Open case project → Compare kept results → Difference. The two six-minute records from station 8518750 are saved offline.",
+      "Inspect 29 October at 14:12 UTC. Expand Flags at the cursor to see a verified reading that NOAA also marked as inferred.",
+      "To repeat the lookup, use View current screening → Find station candidates → 8518750. Set Requested vertical datum to MSL. Choose Retrieve water-level preview → Keep observation preview. Repeat for MLLW."
+    ]
+  },
+  {
+    "id": "houston",
+    "title": "Houston, Texas",
+    "topic": "Streamflow and area",
+    "evidence": "USGS daily means",
+    "question": "How much flow came from inside the boundary?",
+    "prompt": "USGS gauge 08074000 sits inside the selected Buffalo Bayou subwatershed. Its drainage area is over 16 times as large.",
+    "facts": [
+      [
+        "20.4 mi²",
+        "Project · 52.9 km²"
+      ],
+      [
+        "336 mi²",
+        "Gauge · 870 km²"
+      ],
+      [
+        "16.46×",
+        "Area ratio"
+      ]
+    ],
+    "answer": "The gauge alone cannot separate local runoff from upstream inflow. USGS reports an estimated, revised daily mean of 27,600 ft³/s on 28 August. This is the highest reported daily mean in the saved period.",
+    "check": "The selected HUC12 excludes much of the upstream drainage. Account for upstream inflow, Addicks and Barker reservoir operations and tidal backwater before attributing flow to local rainfall.",
+    "steps": [
+      "Choose Open case project. Expand Station observations to check the gauge and polygon areas. The project uses the screening boundary for HUC12 120401040305, with no outside buffer.",
+      "For a fresh search, choose View current screening → Find station candidates. Select USGS-08074000 if needed, then Retrieve 7-day preview.",
+      "Check the missing day on 25 August. Inspect the flags on 28 August and distinguish daily mean discharge from instantaneous peak flow."
+    ]
   },
   {
     "id": "salina",
     "title": "Salina, Kansas",
     "topic": "Drought screening",
-    "evidence": "Catalog screening",
-    "question": "Does a 180-day SPEI request establish drought?",
-    "prompt": "The June 2012 project asks for daily values of the Standardized Precipitation Evapotranspiration Index (SPEI). Separate the dates of interest from the accumulation period behind each day.",
-    "facts": [["June 2012", "Requested dates"], ["180 days", "Accumulation window"], ["0.25°", "Grid spacing"]],
-    "answer": "This request contains no local index values. A trailing 180-day window includes the target day and 179 earlier days. For 1 June 2012 it starts on 5 December 2011. For 30 June it starts on 3 January 2012.",
-    "check": "To check the full June series, inspect the local daily inputs from 5 December through 30 June, including leap day. For the published index, verify the v2 file, cell, local dates, gaps and fitting reference. A 30-day sample cannot establish this result."
+    "evidence": "SPEI-GD v2 · one grid cell",
+    "question": "How dry did June 2012 get near Salina?",
+    "prompt": "The 180-day index fell from −1.17 to −2.01, with a brief recovery in mid-June. Each point includes that day and the previous 179 days.",
+    "facts": [
+      [
+        "−1.17",
+        "1 June"
+      ],
+      [
+        "−2.01",
+        "30 June · minimum"
+      ],
+      [
+        "30 of 30",
+        "Daily values"
+      ]
+    ],
+    "answer": "More negative values indicate a drier climatic water balance. Each value covers the target day and 179 earlier days. For 1 June the window starts on 5 December 2011. For 30 June it starts on 3 January 2012.",
+    "check": "The original project keeps a catalog screen. The plot separately samples one 0.25° grid cell. The v2 fitting period is unspecified. Check local evidence before drawing conclusions about streamflow, soil moisture or crop impacts.",
+    "nativeSample": true,
+    "steps": [
+      "Choose Open case project → View current screening. The point is 38.830° N, 97.610° W for 1–30 June 2012. Select SPEI-GD v2 in the shortlist.",
+      "Under Access this dataset, confirm 180 days and choose Show download files. In SPEI_180Day_2012_2021.zip, the 2012 NetCDF member contains daily values. Read spei for June at 38.875° N, 97.625° W by local calendar date.",
+      "To repeat the extraction, run python scripts/extract_salina.py in the extracted inventory folder with Python and netCDF4. The script retrieves about 1.25 MB of the archive and checks the cell and dates. For the saved values alone, choose Download plot CSV."
+    ]
   },
   {
     "id": "nairobi",
     "title": "Nairobi, Kenya",
     "topic": "Shared rainfall inputs",
-    "evidence": "Catalog comparison",
+    "evidence": "CHIRPS v3 Final · one grid cell",
     "question": "Can two rainfall products validate each other?",
-    "prompt": "Compare CHIRPS v3 Final SAT and RNL for 1–5 June 2020. These daily products use different information to distribute rain across the five days.",
-    "facts": [["1 total", "Shared five-day rainfall"], ["IMERG Late", "SAT daily timing"], ["ERA5", "RNL daily timing"]],
-    "answer": "Both editions start with the same CHIRPS rainfall total for this period. Agreement on the total is built in. Differences in the daily timing can still matter for estimating runoff.",
-    "check": "Expand the shared-input evidence and check the two editions. To test daily timing, seek an independent gauge, verify that it did not contribute to the products and align its reporting day. This example compares methods only."
+    "prompt": "Each edition gives 7.69 mm over five days after rounding. Yet on 3 June, RNL assigns about three times as much rainfall as SAT.",
+    "facts": [
+      [
+        "7.69 mm",
+        "SAT · five days"
+      ],
+      [
+        "7.69 mm",
+        "RNL · five days"
+      ],
+      [
+        "3 June",
+        "Largest daily gap"
+      ]
+    ],
+    "answer": "Both editions share a CHIRPS five-day rainfall estimate. SAT uses IMERG Late V07 for daily timing. RNL uses ERA5. Agreement on the total provides little independent validation of daily rainfall.",
+    "check": "The original project compares methods. The bars sample one 0.05° cell from each monthly file. For independent validation, use a gauge that did not contribute to the products and align its reporting days.",
+    "nativeSample": true,
+    "steps": [
+      "Choose Open case project. Under Shared inputs, expand Evidence for this relationship to see why the products share a five-day amount.",
+      "Choose View current screening → Show download files for RNL. From the dataset list choose CHIRPS v3 daily sat → Open dataset → Show download files. Check the /rnl/ and /sat/ paths. The files have the same name.",
+      "For 1–5 June 2020, read precip at 1.275° S, 36.825° E in both files. Sum before rounding. SAT uses IMERG Late V07 timing. RNL uses ERA5.",
+      "To repeat the check with Python and netCDF4, run python scripts/check-nairobi.py data/cases/nairobi-native.json from the extracted inventory folder. This also checks the original five-day grid."
+    ]
   }
 ]

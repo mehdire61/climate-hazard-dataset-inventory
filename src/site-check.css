@@ -364,7 +364,7 @@
 .sc-case-nav{background:#f0f5ee;padding:14px;display:flex;flex-direction:column;gap:5px;border-radius:0 0 0 11px}
 .sc-case-choice{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:13px 12px;color:#163e36;cursor:pointer;font:inherit;line-height:1.35}
 .sc-case-choice:hover{background:#e1eee4}
-.sc-case-choice>span:first-child{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#416456}
+.sc-case-choice>span:first-child{white-space:nowrap;flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#416456}
 .sc-case-choice small,.sc-case-choice strong{display:block}
 .sc-case-choice small{color:#445e52;font-size:14px;margin-top:3px}
 .sc-case-choice[aria-pressed=true]{background:#115e51;color:#fff}
@@ -647,4 +647,49 @@
   #sc-comparison .kc-modes .btn[aria-pressed=true]{outline:2px solid Highlight}
   .kc-chart line,.kc-chart path,.kc-legend path{stroke:CanvasText}
   .kc-chart rect,.kc-chart circle,.kc-chart text{fill:CanvasText}
+}
+
+/* Case plots share a time cursor, original units and a data download. */
+.sc-plot{--case-0:#006558;--case-1:#ad4b15;background:#fff;border:1px solid #c7d8d0;border-radius:10px;margin:12px 0;padding:14px 17px 10px;min-width:0;color:#14392f}
+.sc-plot-salina{--case-0:#a84716}
+.sc-plot figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:16px;font-weight:700;line-height:1.4}
+.sc-plot figcaption span{font-size:13px;font-weight:400;color:#445e52}
+.sc-plot-readout,.sc-plot-footer{display:flex;align-items:center;flex-wrap:wrap;gap:5px 18px}
+.sc-plot-readout{margin:6px 0 0;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.4}
+.sc-plot-readout small{background:#fdf0d9;font-size:12px;padding:2px 6px;color:#75340c;border-radius:4px}
+.sc-plot-key{display:flex;align-items:center;gap:6px;font-weight:650;color:var(--case-0)}
+.sc-plot-key:before{content:"";display:block;width:16px;border-top:3px solid currentColor}
+.sc-plot-key-1{color:var(--case-1)}
+.sc-plot-battery .sc-plot-key-1:before{border-top-style:dashed}
+.sc-plot-canvas{position:relative;height:clamp(155px,19vh,215px);margin:21px 24px 33px 33px;font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;color:#3a584f}
+.sc-plot-houston .sc-plot-canvas{margin-left:54px}
+.sc-plot-canvas svg,.sc-plot-canvas input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;display:block}
+.sc-plot-canvas input[type=range]{cursor:crosshair;opacity:0;z-index:5;touch-action:pan-y;appearance:none}
+.sc-plot-canvas input[type=range]::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+.sc-plot-canvas input[type=range]::-moz-range-thumb{width:1px;height:1px;border:0}
+.sc-plot-canvas:focus-within{outline:2px solid #ad4b15;outline-offset:5px}
+.sc-plot-y,.sc-plot-x,.sc-plot-dot,.sc-plot-cursor,.sc-plot-point,.sc-plot-flag,.sc-plot-gap{position:absolute;white-space:nowrap}
+.sc-plot-x{top:calc(100% + 9px);transform:translateX(-50%)}
+.sc-plot-y{right:calc(100% + 9px);transform:translateY(-50%)}
+.sc-plot-cursor{height:100%;border-left:1px dashed #294d42;top:0;z-index:3}
+.sc-plot-point,.sc-plot-dot,.sc-plot-flag{width:6px;height:6px;border-radius:50%;transform:translate(-50%,-50%);z-index:1}
+.sc-plot-dot{width:12px;height:12px;box-shadow:0 0 0 2px #fff;z-index:4}
+.sc-plot-flag{height:8px;width:3px;background:#924411;bottom:-7px;border-radius:0}
+.sc-plot-gap{top:100%;transform:translate(-50%,-86%);color:#8e391d;font-size:21px;font-weight:650}
+.sc-plot-note,.sc-plot-footer{font-size:13px;color:#3a564d;line-height:1.45}
+.sc-plot-footer{margin-top:7px;justify-content:space-between}
+.sc-plot-footer a{color:#0b6052;text-underline-offset:3px}
+.sc-case-how{margin:4px 0}
+.sc-case-how ol{padding-left:22px;line-height:1.55;font-size:14px;margin:5px 0 12px}
+.sc-case-how li+li{margin-top:5px}
+#sc-cases .sc-case-how summary{color:#115e51;padding:6px 0;font-weight:650;font-size:15px}
+@media(max-width:740px){
+  .sc-plot{padding:12px 10px}
+  .sc-plot-canvas{margin-left:29px;margin-right:17px}
+  .sc-plot-houston .sc-plot-canvas{margin-left:49px}
+  .sc-plot-battery .sc-minor-tick,.sc-plot-ahr .sc-minor-tick,.sc-plot-houston .sc-minor-tick{display:none}
+  .sc-plot-readout{column-gap:10px}
+  .sc-plot-readout strong{width:100%}
+  .sc-plot-x,.sc-plot-y{font-size:11px}
+  .sc-plot-footer button{min-height:42px}
 }
