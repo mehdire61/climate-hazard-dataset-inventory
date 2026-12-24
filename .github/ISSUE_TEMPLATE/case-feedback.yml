@@ -1,0 +1,29 @@
+name: Share a use case
+description: Tell us what you needed to decide and where the inventory helped or fell short.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Use a public example. Leave out client details, private locations and confidential files.
+  - type: input
+    id: site
+    attributes:
+      label: Public site or area
+      placeholder: A river basin, city or public station ID
+  - type: input
+    id: dates
+    attributes:
+      label: Dates or period of interest
+      placeholder: August 25–31, 2017
+  - type: textarea
+    id: decision
+    attributes:
+      label: What decision were you trying to make?
+      placeholder: Which stream gauge could I use to check the modelled flow at my outlet?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What helped or got in the way?
+      description: Tell us what you could use, what was missing or where you stopped.

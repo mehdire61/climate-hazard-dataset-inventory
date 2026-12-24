@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "index.html"
 PUBLIC_SITE = "https://mehdire61.github.io/climate-hazard-dataset-inventory/"
+REPOSITORY_URL = "https://github.com/mehdire61/climate-hazard-dataset-inventory"
 CATALOG_NAME = "Climate-Hazard Dataset Inventory"
 CURATOR = "Mehdi Rezaeianzadeh"
 REUSE = {
@@ -576,11 +577,11 @@ def dataset_page(title, description, url, metadata, body):
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header><nav aria-label="Catalog navigation"><a href="../index.html">{CATALOG_NAME}</a><a href="index.html">Dataset directory</a></nav></header>
+<header><nav aria-label="Catalog navigation"><a href="../index.html">{CATALOG_NAME}</a><a href="index.html">Dataset directory</a><a href="{REPOSITORY_URL}">GitHub repository <span aria-hidden="true">↗</span></a></nav></header>
 <main id="content">
 {body}
 </main>
-<footer>Catalog curated by <a href="https://github.com/mehdire61">{CURATOR}</a>.</footer>
+<footer>Catalog curated by <a href="https://github.com/mehdire61">{CURATOR}</a>. <a href="{REPOSITORY_URL}/issues/new?template=case-feedback.yml">Share a use case on GitHub</a></footer>
 </body>
 </html>
 """

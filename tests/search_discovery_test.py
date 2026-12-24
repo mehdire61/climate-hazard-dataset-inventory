@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME = "https://mehdire61.github.io/climate-hazard-dataset-inventory/"
 DIRECTORY = HOME + "datasets/"
 CURATOR = "Mehdi Rezaeianzadeh"
+REPOSITORY = "https://github.com/mehdire61/climate-hazard-dataset-inventory"
 
 
 class Page(HTMLParser):
@@ -77,6 +78,8 @@ class SearchDiscovery(unittest.TestCase):
 
     def assert_indexable(self, page, canonical):
         self.assertEqual(page.canonicals, [canonical])
+        self.assertIn(REPOSITORY, page.links, canonical)
+        self.assertIn(REPOSITORY + "/issues/new?template=case-feedback.yml", page.links, canonical)
         self.assertTrue(any(page.meta.get("description", [])))
         for name in ("robots", "googlebot", "bingbot"):
             for value in page.meta.get(name, []):
@@ -85,6 +88,9 @@ class SearchDiscovery(unittest.TestCase):
     def test_home_and_directory_are_crawlable(self):
         home = Page((ROOT / "index.html").read_text(encoding="utf-8"))
         self.assert_indexable(home, HOME)
+        self.assertTrue((ROOT / ".github/ISSUE_TEMPLATE/case-feedback.yml").is_file())
+        self.assertIn(REPOSITORY + "/issues/new?template=dataset-correction.yml", home.links)
+        self.assertIn(REPOSITORY + "/releases", home.links)
         self.assertIn(CURATOR, " ".join(home.visible))
         homepage = home.schema("CollectionPage")
         self.assertEqual(homepage["author"]["name"], CURATOR)
