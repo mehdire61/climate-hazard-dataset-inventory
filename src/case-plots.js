@@ -59,8 +59,9 @@
       const labels=series.map((_,i)=>[a,b].some(s=>flags(s,i).dataFlags.startsWith('1,'))?'Inferred':'');
       return {title:'Water level · m above each datum',ticks:[-1,0,1,2,3,4,5],lines:['MSL','MLLW'],unit:' m',precision:3,
         focus:series.findIndex(r=>r[1]===Math.max(...series.map(v=>v[1]))),series,labels,
-        note:'Six-minute readings · UTC · Marks along the bottom flag inferred values. Both series use the 1983–2001 epoch.',
-        source:['NOAA CO-OPS · 8518750',study.datumReference.source],
+        note:'Marks along the bottom flag inferred values. Both series use the 1983–2001 epoch. On 30 October, NOAA’s high/low product lists 4.280 m above MLLW at 01:12 UTC. The six-minute series peaks at 4.284 m at 01:24 UTC.',
+        source:['NOAA Sandy report · The Battery peak','https://tidesandcurrents.noaa.gov/publications/Hurricane_Sandy_2012_Water_Level_and_Meteorological_Data_Report.pdf#page=11'],
+        highLow:'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=high_low&application=climate_inventory_review&begin_date=20121029+00%3A00&end_date=20121030+23%3A54&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=json',
         csv:matrix(['timestamp_utc','MSL_m','MLLW_m','MLLW_minus_MSL_m','MSL_quality','MSL_flags','MLLW_quality','MLLW_flags','station_id'],
           series.map(([t,u,v],i)=>[t,u,v,Number((v-u).toFixed(3)),flags(a,i).quality,flags(a,i).dataFlags,flags(b,i).quality,flags(b,i).dataFlags,a.stationId]))};
     }
@@ -146,7 +147,7 @@
     plot.append(svg,cursor,...dots,range);
     inspect();
     fig.append(node('figcaption',{},d.title,node('span',{},'Drag or use arrow keys')),readout,plot,node('div',{class:'sc-plot-note'},d.note),
-      node('div',{class:'sc-plot-footer'},link(d.source[1],d.source[0]+' ↗'),button('Download plot CSV',()=>save(d.csv,study.id+'-plot.csv'))));
+      node('div',{class:'sc-plot-footer'},link(d.source[1],d.source[0]+' ↗'),d.highLow?link(d.highLow,'NOAA high/low data ↗'):null,button('Download plot CSV',()=>save(d.csv,study.id+'-plot.csv'))));
     return fig;
   }
   const api={render,plotData};

@@ -260,6 +260,69 @@ const usgsFeature = (n, lat = 38.9, lon = -77.04) => ({ id: 'series-' + n, prope
 const rectangle = (w, s, e, n) => ({ type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
 const areaQuery = geometry => ({ mode: 'area', geometry, areaName: 'Test geometry', areaSource: { kind: 'test-fixture', vintage: 'test-only' }, bufferKm: 0, start: '2020-07-01', end: '2020-07-03' });
 
+test('station requests reject unsolicited partial responses even when the body parses',async()=>{
+  const id='ghcn_daily',station={id:'USW90000000'},q={...weather.query,start:'2020-07-01',end:'2020-07-01'};
+  const line=station.id+'202007PRCP'+'   10  N'+'-9999   '.repeat(30);
+  for(const init of [{status:206},{headers:{'content-range':'bytes 0-268/538'}}]){
+    await assert.rejects(P.discover(id,q,{fetchImpl:async()=>new Response('{"count":0,"results":[]}',init)}),failure('SCHEMA'));
+    await assert.rejects(P.retrieve(id,station,q,{checkStationFile:true,fetchImpl:async url=>
+      url.endsWith('.dly')?new Response(line,init):response([])}),failure('SCHEMA'));
+  }
+});
+
+test('a corrupt element cannot rule out precipitation or erase a valid temperature match',async()=>{
+  const q=areaQuery(rectangle(-77.10,38.8,-77,39)),id='ghcn_daily',S=require('../src/shortlist.js');
+  for(const bad of [null,{id:''},{id:42},{id:'PRCP',startDate:'invalid'}]){
+    const row=ghcnItem(4);row.stations[0].dataTypes.push(bad);
+    const r=await P.discover(id,q,{fetchImpl:async()=>response({count:1,results:[row]})});
+    assert.equal(r.complete,false);assert.equal(r.malformedRecordsTotal,1);
+    assert.equal(S.stationPeriod(id,'precipitation',r.stations[0],q),'unresolved');
+    assert.equal(S.stationEvidence(id,'precipitation',r,q).level,0);
+    assert.equal(S.stationEvidence(id,'temperature',r,q).level,2);
+  }
+});
+
+test('USGS water-year metadata for the same parameter and statistic does not extend a daily series',async()=>{
+  const q=areaQuery(rectangle(-77.10,38.8,-77,39)),daily=usgsFeature(16643100),year=usgsFeature(16643100);
+  Object.assign(daily.properties,{computation_period_identifier:'Daily',begin:'2023-12-10T10:00:00+00:00',end:'2024-01-25T10:00:00+00:00'});
+  Object.assign(year.properties,{computation_period_identifier:'Water Year',begin:null,end:null,id:'year'});
+  const r=await P.discover('usgs_streamflow',q,{fetchImpl:async url=>response({type:'FeatureCollection',
+    features:url.includes('time-series-metadata')?[daily,year]:[],links:[]})});
+  assert.equal(r.stations.length,0);
+  assert.equal(r.otherStations[0].seriesMetadata.length,1);
+  assert.equal(P.previewWindow('usgs_streamflow',q,r.otherStations[0]).coverageStatus,'no_overlap');
+});
+
+test('USGS Pacific daily boundaries retain source timestamps and allow the actual last local day',async()=>{
+  const id='usgs_streamflow',feature=usgsFeature(16855000,13.33539,144.75092);
+  const q={mode:'point',lat:13.33539,lon:144.75092,radiusKm:2,start:'1970-09-29',end:'1970-09-29'};
+  Object.assign(feature.properties,{computation_period_identifier:'Daily',begin:'1952-06-17T14:00:00+00:00',end:'1970-09-28T14:00:00+00:00'});
+  const r=await P.discover(id,q,{fetchImpl:async url=>response({type:'FeatureCollection',links:[],
+    features:url.includes('time-series-metadata')?[feature]:[{properties:{id:'USGS-16855000',time_zone_abbreviation:'GST'}}]})});
+  assert.equal(r.stations.length,1);
+  const s=r.stations[0];
+  assert.deepEqual([s.start,s.end],['1952-06-18','1970-09-29']);
+  assert.equal(s.seriesMetadata[0].sourceEnd,feature.properties.end);
+  assert.equal(new URL(P.requestURL(id,s,q)).searchParams.get('time'),'1970-09-29/1970-09-29');
+  for(const day of ['1952-06-17','1970-09-30'])assert.equal(P.previewWindow(id,{...q,start:day,end:day},s).available,false);
+});
+
+test('USGS daily dates cross leap day and year boundaries without browser zone conversion',()=>{
+  const check=(start,end)=>P.previewWindow('usgs_streamflow',{start:'1960-01-01',end:'1961-01-02'},{seriesMetadata:[{start,end}]});
+  for(const [timestamp,day] of [
+    ['1960-02-28T13:00:00+00:00','1960-02-29'],['1960-12-31T15:00:00Z','1961-01-01'],
+    ['1960-12-31T11:00:00Z','1960-12-31'],['1960-02-29T00:00:00+10:00','1960-02-29'],
+    ['1960-03-01T05:00:00+00:00','1960-03-01'],['1960-03-01','1960-03-01']
+  ]){
+    const w=check(timestamp,timestamp);
+    assert.deepEqual([w.start,w.end,w.coverageStatus],[day,day,'nominal_overlap']);
+  }
+  for(const at of ['12:00:00','14:11:05']){
+    const w=check('1960-03-01T'+at+'Z',null);
+    assert.equal(w.coverageStatus,'unknown_boundaries');
+  }
+});
+
 test('daily discharge counts distinct in-footprint stations separately from series and eligible dates',async()=>{
   const q=areaQuery(rectangle(-77.10,38.8,-77,39)),id='usgs_streamflow';
   const before=usgsFeature(21),after=usgsFeature(22,39,-77.02),duplicate=usgsFeature(21);

@@ -72,6 +72,8 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
         assert.equal(facts['Contributing area (USGS)'],'47.4 mi²');
         const ratio=62.2/(mi2(extent)-mi2(hole)+mi2(island));
         assert.equal(facts['Gauge drainage area / unbuffered polygon area'],ratio.toLocaleString('en-US',{maximumSignificantDigits:4})+'×');
+        assert.match(facts['Area ratio limitation'],/cannot establish watershed overlap or scale discharge/);
+        assert(saved.keptResults[0].sources.some(url=>url.includes('/monitoring-locations/items/'+facts['Station ID']+'?f=json')));
         assert.equal(facts['USGS station time zone'],'EST');
         await page.locator('#sc-station-next').click();
         await page.locator('#sc-station-next').click();

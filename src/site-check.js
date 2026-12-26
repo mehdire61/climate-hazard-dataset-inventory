@@ -769,6 +769,7 @@
     }
     const station=discovery?.stations?.find(s=>s.id===selectedStationId)||sample?.station;
     if(station)facts.push(...gaugeAreaFacts(station,{nativeOnly:true}));
+    if(selectedId==='usgs_streamflow'&&station?.metadataUrl)sources.push(station.metadataUrl);
     if(station?.locationSource&&selectedId==='ghcn_daily'){
       const {url,checkedAt,sha256}=station.locationSource;
       facts.push(['Location source','NOAA ghcnd-stations.txt · Locations only'],['Location file checked at',checkedAt],['Location file SHA-256',sha256]);
@@ -1016,9 +1017,16 @@
     if (dirty || !hazardFilter) return;
     const run=new AbortController(),scope=evidenceScope();availabilityController=run;
     // Publish completed replies with the visible ranking. Cancelling retains replies received so far.
-    const completed=[];
+    const completed=[],initialEvidence=new Map(projectEvidence);
     const collect=(...entry)=>completed.push(entry);
-    const publish=()=>{for(const entry of completed)rememberEvidence(...entry);completed.length=0;};
+    const publish=()=>{
+      for(const entry of completed){
+        // An explicit check can finish while another provider is still loading.
+        const key=SiteShortlist.key(entry[0],scope.hazard,scope.measurement);
+        if(projectEvidence.get(key)===initialEvidence.get(key))rememberEvidence(...entry);
+      }
+      completed.length=0;
+    };
     run.signal.addEventListener('abort',publish,{once:true});
     const queue=searchableSources(scoped).map(r=>r.productId);
     const started=document.getElementById('sc-check-availability');
@@ -2692,8 +2700,10 @@
       if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/SiteKeptResults.km2PerMi2);
       const polygon=projectAreas.get(query.geometry),ratio=station.drainageArea/polygon;
       areas.push(['Project polygon area (unbuffered)',area(polygon)]);
-      if(Number.isFinite(station.drainageArea)&&station.drainageArea>0&&polygon>0&&Number.isFinite(ratio)&&ratio>0)
+      if(Number.isFinite(station.drainageArea)&&station.drainageArea>0&&polygon>0&&Number.isFinite(ratio)&&ratio>0){
         areas.push(['Gauge drainage area / unbuffered polygon area',ratio.toLocaleString('en-US',{maximumSignificantDigits:4})+'×']);
+        if(nativeOnly)areas.push(['Area ratio limitation',gaugeAreaNote]);
+      }
     }
     areas.push(['Contributing area (USGS)',area(station.contributingDrainageArea)]);
     if(typeof station.timeZone==='string'&&station.timeZone.trim())areas.push(['USGS station time zone',station.timeZone]);
@@ -2737,7 +2747,7 @@
       if(context)rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-context'},context));
       if(selectedId==='ghcn_daily'){
         const checked=station.checkedReporting?.[stationHazard()],hint=SiteShortlist.ghcnHint(station,stationHazard(),query);
-        if(checked) rows.lastChild.firstElementChild.append(node('small',{},checked.count+(checked.count===1?' day':' days')+' with quantified values · '+checked.start+' to '+checked.end));
+        if(checked) rows.lastChild.firstElementChild.append(node('small',{},(checked.count===null?'Reporting unresolved. Check the station preview.':checked.count+(checked.count===1?' day':' days')+' with quantified values')+' · '+checked.start+' to '+checked.end));
         else if(hint) rows.lastChild.firstElementChild.append(node('small',{},hint.key+' · '+hint.percent.toFixed(1)+'% across NOAA’s element record. Project days unchecked.'));
       }
       if (station.elevationNote) rows.lastChild.firstElementChild.append(node('small',{class:'sc-station-note'},'Elevation conflicts with local terrain · check station metadata'));
@@ -3086,25 +3096,31 @@
   }
   async function checkGhcnReporting(stations) {
     if(dirty||loading||selectedId!=='ghcn_daily')return;
-    const hazard=stationHazard(),period=reportingPeriod(),{start,end}=period;
+    const hazard=stationHazard(),preferredElements=SiteShortlist.elements(hazard),period=reportingPeriod(),{start,end}=period;
     cancelPending();controller=new AbortController();const token=generation, signal=controller.signal;
     loadingKind='retrieval';loading='Checking reporting for '+start+' to '+end+'…';networkError='';renderPanel();
-    const failures=[];
+    let unresolved=0;
     try {
       for(const station of stations) {
-        let count=0;
+        let response,failure;
         try {
-          const response=await SiteProviders.retrieve('ghcn_daily',station,period,{signal,preferredElements:SiteShortlist.elements(hazard)});
-          count=SiteShortlist.previewEvidence('ghcn_daily',hazard,response)?.observationDays?.length||0;
+          response=await SiteProviders.retrieve('ghcn_daily',station,period,{signal,preferredElements});
         } catch(error) {
-          if(token!==generation||signal.aborted)return;
-          if(error.code!=='NO_DATA'){failures.push(station.id);continue;}
+          failure=error.code||'UNAVAILABLE';
         }
         if(token!==generation||signal.aborted)return;
-        (station.checkedReporting||={})[hazard]={start,end,count};
+        // A trace or a flagged value can legitimately give zero quantified days.
+        // An empty response, or only unrelated variables, establishes no count.
+        const reported=response?.series.some(s=>(!preferredElements||preferredElements.includes(s.key))&&hasPreviewValues(s));
+        const count=reported?(SiteShortlist.previewEvidence('ghcn_daily',hazard,response)?.observationDays?.length??0):null;
+        const window=response?.window||SiteProviders.previewWindow('ghcn_daily',period,station,{preferredElements});
+        const request=response?.requests?.at(-1);
+        if(count===null)unresolved++;
+        (station.checkedReporting||={})[hazard]={start:window.start,end:window.end,count,
+          ...(count===null?{reason:failure||'NO_SCOPED_REPORTS'}:{}),
+          ...(request?{url:request.url,checkedAt:request.retrievedAt}:{})};
       }
-      networkError=failures.length?'Reporting check unavailable for '+failures.join(', ')+'. Their counts remain unknown.':'';
-      announce.textContent='Station reporting comparison finished. Choose a station to inspect its values.';
+      announce.textContent='Station reporting comparison finished. '+(unresolved?'Some counts remain unresolved. ':'')+'Choose a station to inspect its values.';
     } finally {if(token===generation){loading='';loadingKind='';controller=null;renderPanel();}}
   }
   async function runRetrieval(allowUnverified = false) {
@@ -3213,7 +3229,7 @@
       const points = series[activeSeries].points || [];
       const table = node('table', {class: 'sc-data-table'}, node('thead', {}, node('tr', {}, node('th', {scope: 'col'}, 'Provider time'), node('th', {scope: 'col'}, 'Value (' + displayUnit(series[activeSeries].unit) + ')'), node('th', {scope: 'col'}, 'Provider flags'))));
       const tbody = node('tbody');
-      for (const point of points) tbody.append(node('tr', {}, node('td', {}, point.time), node('td', {}, SiteObservationChart.ambiguousRain(series[activeSeries].key,point) ? '0 reported (amount indeterminate, H)' : point.flags?.measurementFlag==='T' ? 'Trace (provider value '+point.value+')' : Number.isFinite(point.value) ? String(point.value) : point.multiDay ? 'Daily value unavailable; '+point.multiDay.element+' '+point.multiDay.value+' '+displayUnit(series[activeSeries].unit)+' over '+(point.multiDay.days||'unknown')+' days' : 'Missing'), node('td', {}, point.multiDay ? multiDayFlagText(point) : flagText(point.flags,series[activeSeries].key))));
+      for (const point of points) tbody.append(node('tr', {}, node('td', {}, point.time), node('td', {}, SiteObservationChart.ambiguousRain(series[activeSeries].key,point) ? '0 reported (amount indeterminate, H)' : point.flags?.measurementFlag==='T' ? 'Trace (provider value '+point.value+')' : Number.isFinite(point.value) ? String(point.value) : point.multiDay ? 'Daily value unavailable. '+point.multiDay.element+' '+SiteObservationChart.multiDayAmount(point.multiDay,point.multiDay.value+' '+displayUnit(series[activeSeries].unit))+' over '+(point.multiDay.days||'unknown')+' days' : 'Missing'), node('td', {}, point.multiDay ? multiDayFlagText(point) : flagText(point.flags,series[activeSeries].key))));
       table.append(tbody);
       const flagNote = {
         ghcn_daily: 'Source flags are distinct from quality flags. A nonblank quality flag indicates a failed provider quality check; the value remains visible. Daily dates follow provider observation-day conventions, not a guaranteed UTC day.',
@@ -3382,7 +3398,7 @@
       const timing = first && first.toISOString().slice(0,10) < sample.window.start ? ' This interval starts before the preview.' : '';
       const flagged = [total.attributes, total.daysAttributes].some(a => typeof a === 'string' && a.split(',')[1]?.trim());
       const status = flagged ? ' NOAA flagged the total or its duration. See the observation table.' : '';
-      box.append(node('p', {}, node('strong', {}, 'Separate multi-day total · ' + fmt(total.value) + ' ' + unit + (first ? ' over ' + total.days + (total.days === 1 ? ' day' : ' days') : ' · duration unknown')),
+      box.append(node('p', {}, node('strong', {}, 'Separate multi-day total · ' + SiteObservationChart.multiDayAmount(total,fmt(total.value)+' '+unit) + (first ? ' over ' + total.days + (total.days === 1 ? ' day' : ' days') : ' · duration unknown')),
         node('span', {}, range + '.' + timing + (Number.isFinite(point.value) ? ' A separate daily value was reported.' : '') + status)));
     }
     box.append(p('The daily subtotal excludes '+(multiple?'these reports.':'this report.'), 'sc-station-note'));
@@ -3457,7 +3473,8 @@
       for(const value of scale.ticks){const yy=y(value);svg.append(svgNode('line',{x1:60,x2:width-22,y1:yy,y2:yy,stroke:value===0?'#5f7268':'#d5ddd7','stroke-width':value===0?1.5:1}),svgNode('text',{x:51,y:yy+4,'text-anchor':'end'},formatChartTick(value,scale.step)));}
       for(const gap of m.missing||[]){
         const isTotal=gap.kind.startsWith('multi-day'),mark=svgNode('path',{d:isTotal?'M'+x(gap.ms)+' 193l5 5l-5 5l-5 -5z':'M'+(x(gap.ms)-3)+' 195l6 6m0 -6l-6 6',fill:'none',stroke:isTotal?'#24589a':'#8b343b','stroke-width':1.5,'data-missing':gap.kind});
-        mark.append(svgNode('title',{},new Date(gap.ms).toISOString()+': '+gap.kind));svg.append(mark);
+        const stamp=new Date(gap.ms).toISOString();
+        mark.append(svgNode('title',{},(m.daily?stamp.slice(0,10):stamp)+': '+gap.kind));svg.append(mark);
         symbols.add(isTotal?'multi':'missing');
       }
       for(const segment of m.segments.filter(s=>s.length>1)){

@@ -138,12 +138,13 @@
       const keys=elements(hazard);
       if(keys){
         const variables=station.variables.filter(v=>keys.includes(v.key));
-        if(!variables.length)return 'product_not_listed';
+        if(!variables.length)return station.incompleteElements?'unresolved':'product_not_listed';
         station={...station,variables};
       }
     }
     const providers=root.SiteProviders||(typeof require==='function'&&require('./providers.js'));
     const status=providers.previewWindow(id,query,station).coverageStatus;
+    if(station.incompleteElements&&status==='no_overlap')return 'unresolved';
     return status==='nominal_overlap'?'match':status==='no_overlap'?'outside_period':'unresolved';
   }
   function stationSummary(id,hazard,result,query) {

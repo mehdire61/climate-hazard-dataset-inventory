@@ -146,6 +146,9 @@ test('Battery displays the same pair, 480 offsets and six inferred verified time
   const p=getPlot('battery');
   assert.equal(p.series.length,480);
   assert.deepEqual(p.series[p.focus],['2012-10-30T01:24:00Z',3.501,4.284]);
+  assert.match(p.source[0],/Sandy.*peak/i);
+  assert.match(p.source[1],/Hurricane_Sandy_2012_.*pdf#page=11$/);
+  assert.match(p.note,/4\.280.*4\.284/);
   assert.equal(p.labels.filter(Boolean).length,6);
   for(const [,a,b,d,q,fa,r,fb] of p.csv.slice(1)){
     assert.equal(d,0.783);assert.equal(Math.round((b-a)*1000),783);

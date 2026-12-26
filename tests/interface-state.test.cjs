@@ -60,6 +60,21 @@ const run=(context,expression)=>vm.runInContext(expression,context);
 const read=(context,expression)=>JSON.parse(JSON.stringify(run(context,expression)));
 const tree=context=>new FakeElement('div');
 
+test('multi-day precipitation and snow traces retain their flag and never read as a measured zero',()=>{
+  const c=scope(),w={start:'2026-12-13',end:'2026-12-14'};
+  c.selectedId='ghcn_daily';c.sample={window:w};
+  for(const [key,total,days] of [['PRCP','MDPR','DAPR'],['SNOW','MDSF','DASF']]){
+    for(const trace of [true,false]){
+      const row={STATION:'US1MDMG0078',DATE:w.end,[total]:'0.0',[total+'_ATTRIBUTES']:trace?'T,,N':',,N',[days]:'2'};
+      c.series=c.SiteProviders._test.parseGHCN([row],{id:row.STATION},w).find(s=>s.key===key);
+      const text=run(c,'renderChart(series)').textContent;
+      assert.match(text,trace?/Separate multi-day total · Trace .*over 2 days/:/Separate multi-day total · 0 mm over 2 days/);
+      if(trace)assert.doesNotMatch(text,/total · 0 mm/);
+      assert.equal(c.series.points[0].multiDay.value,0);
+    }
+  }
+});
+
 test('display timestamps remove only zero milliseconds and preserve exact underlying strings',()=>{
   const c=scope(),value='2020-07-01T00:06:00.000Z';c.input=value;
   assert.equal(run(c,'displayTimestamp(input,"GMT")'),'2020-07-01 00:06:00 GMT');assert.equal(c.input,value);

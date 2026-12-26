@@ -68,7 +68,8 @@
     }
     const days = productId === 'noaa_coops_water_level' ? 28 : 31;
     const bounds = item => {
-      const start = metadataDate(item?.start), end = metadataDate(item?.end);
+      const date=productId==='usgs_streamflow'?usgsDailyDate:metadataDate;
+      const start = date(item?.start), end = date(item?.end);
       if (start && end && start > end) fail('Station or element metadata has a reversed period; no preview was prepared.', 'SCHEMA');
       return {start, end};
     };
@@ -202,9 +203,11 @@
         const message = response.status === 429 ? 'Provider rate limit reached (HTTP 429). Wait and retry, or use the provider website.' : `Provider request failed (HTTP ${response.status}).`;
         fail(message + (detail ? ' Provider response: ' + detail : response.status === 429 ? '' : ' Try again or open the provider request.'), 'HTTP_' + response.status);
       }
-      if (locations && (response.status !== 200 || response.headers.get('content-range'))) {
+      // These requests never ask for byte ranges. A partial body can still be
+      // valid JSON or end on a complete .dly line and silently omit records.
+      if (response.status !== 200 || response.headers.get('content-range')) {
         await response.body?.cancel();
-        fail('NOAA did not return a full station list. No locations were accepted.', 'SCHEMA');
+        fail('The provider did not return a full response. No partial records were accepted.', 'SCHEMA');
       }
       const rawBytes=stationFile?await stationFileBytes(response, locations):typeof response.arrayBuffer==='function'?new Uint8Array(await response.arrayBuffer()):new TextEncoder().encode(await response.text());
       let rawText;
@@ -248,6 +251,7 @@
           merged.end=previous.end&&item.end?(previous.end>item.end?previous.end:item.end):null;
           if(merged.name===merged.id&&item.name)merged.name=item.name;
           if(!item.unsupportedElementsOnly)delete merged.unsupportedElementsOnly;
+          if(item.incompleteElements)merged.incompleteElements=true;
         }
         for (const field of ['variables', 'seriesMetadata', 'listTypes', 'metadataRequests']) {
           if (item[field]) merged[field] = [...new Map([...(previous[field] || []), ...item[field]].map(v => [canonical(v), v])).values()];
@@ -332,11 +336,23 @@
       for (const s of item.stations) {
         try {
         if (!s || !ghcnArchive().stationIdPattern.test(s.id) || !Array.isArray(s.dataTypes)) fail('NCEI returned malformed station/element metadata.', 'SCHEMA');
-        const variables = s.dataTypes.filter(d => d && ghcnElements.includes(d.id)).map(d => ({ key: d.id, start: metadataDate(d.startDate), end: metadataDate(d.endDate), providerRecordCoveragePercent: numeric(d.coverage) }));
         const start = metadataDate(item.startDate), end = metadataDate(item.endDate);
-        if (start && end && start > end || variables.some(v => v.start && v.end && v.start > v.end)) fail('Reversed station/element period.', 'SCHEMA');
-        const unsupported=!variables.length&&s.dataTypes.length&&s.dataTypes.every(d=>typeof d?.id==='string'&&d.id.trim());
+        if (start && end && start > end) fail('Reversed station period.', 'SCHEMA');
+        const variables=[];
+        let incompleteElements=false;
+        for(const d of s.dataTypes){
+          if(typeof d?.id!=='string'||!d.id.trim()){incompleteElements=true;continue;}
+          if(!ghcnElements.includes(d.id))continue;
+          try{
+            const first=metadataDate(d.startDate),last=metadataDate(d.endDate);
+            if(first&&last&&first>last)fail('Reversed element period.', 'SCHEMA');
+            variables.push({key:d.id,start:first,end:last,providerRecordCoveragePercent:numeric(d.coverage)});
+          }catch(error){if(error.code!=='SCHEMA')throw error;incompleteElements=true;}
+        }
+        if(incompleteElements)malformedRecords++;
+        const unsupported=!variables.length&&s.dataTypes.length&&!incompleteElements;
         stations.push({ id: s.id, name: s.name || s.id, lat: Number(c[1]), lon: Number(c[0]), start, end, variables,
+          ...(incompleteElements?{incompleteElements:true}:{}),
           ...(unsupported?{unsupportedElementsOnly:true}:{}), note: 'Station record spans can include gaps.' });
         } catch (error) {if (error.code !== 'SCHEMA') throw error; malformedRecords++;}
       }
@@ -425,6 +441,19 @@
       source:'https://www.metoffice.gov.uk/pub/data/weather/uk/climate/stationdata/heathrowdata.txt',
       message:'Known Heathrow coordinate conflict: NCEI reported longitude +0.4489; the Met Office lists -0.449 (about 62 km apart). Provider coordinates are preserved. Distance and spatial inclusion need review; the applicable station-history period is not established.'};
   }
+  // Series metadata expresses the midnight boundary in UTC. Daily values
+  // have station calendar dates. With USGS standard offsets of -12 to +12,
+  // a boundary after 12 UTC falls on the next local day. Noon is ambiguous.
+  function usgsDailyDate(value){
+    const date=metadataDate(value);
+    if(!date||value===date)return date;
+    if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value)||!Number.isFinite(Date.parse(value)))
+      fail('USGS returned an invalid time series boundary.', 'SCHEMA');
+    const utc=new Date(value);
+    // Leave ambiguous or unexpected boundaries open for a direct daily check.
+    if(+utc%(DAY/48)!==0||utc.getUTCHours()===12&&utc.getUTCMinutes()===0)return null;
+    return new Date(+utc+DAY/2).toISOString().slice(0,10);
+  }
   function usgsCandidates(data) {
     validateUSGSCollection(data);
     const stations = []; let unlocatedRecords = 0;
@@ -432,10 +461,13 @@
       if (!f || !f.properties) fail('USGS returned malformed time-series metadata.', 'SCHEMA');
       const p = f.properties, c = f.geometry?.coordinates;
       if (p.parameter_code !== '00060' || p.statistic_id !== '00003' || !/^USGS-\d{8,15}$/.test(p.monitoring_location_id)) continue;
+      if (p.computation_period_identifier && p.computation_period_identifier !== 'Daily') continue;
       if (!coordinates(c)) { unlocatedRecords++; continue; }
-      const start = metadataDate(p.begin), end = metadataDate(p.end);
+      const start = usgsDailyDate(p.begin), end = usgsDailyDate(p.end);
       if (start && end && start > end) fail('USGS returned a reversed daily series period. Station coverage is unresolved.', 'SCHEMA');
-      stations.push({ id: p.monitoring_location_id, name: p.monitoring_location_id, lat: Number(c[1]), lon: Number(c[0]), start, end, seriesMetadata: [{ id: p.id || f.id || null, start: p.begin || null, end: p.end || null, unit: p.unit_of_measure || null, primary: p.primary || null }], note: start && end ? '' : 'Incomplete USGS record dates. Check the series for overlap.' });
+      const series={id:p.id||f.id||null,start,end,sourceStart:p.begin||null,sourceEnd:p.end||null,
+        unit:p.unit_of_measure||null,primary:p.primary||null};
+      stations.push({ id: p.monitoring_location_id, name: p.monitoring_location_id, lat: Number(c[1]), lon: Number(c[0]), start, end, seriesMetadata:[series], note: start && end ? '' : 'Incomplete USGS record dates. Check the series for overlap.' });
     }
     return { stations, unlocatedRecords };
   }
@@ -448,6 +480,7 @@
   function enrichStation(station, p) {
     const name=p.monitoring_location_name || station.id;
     return { ...station, name, detailsLoaded: true, siteType: p.site_type,
+      metadataUrl:url(ENDPOINTS.usgsStations + '/' + station.id, { f: 'json' }),
       drainageArea: usgsArea(p.drainage_area), contributingDrainageArea: usgsArea(p.contributing_drainage_area),
       hydrologicUnitCode: p.hydrologic_unit_code, timeZone: p.time_zone_abbreviation, adjustedRecord:/\bADJUSTED\b/i.test(name) };
   }
@@ -482,7 +515,7 @@
   const discoveryNotes = {
     ghcn_daily: ['NOAA station locations are searched across all dates. The selected weather elements and their listed periods are checked locally. Retrieve observations to check amounts, flags and reporting intervals.', 'Nearby climate stations may differ in elevation, exposure, observation time and representativeness.'],
     noaa_coops_water_level: ['Both active and historical water-level station lists are searched and deduplicated; active IDs can be absent from the historical list. Listing does not establish observations during your dates.', 'Preview requests IGLD for stations marked Great Lakes by NOAA metadata, otherwise MSL; metres, UTC. The exact datum is retained with the response. Datum availability, reference epoch and hydrologic setting require review.'],
-    usgs_streamflow: ['Locations come from USGS daily mean discharge series (parameter 00060, statistic 00003) across all dates. A station with only continuous data is outside this directory. Each listed daily series is checked separately against your dates.', 'Polygon membership or distance does not establish hydrologic connectivity or catchment suitability. Daily means do not represent instantaneous flood peaks. Anonymous API requests can be rate limited.']
+    usgs_streamflow: ['Locations come from USGS daily mean discharge series (parameter 00060, statistic 00003) across all dates. A station with only continuous data is outside this directory. Each listed daily series is checked separately against your dates.', 'Series bounds use station calendar dates inferred from USGS daily midnight timestamps. The station JSON retains the original metadata timestamps as sourceStart and sourceEnd. The directory can lag recent observations. Check the daily values for exact dates.', 'Polygon membership or distance does not establish hydrologic connectivity or catchment suitability. Daily means do not represent instantaneous flood peaks. Anonymous API requests can be rate limited.']
   };
   async function discover(productId, submittedQuery, options = {}) {
     validate(productId, submittedQuery);

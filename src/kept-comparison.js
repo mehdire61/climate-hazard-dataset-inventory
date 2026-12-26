@@ -358,7 +358,7 @@
         slider.setAttribute('aria-valuetext',[...readout.children].map(e=>e.textContent).join(', '));
         flags.replaceChildren(...sides.map(k=>{
           const row=t[k],report=row?.multiDay;
-          const details=report?amount(report.value,units(k))+' over '+(report.days?report.days+' days':'an unknown period')+' · '+multiDayFlagText(row):
+          const details=report?SiteObservationChart.multiDayAmount(report,amount(report.value,units(k)))+' over '+(report.days?report.days+' days':'an unknown period')+' · '+multiDayFlagText(row):
             row?flagText(row.flags,info(k).series.key):exclusion(t,k);
           return node('div',{},names[k]+' · '+details);
         }));

@@ -147,6 +147,60 @@ module.exports=async function checkStationCoverage(browser,base,download){
     await page.locator('[data-station="USW90000001"]').click();
     assert.match(await page.locator('.sc-selected-station').innerText(),/Preview · 2020-11-01/);
 
+    // One clipped request, one trace, one reply with a different element.
+    let retry=false;
+    await page.route('**/access/services/data/v1?*',route=>{
+      const params=new URL(route.request().url()).searchParams,STATION=params.get('stations'),DATE=params.get('startDate');
+      if(retry && STATION.endsWith('0'))return route.fulfill({status:503,body:'Service unavailable'});
+      if(retry && STATION.endsWith('1'))return route.fulfill({json:[]});
+      const reading=STATION.endsWith('0')?{PRCP:1}:STATION.endsWith('1')?{PRCP:0,PRCP_ATTRIBUTES:'T,,N'}:{TMAX:5};
+      return route.fulfill({json:[{STATION,DATE,...reading}]});
+    });
+    await open('ghcn_daily','precipitation',{...point,start:'2020-10-30',end:'2020-11-03'},'daily-rain');
+    await lookup();
+    const compare=button('Compare reporting at up to 3 stations');
+    const row=i=>page.locator('[data-station="USW9000000'+i+'"]');
+    await compare.click();await page.locator('.sc-loading').waitFor({state:'hidden'});
+    assert.match(await row(0).innerText(),/1 day with quantified values · 2020-10-30 to 2020-11-03/);
+    assert.match(await row(1).innerText(),/0 days with quantified values · 2020-11-01 to 2020-11-03/);
+    assert.match(await row(2).innerText(),/Reporting unresolved/);
+    retry=true;
+    await compare.click();await page.locator('.sc-loading').waitFor({state:'hidden'});
+    for(const i of [0,1,2]){
+      assert.match(await row(i).innerText(),/Reporting unresolved/);
+      assert.doesNotMatch(await row(i).innerText(),/with quantified values/);
+    }
+    const afterRetry=JSON.parse(await download(page,button('Export all 3 stations (JSON)')));
+    for(const station of afterRetry.candidateSearch.stations){
+      const checked=station.checkedReporting.precipitation;
+      assert.equal(checked.count,null);
+      assert.equal(checked.reason,['HTTP_503','NO_DATA','NO_SCOPED_REPORTS'][Number(station.id.at(-1))]);
+    }
+    await page.unroute('**/access/services/data/v1?*');
+
+    // A delayed background reply must not overwrite the more recent manual directory.
+    for(const empty of [false,true]){
+      await open('ghcn_daily','precipitation',point,'daily-rain');
+      await page.evaluate(empty=>{
+        SiteAccess.discover=async()=>({files:[],complete:true,requests:[]});
+        SiteProviders.discover=async(id,query,options)=>{
+          const background=options.pageBudget===1;
+          if(background&&id==='ghcn_daily')await new Promise(resolve=>{window.finishCheck=resolve;});
+          const stations=background===empty?[{id:'USW90000001',name:'Local',lat:38.9,lon:-77.04,distanceKm:0,
+            variables:[{key:'PRCP',start:query.start,end:query.end}]}]:[];
+          return {stations,complete:true,searchedRecordsTotal:stations.length,requests:[],notes:[]};
+        };
+      },empty);
+      await page.locator('#sc-check-availability').click();
+      await page.waitForFunction(()=>!!window.finishCheck);
+      await lookup();
+      await page.evaluate(()=>window.finishCheck());
+      await page.waitForFunction(()=>document.querySelector('#sc-check-availability')?.textContent==='Check local availability');
+      const screen=JSON.parse(await download(page,button('Export screening evidence (JSON)')));
+      assert.equal(screen.availability.ghcn_daily.level,empty?0:2);
+      assert.deepEqual(screen.availability.ghcn_daily.coverage,screen.candidateSearch.metadataScreening);
+    }
+
     await open('nrcs_snotel_daily_swe','snow',{mode:'point',lat:45.04315,lon:-116.13253,radiusKm:1,start:'1983-04-01',end:'1983-04-02'});
     await page.locator('#sc-access-option-stationTriplet').waitFor();
     assert.match(await page.locator('#sc-detail').innerText(),/1 station within your search radius · 0 station operating periods/);

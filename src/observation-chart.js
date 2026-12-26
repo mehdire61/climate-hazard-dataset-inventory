@@ -59,5 +59,8 @@
     const dates=model.missing.slice(0,5).map(({ms})=>new Date(ms).toISOString().slice(0,10));
     return dates.join(', ')+(model.missing.length>5?' and '+(model.missing.length-5)+' more':'');
   }
-  const api={model,usgsStatus,cf6Source,ambiguousRain,missingDailyDates};root.SiteObservationChart=api;if(typeof module==='object'&&module.exports)module.exports=api;
+  function multiDayAmount(total,formatted){
+    return typeof total.attributes==='string'&&total.attributes.split(',')[0].trim()==='T'?'Trace (NOAA flag T)':formatted;
+  }
+  const api={model,usgsStatus,cf6Source,ambiguousRain,missingDailyDates,multiDayAmount};root.SiteObservationChart=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

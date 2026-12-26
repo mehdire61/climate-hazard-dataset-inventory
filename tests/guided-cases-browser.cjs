@@ -56,6 +56,13 @@ module.exports=async function guidedCases(browser,base,download){
       assert.equal(await cursor.getAttribute('max'),String(({ahr:7,battery:480,houston:7,salina:30,nairobi:5})[item.id]-1));
       await cursor.press('Home');
       if(item.id==='houston')assert.match(await data.textContent(),/25 Aug.*missing/);
+      if(item.id==='battery'){
+        const url=new URL(await page.getByRole('link',{name:/NOAA high\/low data/}).getAttribute('href'));
+        assert.equal(url.searchParams.get('product'),'high_low');
+        assert.equal(url.searchParams.get('station'),'8518750');
+        assert.equal(url.searchParams.get('datum'),'MLLW');
+        assert.match(await page.locator('.sc-plot-note').innerText(),/4\.280 m.*01:12 UTC.*4\.284 m.*01:24 UTC/);
+      }
       if(item.id==='salina')assert.match(await data.textContent(),/1 Jun.*−1.173/);
       await cursor.press('End');
       if(item.id==='salina')assert.match(await data.textContent(),/30 Jun.*−2.014/);
