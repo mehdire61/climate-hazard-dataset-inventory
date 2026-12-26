@@ -14,7 +14,9 @@ import hashlib
 from html import escape
 import math
 import re
+import shutil
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -806,7 +808,8 @@ def main():
     # "<" is escaped so catalog text can never close the surrounding script element.
     block = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
-    page = PAGE.read_text(encoding="utf-8")
+    original = PAGE.read_bytes()
+    page = original.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     page, replaced = DATA_BLOCK.subn(lambda m: f"{m.group(1)}\n{block}\n{m.group(2)}", page)
     if replaced != 1:
         sys.exit("index.html was not changed: could not find its inventory-data block")
@@ -868,7 +871,15 @@ def main():
         target = directory / (name + ".js")
         if not target.is_file() or target.read_bytes() != contents:
             target.write_bytes(contents)
-    PAGE.write_text(page, encoding="utf-8", newline="\n")
+    # index.html also contains the hand-authored page shell. An interrupted
+    # write must not truncate that input or destroy the last working preview.
+    rendered = page.encode("utf-8")
+    if original != rendered:
+        with tempfile.TemporaryDirectory(dir=PAGE.parent) as scratch:
+            staged = Path(scratch) / PAGE.name
+            staged.write_bytes(rendered)
+            shutil.copymode(PAGE, staged)
+            staged.replace(PAGE)
     write_dataset_files(pages)
     print(f"index.html: {len(products)} records, {len(groups)} hazard groups, "
           f"{len(linked_ids)} linked sources, catalog {revision_parts[0]} ({revision_parts[1]})")

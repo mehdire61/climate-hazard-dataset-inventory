@@ -3,6 +3,7 @@ import base64
 import hashlib
 from html import unescape
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -41,11 +42,31 @@ class BuildChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(before, (self.folder / "index.html").read_bytes())
 
+    def test_failed_page_replacement_preserves_the_working_shell(self):
+        page = self.folder / "index.html"
+        original = page.read_bytes()
+        with (self.folder / "src/providers.js").open("a", encoding="utf-8") as f:
+            f.write("\n// Simulate an embedded change.\n")
+        result = subprocess.run([sys.executable, "-B", "-c", (
+            "import build, unittest.mock as mock\n"
+            "with mock.patch.object(build.Path, 'replace', side_effect=PermissionError('page is busy')):\n"
+            "    build.main()"
+        )], cwd=self.folder, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("page is busy", result.stderr)
+        self.assertEqual(page.read_bytes(), original)
+        self.assertEqual(list(self.folder.rglob("index.html")), [page])
+
     def test_repeat_build_preserves_sources_and_is_deterministic(self):
         hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (self.folder / "data").glob("*.json")}
         self.assertEqual(self.run_build().returncode, 0)
         first = (self.folder / "index.html").read_bytes()
+        # Use an explicit time so the check is independent of clock resolution.
+        page_file = self.folder / "index.html"
+        os.utime(page_file, (1_700_000_000, 1_700_000_000))
+        stamp = page_file.stat().st_mtime_ns
         self.assertEqual(self.run_build().returncode, 0)
+        self.assertEqual(page_file.stat().st_mtime_ns, stamp)
         self.assertEqual(first, (self.folder / "index.html").read_bytes())
         self.assertEqual(hashes, {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (self.folder / "data").glob("*.json")})
         page = first.decode("utf-8")
