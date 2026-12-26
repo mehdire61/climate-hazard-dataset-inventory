@@ -87,13 +87,13 @@
     const mid=Math.floor(segments.length/2);
     return {box,left:segmentTree(segments.slice(0,mid)),right:segmentTree(segments.slice(mid))};
   }
-  function topology(parts, segments, boxes) {
+  function topology(parts, segments, boxes, bundledLake) {
     // X sweep limits comparisons to intersecting segment envelopes; never run all-pairs Turf kinks.
     const ordered=[...segments].sort((a,b)=>a.box[0]-b.box[0]), touchingParts=new Set(), ringContacts=new Set(); let active=[], work=0;
     const started=Date.now(), sizes=parts.map(polygon=>polygon.reduce((n,ring)=>n+ring.length,0));
     function charge(amount=1) {
       work+=amount;
-      if(work>MAX_PAIRS || Date.now()-started>1500) fail('Boundary validation reached its complexity limit (10 million work units or 1.5 seconds). Choose a smaller area or an explicitly prepared coarser boundary; no simplification was applied.');
+      if(work>MAX_PAIRS || (!bundledLake && Date.now()-started>1500)) fail('Boundary validation reached its complexity limit (10 million work units or 1.5 seconds). Choose a smaller area or an explicitly prepared coarser boundary; no simplification was applied.');
     }
     const contains=(point,polygon,size,options)=>{charge(size);return turf.booleanPointInPolygon(point,polygon,options);};
     function topologyError(type,coordinates) {
@@ -176,7 +176,7 @@
       active.push(current);
     }
   }
-  function prepare(input) {
+  function prepare(input, bundledLake=false) {
     if (input && cache.has(input)) return cache.get(input);
     if (!turf) fail('The bundled geometry library is unavailable.');
     const raw=[];collect(input,raw);
@@ -215,7 +215,7 @@
     });
     // Packaged rings are validated before release and checked against their edition's hash at load.
     // Polygon components of an already validated immutable MultiPolygon also retain that topology.
-    if(!root.SiteGlobalBasins?.isCheckedShape?.(input) && !(input.type==='Polygon'&&validatedParts.has(input.coordinates)))topology(parts,segments,boxes);
+    if(!root.SiteGlobalBasins?.isCheckedShape?.(input) && !(input.type==='Polygon'&&validatedParts.has(input.coordinates)))topology(parts,segments,boxes,bundledLake);
     if(parts.some(polygon=>polygon.some(ring=>Math.abs(signedArea(ring))<1e-14))) fail('A ring has zero or numerically negligible area.');
     let base=input;
     if(base.type==='FeatureCollection' && base.features.length===1)base=base.features[0];
@@ -227,6 +227,12 @@
     return prepared;
   }
   function normalize(input) {return prepare(input).geometry;}
+  // Resolve only fixed reference data by key. Run every topology and work check
+  // without rejecting a bundled lake merely because validation ran on a slow device.
+  function monitoredLake(key) {
+    const reference=root.InventoryApp?.data?.monitoredLakeOutlines || require('../data/monitored-lake-outlines.json');
+    return prepare(reference.lakes[key].geometry,true).geometry;
+  }
   function normalizationNotes(input) {return prepare(input).altitudeCount ? ['Altitude coordinates were omitted; area screening uses longitude and latitude only.'] : [];}
   function mode(query) {return query?.mode || 'point';}
   function size(query) {return mode(query)==='area' ? query.bufferKm ?? 0 : query.radiusKm ?? 100;}
@@ -419,7 +425,7 @@
     }
     return normalize(parts.length===1?{type:'Polygon',coordinates:parts[0]}:{type:'MultiPolygon',coordinates:parts});
   }
-  const api=Object.freeze({validate,normalize,normalizationNotes,searchBoxes,classify,includesStation,domainRelation,intersects,covers,mapGeometry,areaKm2,center,rectangle,
+  const api=Object.freeze({validate,normalize,monitoredLake,normalizationNotes,searchBoxes,classify,includesStation,domainRelation,intersects,covers,mapGeometry,areaKm2,center,rectangle,
     limits:Object.freeze({maxVertices:MAX_VERTICES,maxParts:MAX_PARTS,maxRadiusKm:Math.PI*EARTH_KM}),
     distanceMethod:'Spherical great-circle distance, mean Earth radius 6371.0088 km, minimized to original coordinate-linear GeoJSON edges; not an ellipsoidal survey distance.'});
   root.SiteGeometry=api;

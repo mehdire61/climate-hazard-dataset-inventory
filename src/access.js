@@ -86,7 +86,7 @@
         if(center)matches.push({choice,basis:'provider lake center'});
         continue;
       }
-      if(!lakeShapes.has(choice))lakeShapes.set(choice,outline?geo.normalize(outline.geometry):geo.rectangle(...bounds));
+      if(!lakeShapes.has(choice))lakeShapes.set(choice,outline?geo.monitoredLake(choice.value):geo.rectangle(...bounds));
       const lake=lakeShapes.get(choice), lakeQuery={mode:'area',geometry:lake,bufferKm:buffer||0};
       let hit=area?geo.intersects(turf.feature(query.geometry),turf.feature(lake)):geo.includesStation(lakeQuery,query);
       if(!hit && area && buffer>0) {

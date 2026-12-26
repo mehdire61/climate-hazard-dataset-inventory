@@ -9,6 +9,7 @@ This maintenance update keeps the v0.4 catalog, screening weights, basin edition
 - **Using discharge.** USGS previews show the highest reported daily mean, its date and flags, and gaps in the preview. A daily mean cannot establish an instantaneous flood peak. Compare the gauge drainage area with the unbuffered polygon to understand scale. Check flow paths and regulation before drawing conclusions about local runoff.
 - **Checking station periods.** The USGS directory excludes explicitly non-daily series even when the parameter and statistic match. It interprets daily series boundaries on the station calendar and preserves the source timestamps in the station JSON. If an earlier Pacific search excluded a station by one day, repeat the search and check the daily observations.
 - **Reading water levels.** The Battery plot identifies the six-minute and high/low products and their different peak times. The original station readings, flags and conversions are unchanged.
+- **Screening areas near complex lakes.** Validating the bundled Balbina Reservoir outline can take longer on slower devices. The app now completes the topology check without dropping islands or interrupting the shortlist because of elapsed time. Upload limits are unchanged.
 
 ## Reopening and reproducing
 

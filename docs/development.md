@@ -10,6 +10,7 @@ Choose the test that exercises the behavior you changed.
 | --- | --- |
 | USGS hydrologic unit lookup or geometry selection | `node --test tests/wbd.test.cjs` |
 | Land, lake or country coverage | `node --test tests/area-screening.test.cjs tests/global-basins.test.cjs` |
+| Bundled lake outlines, islands and uploaded boundaries | `node --test tests/lake-altimetry.test.cjs tests/geometry.test.cjs tests/practitioner-screening.test.cjs` |
 | NOAA CO-OPS station searches and retries | `node --test tests/coops-ui-state.test.cjs tests/providers.test.cjs` |
 | Saved projects, size limits and shared-input history | `node --test tests/project-state.test.cjs tests/kept-results.test.cjs` |
 | Guided case evidence and interpretation | `node --test tests/guided-cases.test.cjs` |
