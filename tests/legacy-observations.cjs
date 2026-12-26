@@ -50,6 +50,8 @@ module.exports = async function checkLegacyObservationCharts(page, downloadBytes
     check(evidence.selectedStationId===c.id&&evidence.observationPreview.result.station.id===c.id&&evidence.observationPreview.result.rawText.length>0,'Full JSON preserves the station observation response');
     if(c.product==='usgs_streamflow'){
       const summary=await page.locator('.sc-chart-qualification').innerText();
+      check((await page.locator('.sc-chart-completeness').innerText()).includes('Missing daily means on 2017-08-25.'),'The missing date accompanies the daily coverage count');
+      check(html.includes('Highest reported daily mean in this preview')&&html.includes('Missing daily means on 2017-08-25.'),'Brief identifies the daily statistic and exact missing date');
       check(/Highest daily mean.*27,600 ft³\/s.*2017-08-28.*Approved · Estimated · Revised/.test(summary),'The Buffalo Bayou maximum carries its approval and both provider qualifiers');
       const flagged=page.locator('.sc-chart [data-estimated=true][data-revised=true]');
       check(await flagged.count()===3 && await page.locator('[data-legend-key=estimatedRevised]').count()===1,'Three estimated/revised days have their own chart symbol and legend');

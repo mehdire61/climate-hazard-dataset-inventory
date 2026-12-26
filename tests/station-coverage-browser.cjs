@@ -79,6 +79,62 @@ module.exports=async function checkStationCoverage(browser,base,download){
     assert.equal(failed.candidateSearch.metadataScreening.complete,false);
 
     await page.unroute('**/access/services/search/v1/data?*');
+    await page.route('**/access/services/search/v1/data?*',route=>route.fulfill({json:{count:0,results:[]}}));
+    let fileRequests=0;
+    const fileRow=['USW90000001',' 38.9000',' -77.0400','   3.0','DC','TEST SITE'.padEnd(30),'   ','   ','     '].join(' ');
+    await page.route('**/ghcnd-stations.txt',route=>{
+      fileRequests++;
+      return fileRequests===1?route.fulfill({status:503,body:'Unavailable'}):route.fulfill({contentType:'text/plain',body:fileRow+'\n'});
+    });
+    const recover=page.locator('#sc-ghcn-locations');
+    for(const location of [area,point]){
+      await open('ghcn_daily','precipitation',location,'daily-rain');
+      assert.match(await lookup(),/NOAA returned no station records.*coverage remains unresolved/i);
+      assert.doesNotMatch(await page.locator('#sc-detail').innerText(),/Provider search complete|No listed station in the search area|Continue when another page/);
+      const empty=JSON.parse(await download(page,button('Export screening evidence (JSON)')));
+      const c=empty.candidateSearch;
+      assert.equal(c.complete,false);assert.equal(c.incomplete,true);
+      assert.equal(c.providerSearchComplete,true);assert.equal(c.paginationComplete,true);assert.equal(c.continuation,null);
+      assert.equal(c.metadataScreening.emptyDirectory,true);assert.equal(c.searchedRecordsTotal,0);
+      assert.equal(empty.availability.ghcn_daily.level,0);
+      assert.equal(fileRequests,0);assert.ok(await recover.isVisible());
+    }
+    const idInput=page.locator('#sc-ghcn-id'),links=page.locator('.sc-field:has(#sc-ghcn-id) a');
+    await idInput.fill('US1MDMG0078&token=value');assert.equal(await links.count(),0);
+    await idInput.fill('US1MDMG0078');assert.equal(await links.count(),2);
+    const known=new URL(await links.first().getAttribute('href'));
+    assert.equal(known.origin,'https://www.ncei.noaa.gov');
+    assert.equal(known.searchParams.get('stations'),'US1MDMG0078');
+    assert.equal(known.searchParams.get('startDate'),'2020-07-01');assert.equal(known.searchParams.get('endDate'),'2020-07-03');
+    assert.match(await links.last().getAttribute('href'),/\/all\/US1MDMG0078\.dly$/);
+    await page.locator('#sc-keep-result').click();
+    const kept=JSON.parse(await download(page,button('Save reopenable project'))).keptResults[0];
+    assert.match(Object.fromEntries(kept.facts).Directory,/Coverage unresolved/);
+    const html=String(await download(page,button('Download screening brief (HTML)')));
+    assert.match(html,/NOAA returned no station records/);assert.match(html,/ghcnd-stations\.txt/);
+    assert.doesNotMatch(html,/Completed search|No listed stations to check/);
+    assert.match(String(await download(page,button('Download screening results (CSV)'))),/NOAA returned no station records/);
+    assert.equal(fileRequests,0);
+    await recover.click();
+    await page.locator('#sc-detail .sc-error').waitFor();
+    assert.match(await stats.textContent(),/coverage remains unresolved/i);
+    await recover.click();
+    await page.locator('[data-station="USW90000001"]').waitFor();
+    assert.equal(fileRequests,2);
+    assert.match(await stats.textContent(),/NOAA station file · 1 station.*locations only/i);
+    assert.equal(await recover.count(),0);
+    const recovered=JSON.parse(await download(page,button('Export screening evidence (JSON)')));
+    assert.equal(recovered.availability.ghcn_daily.level,0);
+    const location=recovered.candidateSearch;
+    assert.equal(location.metadataScreening.locationsOnly,true);assert.equal(location.complete,false);
+    assert.equal(location.stations[0].periodCheck.state,'unresolved');
+    assert.deepEqual(location.stations[0].variables,[]);
+    assert.equal(location.requests.length,2);
+    assert.match(location.requests[0].url,/search\/v1/);assert.match(location.requests[1].url,/ghcnd-stations\.txt/);
+    assert.match(String(await download(page,button('Download station list (CSV)'))),/Locations only · Dates unresolved/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    await page.unroute('**/ghcnd-stations.txt');
+    await page.unroute('**/access/services/search/v1/data?*');
     await page.route('**/access/services/search/v1/data?*',route=>{
       const results=['2020-01-01','2020-11-01','2020-11-01'].map((startDate,i)=>({
         id:'element-'+i,location:{coordinates:[-77.04,38.9]},stations:[{id:'USW9000000'+i,name:'Location '+i,dataTypes:[

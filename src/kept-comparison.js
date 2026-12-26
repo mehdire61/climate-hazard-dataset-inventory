@@ -201,10 +201,19 @@
         fact('Gauge drainage area (USGS)','Drainage area');
         fact('Contributing area (USGS)','Contributing drainage area');
         fact('Project polygon area (unbuffered)');
-        add('Peak',models.map((m,i)=>m.peak?amount(m.peak.value,unit(records[i].series.unit)):'—'));
-        add('Peak time',models.map(m=>m.peak?stamp(m.peak.ms,m.daily)+(m.peakRows.length>1?' (first of '+m.peakRows.length+')':''):'—'));
+        fact('Gauge drainage area / unbuffered polygon area');
+        fact('USGS station time zone');
+        const dailyFlow=records.map((r,i)=>r.item.productId==='usgs_streamflow'&&models[i].daily);
+        const both=dailyFlow.every(Boolean),any=dailyFlow.some(Boolean);
+        add(both?'Highest reported daily mean':any?'Highest reported value':'Peak',models.map((m,i)=>m.peak?
+          amount(m.peak.value,unit(records[i].series.unit))+(dailyFlow[i]&&!both?' daily mean':''):'—'));
+        add(both?'Date of highest reported daily mean':any?'Date or time of maximum':'Peak time',models.map(m=>m.peak?
+          stamp(m.peak.ms,m.daily)+(m.peakRows.length>1?' (first of '+m.peakRows.length+')':''):'—'));
+        if(any)add('USGS flags on the displayed date',models.map((m,i)=>dailyFlow[i]&&m.peak?
+          SiteObservationChart.usgsStatus(m.peak.flags).join(' · ')||'Status unavailable':null));
         add('Quantified / expected',models.map(m=>m.quantifiedCount+' / '+(m.expected??'unknown')));
         add('Missing slots',models.map(m=>m.missing?.length??'Unknown'));
+        if(any)add('Missing daily means on',models.map((m,i)=>dailyFlow[i]?SiteObservationChart.missingDailyDates(m):null));
         for(const key of ['Reported total','Reported subtotal','Lower-bound subtotal']){
           add(key,records.map(r=>r.facts[key]&&amount(Number(r.facts[key]),unit(r.series.unit))));
         }
@@ -218,7 +227,7 @@
         add('Location',records.map(({item:{scope:s}})=>s.mode==='point'?s.lat+', '+s.lon+' · '+s.radiusKm+' km':s.areaName));
         const fields=new Map();
         records.forEach((r,i)=>{
-          for(const [key,v] of r.item.facts){
+          for(const [key,v] of SiteKeptResults.displayObservationFacts(r.item)){
             if(['Station','Selected station','Station ID','Variable / statistic','Datum','NOAA datum-table epoch'].includes(key))continue;
             if(!fields.has(key))fields.set(key,[[],[]]);
             fields.get(key)[i].push(savedValue(key,v,r.item.productId));

@@ -54,5 +54,10 @@
     const lowerBound=sum!==null&&accepted.every(p=>p.value>=0)&&(traceCount>0||missing.length>0||failedCount>0||presumedZeroCount>0||ambiguousRainCount>0);
     return {kind,rows,numeric,segments,cadence,estimatedCount:numeric.filter(p=>p.estimated).length,revisedCount:numeric.filter(p=>p.revised).length,preliminarySourceCount:numeric.filter(p=>p.preliminarySource).length,expected:assessed?expected:null,missing:assessed?missing:null,absent:assessed?missing.filter(p=>p.kind==='absent timestamp').length:null,returnedMissing:rows.filter(p=>!Number.isFinite(p.value)).length,traceCount,failedCount,presumedZeroCount,ambiguousRainCount,quantifiedCount:accepted.length,sum,peak,peakRows,flaggedPeak,multiDay,multiDayMissing,lowerBound,complete:assessed&&missing.length===0&&failedCount===0&&presumedZeroCount===0&&ambiguousRainCount===0,start:Number.isFinite(start)?start:Math.min(...numeric.map(p=>p.ms)),end:Number.isFinite(end)?end:Math.max(...numeric.map(p=>p.ms)),daily,irregular};
   }
-  const api={model,usgsStatus,cf6Source,ambiguousRain};root.SiteObservationChart=api;if(typeof module==='object'&&module.exports)module.exports=api;
+  function missingDailyDates(model){
+    if(!model.daily||!model.missing?.length)return '';
+    const dates=model.missing.slice(0,5).map(({ms})=>new Date(ms).toISOString().slice(0,10));
+    return dates.join(', ')+(model.missing.length>5?' and '+(model.missing.length-5)+' more':'');
+  }
+  const api={model,usgsStatus,cf6Source,ambiguousRain,missingDailyDates};root.SiteObservationChart=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

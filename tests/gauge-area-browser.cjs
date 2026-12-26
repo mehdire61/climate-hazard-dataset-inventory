@@ -24,7 +24,7 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
       const requested=series?candidates:candidates.filter(([id])=>url.searchParams.get('filter').includes(id));
       const features=requested.map(([id,name,lon,lat,area,contributing])=>({type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},
         properties:series?{monitoring_location_id:id,parameter_code:'00060',statistic_id:'00003',begin:'2000-01-01',end:'2025-12-31'}:
-          {id,monitoring_location_name:name,site_type:'ST',drainage_area:area,contributing_drainage_area:contributing}}));
+          {id,monitoring_location_name:name,site_type:'ST',drainage_area:area,contributing_drainage_area:contributing,time_zone_abbreviation:'EST'}}));
       return route.fulfill({json:{type:'FeatureCollection',features,numberMatched:features.length,numberReturned:features.length,links:[]}});
     });
     for(const location of [{mode:'point',lat:38.96,lon:-77.09,radiusKm:30},{mode:'area',geometry,areaName:'Multipart basin with hole',bufferKm:20}]){
@@ -38,6 +38,8 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
         assert(text.includes('Gauge drainage area (USGS) · '+(area===null?'Unavailable':area.toLocaleString('en-US')+' mi²')),text);
         assert(text.includes('Contributing area (USGS) · '+(contributing===null?'Unavailable':contributing+' mi²')),text);
         assert.equal(text.includes('Project polygon area (unbuffered)'),location.mode==='area');
+        assert.equal(text.includes('Gauge drainage area / unbuffered polygon area'),location.mode==='area'&&area!==null);
+        assert(text.includes('USGS station time zone · EST'));
         if(location.mode==='area')assert(text.includes(expected+' ('+metric+')'),text);
       }
       const selected=page.locator('.sc-selected-station dl');
@@ -68,6 +70,9 @@ module.exports=async function checkGaugeAreas(browser,base,downloadBytes){
         assert.equal(facts['Gauge drainage area (USGS)'],'62.2 mi²');
         assert.equal(facts['Project polygon area (unbuffered)'],expected);
         assert.equal(facts['Contributing area (USGS)'],'47.4 mi²');
+        const ratio=62.2/(mi2(extent)-mi2(hole)+mi2(island));
+        assert.equal(facts['Gauge drainage area / unbuffered polygon area'],ratio.toLocaleString('en-US',{maximumSignificantDigits:4})+'×');
+        assert.equal(facts['USGS station time zone'],'EST');
         await page.locator('#sc-station-next').click();
         await page.locator('#sc-station-next').click();
         const last=page.locator('[data-station="USGS-90000047"]');

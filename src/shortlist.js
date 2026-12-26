@@ -164,10 +164,30 @@
       else counts.unresolved++;
     }
     const stations=n=>n.toLocaleString('en-US')+(n===1?' station':' stations');
+    // A successful empty NCEI response can occur where NOAA lists active stations.
+    // A nonempty directory filtered to zero by the project geometry is distinct.
+    const {emptyTilesTotal,searchTilesTotal}=result;
+    const rawCount=result.searchedRecordsTotal??result.searchedRecords;
+    const allEmpty=emptyTilesTotal>0&&emptyTilesTotal===searchTilesTotal;
+    if(id==='ghcn_daily'&&complete&&!total&&(allEmpty||!(rawCount>0))){
+      const message=allEmpty&&rawCount>0?'All final NOAA search boxes returned no station records.':
+        rawCount===0?'NOAA returned no station records.':'No stations were returned and the NOAA metadata count is unknown.';
+      return {...counts,scope,complete:false,emptyDirectory:true,
+        summary:message+' Local coverage remains unresolved. Check the NOAA station file or a known station ID before excluding GHCN-Daily.'};
+    }
+    if(id==='ghcn_daily'&&result.directorySource==='ghcn-station-file'){
+      const where=area?stations(counts.inside)+' inside your boundary · '+counts.buffer+' in the outside buffer':stations(total)+' within your search radius';
+      return {...counts,scope,complete:false,locationsOnly:true,
+        summary:'NOAA station file · '+where+'. The file lists locations only. It cannot confirm elements or dates.'};
+    }
     const where=!complete&&!total?'No station locations confirmed yet':area?
       stations(counts.inside)+' inside your boundary'+(counts.buffer||query.bufferKm>0?' · '+counts.buffer+' outside within the buffer':''):
       stations(total)+' within your search radius';
     const {matching,unresolved}=counts;
+    if(id==='ghcn_daily'&&complete&&(emptyTilesTotal>0||emptyTilesTotal===null)){
+      const note=emptyTilesTotal>0?emptyTilesTotal+' of '+searchTilesTotal+' NOAA search boxes returned no metadata.':'Earlier NOAA box counts are unknown.';
+      return {...counts,scope,complete:false,partialDirectory:true,summary:where+' · '+matching+' with overlapping '+scope+' dates. '+note+' Coverage in those boxes remains unresolved.'};
+    }
     const unit=id==='grdc_discharge'?'years':'dates';
     let dates;
     if(matching)dates=stations(matching)+' with overlapping '+scope+' '+unit+(area&&!counts.matchingInside?' (buffer only)':'')+(unresolved?' · '+unresolved+' unresolved':'');
@@ -180,6 +200,8 @@
   }
   function stationEvidence(id,hazard,result,query) {
     const coverage=stationSummary(id,hazard,result,query);
+    if(coverage.emptyDirectory)return {level:0,label:'Empty NOAA directory · Coverage unresolved',detail:coverage.summary,coverage};
+    if(coverage.locationsOnly)return {level:0,label:'NOAA station file · Coverage unresolved',detail:coverage.summary,coverage};
     const detail=coverage.summary+' Listed periods can have gaps. Check observations separately.';
     if(coverage.matching){
       const label=query.mode==='point'?'In search radius':coverage.matchingInside?'Inside project area':'In project buffer';

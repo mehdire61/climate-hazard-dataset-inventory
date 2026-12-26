@@ -595,6 +595,51 @@ test('multipart area keeps disjoint components and excludes a station at its cen
   const r = await P.discover('noaa_coops_water_level', q, { fetchImpl: async () => response({ count: stations.length, stations }) });
   assert.deepEqual(r.stations.map(s => s.name).sort(), ['East', 'West']);
 });
+test('GHCN empty search boxes survive capped parent discard, pagination and mixed response order',async()=>{
+  const shortlist=require('../src/shortlist.js'),q=weather.query;
+  const empty={count:0,results:[]},capped={count:10000,results:[ghcnItem(987,q.lat,q.lon)]};
+  const inside={count:1,results:[ghcnItem(1,q.lat,q.lon)]},outside={count:1,results:[ghcnItem(2,-60,20)]};
+  async function search(boxes,pageBudget){
+    const replies=[capped,...boxes],stations=[];
+    let last;
+    do{
+      last=await P.discover('ghcn_daily',q,{pageBudget,cursor:last?.continuation,fetchImpl:async()=>response(replies.shift())});
+      stations.push(...last.stations,...last.otherStations);
+    }while(last.continuation);
+    assert.equal(replies.length,0);
+    assert.equal(last.complete,true);assert.equal(last.paginationComplete,true);assert.equal(last.truncated,false);
+    assert.equal(last.searchedRecordsTotal,1+boxes.reduce((sum,b)=>sum+b.count,0));
+    assert.equal(last.emptyTilesTotal,boxes.filter(b=>b.count===0).length);assert.equal(last.searchTilesTotal,4);
+    return shortlist.stationEvidence('ghcn_daily','temperature',{...last,stations:P.mergeStations(stations),otherStations:[]},q);
+  }
+  for(const budget of [1,20]){
+    const none=await search([empty,empty,empty,empty],budget);
+    assert.equal(none.level,0);assert.equal(none.coverage.emptyDirectory,true);assert.match(none.detail,/final NOAA search boxes/);
+    for(const boxes of [[inside,empty,empty,empty],[empty,empty,empty,inside]]){
+      const result=await search(boxes,budget);
+      assert.equal(result.level,2);assert.equal(result.coverage.matching,1);assert.equal(result.coverage.complete,false);
+      assert.equal(result.coverage.partialDirectory,true);
+    }
+    assert.equal((await search([outside,empty,outside,outside],budget)).level,0);
+    assert.equal((await search([outside,outside,outside,outside],budget)).level,-1);
+  }
+});
+
+test('a GHCN cursor with no prior box counters cannot create a false coverage exclusion',async()=>{
+  const q={...weather.query,lat:0,lon:179.9,radiusKm:50};
+  const first=await P.discover('ghcn_daily',q,{pageBudget:1,fetchImpl:async()=>response({count:0,results:[]})});
+  const cursor=first.continuation;
+  const next={cursor,fetchImpl:async()=>response({count:1,results:[ghcnItem(1,-60,20)]})};
+  for(const value of [-1,2,'1',0.5]){
+    cursor.emptyTilesTotal=value;
+    await assert.rejects(P.discover('ghcn_daily',q,next),failure('CURSOR'));
+  }
+  delete cursor.emptyTilesTotal;
+  const last=await P.discover('ghcn_daily',q,next);
+  assert.equal(last.emptyTilesTotal,null);
+  assert.equal(require('../src/shortlist.js').stationEvidence('ghcn_daily','temperature',last,q).level,0);
+});
+
 test('antimeridian continuation advances to the other search box without dropping candidates', async () => {
   const q = { ...weather.query, lat: 0, lon: 179.9, radiusKm: 50 };
   const seen = [];

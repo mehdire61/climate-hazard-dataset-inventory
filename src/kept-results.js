@@ -41,6 +41,43 @@
       return [label,value];
     });
   }
+  // Saved keys and tie text are checked against the original series when a project reopens.
+  function displayObservationFacts(item){
+    const rows=observationFacts(item.productId,item.facts);
+    const fields=Object.fromEntries(rows);
+    if(item.productId==='ghcn_daily'&&item.kind==='Station directory'&&fields.Directory==='Completed search'&&
+        fields['Stations listed']==='0'&&!(Number(fields['Provider metadata rows'])>0)){
+      // A legacy zero-candidate summary cannot establish what NOAA returned.
+      return rows.map(([key,value])=>[key,key==='Directory'?'Saved empty search · Coverage unresolved':
+        key==='Directory screening'?'No candidates were saved. Check the NOAA station file or a known station ID before excluding GHCN-Daily.':value]);
+    }
+    if(item.productId!=='usgs_streamflow')return rows;
+    if(!/^Daily mean discharge(?: · series .+)?$/.test(fields['Variable / statistic']))return rows;
+    const tie=/^(\d+) tied observations\. Peak time and flags refer to the first\.$/.exec(fields['Tied maximum']);
+    const shown=[];
+    for(const [key,value] of rows){
+      if(key==='Highest quantified value')shown.push(['Highest reported daily mean',value]);
+      else if(key==='Peak observation time')shown.push([tie?'First date of highest reported daily mean':'Date of highest reported daily mean',value]);
+      else if(key==='Tied maximum'&&tie)shown.push(['Tied highest daily mean',tie[1]+' tied observations']);
+      else if(key==='Peak flags'){
+        const label=tie?'Flags on the first tied record':'Flags on that daily mean';
+        let flags;
+        try{flags=JSON.parse(value);}catch(_){ /* Older summaries can contain plain text. */ }
+        const chart=root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js'));
+        const status=chart.usgsStatus({approvalStatus:typeof flags?.approvalStatus==='string'?flags.approvalStatus:null,qualifier:flags?.qualifier});
+        if(status.length)shown.push([label,status.join(' · ')]);
+        shown.push([status.length?'Raw '+label.toLowerCase():label,value]);
+      }else shown.push([key,value]);
+    }
+    if(item.observations&&Number(fields['Missing slots'])>0){
+      const codec=root.SiteKeptSeries||(typeof require==='function'&&require('./kept-series.js'));
+      const chart=root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js'));
+      const {series,window}=codec.unpack(item.observations,item);
+      const dates=chart.missingDailyDates(chart.model(series,window,item.productId));
+      if(dates)shown.push(['Missing daily means on',dates]);
+    }
+    return shown;
+  }
   function flagGuide(item){
     const f=Object.fromEntries(item.facts),counts=f['Provider flag counts']||'';
     if(item.productId==='noaa_coops_water_level'&&counts){
@@ -695,7 +732,7 @@
     const keptLineage=openLineage(value,keptResults),recorded=keptLineage[0].records;
     return {keptResults,keptFootprints,keptLineage,...(recorded===null?{}:{sharedInputs:recorded.map(r=>r.text)})};
   }
-  const api={schema,facts,observation,observationFacts,displayEpoch,km2PerMi2,metricArea,displayArea,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
+  const api={schema,facts,observation,observationFacts,displayObservationFacts,displayEpoch,km2PerMi2,metricArea,displayArea,flagGuide,footprint,scopeLabel,sourceUrl,validate,sharedInputs,lineageView,lineageExport,open};
   root.SiteKeptResults=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

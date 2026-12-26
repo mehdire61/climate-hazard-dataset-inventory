@@ -24,6 +24,7 @@
   }
   const ENDPOINTS = {
     ghcnSearch: 'https://www.ncei.noaa.gov/access/services/search/v1/data',
+    ghcnLocations: 'https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt',
     ghcnData: 'https://www.ncei.noaa.gov/access/services/data/v1',
     coopsStations: 'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json',
     coopsData: 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter',
@@ -159,9 +160,9 @@
     if (u.protocol !== 'https:' || u.origin !== base.origin || u.username || u.password || !(u.pathname === base.pathname || (expectedBase === ENDPOINTS.usgsStations && u.pathname.startsWith(base.pathname + '/')))) fail('Provider supplied an unexpected pagination URL; lookup stopped.', 'SCHEMA');
     return u.href;
   }
-  async function stationFileBytes(response) {
-    const limit = 8 * 1024 * 1024;
-    const tooLarge = () => fail('The full station file exceeds the 8 MiB preview limit. Open the NOAA station file to inspect it directly.', 'STATION_FILE_LIMIT');
+  async function stationFileBytes(response, locations) {
+    const limit = (locations ? 16 : 8) * 1024 * 1024;
+    const tooLarge = () => fail(locations ? 'The NOAA station list exceeds the 16 MiB lookup limit. No locations were accepted.' : 'The full station file exceeds the 8 MiB preview limit. Open the NOAA station file to inspect it directly.', 'STATION_FILE_LIMIT');
     if (Number(response.headers.get('content-length')) > limit) {await response.body?.cancel(); tooLarge();}
     const reader = response.body?.getReader();
     if (!reader) fail('The browser could not read the NOAA station file.', 'STATION_FILE_READ');
@@ -189,9 +190,11 @@
     const timer = setTimeout(() => { timedOut = true; controller.abort(); }, options.timeoutMs || 25000);
     try {
       const response = await (options.fetchImpl || root.fetch)(requestUrl, { signal: controller.signal, credentials: 'omit', redirect: 'error', headers: { Accept: stationFile ? 'text/plain' : 'application/json' } });
+      const locations = expectedBase === ENDPOINTS.ghcnLocations;
       if (!response.ok) {
         let detail = '';
-        try {
+        if (locations) await response.body?.cancel();
+        else try {
           const body = JSON.parse(await response.text());
           const reason = body?.error?.message || body?.error || body?.errorMessage || body?.description;
           if (typeof reason === 'string') detail = reason.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 240);
@@ -199,7 +202,11 @@
         const message = response.status === 429 ? 'Provider rate limit reached (HTTP 429). Wait and retry, or use the provider website.' : `Provider request failed (HTTP ${response.status}).`;
         fail(message + (detail ? ' Provider response: ' + detail : response.status === 429 ? '' : ' Try again or open the provider request.'), 'HTTP_' + response.status);
       }
-      const rawBytes=stationFile?await stationFileBytes(response):typeof response.arrayBuffer==='function'?new Uint8Array(await response.arrayBuffer()):new TextEncoder().encode(await response.text());
+      if (locations && (response.status !== 200 || response.headers.get('content-range'))) {
+        await response.body?.cancel();
+        fail('NOAA did not return a full station list. No locations were accepted.', 'SCHEMA');
+      }
+      const rawBytes=stationFile?await stationFileBytes(response, locations):typeof response.arrayBuffer==='function'?new Uint8Array(await response.arrayBuffer()):new TextEncoder().encode(await response.text());
       let rawText;
       try {rawText=new TextDecoder('utf-8',{fatal:true}).decode(rawBytes);} catch (_) {fail('Provider response contains invalid UTF-8. No observations were accepted or silently repaired.','SCHEMA');}
       const receipt = { url: requestUrl, retrievedAt: new Date().toISOString(), httpStatus: response.status, contentType: response.headers.get('content-type') || (stationFile ? 'text/plain' : 'application/json') };
@@ -251,18 +258,24 @@
     for (const station of unique.values()) if (station.seriesMetadata) station.dailyRecordUndated=station.seriesMetadata.every(s=>!s.start&&!s.end);
     return [...unique.values()].sort((a, b) => Number(a.dailyRecordUndated===true)-Number(b.dailyRecordUndated===true) || Number(b.relation === 'inside') - Number(a.relation === 'inside') || a.distanceKm - b.distanceKm || a.id.localeCompare(b.id));
   }
+  function inSearchBoxes(lat, lon, envelopes) {
+    const inLongitude = (lon, b) => lon >= b[0] - 1e-7 && lon <= b[2] + 1e-7;
+    return envelopes.some(b => lat >= b[1] - 1e-7 && lat <= b[3] + 1e-7 && (inLongitude(lon, b) || Math.abs(lon) === 180 && inLongitude(-lon, b)));
+  }
+  function checkStationLookup(signal) {
+    if (signal?.aborted) { const e = new Error('Station lookup cancelled.'); e.name = 'AbortError'; throw e; }
+  }
   async function choose(stations, q, options) {
     const accepted = [], envelopes = boxes(q);
-    const inLongitude = (lon, b) => lon >= b[0] - 1e-7 && lon <= b[2] + 1e-7;
     for (let i = 0; i < stations.length; i++) {
       if (i % 128 === 0) {
         if (i) await new Promise(resolve => setTimeout(resolve, 0));
-        if (options.signal?.aborted) { const e = new Error('Station lookup cancelled.'); e.name = 'AbortError'; throw e; }
+        checkStationLookup(options.signal);
       }
       const s = stations[i];
       if (!coordinates([s.lon, s.lat]) || !s.id) continue;
       // CO-OPS provides a global list; reject distant envelope misses before exact edge-distance work.
-      if (!envelopes.some(b => s.lat >= b[1] - 1e-7 && s.lat <= b[3] + 1e-7 && (inLongitude(s.lon, b) || Math.abs(s.lon) === 180 && inLongitude(-s.lon, b)))) continue;
+      if (!inSearchBoxes(s.lat, s.lon, envelopes)) continue;
       const match = geometry().classify(q, s);
       if (match.included) accepted.push({ ...s, relation: match.relation, distanceKm: match.distanceKm });
     }
@@ -295,6 +308,7 @@
     if (s.version !== 3 || s.productId !== productId || s.queryKey !== queryKey ||
       !Number.isInteger(s.boxIndex) || s.boxIndex < 0 || s.boxIndex >= tiles.length ||
       !Number.isSafeInteger(s.offset) || s.offset < 0 || !Number.isSafeInteger(s.searchedRecordsTotal) || s.searchedRecordsTotal < 0 ||
+      (s.emptyTilesTotal!=null&&(!Number.isSafeInteger(s.emptyTilesTotal)||s.emptyTilesTotal<0||s.emptyTilesTotal>s.boxIndex)) ||
       !Number.isSafeInteger(s.unlocatedRecordsTotal) || s.unlocatedRecordsTotal < 0 ||
       !Number.isSafeInteger(s.malformedRecordsTotal) || s.malformedRecordsTotal < 0 ||
       typeof s.countMayBeCapped !== 'boolean' ||
@@ -328,16 +342,65 @@
       }
     }
     for (const station of stations) {
-      Object.assign(station, ghcnNetwork(station.id));
-      const conflict=knownLocationConflict(station);if(conflict) station.locationConflict=conflict;
       station.elevationM=stationReference().elevationsM?.[station.id]??null;
       if(station.elevationM!==null)station.elevationSource={url:stationReference().source.url,checkedAt:stationReference().source.checkedAt,sha256:stationReference().source.sha256};
-      if (station.id === 'US1TXHRR204' && station.elevationM === 1035.7 && Math.abs(station.lat-29.9172)<0.0002 && Math.abs(station.lon+95.5617)<0.0002) {
-        station.elevationNote = 'NOAA lists 1,035.7 m. USGS terrain at the listed coordinates is about 35 m. Confirm the station elevation before use.';
-        station.elevationCheckUrl = 'https://epqs.nationalmap.gov/v1/json?x=-95.5617&y=29.9172&wkid=4326&units=Meters&includeDate=true';
-      }
+      addGhcnChecks(station);
     }
     return { stations, unlocatedRecords, malformedRecords };
+  }
+  function addGhcnChecks(station) {
+    Object.assign(station, ghcnNetwork(station.id));
+    const conflict=knownLocationConflict(station);if(conflict) station.locationConflict=conflict;
+    if (station.id === 'US1TXHRR204' && station.elevationM === 1035.7 && Math.abs(station.lat-29.9172)<0.0002 && Math.abs(station.lon+95.5617)<0.0002) {
+      station.elevationNote = 'NOAA lists 1,035.7 m. USGS terrain at the listed coordinates is about 35 m. Confirm the station elevation before use.';
+      station.elevationCheckUrl = 'https://epqs.nationalmap.gov/v1/json?x=-95.5617&y=29.9172&wkid=4326&units=Meters&includeDate=true';
+    }
+  }
+  // Opt-in alternative to Search. The NOAA station list has coordinates but no element periods.
+  async function discoverGhcnLocations(submittedQuery, options = {}) {
+    validate('ghcn_daily', submittedQuery);
+    const query = copy(submittedQuery);
+    if (query.mode === 'area') query.geometry = geometry().normalize(query.geometry);
+    const envelopes = boxes(query), requests = [], candidates = [], seen = new Set();
+    const {rawText, rawBytes, receipt} = await request(ENDPOINTS.ghcnLocations, ENDPOINTS.ghcnLocations, options, requests, true);
+    checkStationLookup(options.signal);
+    if (!rawText || rawText.length !== rawBytes.length) fail('Expected NOAA station records in fixed-width ASCII. No locations were accepted.', 'SCHEMA');
+    // GHCN-Daily readme, section IV. Validate the entire file, including distant records.
+    // The sticky match must consume every byte in order, without splitting a large response into lines.
+    const layout = /(.{11}) (.{8}) (.{9}) (.{6}) [A-Z ]{2} ([ -~]{30}) (?:GSN|   ) (?:HCN|CRN|   ) [0-9 ]{5}(?:\r?\n|$)/y;
+    const coordinate = /^ *-?\d+\.\d{4}$/;
+    const idPattern = ghcnArchive().stationIdPattern;
+    while (layout.lastIndex < rawText.length) {
+      if (seen.size && seen.size % 8192 === 0) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        checkStationLookup(options.signal);
+      }
+      const row = layout.exec(rawText);
+      if (!row || !idPattern.test(row[1]) || seen.has(row[1]) || !coordinate.test(row[2]) || !coordinate.test(row[3]) ||
+          !coordinates([Number(row[3]), Number(row[2])]) || !/^ *-?\d+\.\d$/.test(row[4]) || !row[5].trim())
+        fail('Invalid or duplicate NOAA station record at line ' + (seen.size+1) + '. No locations were accepted.', 'SCHEMA');
+      const id = row[1], lat = Number(row[2]), lon = Number(row[3]), elevation = Number(row[4]);
+      seen.add(id);
+      if (inSearchBoxes(lat, lon, envelopes)) candidates.push({id, lat, lon, name:row[5].trim(), elevationM:elevation === -999.9 ? null : elevation});
+    }
+    const stations = await choose(candidates, query, options);
+    receipt.byteLength = rawBytes.byteLength;
+    if (root.crypto?.subtle) {
+      const hash = await root.crypto.subtle.digest('SHA-256', rawBytes);
+      receipt.sha256 = [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    checkStationLookup(options.signal);
+    const locationSource = {url:receipt.url, checkedAt:receipt.retrievedAt, sha256:receipt.sha256};
+    const note = 'NOAA station list location only. Elements, dates and observations have not been checked.';
+    for (const station of stations) {
+      Object.assign(station, {start:null, end:null, variables:[], note, locationSource});
+      if (station.elevationM !== null) station.elevationSource = locationSource;
+      addGhcnChecks(station);
+    }
+    const notes = ['NOAA ghcnd-stations.txt was filtered by project geometry only. Station coverage remains unresolved. The list does not establish which elements or dates have observations.'];
+    if (!stations.length) notes.push('No locations in this file matched the project. Other stations or records may exist.');
+    return {directorySource:'ghcn-station-file', stations, requests, query, notes, complete:false, paginationComplete:true, continuation:null,
+      searchedRecords:seen.size, searchedRecordsTotal:seen.size, candidateCount:stations.length};
   }
   function validateUSGSCollection(data) {
     if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features) || !Array.isArray(data.links))
@@ -429,6 +492,9 @@
     const searchBoxes = productId === 'noaa_coops_water_level' ? COOPS_TYPES.map(() => [-180, -90, 180, 90]) : boxes(query);
     const state = readState(options.cursor, productId, queryKey, searchBoxes);
     const tiles = searchTiles(searchBoxes,state.splitPaths,productId);
+    // Count only accepted final boxes. Capped parent rows count toward traffic,
+    // and are discarded before spatial screening. Legacy cursors may lack this history.
+    if(productId==='ghcn_daily'&&state.emptyTilesTotal==null)state.emptyTilesTotal=state.boxIndex===0?0:null;
     const budget = options.pageBudget === undefined ? PAGE_BUDGET : options.pageBudget;
     if (!Number.isInteger(budget) || budget < 1 || budget > 20) fail('A station lookup batch must contain 1 to 20 provider pages.', 'INPUT');
     const requests = [], candidates = [], notes = [...discoveryNotes[productId]];
@@ -496,6 +562,7 @@
           if (r.data.count >= 10000) state.countMayBeCapped = true;
           pagesAccepted++; searchedRecords += r.data.results.length; state.searchedRecordsTotal += r.data.results.length;
           state.seenRecords.push(...recordIds); state.expectedCount = r.data.count; state.offset += r.data.results.length;
+          if(r.data.count===0&&state.emptyTilesTotal!==null)state.emptyTilesTotal++;
           if (state.offset >= r.data.count || r.data.count >= 10000) advanceBox(state);
         } else {
           const params = { f: 'json', bbox: b.join(','), parameter_code: '00060', statistic_id: '00003', limit: 1000 };
@@ -541,11 +608,13 @@
     if (state.malformedRecordsTotal) notes.push(`${state.malformedRecordsTotal} malformed station/element entries were skipped. Valid candidates are retained; metadata completeness remains unresolved.`);
     if (state.splitPaths.length) notes.push(`Capped NCEI bounding boxes were subdivided ${state.splitPaths.length} time(s). Child boxes cover the original search envelope; exact project geometry still controls inclusion. Boundary stations are deduplicated. Counts include discarded parent responses and rereads.`);
     const complete = !continuation && !error && !state.unlocatedRecordsTotal && !state.malformedRecordsTotal && !state.countMayBeCapped;
+    const directoryTiles=productId==='ghcn_daily'?{emptyTilesTotal:state.emptyTilesTotal,searchTilesTotal:tiles.length}:{};
+    if(state.emptyTilesTotal)notes.push(state.emptyTilesTotal+' of '+tiles.length+' search boxes returned no NOAA metadata. Coverage in those boxes is unresolved.');
     notes.unshift(query.mode === 'area' ? `Project polygon membership is checked against the exact submitted geometry. Area buffer: ${query.bufferKm ?? 0} km from polygon edges. Inside/on-boundary and nearby candidates are labeled separately.` : `Point search radius: ${query.radiusKm ?? 100} km. All returned candidates within that radius are retained; distance is not a suitability ranking.`);
     notes.push('There is no overall station-count cap. Each action reads a manageable batch of provider pages; continue while another page is available. Provider metadata rows read may include repeated station IDs across series, lists or boxes.');
     if (state.countMayBeCapped) notes.push('NCEI still reported at least 10000 records after bounded subdivision (at most 85 splits and 8 levels). Loaded candidates are a nonrepresentative partial result. Narrow the project area. Search completeness remains unresolved.');
     if (!complete && (error || continuation)) notes.push(error ? error.message : 'More provider pages remain. The loaded candidates are a partial search result, not a complete station census.');
-    return { stations, otherStations, requests, continuation, complete, paginationComplete: !continuation && !state.countMayBeCapped, countMayBeCapped: state.countMayBeCapped, subdivisions: state.splitPaths.length, malformedRecordsTotal: state.malformedRecordsTotal, truncated: !complete, cancelled, error, searchedRecords, searchedRecordsTotal: state.searchedRecordsTotal, unlocatedRecords, unlocatedRecordsTotal: state.unlocatedRecordsTotal, candidateCount: stations.length, radiusKm: query.mode === 'area' ? null : (query.radiusKm ?? 100), bufferKm: query.mode === 'area' ? (query.bufferKm ?? 0) : null, query, notes };
+    return { stations, otherStations, requests, continuation, complete, ...directoryTiles, paginationComplete: !continuation && !state.countMayBeCapped, countMayBeCapped: state.countMayBeCapped, subdivisions: state.splitPaths.length, malformedRecordsTotal: state.malformedRecordsTotal, truncated: !complete, cancelled, error, searchedRecords, searchedRecordsTotal: state.searchedRecordsTotal, unlocatedRecords, unlocatedRecordsTotal: state.unlocatedRecordsTotal, candidateCount: stations.length, radiusKm: query.mode === 'area' ? null : (query.radiusKm ?? 100), bufferKm: query.mode === 'area' ? (query.bufferKm ?? 0) : null, query, notes };
   }
   function sorted(points) { return points.sort((a, b) => a.time.localeCompare(b.time)); }
   function assertDate(date, w) { if (!dateValid(date) || date < w.start || date > w.end) fail('Provider returned a date outside the requested preview window; no preview was accepted.', 'SCHEMA'); }
@@ -770,7 +839,7 @@
     }
     return result;
   }
-  const api = { supported, discover, mergeStations, retrieve, describeStation, describeStations, needsUSGSDetails, requestURL, usgsStationLinks, ghcnStationFileUrl, ghcnNetwork, previewWindow, checkCoopsStations, assessCoopsStation, knownLocationConflict, nearbyLocationConflicts };
+  const api = { supported, discover, discoverGhcnLocations, ghcnLocationsUrl:ENDPOINTS.ghcnLocations, mergeStations, retrieve, describeStation, describeStations, needsUSGSDetails, requestURL, usgsStationLinks, ghcnStationFileUrl, ghcnNetwork, previewWindow, checkCoopsStations, assessCoopsStation, knownLocationConflict, nearbyLocationConflicts };
   root.SiteProviders = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = { ...api, _test: { dateValid, numeric, distance, boxes, checkedURL, parseGHCN, parseCOOPS, parseUSGS, makeResult } };
 })(typeof window !== 'undefined' ? window : globalThis);

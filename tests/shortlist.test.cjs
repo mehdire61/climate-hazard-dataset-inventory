@@ -215,6 +215,24 @@ test('station evidence distinguishes variables, buffers, incomplete listings and
   assert.equal(S.stationEvidence('ghcn_daily','precipitation',{stations:[],complete:false},q).level,0);
   assert.equal(S.stationEvidence('ghcn_daily','temperature',{stations:[{variables:[]}],complete:true},q).level,0);
 });
+test('empty NOAA responses and location-only recovery leave GHCN eligible without claiming support',()=>{
+  const q=point(39.157,-77.065),scan=fields=>S.stationEvidence('ghcn_daily','precipitation',{complete:true,stations:[],...fields},q);
+  for(const fields of [{},{searchedRecordsTotal:0},{searchedRecords:0,paginationComplete:true}]){
+    const e=scan(fields);
+    assert.equal(e.level,0);assert.equal(e.coverage.complete,false);assert.equal(e.coverage.emptyDirectory,true);
+    assert.match(e.detail,/NOAA.*coverage remains unresolved/i);
+    assert.ok(ids('precipitation',q,new Map([[S.key('ghcn_daily','precipitation'),e]])).includes('ghcn_daily'));
+  }
+  for(const stations of [[],[{variables:[],start:null,end:null}]]){
+    const e=scan({directorySource:'ghcn-station-file',stations,complete:false,searchedRecordsTotal:133041,paginationComplete:true});
+    assert.equal(e.level,0);assert.equal(e.coverage.locationsOnly,true);assert.equal(e.coverage.matching,0);
+    assert.equal(e.coverage.unresolved,stations.length);assert.match(e.detail,/locations only/i);
+  }
+  assert.equal(scan({complete:false,error:{}}).coverage.emptyDirectory,undefined);
+  assert.equal(scan({searchedRecordsTotal:2,searchedRecords:0}).level,-1);
+  assert.equal(scan({otherStations:[{variables:[{key:'PRCP',start:'1900-01-01',end:'1901-01-01'}]}]}).level,-1);
+  assert.equal(S.stationEvidence('usgs_streamflow','flood',{complete:true,stations:[],searchedRecordsTotal:0},q).level,-1);
+});
 test('station counts distinguish empty geography, open questions, conflicts and reviewed date mismatches',()=>{
   const q=point(40,-77),id='usgs_streamflow',outside={start:'1990-01-01',end:'1990-12-31'};
   const scan=(stations,extra={})=>S.stationEvidence(id,'drought',{stations,complete:true,...extra},q);

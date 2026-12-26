@@ -185,7 +185,16 @@ async function checkSelectionAndAccess(page){
   assert.equal(await choose.inputValue(),'');assert.equal(await choose.locator('option').evaluateAll(opts=>opts.some(o=>o.value.includes('Rx1day'))),false);
   assert.equal(await page.getByText('Optional project records and request details',{exact:true}).count(),0);
   await open('temperature','ghcn_daily','daily-extrema','automatic');
-  await page.evaluate(()=>{SiteProviders.discover=async()=>({stations:[],complete:true,requests:[]});});
+  await page.evaluate(()=>{SiteProviders.discover=async()=>({stations:[],complete:true,searchedRecordsTotal:0,requests:[]});});
+  await page.locator('#sc-check-availability').click();
+  await page.locator('#sc-ghcn-locations').waitFor();
+  const emptyWeather=await fullReport(page);
+  assert.equal(emptyWeather.availability.ghcn_daily.level,0);
+  assert.equal(emptyWeather.availability.ghcn_daily.coverage.emptyDirectory,true);
+  assert.equal(emptyWeather.selectedProductId,'ghcn_daily');
+  assert.equal(await page.locator('.sc-matrix-empty').count(),0);
+  // A nonempty provider catalog filtered by the requested geography remains negative evidence.
+  await page.evaluate(()=>{SiteProviders.discover=async()=>({stations:[],complete:true,searchedRecordsTotal:1,requests:[]});});
   await page.locator('#sc-check-availability').click();await page.locator('.sc-matrix-empty').waitFor();
   assert.equal((await fullReport(page)).selectedProductId,null);assert.equal(await page.locator('#sc-detail h2').count(),0);
   await page.locator('#sc-dataset-picker').selectOption('era5_t2m');await page.getByRole('button',{name:'Open dataset',exact:true}).click();

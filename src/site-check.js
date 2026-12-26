@@ -588,7 +588,7 @@
   }
   function keptDetails(item,credits){
     const f=Object.fromEntries(item.facts),guide=SiteKeptResults.flagGuide(item);
-    const rows=SiteKeptResults.observationFacts(item.productId,item.facts);
+    const rows=SiteKeptResults.displayObservationFacts(item);
     // Match the reviewed response, never a station ID alone. Preserve the original saved facts.
     const reference=item.productId==='noaa_coops_water_level'&&!f['NOAA datum-table epoch']&&f['Raw response SHA-256']&&
       caseStudies.find(c=>c.datumReference&&c.project.keptResults.some(k=>{
@@ -744,16 +744,20 @@
       kind='Provider check unresolved';
       facts.push(['Provider check',networkError],['Station ID',selectedStationId],['Coverage','Availability remains unresolved.']);
       sources.push(...(discovery?.requests||[]).map(x=>x.url));
-    }else if(discovery){
+    }else if(discovery||selectedId==='ghcn_daily'&&evidenceFor(selectedId)?.coverage?.emptyDirectory){
       kind='Station directory';
-      const station=discovery.stations?.find(s=>s.id===selectedStationId);
-      facts.push(['Directory',discovery.savedExample?'Saved example':discovery.complete?'Completed search':'Incomplete search'],
-        ['Stations listed',discovery.stations?.length||0],['Selected station',station?.name],['Station ID',station?.id],['Directory notes',(discovery.notes||[]).join(' ')],
-        ['Directory checked at',discovery.requests?.at(-1)?.retrievedAt]);
-      facts.push(['Directory screening',directorySummary().summary],['Period check',station&&stationDateLabel(station).label],
+      const station=discovery?.stations?.find(s=>s.id===selectedStationId);
+      const evidence=evidenceFor(selectedId),coverage=discovery?directorySummary():evidence.coverage;
+      const state=coverage.emptyDirectory?'Empty NOAA response · Coverage unresolved':coverage.locationsOnly?'NOAA station file · Locations only':
+        discovery.savedExample?'Saved example':coverage.complete?'Completed search':'Incomplete search';
+      facts.push(['Directory',state],['Stations listed',coverage.total],['Selected station',station?.name],['Station ID',station?.id],
+        ['Directory notes',(discovery?.notes||[]).join(' ')],['Directory checked at',discovery?discovery.requests?.at(-1)?.retrievedAt:evidence.checkedAt]);
+      if(selectedId==='ghcn_daily')facts.push(['Provider metadata rows',discovery?discovery.searchedRecordsTotal:evidence.searchedRecordsTotal]);
+      facts.push(['Directory screening',coverage.summary],['Period check',station&&stationDateLabel(station).label],
         ['Listed periods',station&&listedPeriods(station)],['Evidence','Station metadata only. Individual observations have not been counted.']);
       if(station&&selectedId==='noaa_coops_water_level')facts.push(['Requested datum',coopsStatus(station).selectedDatum],['Sampling product',coopsProduct]);
-      sources.push(...(discovery.requests||[]).map(x=>x.url));
+      sources.push(...(discovery?(discovery.requests||[]).map(x=>x.url):[evidence.source]));
+      if(coverage.emptyDirectory)facts.push(['Suggested follow-up','Check NOAA ghcnd-stations.txt or a known station ID.']);
     }
     if(kind==='Catalog screening'||!supported.has(selectedId))facts.push(...catalogFacts(v));
     facts.push(['Project inspection level',kind==='Catalog screening'?(q.mode==='area'?'Boundary and catalog screening':'Point and catalog screening'):kind],
@@ -765,6 +769,11 @@
     }
     const station=discovery?.stations?.find(s=>s.id===selectedStationId)||sample?.station;
     if(station)facts.push(...gaugeAreaFacts(station,{nativeOnly:true}));
+    if(station?.locationSource&&selectedId==='ghcn_daily'){
+      const {url,checkedAt,sha256}=station.locationSource;
+      facts.push(['Location source','NOAA ghcnd-stations.txt · Locations only'],['Location file checked at',checkedAt],['Location file SHA-256',sha256]);
+      sources.push(url);
+    }
     if(r.maskQualification)facts.push(['Coverage check','Generalized map overlay. Check native cells, quality flags and coverage for the requested dates.']);
     if(['Catalog screening','Listed file','Prepared file link','Prepared request','Provider file listing'].includes(kind)){
       const rule=rules[selectedId];
@@ -986,7 +995,9 @@
   }
   function recordStations(id,response,scope,save=rememberEvidence) {
     const variable=scope.measurement==='daily-rain'?'precipitation':scope.hazard;
-    save(id,scope,SiteShortlist.stationEvidence(id,variable,response,query),response.requests);
+    const evidence=SiteShortlist.stationEvidence(id,variable,response,query);
+    if(evidence.coverage.emptyDirectory)evidence.searchedRecordsTotal=response.searchedRecordsTotal??response.searchedRecords??null;
+    save(id,scope,evidence,response.requests);
   }
   function cancelAvailability() {availabilityController?.abort();availabilityController=null;}
   function searchableSources(scoped) {
@@ -1041,14 +1052,16 @@
       const focusedRow=document.activeElement?.dataset.overviewProduct;
       refreshAvailabilitySelection();
       if(focusedRow)(overview.querySelector('[data-overview-product="'+focusedRow+'"]:not([hidden])')||overview).focus({preventScroll:true});
-      announce.textContent='Availability check complete. The shortlist reflects the provider results.';
+      announce.textContent='Availability check complete. '+(evidenceFor('ghcn_daily')?.coverage?.emptyDirectory?
+        'The NOAA response was empty. GHCN-Daily coverage remains unresolved.':'The shortlist reflects the provider results.');
     }
     showResults();
   }
   function refreshAvailabilitySelection() {
     const previousId=selectedId,hadDetail=!!panel.querySelector('.sc-detail-head');
     selectScopedRecord();renderOverview(true);
-    if(!explicitSelection&&(previousId!==selectedId||hadDetail!==hasSelectedDataset()))renderPanel();
+    if(!explicitSelection&&(previousId!==selectedId||hadDetail!==hasSelectedDataset())||
+      selectedId==='ghcn_daily'&&!discovery&&!sample&&hadDetail)renderPanel();
   }
   function renderHazardChoice() {
     const chosen = hazardFilter !== null;
@@ -1953,8 +1966,8 @@
     body.append(terms);
     const keepNote=node('input',{type:'text',maxlength:500,id:'sc-keep-note','aria-label':'Optional reason for keeping this result',placeholder:'Optional note'});
     const empty=discovery?.emptyPreview?.stationId&&discovery.emptyPreview.stationId===selectedStationId;
-    const directory=!sample&&discovery&&!empty&&!networkError;
-    const changed=directory&&selectedStationId&&discovery.changedPreviewStationId===selectedStationId;
+    const directory=!sample&&!empty&&!networkError&&(discovery||selectedId==='ghcn_daily'&&evidenceFor(selectedId)?.coverage?.emptyDirectory);
+    const changed=directory&&selectedStationId&&discovery?.changedPreviewStationId===selectedStationId;
     const hasValues=hasPreviewValues(sample?.series?.[activeSeries]);
     const keepLabel=sample?(hasValues?'Keep observation preview':'Keep observation check'):
       changed?'Keep observation preview':directory?'Keep station directory only':empty?'Keep observation check':networkError?'Keep failed check':'Keep this result';
@@ -2515,6 +2528,25 @@
     const entries=station.seriesMetadata||station.variables||station.coopsAvailability?.selectedPeriods||[];
     return entries.map(v=>[v.key||v.product||'',v.first||v.start?.slice(0,10)||'?', 'to',v.last||v.end?.slice(0,10)||'?'].filter(Boolean).join(' ')).join(' · ');
   }
+  function ghcnStationLinks(){
+    const input=node('input',{id:'sc-ghcn-id',type:'text',autocomplete:'off',spellcheck:'false','aria-describedby':'sc-ghcn-id-help'});
+    const links=node('div',{class:'sc-detail-actions','aria-live':'polite'});
+    input.addEventListener('input',()=>{
+      const id=input.value.trim();
+      links.replaceChildren();
+      if(!id)return;
+      if(!SiteGhcnArchive.stationIdPattern.test(id)){
+        links.append(p('Enter the 11-character station ID exactly as NOAA lists it.'));
+        return;
+      }
+      const period=SiteProviders.previewWindow('ghcn_daily',query,{id});
+      links.append(link(SiteProviders.requestURL('ghcn_daily',{id},query),'Daily Summaries · '+id+' · '+period.start+' to '+period.end+' ↗'),
+        link(SiteProviders.ghcnStationFileUrl(id),'Full NOAA station record (.dly) ↗'));
+    });
+    return node('div',{class:'sc-field'},node('label',{for:input.id},'Known GHCN-Daily station ID'),
+      node('p',{id:'sc-ghcn-id-help',class:'sc-status-line'},'Enter an ID to open NOAA data directly. Verify the location separately. These links leave your station selection unchanged.'),
+      input,links);
+  }
   function renderProvider(body, product, screening) {
     const guidance = {
       ghcn_daily: 'Choose a station using element coverage, elevation and distance. Compare up to three stations by days with quantified values in the first 31 project days.',
@@ -2564,13 +2596,15 @@
     if (discovery) {
       const stations = discovery.stations || [];
       const coverage=directorySummary();
-      const state = discovery.savedExample ? 'Saved example · not a live search census' : discovery.complete ? 'Provider search complete' : discovery.cancelled ? 'Search cancelled · results incomplete' : discovery.continuation ? 'More provider pages available' : discovery.paginationComplete ? 'All result pages read; some locations remain unresolved' : 'Search incomplete';
+      const state = coverage.locationsOnly?'Locations only':coverage.emptyDirectory||coverage.partialDirectory?'Pages read · Coverage unresolved':
+        discovery.savedExample ? 'Saved example · not a live search census' : discovery.complete ? 'Provider search complete' : discovery.cancelled ? 'Search cancelled · results incomplete' : discovery.continuation ? 'More provider pages available' : discovery.paginationComplete ? 'All result pages read; some locations remain unresolved' : 'Search incomplete';
       const stats = node('div', {class: 'sc-station-totals ' + (discovery.error ? 'failure' : coverage.complete && coverage.matching ? 'success' : 'warning')}, node('strong', {}, coverage.summary), badge(state, coverage.complete ? 'live' : 'unresolved'));
       body.append(stats);
       if (selectedId === 'noaa_coops_water_level' && stations.length) body.append(renderCoopsSummary());
       else if(stations.length){
         const single=stations.length===1&&selectedId==='usgs_streamflow'&&stations[0].seriesMetadata?.length===1?stations[0]:null;
-        let note='The date check uses listed '+coverage.scope+' periods. Individual observations can have gaps.';
+        let note=coverage.locationsOnly?'Choose a station and check the observations for your dates. Rounded coordinates in the station file can change which locations fall near the search boundary.':
+          'The date check uses listed '+coverage.scope+' periods. Individual observations can have gaps.';
         if(coverage.complete&&!coverage.matching&&!coverage.unresolved){
           if(single?.end&&single.end<query.start)note='USGS lists daily means through '+displayDates({start:single.end,end:single.end})+'. For '+displayDates(query)+', check the separate continuous flow record below.';
           else if(single?.start&&single.start>query.end)note='The listed daily mean series starts '+displayDates({start:single.start,end:single.start})+', after '+displayDates(query)+'.';
@@ -2579,13 +2613,13 @@
         body.append(p(note,'sc-status-line'));
       }
       if (Number.isFinite(discovery.searchedRecordsTotal)) body.append(p(discovery.searchedRecordsTotal + (discovery.searchedRecordsTotal===1?' provider metadata row read':' provider metadata rows read')+' before spatial filtering and deduplication.', 'sc-status-line'));
-      if (!stations.length) {
+      if (!stations.length && !coverage.emptyDirectory && !coverage.partialDirectory && !coverage.locationsOnly) {
         const message = selectedId === 'noaa_coops_water_level'
           ? 'The current and historical NOAA water-level station lists have no mapped station in this search area. The date range applies when checking a station’s observations. Try a wider area or another tide-gauge network.'
           : (selectedId==='usgs_streamflow'?'The USGS daily mean discharge directory':'The NOAA daily weather directory')+' lists no station in this search area across the available dates. Try a wider search or check the provider’s station coordinates.';
         body.append(node('div', {class: 'sc-empty'}, node('strong', {}, coverage.complete ? 'No listed station in the search area' : 'No locations confirmed yet'), coverage.complete ? message : discovery.error ? 'The search failed. An empty list is not evidence of no stations.' : 'The search is incomplete. Continue when another page is available.'));
       }
-      else body.append(renderStationBrowser());
+      else if(stations.length)body.append(renderStationBrowser());
       const searchActions = node('div', {class: 'sc-detail-actions'});
       if (discovery.continuation) {const next = button(discovery.error || discovery.cancelled ? 'Retry / continue search' : 'Continue search', () => runDiscovery(true), 'btn primary small'); next.disabled = !!loading || dirty; searchActions.append(next);}
       const exportCandidates = button((stations.length===1?'Export station':'Export all '+stations.length+' stations')+' (JSON)', exportStations);
@@ -2596,10 +2630,20 @@
     }
     if (selectedId === 'ghcn_daily') {
       const groups=SiteProviders.nearbyLocationConflicts(query);
-      const recovery=node('details',{class:'sc-disclosure',...(groups.length || discovery && discovery.stations.length<3 ? {open:''}:{})},node('summary',{},'Missing a station? Search by name or ID'),
+      const coverage=discovery?directorySummary():evidenceFor(selectedId)?.coverage;
+      const recoverable=!discovery?.stations?.length&&!discovery?.continuation&&
+        (coverage?.emptyDirectory||coverage?.partialDirectory||discovery?.error||networkError);
+      if(!discovery&&coverage?.emptyDirectory)body.append(p(coverage.summary,'sc-callout'));
+      if(recoverable){
+        const lookup=button('Search NOAA station file (about 11 MB)',()=>runDiscovery(false,true),'btn small',{id:'sc-ghcn-locations'});
+        lookup.disabled=discoverButton.disabled;
+        body.append(node('div',{class:'sc-detail-actions'},lookup),p('Uses the same search area. This file gives station coordinates only. Check dates and elements separately.','sc-status-line'));
+      }
+      const recovery=node('details',{class:'sc-disclosure',...(groups.length || recoverable || discovery && discovery.stations.length<3 ? {open:''}:{})},node('summary',{},'Missing a station? Search by name or ID'),
         p('The NOAA directory search covers all dates. Coordinates can be wrong. Search by name or ID to check the station history.'),
         link('https://www.ncei.noaa.gov/access/search/data-search/daily-summaries','Search NOAA by station name or ID ↗'));
-      if(discovery?.error)recovery.append(p('If search is unavailable, check NOAA’s station files. Inventory years give approximate coverage only.'),
+      if(!dirty&&screening.status!=='excluded')recovery.append(ghcnStationLinks());
+      if(recoverable||coverage?.locationsOnly||coverage?.partialDirectory)recovery.append(p('Inventory years give approximate coverage only.'),
         link('https://www.ncei.noaa.gov/pub/data/ghcn/daily/','NOAA station files and element inventory ↗'));
       for (const group of groups) {
         recovery.append(p(group.name+': records nearly coincide after a coordinate sign flip. Nearby members are listed below. Check their history; neither location is assumed correct.','sc-callout'));
@@ -2635,7 +2679,7 @@
   }
   const projectAreas=new WeakMap();
   const areaFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:5});
-  const gaugeAreaNote='USGS drainage area is the basin total. Contributing area excludes land that normally drains internally. Before transferring flow, check upstream connections, regulation, diversions and station remarks.';
+  const gaugeAreaNote='USGS drainage area is the basin total. Contributing area excludes land that normally drains internally. An area ratio alone cannot establish watershed overlap or scale discharge. Check upstream connections, regulation, diversions and station remarks.';
   function gaugeAreaFacts(station,{nativeOnly=false}={}){
     if(selectedId!=='usgs_streamflow')return [];
     const missing=SiteProviders.needsUSGSDetails(station)?'Not loaded yet':'Unavailable';
@@ -2646,9 +2690,13 @@
     const areas=[['Gauge drainage area (USGS)',area(station.drainageArea)]];
     if(query.mode==='area'){
       if(!projectAreas.has(query.geometry))projectAreas.set(query.geometry,SiteGeometry.areaKm2(query.geometry)/SiteKeptResults.km2PerMi2);
-      areas.push(['Project polygon area (unbuffered)',area(projectAreas.get(query.geometry))]);
+      const polygon=projectAreas.get(query.geometry),ratio=station.drainageArea/polygon;
+      areas.push(['Project polygon area (unbuffered)',area(polygon)]);
+      if(Number.isFinite(station.drainageArea)&&station.drainageArea>0&&polygon>0&&Number.isFinite(ratio)&&ratio>0)
+        areas.push(['Gauge drainage area / unbuffered polygon area',ratio.toLocaleString('en-US',{maximumSignificantDigits:4})+'×']);
     }
     areas.push(['Contributing area (USGS)',area(station.contributingDrainageArea)]);
+    if(typeof station.timeZone==='string'&&station.timeZone.trim())areas.push(['USGS station time zone',station.timeZone]);
     return areas;
   }
   function renderStationBrowser() {
@@ -2942,10 +2990,11 @@
     // like an uninterrupted search, including entries from the other list.
     const stations = SiteProviders.mergeStations([...previous.stations, ...updates]);
     discovery = {...previous, ...batch, stations, candidateCount:stations.length, requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [],
-      batchHistory: [...(previous.batchHistory || []), {candidateCount: updates.length, notes: response.notes || [], complete: response.complete === true, cancelled: response.cancelled === true, error: response.error || null, requests: response.requests || []}],
+      batchHistory: [...(previous.batchHistory || []), {candidateCount: updates.length, notes: response.notes || [], complete: response.complete === true, cancelled: response.cancelled === true, error: response.error || null, requests: response.requests || [],
+        ...(selectedId==='ghcn_daily'?{directorySource:response.directorySource||'ghcn-search',emptyTilesTotal:response.emptyTilesTotal,searchTilesTotal:response.searchTilesTotal,searchedRecordsTotal:response.searchedRecordsTotal}:{})}],
       complete: response.complete === true, paginationComplete: response.paginationComplete ?? response.complete === true,
       error: response.error || null, cancelled: response.cancelled === true, continuation: response.continuation || null,
-      searchedRecordsTotal: response.searchedRecordsTotal ?? ((previous.searchedRecordsTotal || 0) + (response.searchedRecords || 0)), savedExample: false};
+      searchedRecordsTotal: response.searchedRecordsTotal ?? (response.searchedRecords==null?previous.searchedRecordsTotal:(previous.searchedRecordsTotal||0)+response.searchedRecords), savedExample: false};
     if (!stationChoiceRequired && !selectedStationId && discovery.stations.length && selectedId !== 'noaa_coops_water_level' && !stationSearch && stationRelation === 'all' && stationNetwork === 'all') selectedStationId = filteredStations()[0]?.id||'';
   }
   function cancelUserRequest() {
@@ -2992,20 +3041,28 @@
       if(token===generation){recordStations(selectedId,discovery,evidenceScope());renderOverview();}}
     finally {if (token === generation) {loading = ''; loadingKind = ''; controller = null; renderPanel();}}
   }
-  async function runDiscovery(resume = false) {
+  async function runDiscovery(resume = false, stationFile = false) {
     const scope=evidenceScope();
     if (dirty || loading) return;
+    if(stationFile&&(resume||selectedId!=='ghcn_daily'||discovery?.stations?.length||discovery?.continuation))return;
     const cursor = resume ? discovery?.continuation : null;
     if (resume && !cursor) return;
-    if (!resume) clearProviderState(); else {cancelPending(); networkError = '';}
+    if (!resume&&!stationFile) clearProviderState(); else {cancelPending(); networkError = '';}
     explicitSelection=true;
     savedLabel = ''; controller = new AbortController(); const token = generation;
-    loading = resume ? 'Continuing provider pages…' : 'Looking up station candidates…'; loadingKind = 'discovery'; renderPanel();
+    loading = stationFile?'Checking NOAA station file…':resume ? 'Continuing provider pages…' : 'Looking up station candidates…'; loadingKind = 'discovery'; renderPanel();
     try {
       let nextCursor = cursor;
       do {
-        const response = await window.SiteProviders.discover(selectedId, query, {signal: controller.signal, cursor: nextCursor});
+        const response = stationFile?await SiteProviders.discoverGhcnLocations(query,{signal:controller.signal}):
+          await window.SiteProviders.discover(selectedId, query, {signal: controller.signal, cursor: nextCursor});
         if (token !== generation) return;
+        if(stationFile){
+          // Keep the original request trail separate from the counts for the station file.
+          const earlier=evidenceFor(selectedId);
+          const prior=discovery?.requests|| (earlier?.coverage?.emptyDirectory&&earlier.source?[{url:earlier.source,retrievedAt:earlier.checkedAt}]:[]);
+          discovery={stations:[],requests:prior,batchHistory:discovery?.batchHistory||[]};
+        }
         if (selectedId === 'noaa_coops_water_level') response.stations = response.stations.map(station => ({...station,coopsProduct}));
         mergeDiscovery(response); networkError = response.error?.message || '';
         nextCursor = selectedId === 'noaa_coops_water_level' && !response.error && !response.cancelled && !controller.signal.aborted ? response.continuation : null;
@@ -3017,7 +3074,8 @@
       announce.textContent = networkError || directorySummary().summary;
     } catch (error) {
       if (token !== generation) return;
-      networkError = error.name === 'AbortError' ? 'Station search cancelled.' : userError(error) || 'Station lookup failed.';
+      networkError = error.name === 'AbortError' ? 'Station search cancelled.' : (stationFile?'NOAA station file lookup failed. ':'')+(userError(error) || 'Station lookup failed.');
+      if(stationFile){announce.textContent=networkError;return;}
       discovery = {...(discovery || {stations: [], requests: [], notes: []}), complete: false, truncated: true, cancelled: error.name === 'AbortError', error: {message: networkError, code: error.code || error.name || 'LOOKUP'}};
       recordStations(selectedId,discovery,scope);renderOverview();
       announce.textContent = networkError;
@@ -3361,7 +3419,8 @@
     const coverage=m.expected===null?m.numeric.length+' numeric '+(m.numeric.length===1?'value':'values')+' returned. Coverage is unknown because the reporting interval or timestamp alignment is uncertain.':
       (m.daily?(m.presumedZeroCount||m.ambiguousRainCount||m.failedCount?'Numeric entries returned for ':'Daily values reported on '):'Values reported at ')+m.numeric.length+' of '+m.expected+(m.daily?(m.expected===1?' day':' days'):(m.expected===1?' expected time':' expected times'))+
       (traceValues?' · '+traceValues+(traceValues===1?' trace':' traces')+' excluded from the subtotal':'')+'.';
-    figure.append(p(coverage,'sc-chart-completeness sc-value-count'));
+    const missingDates=selectedId==='usgs_streamflow'&&SiteObservationChart.missingDailyDates(m);
+    figure.append(p(coverage+(missingDates?' Missing daily means on '+missingDates+'.':''),'sc-chart-completeness sc-value-count'));
     if(m.preliminarySourceCount)figure.append(p('Preliminary NWS CF6 source · '+m.preliminarySourceCount+' of '+m.numeric.length+' reported values.','sc-chart-qualification'));
     const multi=chartMultiDayReports(m,unit,fmt,dates),detail=chartCountDetails(m,series.key);
     if(!m.numeric.length){if(multi)figure.append(multi);figure.append(detail);return figure;}
@@ -3504,17 +3563,21 @@
         directory:grdc.catalogue.name,qualification:'Year ranges from the imported catalogue only. Daily and monthly values must be checked separately.'};
       return null;
     }
-    return {productId: selectedId, query, loadedCandidateCount: discovery.stations.length, metadataScreening:directorySummary(),
+    const coverage=directorySummary();
+    return {productId: selectedId, query, loadedCandidateCount: discovery.stations.length, metadataScreening:coverage,
       distanceDefinition: query.mode === 'area' ? 'Zero inside/on boundary; otherwise minimum distance to original polygon boundary, including holes.' : 'Distance to submitted project point.',
-      distanceMethod: window.SiteGeometry.distanceMethod, complete: discovery.complete === true, paginationComplete: discovery.paginationComplete === true,
-      incomplete: discovery.complete !== true, savedExample: !!discovery.savedExample, cancelled: !!discovery.cancelled, error: discovery.error || null,
+      distanceMethod: window.SiteGeometry.distanceMethod, complete: coverage.complete, paginationComplete: discovery.paginationComplete === true,
+      incomplete: !coverage.complete, savedExample: !!discovery.savedExample, cancelled: !!discovery.cancelled, error: discovery.error || null,
+      ...(selectedId==='ghcn_daily'?{directorySource:discovery.directorySource||'ghcn-search',emptyTilesTotal:discovery.emptyTilesTotal,
+        searchTilesTotal:discovery.searchTilesTotal,providerSearchComplete:discovery.complete===true}:{}),
       searchedRecordsTotal: discovery.searchedRecordsTotal ?? null, unlocatedRecordsTotal: discovery.unlocatedRecordsTotal ?? null, continuation: discovery.continuation || null,
       requests: discovery.requests || [], notes: discovery.notes || [], historicalBatches: discovery.batchHistory || [],
       stations: includeStations ? discovery.stations.map(s=>({...s,periodCheck:stationDateLabel(s)})) : undefined,
       ...(discovery.emptyPreview ? {emptyPreview:discovery.emptyPreview} : {}),
       ...(selectedId === 'noaa_coops_water_level' ? {coopsScreening: {...coopsCounts(), lastCheck: discovery.coopsPreflight || null,
         qualification: 'Metadata matches describe the explicitly selected water-level product/date/datum inventory only. Directory completion, attempted checks and actual preview responses are separate. Every loaded station remains exported, including mismatches and unchecked stations.'}} : {}),
-      qualification: 'Counts describe unique station locations and listed periods across all pages read, including stations outside the requested dates. A metadata match is not a count of observations. Check individual values, gaps and station suitability separately.'};
+      qualification: coverage.emptyDirectory||coverage.locationsOnly||coverage.partialDirectory?coverage.summary:
+        'Counts describe unique station locations and listed periods across all pages read, including stations outside the requested dates. A metadata match is not a count of observations. Check individual values, gaps and station suitability separately.'};
   }
   function exportStations() {
     if (!discovery || dirty) return;
@@ -3548,8 +3611,9 @@
       'Water-level product','Datum','Inventory status','Location caution','Project','Requested start','Requested end','Search status','Documentation','Inventory build']];
     if(selectedId==='usgs_streamflow')rows[0].push('Contributing drainage area (mi²)');
     rows[0].push('Record checked','Period check (metadata)');
-    const {scope}=directorySummary();
-    const searchStatus = discovery.savedExample ? 'Saved example only' : discovery.complete ? 'Complete for provider query' : 'Incomplete provider search';
+    const {scope,locationsOnly,partialDirectory}=directorySummary();
+    const searchStatus = locationsOnly?'NOAA station file · Locations only · Dates unresolved':partialDirectory?'NOAA search boxes with unresolved coverage':
+      discovery.savedExample ? 'Saved example only' : discovery.complete ? 'Complete for provider query' : 'Incomplete provider search';
     const reference = query.mode==='area' ? 'Original footprint (0 inside or on boundary)' : 'Project point';
     for (const s of discovery.stations) {
       const net = selectedId==='ghcn_daily' ? SiteProviders.ghcnNetwork(s.id) : {};
@@ -3620,17 +3684,24 @@
     }
     download(app.makeCSV(rows),'text/csv;charset=utf-8','site-screen_'+query.start+'_'+query.end+'.csv');
   }
+  function emptyGhcnBrief(coverage){
+    const request=discovery&&selectedId==='ghcn_daily'?discovery.requests?.at(-1)?.url:evidenceFor('ghcn_daily')?.source;
+    return node('section',{},node('h2',{},'GHCN-Daily station directory'),p(coverage.summary),
+      request?link(request,'NOAA directory request'):null,request?' · ':null,link(SiteProviders.ghcnLocationsUrl,'Check NOAA station file'));
+  }
   function briefStation() {
     const station=discovery?.stations.find(s=>s.id===selectedStationId) || sample?.station;
     if (!station) {
       const coverage=discovery?directorySummary():selectedId==='grdc_discharge'&&grdc.catalogue&&grdc.query===query?grdcSummary():
         selectedId==='nrcs_snotel_daily_swe'?snotelSummary(accessProfile(selectedId,query).stationDirectory):null;
-      return coverage?node('section',{},node('h2',{},'Station directory'),p(coverage.summary+' These checks use listed periods only.')):null;
+      if(coverage?.emptyDirectory)return emptyGhcnBrief(coverage);
+      return coverage?node('section',{},node('h2',{},'Station directory'),p(coverage.summary+(coverage.locationsOnly?'':' These checks use listed periods only.'))):null;
     }
     const location=query.mode==='area' && station.relation==='inside'?'Inside project area':
       Number.isFinite(station.distanceKm)?station.distanceKm.toFixed(2)+' km from the project '+(query.mode==='area'?'boundary':'point'):'';
     const block=node('section',{},node('h2',{},'Selected station'),p([station.name,station.id,location].filter(Boolean).join(' · ')));
     if(discovery)block.append(p(directorySummary().summary),p(['Metadata',stationDateLabel(station).label,listedPeriods(station)].filter(Boolean).join(' · ')));
+    if(station.locationSource)block.append(link(station.locationSource.url,'NOAA station file'),p('Location file checked '+station.locationSource.checkedAt));
     const coops=selectedId==='noaa_coops_water_level';
     const areaFacts=gaugeAreaFacts(station);
     if(areaFacts.length)block.append(node('dl',{class:'sc-facts'},areaFacts.map(([key,value])=>fact(key,value))),
@@ -3662,12 +3733,18 @@
       const flags=model.peak.flags, status=selectedId==='usgs_streamflow'?SiteObservationChart.usgsStatus(flags):selectedId==='noaa_coops_water_level'?[({v:'Verified',p:'Preliminary'})[flags?.quality]||flags?.quality].filter(Boolean):model.peak.preliminarySource?['preliminary NWS CF6 source']:[];
       const ties=model.peakRows.length;
       const peakTime=selectedId==='noaa_coops_water_level'?model.peak.time.replace('T',' ').replace(/(?:\.000)?Z$/,'')+' UTC':model.peak.time;
-      facts.push('Highest '+amount(model.peak.value)+' on '+peakTime+(status.length?' ('+status.join(', ')+')':'')+(ties>1?' · first of '+ties+' tied observations':''));
+      const label=selectedId==='usgs_streamflow'?'Highest reported daily mean in this preview · ':'Highest ';
+      facts.push(label+amount(model.peak.value)+' on '+peakTime+(status.length?' ('+status.join(', ')+')':'')+(ties>1?' · first of '+ties+' tied observations':''));
     }
     if (facts.length) block.append(p(facts.join(' · ')));
     const counts=[[model.missing?.length,'missing'],[model.traceCount,'trace'],[model.presumedZeroCount,'presumed zero'],[model.ambiguousRainCount,'H-flagged zero with unknown amount'],[model.failedCount,'QC flagged'],[model.multiDay.length,'multi-day totals'],[model.preliminarySourceCount,'preliminary NWS CF6 source'],[model.estimatedCount,'estimated'],[model.revisedCount,'revised'],[model.numeric.filter(r=>r.provisional).length,selectedId==='noaa_coops_water_level'?'preliminary':'provisional']];
     const reported=counts.filter(([n])=>n>0).map(([n,label])=>n+' '+label);
     if (reported.length) block.append(p(reported.join(' · ')));
+    if(selectedId==='usgs_streamflow'){
+      const dates=SiteObservationChart.missingDailyDates(model);
+      if(dates)block.append(p('Missing daily means on '+dates+'.'));
+      block.append(p('Dates follow USGS daily labels. Daily means cannot establish an instantaneous flood peak.'));
+    }
     const request=sample.requests?.at(-1)?.url;
     if (request && /^https:\/\//i.test(request)) block.append(link(request,'Provider request'));
     return block;
@@ -3723,6 +3800,8 @@
     }
     const observation=showSelected&&briefStation();
     if (observation) doc.body.append(observation);
+    const weather=evidenceFor('ghcn_daily')?.coverage;
+    if(weather?.emptyDirectory&&!(observation&&selectedId==='ghcn_daily'))doc.body.append(emptyGhcnBrief(weather));
     if(keptResults.length){
       doc.body.append(node('h2',{},'Kept historical results'),p('Each entry describes the scope and source recorded when it was kept.'));
       const lineage=lineageSection(true);

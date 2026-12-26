@@ -66,6 +66,63 @@ test('hourly maxima retain the first timestamp and flags, disclosing ties only w
   assert.equal(summary([first])['Tied maximum'],undefined);
 });
 
+test('legacy empty GHCN search is qualified on display without replacing the recorded evidence',()=>{
+  const item={productId:'ghcn_daily',kind:'Station directory',facts:[
+    ['Directory','Completed search'],['Stations listed','0'],['Directory screening','No listed stations to check for your dates.']]};
+  const before=structuredClone(item),view=Object.fromEntries(kept.displayObservationFacts(item));
+  assert.match(view.Directory,/Coverage unresolved/);
+  assert.match(view['Directory screening'],/known station ID/);
+  assert.deepEqual(item,before);
+  for(const other of [{...item,productId:'usgs_streamflow'},{...item,facts:[...item.facts,['Provider metadata rows','5']]}]){
+    assert.deepEqual(kept.displayObservationFacts(other),other.facts);
+  }
+});
+
+test('Houston daily means display their statistic and qualifications without changing the saved evidence',()=>{
+  const record=structuredClone(require('../data/cases/houston.json').keptResults[0]),before=structuredClone(record);
+  const raw=Object.fromEntries(record.facts),shown=Object.fromEntries(kept.displayObservationFacts(record));
+  assert.equal(shown['Highest reported daily mean'],'27600');
+  assert.equal(shown['Date of highest reported daily mean'],'2017-08-28');
+  assert.equal(shown['Flags on that daily mean'],'Approved · Estimated · Revised');
+  assert.equal(shown['Raw flags on that daily mean'],raw['Peak flags']);
+  assert.equal(shown['Time convention'],raw['Time convention']);
+  assert.ok(!Object.keys(shown).some(k=>/^Peak |^Highest quantified value$/.test(k)));
+  assert.deepEqual(record,before);
+  assert.deepEqual(kept.validate(record,['usgs_streamflow']).facts,before.facts);
+});
+
+test('the first tied daily mean retains only its own date and flags in the display',()=>{
+  const productId='usgs_streamflow',sample={station:{id:'USGS-08074000'},window:{start:'2017-08-28',end:'2017-08-29'}};
+  const series={key:'example1|ft^3/s',unit:'ft^3/s',label:'Daily mean discharge · series example1',cadenceMs:86400000,points:[
+    {time:'2017-08-29',value:0,flags:{approvalStatus:'Approved',qualifier:'REVISED'}},
+    {time:'2017-08-28',value:0,flags:{approvalStatus:'Provisional',qualifier:['e']}}
+  ]};
+  const facts=kept.observation(sample,series,productId),shown=Object.fromEntries(kept.displayObservationFacts({productId,facts}));
+  assert.equal(shown['Highest reported daily mean'],'0');
+  assert.equal(shown['First date of highest reported daily mean'],'2017-08-28');
+  assert.equal(shown['Flags on the first tied record'],'Provisional · Estimated');
+  assert.equal(shown['Raw flags on the first tied record'],JSON.stringify(series.points[1].flags));
+  assert.equal(shown['Tied highest daily mean'],'2 tied observations');
+  assert.match(Object.fromEntries(facts)['Tied maximum'],/^2 tied observations/);
+});
+
+test('legacy summaries retain undecodable metadata and other observation types keep their own labels',()=>{
+  const productId='usgs_streamflow',stat=['Variable / statistic','Daily mean discharge'];
+  for(const raw of ['legacy text','null','{"approvalStatus":{},"qualifier":["UNKNOWN"]}']){
+    const fields=Object.fromEntries(kept.displayObservationFacts({productId,facts:[stat,['Peak flags',raw]]}));
+    assert.deepEqual(fields,{'Variable / statistic':stat[1],'Flags on that daily mean':raw});
+  }
+  const rows=[['Station ID','USGS-08074000']];
+  assert.deepEqual(kept.displayObservationFacts({productId,facts:rows}),rows);
+  const unknown=[['Variable / statistic','Stage'],['Highest quantified value','1.21']];
+  assert.deepEqual(kept.displayObservationFacts({productId,facts:unknown}),unknown);
+  for(const {productId,result} of require('../data/examples.json').examples){
+    if(productId==='usgs_streamflow')continue;
+    const facts=kept.observation(result,result.series[0],productId);
+    assert.deepEqual(kept.displayObservationFacts({productId,facts}),kept.observationFacts(productId,facts));
+  }
+});
+
 test('station summaries count provider flags and preserve the original peak metadata and observations',()=>{
   const examples=require('../data/examples.json').examples;
   for(const {productId,result} of examples){
