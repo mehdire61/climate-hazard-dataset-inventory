@@ -390,8 +390,19 @@
       const distance=turf.pointToPolygonDistance(pt,shape,{units:'kilometers'});
       return Math.abs(distance)<=0.25?'near':distance<0?'within':'outside';
     }
-    const project=turf.feature(query.geometry);
-    if(!turf.intersect(turf.featureCollection([project,shape])))return 'outside';
+    // Distant islands cannot contribute area. Require the same positive-area
+    // intersection as before, even when the two envelopes touch or overlap.
+    const [w,s,e,n]=turf.bbox(shape);
+    const parts=preparedPolygons(query);
+    const hits=parts.some(part=>{
+      const [left,bottom,right,top]=turf.bbox(part);
+      return right>w && left<e && top>s && bottom<n &&
+        turf.intersect(turf.featureCollection([turf.feature(part),shape]));
+    });
+    if(!hits)return 'outside';
+    const project=turf.feature(query.geometry),[west,south,east,north]=turf.bbox(project);
+    // A vertex beyond the state envelope rules out full containment.
+    if(west<w || south<s || east>e || north>n)return 'partial';
     return turf.difference(turf.featureCollection([project,shape]))?'partial':'within';
   }
   const stormZoneCache=new WeakMap();

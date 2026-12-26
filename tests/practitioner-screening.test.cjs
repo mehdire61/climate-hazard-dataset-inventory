@@ -131,6 +131,16 @@ test('design rainfall decisions respect the published volume and the Montana pil
   assert.equal(run(pilot,point(45.78,-108.5)).status,'special');
   for(const [lat,lon] of [[44.62,-110.55],[49.69,-112.83],[46.41,-117.01],[46.64,-104.02]])assert.equal(run(pilot,point(lat,lon)).status,'excluded');
 });
+test('a positive Montana intersection does not hide distant or in-envelope parts outside the pilot',()=>{
+  const pilot='noaa_atlas15_montana_v1_pilot';
+  const a=geo.rectangle(-110,46,-109.9,46.1),b=geo.rectangle(-108,46,-107.9,46.1);
+  const distant=geo.rectangle(-100,46,-99.9,46.1),idaho=geo.rectangle(-115.98,44.52,-115.90,44.66);
+  const relation=(...parts)=>run(pilot,area({type:'MultiPolygon',coordinates:parts.map(p=>p.coordinates)})).spatialRelation;
+  assert.equal(relation(a,b),'within');
+  assert.equal(relation(distant,a),'partial');
+  assert.equal(relation(a,idaho),'partial');
+  assert.equal(relation(idaho,distant),'outside');
+});
 test('domestic and foreign country selections use positive-area station jurisdiction',async()=>{
   for(const id of ['USA','PRI','CAN','MEX']){
     const b=await areas.load({kind:'country',id}),q={...area(b.geometry),areaSource:b.source};
