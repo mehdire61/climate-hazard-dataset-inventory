@@ -14,7 +14,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 
 try:
     import netCDF4
@@ -32,7 +32,7 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def fetch(name, target, receipt):
+def fetch(name, target, receipt, reader):
     info = receipt[name]
     url = base + (pentad if name == 'pentad' else daily.format(name))
     size = info['fileSize']
@@ -53,14 +53,13 @@ def fetch(name, target, receipt):
             start = group[0][0]
             end = group[-1][0] + group[-1][1] - 1
             check(end - start < 3 * 1024 * 1024, 'Unexpected transfer size')
-            req = Request(url, headers={'Range': f'bytes={start}-{end}', 'Accept-Encoding':'identity'})
-            with urlopen(req, timeout=45) as r:
-                check(r.status == 206 and r.headers['Content-Range'] == f'bytes {start}-{end}/{size}', 'Range mismatch')
-                for offset, count, digest in group:
-                    chunk = r.read(count)
-                    check(len(chunk) == count and hashlib.sha256(chunk).hexdigest() == digest, 'Source bytes changed')
-                    f.seek(offset)
-                    f.write(chunk)
+            data = reader.read(url, start, end, size)
+            check(len(data) == end - start + 1, 'Source bytes changed')
+            for offset, count, digest in group:
+                chunk = data[offset-start:offset-start+count]
+                check(hashlib.sha256(chunk).hexdigest() == digest, 'Source bytes changed')
+            f.seek(start)
+            f.write(data)
 
 
 def read(name, path, receipt):
@@ -101,12 +100,17 @@ def main():
     if netCDF4 is None:
         raise SystemExit('This script needs netCDF4. Run python -m pip install netCDF4.')
 
+    if __package__:
+        from .grid_http import RangeReader
+    else:
+        from grid_http import RangeReader
+    reader = RangeReader(urlopen, timeout=45)
     print('UCSB CHIRPS v3 Final   |   Nairobi, Kenya', flush=True)
     results = {}
     with tempfile.TemporaryDirectory() as tmp:
         for key in ('sat', 'rnl', 'pentad'):
             file = Path(tmp) / (key + '.nc')
-            fetch(key, file, receipt)
+            fetch(key, file, receipt, reader)
             results[key] = read(key, file, receipt)
     samples = [[f'2020-06-{i+1:02d}', x, y] for i, (x, y) in enumerate(zip(results['sat'], results['rnl']))]
     check(samples == receipt['samples'], 'Daily sample mismatch')

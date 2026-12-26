@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 
 try:
     import netCDF4
@@ -28,7 +28,7 @@ ARCHIVE = "SPEI_180Day_2012_2021.zip"
 URL = f"https://zenodo.org/api/records/24197933/files/{ARCHIVE}/content"
 
 
-def read_block(item, size, cache):
+def read_block(item, size, cache, reader):
     start, count = item["start"], item["bytes"]
     end = start + count - 1
     if not (0 <= start <= end < size and count <= 131072):
@@ -37,12 +37,7 @@ def read_block(item, size, cache):
         with (cache / str(start)).open("rb") as f:
             data = f.read(count + 1)
     else:
-        headers = {"Range": f"bytes={start}-{end}", "Accept-Encoding": "identity",
-                   "User-Agent": "Climate-Hazard-Dataset-Inventory/0.4"}
-        with urlopen(Request(URL, headers=headers), timeout=30) as r:
-            if r.status != 206 or r.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
-                raise ValueError("Zenodo did not return the requested range. Stopped before reading the body.")
-            data = r.read(count + 1)
+        data = reader.read(URL, start, end, size)
     if len(data) != count or hashlib.sha256(data).hexdigest() != item["sha256"]:
         raise ValueError(f"Length or SHA-256 mismatch at archive byte {start}")
     return data
@@ -55,13 +50,20 @@ def reconstruct(path, meta, cache):
         raise ValueError("Unexpected annual member or range count")
     if cache and (cache / ARCHIVE).is_dir():
         cache = cache / ARCHIVE
+    reader = None
+    if not cache:
+        if __package__:
+            from .grid_http import RangeReader
+        else:
+            from grid_http import RangeReader
+        reader = RangeReader(urlopen, timeout=30)
     path.touch()
     if os.name == "nt":
         subprocess.run(["fsutil", "sparse", "setflag", str(path)], check=True, capture_output=True)
     with path.open("r+b") as f:
         f.truncate(length)
         for item in meta["ranges"]:
-            block = read_block(item, meta["providerFileSize"], cache)
+            block = read_block(item, meta["providerFileSize"], cache, reader)
             # Copy only bytes inside the annual member. Other blocks verify the ZIP directory.
             start = item["start"] - offset
             lo, hi = max(0, start), min(length, start + len(block))
