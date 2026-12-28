@@ -23,6 +23,42 @@ test('IMS requires explicit version, leap/day-of-year and year rollover are corr
   const r=S.prepare(ims,{...q,start:'2020-02-28',end:'2020-03-01'},{grid:'4km',minorVersion:'1.3'});assert.equal(r.requests.length,3);assert.match(r.requests[1].name,/2020060_00UTC_4km_v1.3/);
   const year=S.prepare(ims,{...q,start:'2020-12-31',end:'2021-01-01'},{grid:'1km',minorVersion:'1.3'});assert.match(year.requests[0].url,/2020\/ims2020366/);assert.match(year.requests[1].url,/2021\/ims2021001/);
 });
+test('IMS supports explicit file-date matching on the selected grid, including both version transitions',()=>{
+  const profile=require('../data/access.json').profiles.ims_snow_ice;
+  for(const [grid,start,end,before,after]of [
+    ['24km','2004-02-23','2004-02-24','1.1','1.2'],['4km','2014-12-02','2014-12-03','1.2','1.3']
+  ]){
+    const plan=S.prepare(profile,{...q,start,end},{grid,minorVersion:'by-date'});
+    assert.deepEqual(plan.errors,[]);
+    assert.deepEqual(plan.requests.map(r=>r.date),[start,end]);
+    assert.ok(plan.requests[0].name.endsWith('_'+grid+'_v'+before+'.asc.gz'));
+    assert.ok(plan.requests[1].name.endsWith('_'+grid+'_v'+after+'.asc.gz'));
+    py('ims-'+grid,plan,`import runpy,sys
+requests=runpy.run_path(sys.argv[1])['build_requests']()
+assert [r['url'] for r in requests]==${JSON.stringify(plan.requests.map(x=>x.url))}
+`);
+  }
+  const early=S.prepare(profile,{...q,start:'2004-02-24',end:'2004-02-25'},{grid:'4km',minorVersion:'by-date'});
+  assert.match(early.errors[0],/2004-02-25/);assert.deepEqual(early.requests,[]);
+});
+test('IMS exceptions are resolution specific and appear identically in the manifest and Python request',()=>{
+  const A=require('../src/access.js'),id='ims_snow_ice';
+  const run=(grid,start,end=start,minorVersion='by-date')=>A.prepare(id,{...q,start,end},{grid,minorVersion});
+  assert.match(run('4km','2004-11-13').errors[0],/24km/);
+  assert.equal(run('24km','2004-11-13').manifest.requests.length,1);
+  assert.equal(run('4km','2005-11-18').manifest.requests.length,1);
+  assert.match(run('24km','2005-11-18').errors[0],/4km/);
+  for(const grid of ['1km','4km','24km']){
+    assert.equal(run(grid,'2017-11-04','2017-11-05').manifest,null);
+    const plan=run(grid,'2017-11-03','2017-11-06','1.3');
+    assert.deepEqual(plan.manifest.requests.map(r=>r.date),['2017-11-03','2017-11-06']);
+    assert.deepEqual(plan.manifest.uncoveredIntervals.map(r=>r.start),['2017-11-04','2017-11-05']);
+    py('ims-gaps-'+grid,plan,`import runpy,sys
+requests=runpy.run_path(sys.argv[1])['build_requests']()
+assert [r['date'] for r in requests]==['2017-11-03','2017-11-06']
+`);
+  }
+});
 test('known impossible grid/version eras are rejected without silent date trimming',()=>{
   const cases=[['4km','1.1','2000-01-01','2000-01-02'],['1km','1.2','2010-01-01','2010-01-02'],['24km','1.3','2010-01-01','2010-01-02'],['4km','1.2','2020-01-01','2020-01-02'],['24km','1.1','2004-01-01','2004-03-02'],['1km','1.3','2014-11-30','2014-12-02']];
   for(const [grid,minorVersion,start,end]of cases){const r=S.prepare(ims,{...q,start,end},{grid,minorVersion});assert.ok(r.errors.length,[grid,minorVersion,start].join());assert.equal(r.requests.length,0);assert.equal(r.artifacts.length,0);}
@@ -179,6 +215,48 @@ assert json.loads(next(folder.glob('receipt-*.json')).read_text())['receipts']
 print('daily response and failure checks passed')
 `);
 });
+test('SNODAS requires a matching masked SWE header and complete raster for the requested day',()=>{
+  const profile=require('../data/access.json').profiles.nohrsc_snodas_daily_swe;
+  py('snodas-pair',S.prepare(profile,q),`import gzip,io,runpy,sys,tarfile,tempfile
+from pathlib import Path
+m=runpy.run_path(sys.argv[1]);request=m['build_requests']()[0]
+stem="us_ssmv11034tS__T0001TTNATS2020070105HP001"
+header=("Data file pathname: "+stem+".dat\\nStart year: 2020\\nStart month: 7\\nStart day: 1\\n"
+        "Number of columns: 6935\\nNumber of rows: 3351\\nData bytes per pixel: 2\\n")
+compressed=io.BytesIO()
+with gzip.open(compressed,'wb',compresslevel=1) as raster:
+    for _ in range(3351):raster.write(bytes(6935*2))
+txt=(stem+'.txt.gz',gzip.compress(header.encode()))
+dat=(stem+'.dat.gz',compressed.getvalue())
+class Response(io.BytesIO):
+    status=200
+    headers={}
+def check(*members,valid=False):
+    raw=io.BytesIO()
+    with tarfile.open(fileobj=raw,mode='w') as tar:
+        for name,data in members:
+            info=tarfile.TarInfo(name);info.size=len(data)
+            tar.addfile(info,io.BytesIO(data))
+    folder=Path(tempfile.mkdtemp(dir=Path(sys.argv[1]).parent))
+    result=m['download']([request],folder,lambda *a,**kw: Response(raw.getvalue()))[0]
+    assert result['status']==('downloaded' if valid else 'failed'),result
+    assert (folder/request['name']).exists()==valid
+    assert (folder/(request['name']+'.part')).exists()!=valid
+check(txt,dat,valid=True)
+check(dat,(stem+'.hdr.gz',txt[1]),valid=True)
+check(txt)
+check(dat)
+check(txt,dat,dat)
+check(txt,(dat[0].replace('HP001','HP002'),dat[1]))
+check(txt,(dat[0],dat[1][:-4]))
+check(txt,(dat[0],gzip.compress(b'too short')))
+check((txt[0],txt[1][:-4]),dat)
+for before,after in [('Start day: 1','Start day: 2'),('6935','8192'),('.dat','.other')]:
+    check((txt[0],gzip.compress(header.replace(before,after).encode())),dat)
+for before,after in [('20200701','20200702'),('us_','zz_'),('11034','11036')]:
+    check((txt[0].replace(before,after),gzip.compress(header.replace(before,after).encode())),(dat[0].replace(before,after),dat[1]))
+`);
+});
 test('IMS Python checks complete gzip CRC and does not shift the valid day',()=>{
   const r=S.prepare(ims,q,{grid:'4km',minorVersion:'1.3'});py('ims-gzip',r,`import gzip,io,runpy,sys,tempfile
 from pathlib import Path
@@ -212,6 +290,14 @@ data=json.loads((folder/r['file']).read_text());assert data['features'][0]['prop
 folder2=Path(tempfile.mkdtemp(dir=root));r=m['retrieve'](folder2,factory(missing=True));assert not r['complete'];assert r['featureCount']==200;assert r['partialFile'];assert len(json.loads((folder2/r['partialFile']).read_text())['features'])==200
 folder3=Path(tempfile.mkdtemp(dir=root));r=m['retrieve'](folder3,factory(limited=True));assert not r['complete'];assert r['featureCount']==0;assert 'transfer limit' in r['error']
 folder4=Path(tempfile.mkdtemp(dir=root));r=m['retrieve'](folder4,lambda *a,**kw:Response({'error':{'message':'service error'}}));assert not r['complete'];assert r['featureCount']==0
+for date,flag,expected in [(1593561599999,False,False),(1593561600000,False,True),(1593734399999,False,True),(1593734400000,False,False),(None,False,True),(None,True,False)]:
+    def confirmed(request,timeout):
+        if 'returnIdsOnly' in request.full_url:return Response({'objectIdFieldName':'objectid','objectIds':[1]})
+        return Response({'type':'FeatureCollection','properties':{'exceededTransferLimit':flag},'features':[
+            {'type':'Feature','id':1,'properties':{'objectid':1,'event_date':date},'geometry':{'type':'Point','coordinates':[175,0]}}]})
+    case=Path(tempfile.mkdtemp(dir=root));result=m['retrieve'](case,confirmed)
+    assert result['complete'] is expected, result
+    assert result['featureCount']==int(expected)
 for payload,complete in [({'objectIdFieldName':'objectid','objectIds':None},True),({'objectIdFieldName':'objectid'},False),({'objectIds':None},False),({'objectIdFieldName':'objectid','objectIds':None,'exceededTransferLimit':True},False)]:
     case=Path(tempfile.mkdtemp(dir=root));result=m['retrieve'](case,lambda *a,**kw:Response(payload));assert result['complete'] is complete
 print('COOLR complete and partial pagination checks passed')

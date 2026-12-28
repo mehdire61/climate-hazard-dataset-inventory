@@ -525,13 +525,13 @@
       const regionalCount=regional.filter(r=>contains(r,a,b)).length;
       let kind='outside',reason='Outside documented dates or in a documented gap.';
       if(period.kind==='scenario'||!nominal.length){kind='unresolved';reason=period.return_period_years ? 'A fixed return-period layer has no observation dates.' : 'Calendar support requires the selected scenario, station, event or source record.';}
+      else if(regional.length&&!regionalCount&&(hasNominal||hasUncertainty))reason='Outside the documented dates of all intersecting regional screening boxes.';
       else if(hasNominal){
-        if(regional.length&&!regionalCount)reason='Outside the documented dates of all intersecting regional screening boxes.';
-        else if(regional.length&&regionalCount<regional.length){kind='uncertain';reason='Documented date support differs between intersecting regional screening boxes.';}
+        if(regional.length&&regionalCount<regional.length){kind='uncertain';reason='Documented date support differs between intersecting regional screening boxes.';}
         else if(period.kind==='station'){kind='unresolved';reason='The network archive can overlap these dates. A station and element record must establish local availability.';}
         else {kind='documented';reason=period.solution_calendar?'Nominal months with a JPL storage solution. Sampling spans vary by month; these are monthly estimates.':'Nominal documented date overlap; observations and valid cells are not verified.';}
       }
-      if(hasUncertainty&&(hasNominal?kind!=='outside':true)){kind='uncertain';reason='Explicit source uncertainty; this is not a confirmed record interval.';}
+      if(hasUncertainty&&(!regional.length||regionalCount)){kind='uncertain';reason='Explicit source uncertainty; this is not a confirmed record interval.';}
       if(kind==='documented'&&tail!==null&&a>=tail){kind='unchecked';reason=confirmedThrough?'Dates are later than the last checked date or stated publication horizon.':'Dates are inside the application reminder window. The catalog has no verified latest archive date.';}
       const previous=segments.at(-1);
       if(previous&&previous.kind===kind&&previous.reason===reason)previous.end=date(b-day);
@@ -576,7 +576,10 @@
     let spatial='Global documented extent', spatialRelation='within', temporal='Dates need a data check',maskQualification='';
     let spatialExcluded=false,timeExcluded=false,uncertain=false,uncertainOnly=false,partial=false,areaPartial=false,datesPartial=false,recent=false,confirmedThrough=null,uncheckedFrom=null,checkLabel='',landResult=null;
     let partialFromLimitedLakes=false, domesticLandAssessment=false;
-    const uncertainPeriods=period.uncertain_windows.filter(interval=>overlaps(query,interval));
+    const regional=dateRegions?.some(r=>r.start||r.end)?dateRegions:null;
+    // A product-wide uncertain start cannot extend a dated regional archive.
+    const uncertainPeriods=period.uncertain_windows.filter(i=>overlaps(query,i)&&(!regional||
+      regional.some(r=>overlaps({start:i.start&&i.start>query.start?i.start:query.start,end:i.end&&i.end<query.end?i.end:query.end},r))));
     const temporalQualifications=(period.qualifications || []).filter(interval=>overlaps(query,interval)).map(i=>i.reason);
     const well=product.product_id==='usgs_groundwater_discrete_levels',usgs=product.product_id==='usgs_streamflow',coops=product.product_id==='noaa_coops_water_level';
     const indexedStation=coops?indexedCoastalStation(query):null;
@@ -754,7 +757,11 @@
     }
     if (domain.note) reasons.push(domain.note);
     if (period.kind==='scenario') temporal=period.return_period_years ? period.return_period_years+'-year scenario independent of project dates' : period.frequency_estimate ? 'Choose a duration and annual exceedance probability; project dates do not select an estimate' : 'Choose a scenario instead of calendar dates';
-    else if (period.intervals.length) {
+    else if(regional && !regional.some(r=>overlaps(query,r)) &&
+      (period.intervals.some(i=>overlaps(query,i))||period.uncertain_windows.some(i=>overlaps(query,i)))){
+      timeExcluded=true;temporal='Outside documented dates for this area';
+      decisions.unshift('The selected regional archive does not overlap the requested dates. This does not exclude other historical archives.');
+    } else if (period.intervals.length) {
       const matches=period.intervals.filter(interval=>overlaps(query,interval));
       if (!matches.length && uncertainPeriods.length) {
         uncertainOnly=true;temporal='Dates need a source check';checkLabel='Check documented dates';
@@ -766,23 +773,19 @@
         datesPartial=!matches.some(interval=>covers(query,interval));
         partial=datesPartial || partial;
         temporal=datesPartial?'Dates partly fit':'Dates fit';
-        if (datesPartial) decisions.push('Documented date overlap: '+matches.map(interval=>[interval.start&&interval.start>query.start?interval.start:query.start,interval.end&&interval.end<query.end?interval.end:query.end].join(' to ')).join('; ')+(uncertainPeriods.length?'. Other requested dates include an explicitly uncertain period; inspect the source. Dates beyond both documented and uncertain periods remain outside the stated scope.':'. Other requested dates are outside these periods or in a documented gap.'));
+        if (datesPartial && !regional?.some(r=>!covers(query,r))) decisions.push('Documented date overlap: '+matches.map(interval=>[interval.start&&interval.start>query.start?interval.start:query.start,interval.end&&interval.end<query.end?interval.end:query.end].join(' to ')).join('; ')+(uncertainPeriods.length?'. Other requested dates include an explicitly uncertain period; inspect the source. Dates beyond both documented and uncertain periods remain outside the stated scope.':'. Other requested dates are outside these periods or in a documented gap.'));
       }
     }
-    if (!timeExcluded && dateRegions?.some(r=>r.start||r.end)) {
+    if (!timeExcluded && regional && !regional.every(r=>covers(query,r))) {
       // A covering region cannot confer its dates on a different region of the project.
       // Overlapping screening boxes are ambiguous, so disagreement requires a source check.
-      const regional=dateRegions.map(r=>({name:r.name||'Regional record',start:r.start||null,end:r.end||null}));
       const supported=regional.filter(r=>overlaps(query,r));
-      if (!supported.length) {timeExcluded=true;temporal='Outside documented dates for this area';decisions.unshift('The selected regional archive does not overlap the requested dates. This does not exclude other historical archives.');}
-      else if (!regional.every(r=>covers(query,r))) {
-        uncertain=true;checkLabel='Check regional dates';
-        const mixedArea=query.mode==='area' && !datesFromBoxes;
-        datesPartial=datesPartial||mixedArea||(datesFromBoxes?supported.every(r=>!covers(query,r)):supported.some(r=>!covers(query,r)));partial=partial||datesPartial;
-        temporal=mixedArea?'Dates partly fit across the area':'Regional dates need checking';
-        const periods=[...new Set(regional.map(r=>r.name+': '+(r.start||'start unspecified')+' to '+(r.end||'open end')))];
-        decisions.unshift('Regional date support differs within the intersecting screening boxes. '+periods.join('; ')+'. Check the selected archive for each part of the project; overlapping boxes do not establish which regional record applies.');
-      }
+      uncertain=true;checkLabel='Check regional dates';
+      const mixedArea=query.mode==='area' && !datesFromBoxes;
+      datesPartial=datesPartial||mixedArea||(datesFromBoxes?supported.every(r=>!covers(query,r)):supported.some(r=>!covers(query,r)));partial=partial||datesPartial;
+      temporal=mixedArea?'Dates partly fit across the area':'Regional dates need checking';
+      const periods=[...new Set(regional.map(r=>(r.name||'Regional record')+': '+(r.start||'start unspecified')+' to '+(r.end||'open end')))];
+      decisions.unshift('Regional date support differs within the intersecting screening boxes. '+periods.join('; ')+'. Check the selected archive for each part of the project; overlapping boxes do not establish which regional record applies.');
     }
     const markRecent=(boundary,message,estimated=false)=>{
       if (query.end<=boundary || timeExcluded) return;
@@ -878,10 +881,10 @@
       if(query.mode!=='area')eventStudyMatch=geometry.classify({mode:'area',geometry:event.studyFootprint,bufferKm:0},query).included;
       else eventStudyMatch=preparedPolygons(query).every(part=>geometry.covers(event.studyFootprint,part));
     }
-    return {status,label,reasons:[...decisions,...reasons,...temporalQualifications],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
+    return {status,label,reasons:[...new Set([...decisions,...reasons,...temporalQualifications])],spatial,spatialRelation,...(maskQualification?{maskQualification}:{}),temporal,partial,
       ...(partialFromLimitedLakes && status==='possible' && !datesPartial && !temporalQualifications.length?{partialFromLimitedLakes:true}:{}),
       ...(domesticLandAssessment && (status==='possible'||label==='Check extent edge') && !landResult?.withinLake && !recent && !datesPartial && !temporalQualifications.length?{domesticLandAssessment:true}:{}),
-      confirmedThrough,uncheckedFrom,notices:[...notices,...temporalQualifications],temporalQualifications,resolutionChecks:resolution,temporalSegments:segments,...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
+      confirmedThrough,uncheckedFrom,notices:[...new Set([...notices,...temporalQualifications])],temporalQualifications,resolutionChecks:resolution,temporalSegments:segments,...monthlyEvidence,...(eventStudyMatch?{eventStudyMatch:true}:{}),...(atCoastalGauge?{atCoastalGauge:true}:{}),...(networkInScope===undefined?{}:{networkInScope}),landCheck:landResult};
   }
   function evaluateAll(products, rules, query, today = new Date().toISOString().slice(0, 10)) {
     // Scope query-keyed land, radar and storm-zone caches to this run. Callers can edit a point in place.

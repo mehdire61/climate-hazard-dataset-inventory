@@ -57,3 +57,27 @@ test('USGS provider-only access uses the selected station and keeps daily, conti
   for(const route of providers.usgsStationLinks('USGS-08074000',{start:'1950-01-01',end:'2026-01-01'}))
     assert.equal(new URL(route.url).searchParams.has('time'),false);
 });
+test('NOAA inferred heights depend on the sampling product and the status of each observation',()=>{
+  const productId='noaa_coops_water_level',window={start:'2017-03-01',end:'2017-03-01',product:'water_level'};
+  const points=[
+    {time:'2017-03-01T04:12:00Z',value:0.28,flags:{quality:'v',dataFlags:'1,0,0,0'}},
+    {time:'2017-03-01T04:18:00Z',value:0.28,flags:{quality:'p',dataFlags:'1,0,0,0'}},
+    {time:'2017-03-01T04:24:00Z',value:null,flags:{quality:'v',dataFlags:'1,0,0,0'}},
+    {time:'2017-03-01T04:30:00Z',value:0,flags:{quality:'v',dataFlags:'0,0,0,1'}}
+  ];
+  const series={key:window.product,unit:'m',label:'Water level',cadenceMs:360000,points};
+  const model=chart.model(series,window,productId);
+  assert.deepEqual([model.inferredCount,model.quantifiedCount,model.peak.value,model.peakRows.length],[1,3,0.28,2]);
+  assert.deepEqual(points.map(p=>chart.waterStatus(series.key,p.flags)),[
+    ['Verified','Inferred'],['Preliminary'],['Verified','Inferred'],['Verified','Limit exceeded']]);
+  assert.deepEqual(chart.waterStatus('hourly_height',{dataFlags:'1,0'}),['Verified hourly height','Inferred']);
+  assert.equal(chart.waterFlags('water_level',{dataFlags:'1,0,0,0'}),null);
+  assert.equal(chart.waterFlags('hourly_height',{dataFlags:'1,0,0,0'}),null);
+  const sample={window,station:{id:'8724580'},provenance:{datumCode:'MSL'}};
+  const kept=require('../src/kept-results.js'),codec=require('../src/kept-series.js');
+  const item={productId,kind:'Station observations',facts:kept.observation(sample,series,productId),observations:codec.pack(sample,series,productId)};
+  const before=structuredClone(item),shown=Object.fromEntries(kept.displayObservationFacts(item));
+  assert.equal(shown['Inferred heights'],'1');
+  assert.equal(shown['Status at displayed maximum'],'Verified · Inferred');
+  assert.deepEqual(item,before);
+});

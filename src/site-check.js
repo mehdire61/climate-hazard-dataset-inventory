@@ -80,6 +80,7 @@
   }
   const button = (label, onClick, cls = 'btn small', attrs = {}) => node('button', {type: 'button', class: cls, onclick: onClick, ...attrs}, label);
   const p = (text, cls = 'sc-help') => node('p', {class: cls}, text);
+  const prose = (text, cls) => p(app.readingText(text),cls);
   const link = (url, label, cls = '') => {
     try {
       const u = new URL(url);
@@ -122,10 +123,10 @@
   const resultFor = id => results.find(r => r.productId === id);
   const lookupStatus = status => ['unresolved', 'event', 'special'].includes(status);
   const screeningFamily = result => result.label;
-  const reveal = target => {
+  const reveal = (target, behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') => {
     if (!target || host.hidden) return;
     target.focus({preventScroll: true});
-    target.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    target.scrollIntoView({behavior, block: 'start'});
   };
   const field = (id, label, type, value, extra = {}) => node('div', {class: 'sc-field'}, node('label', {for: id}, label), node('input', {id, name: id, type, value, required: '', ...extra}));
   const fact = (label, value) => node('div', {}, node('dt', {}, label), node('dd', {}, value || 'Not established'));
@@ -171,8 +172,10 @@
   const checkActions = node('div',{class:'sc-check-actions'},checkGuidance,runSite,resultsJump);
   const queryHint = node('span', {}, 'WGS84 coordinates · west/south negative · historical dates');
   form.append(node('div', {class: 'sc-query-foot'}, queryHint));
-  const inputError = node('div', {class: 'sc-error', role: 'alert', tabindex:'-1', hidden: ''});
-  form.append(inputError);
+  const inputError = node('div', {id:'sc-project-errors', class: 'sc-error', role: 'alert', tabindex:'-1', hidden: ''});
+  const dateCorrections=node('div',{class:'sc-project-actions',hidden:''},...['start','end'].map(key=>
+    button('Edit '+key+' date',()=>document.getElementById('sc-'+key).focus(),'btn small')));
+  form.querySelector('.sc-query-grid').after(inputError,dateCorrections);
   const geographyPanel = node('div', {class: 'sc-geography'});
   const geometryControls = node('div', {class: 'sc-geometry-controls'});
   const pointHelp = node('div', {class: 'sc-point-help'}, node('h2', {}, 'Confirm the location'), p('The radius is measured along Earth’s surface.', ''), button('Pick a point on the map', () => mapApi?.beginPoint(), 'btn small'));
@@ -224,7 +227,7 @@
     hucLevel, hucDetail, hucDetailHelp, hucHint, basinCountry, basinLevel, basinHint, node('div', {class: 'sc-area-row'}, areaText, areaSearchButton), areaStatus, areaMatches, hucLocation, hucInfo);
   const rectangleBox = node('div', {'data-area-method': 'rectangle', hidden: ''},
     node('div', {class: 'sc-rectangle-fields'}, field('sc-west', 'West', 'number', -77.3, {step: 'any'}), field('sc-south', 'South', 'number', 38.8, {step: 'any'}), field('sc-east', 'East', 'number', -76.9, {step: 'any'}), field('sc-north', 'North', 'number', 39.1, {step: 'any'})),
-    node('div', {class: 'sc-area-row'}, button('Use rectangle', useRectangle, 'btn small'), button('Draw two corners', () => mapApi?.beginRectangle(), 'btn small')),
+    node('div', {class: 'sc-area-row'}, button('Use rectangle', useRectangle, 'btn small',{id:'sc-apply-rectangle'}), button('Draw two corners', () => mapApi?.beginRectangle(), 'btn small')),
     p('West > east means a dateline-crossing rectangle. A rectangle is a search footprint, not an administrative boundary.', 'sc-area-help'));
   const uploadInput = node('input', {id: 'sc-area-file', type: 'file', 'aria-describedby':'sc-upload-error', accept: '.json,.geojson,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml'});
   const uploadError=node('p',{id:'sc-upload-error',class:'sc-error',role:'alert',hidden:''});
@@ -271,6 +274,12 @@
   for (const [value,label] of Object.entries(accessLabels)) accessFilter.append(node('option', {value}, label));
   const overview=node('section',{class:'sc-overview',id:'sc-overview',tabindex:'-1','aria-labelledby':'sc-overview-title'});
   const appliedSite=p('','sc-applied-site');
+  const editSite=button('Edit site or dates',()=>{
+    const focus=document.getElementById(draftMode==='area'?'sc-area-method':'sc-lat');
+    if(draftMode==='area')mapTools.open=true;
+    focus?.focus({preventScroll:true});
+    form.scrollIntoView({block:'start'});
+  },'sc-text-action');
   const caption = p('', 'sc-list-caption');
   const list = node('div', {role: 'group', class: 'sc-record-list', 'aria-label': 'Screened catalog records'});
   const panel = node('article', {class: 'sc-detail', id: 'sc-detail', tabindex: '-1'});
@@ -284,10 +293,15 @@
   const scopedExport = button('Download screening results (CSV)', exportScreeningCSV);
   const guideGroups=node('dl',{class:'sc-guide-groups'});
   const guide=node('details',{class:'sc-reading-guide',id:'sc-reading-guide'},node('summary',{},'Screening definitions and limits'),guideGroups,
-    p('The shortlist uses location, dates, scale and provider checks. Established public agencies and data centres take priority among comparable sources. A listed file or station still needs an observation check.'),
-    p('A drought indicator can rank highly with partial land coverage. When the generalized mask covers 1% to under 5% of a basin, mapped lakes account for most of that share, and under 1% lies outside the land outline, the shortlist keeps the indicator eligible at its usual priority. Check the native grid for valid cells.'),
-    p('Stripes cover uncertain, unresolved or unchecked dates. A crossed bar means the location is outside the mapped footprint.'),
-    p('Before using a dataset, review its resolution, quality flags, gaps and licensing. Check whether the station, catchment or coastal setting represents your site. For validation, also check whether the observations are independent of the product.'));
+    providerNotes([
+      ['Date bars','Stripes mark uncertain or unchecked dates. A crossed bar means the location falls outside the mapped footprint.'],
+      ['Shortlist order','Location, dates, scale and provider checks guide the selection. Established public agencies and data centres take priority among comparable sources.'],
+      ['Before use','Inspect resolution, quality flags, gaps and licensing. Check how well the station, catchment or coast represents your site. For validation, check whether the observations are independent of the product.']
+    ]),
+    node('details',{class:'sc-disclosure'},node('summary',{},'How lakes affect drought screening'),
+      p('A drought indicator can rank highly with partial land coverage. The shortlist keeps its usual priority when all three conditions hold.'),
+      node('ul',{},node('li',{},'The generalized land mask covers 1% to under 5% of the basin.'),node('li',{},'Mapped lakes account for most of that share.'),node('li',{},'Under 1% of the basin lies outside the land outline.')),
+      p('Check the native grid for valid cells.')));
   const projectMessage=p('','sc-project-message');projectMessage.setAttribute('role','status');
   const recentSelect=node('select',{class:'sc-select','aria-label':'Recent projects'});
   const remember=node('input',{type:'checkbox',id:'sc-remember-projects'});
@@ -355,7 +369,13 @@
     const file=projectFile.files?.[0],generation=++projectImportGeneration;if(!file)return;screeningController?.abort();cancelAreaLookup();invalidateShare();
     let state;
     try{if(file.size>SiteProjectState.MAX_FORMATTED_BYTES)throw Error(SiteProjectState.fileSizeError);const text=await file.text();if(generation!==projectImportGeneration)return;state=await SiteProjectState.openFile(text,[...byId.keys()],data.hazard_groups.map(g=>g.id),true,{fromFilePicker:true});if(generation!==projectImportGeneration)return;}
-    catch(error){if(generation!==projectImportGeneration)return;projectMessage.textContent='Project could not open: '+error.message;projectFile.value='';return;}
+    catch(error){
+      if(generation!==projectImportGeneration)return;
+      projectMessage.textContent=error.name==='NotReadableError'?
+        'The browser could not read this project. Select a local copy of the JSON file or try another browser. Your current project is unchanged.':
+        'Project could not open: '+error.message;
+      projectFile.value='';return;
+    }
     projectFile.value='';if(await restoreProject(state))projectMessage.textContent='Project opened. Screening refreshed with this build. '+boundaryReopenNote(state);
   });
   function boundaryReopenNote(state){
@@ -385,8 +405,7 @@
     const next = draftQuery();
     const errors = draftErrors(next);
     if (errors.length) {
-      inputError.replaceChildren(node('ul', {}, errors.map(error => node('li', {}, error)))); inputError.hidden = false;
-      reveal(inputError);
+      showDraftErrors(next,errors);
       return;
     }
     // Clear the submitted drawing now. A new map lookup can start while the area worker runs.
@@ -678,7 +697,6 @@
     if(boundary?.kind==='global-basin')facts.push(...SiteGlobalBasins.facts(boundary));
     else if(boundary)facts.push(['Boundary source',boundary.dataset||boundary.kind],['Boundary feature date',boundary.featureLoadDate],['Boundary tolerance in degrees',boundary.maxAllowableOffsetDegrees],['Boundary processing',typeof boundary.processing==='string'?boundary.processing:null],['Boundary attribution',boundary.note]);
     if(boundary?.url)sources.push(boundary.url);
-    if(measurementId==='annual-peak'&&selectedId==='usgs_streamflow')facts.push(['Peak record','Inspect the station’s annual peak record separately. The preview statistic is daily mean discharge.']);
     let kind='Catalog screening',observations;
     if(sample){
       const series=sample.series?.[activeSeries], hasValue=hasPreviewValues(series);
@@ -699,7 +717,11 @@
       const stations=accessProfile(selectedId,q).stationDirectory,station=stations.find(s=>s.id===accessOptions.stationTriplet);
       facts.push(['Directory','NRCS SNOTEL'],['Directory checked at',data.snotelStations.directoryCheckedAt],
         ['Directory screening',snotelSummary(stations).summary],['Selected station',station?.name],['Station ID',station?.id],
-        ['Evidence','Listed operating dates only. Daily SWE values require a separate check.']);
+        ['Evidence','Directory dates only. Daily SWE values require a separate check.']);
+      if(station?.wteqPeriod){
+        facts.push(['Station and daily WTEQ dates',station.label],['Daily WTEQ metadata checked at',data.snotelStations.wteqPeriods.checkedAt]);
+        sources.push(data.snotelStations.wteqPeriods.sourceUrl);
+      }
       sources.push(data.snotelStations.sourceUrl);
     }else if(!accessFileResult&&!accessError&&accessOptions.mrmsField&&accessProfile(selectedId,q).strategy==='mrms'){
       facts.push(['Access options',JSON.stringify(accessOptions)],['Request preparation','Request not prepared']);
@@ -797,7 +819,7 @@
       const valid=SiteKeptResults.validate(item,[v.product_id]);
       if(hash){keptShapeHashes.set(q.geometry,hash);keptFootprints[hash]=q.geometry;}
       keptResults.push(valid);keptChanged(true);renderKept();
-      if(noteInput)noteInput.value='';
+      if(noteInput&&noteInput.value.trim()===item.note)noteInput.value='';
       announce.textContent='Kept '+kind.toLowerCase()+' for '+v.product_name+'.'+
         (valid.observations?' Saved the selected preview for comparison.':observations?
           ' Summary only. SHA-256 is unavailable in this browser context. Open the inventory over HTTPS or on localhost, then retrieve and keep the preview again to save readings.':
@@ -899,6 +921,13 @@
       if(!await restoreProject(project))return;
       if(compact) projectMessage.textContent='Shared USGS boundary retrieved and verified.';
       if(basinLink) projectMessage.textContent='Shared global basin edition and geometry verified.';
+      // A shared project is already screened. Bring the saved choice into view.
+      if(hazardFilter!==null && !keptResults.length){
+        const applied=location.hash;
+        requestAnimationFrame(()=>{
+          if(location.hash===applied && !dirty)reveal(explicitSelection?panel:overview,'instant');
+        });
+      }
     }
     catch(error){if(generation!==projectImportGeneration||location.hash!==hash)return;projectMessage.textContent='Project link could not open. '+error.message+' Open the downloaded project file to work offline.';projectTools.open=true;}
   }
@@ -1171,6 +1200,19 @@
     }
     return [...counts].map(([label, days]) => days + (days === 1 ? ' day ' : ' days ') + label).join(' · ');
   }
+  function providerNotes(notes){
+    return node('dl',{class:'sc-provider-notes'},notes.map(([name,text])=>node('div',{},node('dt',{},name),node('dd',{},text))));
+  }
+  function measurementGuide(choice){
+    if(!choice)return null;
+    const guidance=SiteShortlist.rainGuide(hazardFilter,measurementId);
+    const key=hazardFilter+'/'+measurementId;
+    const expanded=overview.querySelector('.sc-measure-guide details[open]')?.dataset.guide===key;
+    return node('div',{class:'sc-measure-guide'},
+      node('p',{class:'sc-reading-lead',id:'sc-measure-note'},guidance?.lead||choice[3]),
+      guidance?node('details',{'data-guide':key,open:expanded?'':undefined},
+        node('summary',{},'How to read each source'),providerNotes(guidance.notes)):null);
+  }
   function renderOverview(refreshResults=false){
     const scoped = scopedResults();
     if (!scoped.length) {overview.replaceChildren();return;}
@@ -1244,8 +1286,9 @@
       node('h3',{id:'sc-matrix-legend-title'},'Date bars'),patterns);
     const shortlistText=shortlistDescription(ranking,choice),scopeText=screeningScope(scoped);
     const extra=compact&&explicitSelection&&!picks.has(selectedId)&&scoped.some(r=>r.productId===selectedId);
-    const summaryText=compact?shortlistText+(extra?' · 1 additional dataset shown for comparison':'')+' · '+scopeText:
-      'Showing all '+scopeText+(choice?' · '+shortlistText:'');
+    const summaryParts=compact?[shortlistText+(extra?' · 1 additional dataset shown for comparison':''),scopeText]:
+      ['Showing all '+scopeText,choice?shortlistText:''];
+    const resultCounts=()=>node('span',{class:'sc-result-counts'},node('b',{},summaryParts[0]),summaryParts[1]?node('small',{},summaryParts[1]):null);
     let noFit=null;
     if(compact&&!picks.size){
       const volume=measurementId==='design-rain'&&scoped.find(r=>r.productId==='noaa_atlas14_precip_frequency'&&r.label==='Check published PFDS volume');
@@ -1257,7 +1300,7 @@
     }
     if(refreshResults && overview.querySelector('#sc-matrix-results')){
       // Keep the picker and its Open button attached while the user operates them.
-      overview.querySelector('.sc-overview-heading span').textContent=summaryText+' · '+projectDates;
+      overview.querySelector('.sc-result-counts').replaceWith(resultCounts());
       const checkButton=overview.querySelector('#sc-check-availability');
       if(checkButton)checkButton.textContent='Check local availability';
       overview.querySelector('.sc-matrix-empty')?.remove();
@@ -1277,10 +1320,15 @@
         selectScopedRecord();alignGhcnPreview();renderSummary();renderOverview();renderPanel();updateSharedProject();saveRecent();
         document.getElementById('sc-measurement')?.focus({preventScroll:true});
       });
-      measurementControl=node('div',{class:'sc-field sc-measurement'},node('label',{for:select.id},'What do you need to measure?'),select,choice?p(choice[3]):null);
+      if(choice)select.setAttribute('aria-describedby','sc-measure-note');
+      measurementControl=node('div',{class:'sc-measurement'},node('div',{class:'sc-field'},node('label',{for:select.id},'What do you need to measure?'),select),measurementGuide(choice));
     }
-    overview.replaceChildren(node('div',{class:'sc-overview-heading'},node('h2',{id:'sc-overview-title'},compact?'Dataset shortlist':'Dataset coverage matrix'),node('span',{},summaryText+' · '+projectDates)),appliedSite,measurementControl||'',
-      p('Date bars show periods documented in the catalog. Provider checks update the shortlist for this project.','sc-matrix-explainer'),...(canExpand||canCheck?[tools]:[]),...(noFit?[noFit]:[]),patternLegend,grid,guide);
+    const range=query.mode==='area'?(query.bufferKm||0)+' km outside buffer':query.radiusKm+' km search radius';
+    overview.replaceChildren(node('div',{class:'sc-overview-heading'},
+      node('div',{},node('h2',{id:'sc-overview-title'},compact?'Dataset shortlist':'Dataset coverage matrix'),
+        appliedSite,node('div',{class:'sc-project-line'},node('strong',{},projectDates),node('small',{},range),editSite)),resultCounts()),measurementControl||'',
+      ...(canExpand||canCheck?[tools]:[]),...(noFit?[noFit]:[]),patternLegend,grid,
+      p('Date bars show catalog coverage. Check the provider for actual records and gaps.','sc-matrix-explainer'),guide);
   }
 
   function numberInput(id) {const value = document.getElementById(id)?.value.trim(); return value === undefined || value === '' ? NaN : Number(value);}
@@ -1319,6 +1367,40 @@
     if(periodError)errors.unshift(periodError);
     return errors;
   }
+  function clearDraftErrors(){
+    inputError.hidden=true;dateCorrections.hidden=true;
+    for(const el of form.querySelectorAll('[aria-errormessage="sc-project-errors"]')){
+      el.removeAttribute('aria-errormessage');
+      if(el.id!=='sc-past-days'||!periodError)el.removeAttribute('aria-invalid');
+    }
+  }
+  function showDraftErrors(next,errors){
+    clearDraftErrors();
+    inputError.replaceChildren(node('ul',{},errors.map(error=>node('li',{},error))));
+    inputError.hidden=false;
+    const invalid=[...form.querySelectorAll('.sc-query-grid input')].filter(el=>!el.validity.valid);
+    const today=new Date().toISOString().slice(0,10);
+    if(next.start>today)invalid.push(document.getElementById('sc-start'));
+    if(next.end>today)invalid.push(document.getElementById('sc-end'));
+    const reversed=next.end&&next.start>next.end;
+    if(reversed)invalid.push(document.getElementById('sc-start'),document.getElementById('sc-end'));
+    if(periodError)invalid.unshift(document.getElementById('sc-past-days'));
+    for(const el of invalid){
+      el.setAttribute('aria-invalid','true');
+      el.setAttribute('aria-errormessage',inputError.id);
+    }
+    if(reversed){
+      dateCorrections.hidden=false;
+      inputError.focus({preventScroll:true});
+      inputError.scrollIntoView({block:'center'});
+      return;
+    }
+    const target=invalid[0]||(rectangleEdited?document.getElementById('sc-apply-rectangle'):next.mode==='area'&&!next.geometry?areaMethod:null);
+    if(!target){reveal(inputError);return;}
+    if(!invalid.length)mapTools.open=true;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  }
   function updateCheckGuidance() {
     const screening=runSite.hasAttribute('aria-busy');
     projectLinkButton.disabled=projectSaveButton.disabled=screening;
@@ -1349,7 +1431,7 @@
     if(pendingBoundary)pendingBoundary.requested=false;
     boundaryCheckError='';
     projectImportGeneration++;invalidateShare();
-    dirty = true; updateCheckGuidance(); resultsJump.hidden = true; inputError.hidden = true;
+    dirty = true; updateCheckGuidance(); resultsJump.hidden = true; clearDraftErrors();
     const check=document.getElementById('sc-check-availability');if(check)check.disabled=true;
     renderHazardChoice();
     for (const control of [summaryExport,briefExport,scopedExport]) control.disabled = true;
@@ -1365,7 +1447,7 @@
       const areaNameButton = button(draftArea?.name || 'Choose a footprint below', () => {areaMethod.focus(); areaControls.scrollIntoView({block: 'nearest'});}, 'sc-area-name');
       locationFields.replaceChildren(node('div', {class: 'sc-field sc-area-name-field'}, node('span', {class: 'sc-label'}, 'Selected project area'), areaNameButton));
       const buffer=rangeField.querySelector('#sc-buffer');
-      if(!buffer)rangeField.replaceChildren(node('label', {for: 'sc-buffer'}, 'Outside buffer · km'), node('input', {id: 'sc-buffer', type: 'number', min: 0, step: 'any', value: draftBufferKm, required: ''}));
+      if(!buffer)rangeField.replaceChildren(node('label', {for: 'sc-buffer'}, 'Outside buffer · km'), node('input', {id: 'sc-buffer', type: 'number', min: 0, max:SiteGeometry.limits.maxRadiusKm, step: 'any', value: draftBufferKm, required: ''}));
       else if(!Object.is(buffer.valueAsNumber,draftBufferKm))buffer.value=Number.isFinite(draftBufferKm)?draftBufferKm:'';
       queryHint.textContent = 'The buffer extends station and proximity searches. Grid coverage uses the original footprint.';
     }
@@ -1415,7 +1497,7 @@
     queryHint.id='sc-query-hint';
     queryHint.textContent=draftPoint.radiusKm>=1000?'Wide station search ('+draftPoint.radiusKm.toLocaleString()+' km). Distant stations can enter the results and provider listings may be incomplete. Some coastal, event and satellite checks also use the radius.':'WGS84 · Use negative values for west and south. The radius applies to stations and selected proximity checks.';
   }
-  function geometryError(message) {inputError.replaceChildren(node('p', {}, message)); inputError.hidden = false; announce.textContent = message;}
+  function geometryError(message) {clearDraftErrors();inputError.replaceChildren(node('p', {}, message)); inputError.hidden = false; announce.textContent = message;}
   function acceptArea(area,loadToken) {
     const geometry = window.SiteGeometry.normalize(area.geometry);
     const requested=loadToken===areaGeneration && pendingBoundary?.requested;
@@ -1455,7 +1537,7 @@
     } catch (error) {if (token === areaGeneration){
       uploadInput.value='';
       const message='Boundary file could not be accepted: '+userError(error)+(draftArea?' The selected footprint is still '+draftArea.name+'.':'');
-      inputError.hidden=true;uploadError.textContent=message;uploadError.hidden=false;
+      clearDraftErrors();uploadError.textContent=message;uploadError.hidden=false;
     }}finally{finishBoundaryLoad(token);}
   }
   function cancelAreaLookup() {
@@ -1761,12 +1843,12 @@
       }
     }
     const applyCurrent = submitted || (!dirty && draftMode===next.mode);
-    if (applyCurrent && results.length && sameScreeningQuery(next)) {dirty=false;updateCheckGuidance();inputError.hidden=true;renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
+    if (applyCurrent && results.length && sameScreeningQuery(next)) {dirty=false;updateCheckGuidance();clearDraftErrors();renderHazardChoice();renderOverview();renderPanel();updateDraftMap();return;}
     cancelAvailability();projectEvidence.clear();projectFileSearches.clear();
     // Rechecking unchanged inputs above preserves the distinction between a case and a user's site.
     if (submitted) {explicitSelection = false; checkedCustomSite = true;}
     clearProviderState(); query = next.mode === 'area' ? {...next, geometry: window.SiteGeometry.normalize(next.geometry), mode: 'area', bufferKm: next.bufferKm ?? 0} : {...next, mode: 'point', radiusKm: next.radiusKm ?? 100};
-    dirty = false; updateCheckGuidance(); inputError.hidden = true;
+    dirty = false; updateCheckGuidance(); clearDraftErrors();
     draftMode = query.mode;if(draftMode==='area'&&!(restoringProject&&keptResults.length))showProjectMap();
     if (query.mode === 'area') {draftArea = {name: query.areaName, geometry: query.geometry, source: query.areaSource}; draftBufferKm = query.bufferKm;}
     else draftPoint = {...query};
@@ -1890,7 +1972,7 @@
       shown.some(s=>s.kind==='nominal') ? node('span',{class:'nominal'},'Catalog metadata') : null,
       shown.some(s=>s.kind==='station') ? node('span',{class:'station'},'Station metadata') : null,
       shown.some(s=>s.kind==='uncertain'||s.openStart||s.openEnd) ? node('span',{class:'uncertain'},'Open / uncertain') : null));
-    section.append(node('details', {class: 'sc-disclosure'}, node('summary', {}, 'Exact intervals and timeline qualifications'),
+    section.append(node('details', {class: 'sc-disclosure','data-reading':'intervals'}, node('summary', {}, 'Exact intervals and timeline qualifications'),
       model.markers.length ? node('ul', {class: 'sc-timeline-markers'}, model.markers.map(marker => node('li', {}, marker.label + (marker.offscreen ? ' (' + marker.offscreen + ' the visible dates)' : '')))) : null,
       ...model.rows.map(row => node('div', {class: 'sc-timeline-row-details'}, node('strong', {}, row.label), p(row.note),
         row.segments.length ? node('ul', {}, row.segments.map(segment => node('li', {}, String(segment.label || 'Period unresolved').replace(/\.000Z/g, 'Z') +
@@ -1899,9 +1981,31 @@
       node('ul', {}, model.notes.slice(1).map(note => node('li', {}, note)))));
     return section;
   }
+  // Show the gaps in the requested window separately from the full archive timeline.
+  function projectPeriods(result) {
+    const segments=result.temporalSegments||[];
+    if(segments.length<4 || result.spatialRelation==='outside')return null;
+    const monthly=result.temporalResolution==='monthly_solution';
+    const format=stamp=>monthly?stamp.slice(0,7):stamp;
+    const groups=new Map();
+    for(const segment of segments){
+      const title=segment.kind==='documented'?(monthly?'Months with solutions':'Documented dates')
+        :segment.kind==='outside'?(monthly?'Months without a documented solution':'Outside documented dates or in a gap'):'Dates to check';
+      if(!groups.has(title))groups.set(title,[]);
+      const from=format(segment.start),to=format(segment.end);
+      groups.get(title).push(node('li',{},from===to?from:from+' to '+to));
+    }
+    return node('details',{class:'sc-disclosure sc-project-periods','data-reading':'project-periods'},
+      node('summary',{},'Inspect dates and gaps'),
+      [...groups].map(([title,items])=>node('div',{},node('strong',{},title),node('ul',{},items))),
+      p(monthly?'Each month refers to a storage solution. Sampling dates vary.':'Catalog dates alone cannot establish local observations or valid cells.'));
+  }
+  let panelProject=null, panelContext='', panelSample=null;
+  const variableNotes=new Map();
   function renderPanel() {
     chartResizeObserver?.disconnect();
     chartResizeObserver = null;
+    panel.removeAttribute('aria-labelledby');
     coopsDateNote.hidden = hazardFilter === null || selectedId !== 'noaa_coops_water_level';
     coopsDateNote.textContent = coopsDateNote.hidden ? '' : coopsDateGuidance;
     if (hazardFilter === null) {panel.replaceChildren();return;}
@@ -1914,7 +2018,8 @@
     }
     const rule = rules[selectedId] || {};
     const canPreview = supported.has(selectedId);
-    const head = node('div', {class: 'sc-detail-head'}, node('h2', {}, product.product_name),
+    panel.setAttribute('aria-labelledby','sc-detail-title');
+    const head = node('div', {class: 'sc-detail-head'}, node('h2', {id:'sc-detail-title'}, product.product_name),
       p(product.provider + ' · ' + siteLabel(query), 'sc-detail-provider'),
       node('div', {class: 'sc-detail-actions'}, button('View full inventory record', () => app.openRecord(selectedId), 'btn small'),
         link(product.access_url, (rule.station_lookup_label || 'Provider access')+' ↗', 'btn small')));
@@ -1925,22 +2030,38 @@
     if(measured.length)body.append(node('dl',{class:'sc-facts sc-measurement-facts'},measured.map(([key,value])=>fact(key,value))));
     if(measurementId==='annual-peak'&&selectedId==='usgs_streamflow'){
       const station=sample?.station.id||selectedStationId,route=station&&SiteProviders.usgsStationLinks(station,query).find(x=>x.label==='Annual peak discharge');
-      body.append(node('div',{class:'sc-callout'},p('The annual instantaneous peak is a separate USGS station record. A daily mean can be lower than the peak.'),
-        route?link(route.url,'Open the station’s annual instantaneous peaks ↗'):p('Find and select a USGS station to open its peak records.')));
+      const boxes=SiteGeometry.searchBoxes(query);
+      body.append(node('div',{class:'sc-callout'},
+        route?link(route.url,'Open the station’s annual instantaneous peaks ↗'):null,
+        p('The separate USGS peak search covers all years. Check each results page and confirm the gauge is within your project. The search rectangle can extend beyond it.'),
+        boxes.map((box,i)=>{
+          const params=new URLSearchParams({f:'html',parameter_code:'00060',bbox:box.join(','),limit:100});
+          return link('https://api.waterdata.usgs.gov/ogcapi/v1/collections/peaks/items?'+params,
+            'Check USGS peak records in search rectangle'+(boxes.length>1?' '+(i+1):'')+' ↗');
+        })));
     }
     const lead = !sample && !discovery ? screening.reasons[0] : null;
-    const supportingReasons = [...new Set(screening.reasons)].filter(reason => reason !== lead && !(screening.notices || []).includes(reason));
-    const reasonsList=supportingReasons.length?node('ul',{},supportingReasons.map(reason=>node('li',{},reason))):null;
-    const why = node('details', {class: 'sc-disclosure'}, node('summary', {}, sample || discovery ? 'Catalog screening and sources' : 'Why this result?'),
+    const periods=!sample&&!discovery?projectPeriods(screening):null;
+    const dateList=reason=>periods&&reason?.startsWith('Documented date overlap: ');
+    const supportingReasons = screening.reasons.filter(reason => reason !== lead && !dateList(reason) && !(screening.notices || []).includes(reason));
+    const reasonsList=supportingReasons.length?node('ul',{},supportingReasons.map(reason=>node('li',{},app.readingText(reason)))):null;
+    const why = node('details', {class: 'sc-disclosure','data-reading':'coverage'}, node('summary', {}, sample || discovery ? 'Catalog screening and sources' : 'Why this result?'),
       node('dl', {class: 'sc-facts'}, fact('Spatial check', screening.spatial), fact('Temporal check', screening.temporal), fact('Site versus extent', ({within:'Inside',partial:'Partly inside',outside:'Outside',near:'Near approximate edge',unknown:'Not established'}[screening.spatialRelation] || 'Not established'))),
-      supportingReasons.join(' ').length>500?node('details',{class:'sc-disclosure'},node('summary',{},'Full coverage qualifications'),reasonsList):reasonsList,
-      p('Catalog period: ' + product.temporal_coverage, ''), p('Catalog domain: ' + product.geographic_coverage, ''), evidenceLinks(product, rule));
+      supportingReasons.join(' ').length>500?node('details',{class:'sc-disclosure','data-reading':'qualifications'},node('summary',{},'Full coverage qualifications'),reasonsList):reasonsList,
+      prose('Catalog period: ' + product.temporal_coverage, ''), prose('Catalog domain: ' + product.geographic_coverage, ''), evidenceLinks(product, rule));
     if (!sample && !discovery) {
       body.append(node('div', {class: 'sc-coverage'}, badge(statusGroup(screening).icon+' '+screeningFamily(screening), screening.status+' '+statusGroup(screening).key),
         screening.label !== screeningFamily(screening) ? p(screening.label, 'sc-coverage-specific') : null,
-        lead ? p(lead) : null, why));
+        lead && !dateList(lead) ? prose(lead) : null, periods?p(matrixDates(screening)):null, periods, why));
     }
-    if (screening.notices?.length) (sample || discovery ? why : body).append(p(screening.notices.join(' · '), 'sc-record-notice'));
+    if (screening.notices?.length) {
+      const notices=screening.notices.length===1 ? prose(screening.notices[0], 'sc-record-notice')
+        : node('ul',{class:'sc-record-notice'},screening.notices.map(message=>node('li',{},app.readingText(message))));
+      const summary=selectedId==='ims_snow_ice'?'Grid availability differs by date. Check before switching resolution.'
+        :selectedId==='smap_l4_surface_rootzone_moisture'?'Some estimates use the model alone during SMAP outages. Check assimilation dates.':null;
+      (sample || discovery ? why : body).append(summary&&screening.notices.length>1
+        ?node('details',{class:'sc-disclosure sc-record-notice','data-reading':'notices'},node('summary',{},summary),notices):notices);
+    }
     if (dirty) body.append(p('Results below describe the last submitted project. The map shows the draft geometry. Run Check site to apply edited inputs.', 'sc-callout'));
     if (canPreview) {
       if (sample) {
@@ -1968,11 +2089,19 @@
     if (timeline) body.append(timeline);
     if (sample || discovery) body.append(why);
     const terms = node('div', {class: 'sc-terms'},
-      selectedId==='ghcn_daily'?null:p(product.limitations[0] || product.non_uses[0] || 'See the full record for scientific limitations.'),
+      selectedId==='ghcn_daily'?null:prose(product.limitations[0] || product.non_uses[0] || 'See the full record for scientific limitations.'),
       node('p', {}, node('strong', {}, 'Commercial use · '), human(product.commercial_use_status), ' ', link(product.license_url || product.documentation_url, 'Provider terms ↗')));
-    if(selectedId==='ghcn_daily') why.append(p(product.limitations[0]));
-    body.append(terms);
-    const keepNote=node('input',{type:'text',maxlength:500,id:'sc-keep-note','aria-label':'Optional reason for keeping this result',placeholder:'Optional note'});
+    if(selectedId==='ghcn_daily') why.append(prose(product.limitations[0]));
+    body.append(terms,button('Back to dataset results ↑',()=>reveal(overview),'sc-text-action'));
+    // Refreshes of the same result should not interrupt a note or collapse the context being read.
+    const context=JSON.stringify([selectedId,hazardFilter,measurementId,selectedStationId,sample&&activeSeries,sample?.series?.[activeSeries]?.key,coopsProduct,accessOptions]);
+    const samePreview=panelProject===query&&panelSample===sample;
+    const sameResult=samePreview&&context===panelContext;
+    if(!samePreview)variableNotes.clear();
+    const previousNote=sample?variableNotes.get(context):sameResult&&panel.querySelector('#sc-keep-note');
+    const editing=previousNote===document.activeElement;
+    const keepNote=previousNote||node('input',{type:'text',maxlength:500,id:'sc-keep-note','aria-label':'Optional reason for keeping this result',placeholder:'Optional note'});
+    if(sample)variableNotes.set(context,keepNote);
     const empty=discovery?.emptyPreview?.stationId&&discovery.emptyPreview.stationId===selectedStationId;
     const directory=!sample&&!empty&&!networkError&&(discovery||selectedId==='ghcn_daily'&&evidenceFor(selectedId)?.coverage?.emptyDirectory);
     const changed=directory&&selectedStationId&&discovery?.changedPreviewStationId===selectedStationId;
@@ -1996,7 +2125,13 @@
     const tabs=body.querySelector('.sc-sample .sc-series-tabs');
     if(tabs)tabs.after(actions,status);
     else head.append(actions,status);
+    if(sameResult){
+      const opened=new Set([...panel.querySelectorAll('details[open][data-reading]')].map(d=>d.dataset.reading));
+      for(const d of body.querySelectorAll('details[data-reading]'))d.open=opened.has(d.dataset.reading);
+    }
+    panelProject=query;panelContext=context;panelSample=sample;
     panel.replaceChildren(head, body);
+    if(editing)keepNote.focus({preventScroll:true});
     if(discovery?.stations?.length||sample)showProjectMap();
     if (!dirty) {
       if(selectedId==='grdc_discharge') mapApi?.setStations(grdc.stations,grdc.selected);
@@ -2007,7 +2142,17 @@
     return SiteShortlist.stationSummary('grdc_discharge','',{stations:grdc.stations,complete:!grdc.catalogue.skipped},query);
   }
   function snotelSummary(stations){
-    return SiteShortlist.stationSummary('nrcs_snotel_daily_swe','',{stations,complete:true},query);
+    const coverage=SiteShortlist.stationSummary('nrcs_snotel_daily_swe','',{stations,complete:true},query);
+    const conflicts=stations.filter(s=>s.wteqPeriod);
+    if(conflicts.length){
+      const {sourceUrl,checkedAt,sourceSha256}=data.snotelStations.wteqPeriods;
+      coverage.wteqConflicts=conflicts.map(({id,start,end,wteqPeriod})=>({id,start,end,wteqPeriod}));
+      coverage.wteqSource={sourceUrl,checkedAt,sourceSha256};
+      coverage.summary+=' Station dates and daily WTEQ dates disagree for '+conflicts.length+
+        (conflicts.length===1?' site.':' sites.')+' Check the NRCS values and flags before using or excluding these records.';
+      if(conflicts.some(s=>s.end&&query.start>s.end))coverage.summary+=' An open WTEQ end cannot confirm readings after closure.';
+    }
+    return coverage;
   }
   function renderGrdcCatalogue(body, product) {
     const card=node('section',{class:'sc-access-route','aria-label':'GRDC station catalogue'},node('h3',{},'Check GRDC stations'));
@@ -2068,7 +2213,7 @@
         card.append(p('Paste the numbers in “Station Name or Number” to inspect discharge. Catalogue years can include gaps.', 'sc-access-output-note'));
       }else card.append(p('No stations in this file meet the submitted distance or boundary.','sc-access-output-note'));
     }
-    card.append(p(product.license_notes,'sc-access-output-note'));
+    card.append(node('details',{class:'sc-disclosure'},node('summary',{},'Station licence and consent requirements'),prose(product.license_notes,'sc-access-output-note')));
     body.append(card);
   }
   function cancelAccessPending() {
@@ -2087,9 +2232,9 @@
       accessPlan = window.SiteAccess.prepare(selectedId, query, accessOptions,hazardFilter,measurementId);
       accessFileResult = accessPlan.errors?.length?null:{origin: 'prepared', files: accessPlan.files || [], notes: accessPlan.notes || [], complete: null, cursor: null, requests: []};
       if (accessPlan.errors?.length) accessError = accessPlan.errors.join(' ');
-      announce.textContent = accessError || 'Download steps are ready. Follow the provider links or the displayed script instructions.';
+      announce.textContent = accessError || (forDiscovery ? 'Searching provider file metadata…' : 'Download steps are ready. Follow the provider links or the displayed script instructions.');
     } catch (error) {accessPlan = null; accessFileResult = null; accessError = userError(error) || 'The project request could not be prepared.';}
-    renderPanel();
+    if(!forDiscovery || accessError)renderPanel();
     if (!forDiscovery && accessPlan && !accessError) reveal(document.getElementById('sc-access-output-title'));
     return !!accessPlan && !accessError;
   }
@@ -2133,10 +2278,11 @@
     const profile = accessProfile(selectedId,query), blocked = accessBlocked();
     const card = node('section', {class: 'sc-access-route', 'aria-label': 'Dataset access route'},
       node('div', {class: 'sc-access-route-heading'}, node('h3', {}, 'Access this dataset'), node('span', {class: 'sc-access-chip ' + profile.kind}, accessLabels[profile.kind] || profile.label)),
-      p(profile.auth, 'sc-access-summary'));
+      prose(profile.auth, 'sc-access-summary'));
+    if(profile.accessNotice)card.append(prose(profile.accessNotice,'sc-callout sc-access-notice'));
     const verification = profile.verification || {};
-    const delivery = node('details', {class: 'sc-disclosure'}, node('summary', {}, 'Delivery, scale and verification'),
-      p(profile.summary || 'Follow the documented provider route.'), p((verification.label || 'Verification status not supplied') + (verification.checkedAt ? ' · reviewed ' + verificationDate(verification.checkedAt) : ''), 'sc-access-verification'),
+    const delivery = node('details', {class: 'sc-disclosure','data-reading':'delivery'}, node('summary', {}, 'Delivery, scale and verification'),
+      prose(profile.summary || 'Follow the documented provider route.'), prose((verification.label || 'Verification status not supplied') + (verification.checkedAt ? ' · reviewed ' + verificationDate(verification.checkedAt) : ''), 'sc-access-verification'),
       node('dl', {class: 'sc-facts sc-access-facts'}, fact('Spatial delivery', profile.spatialDelivery), fact('Temporal delivery', profile.temporalDelivery)));
     const scope = screening.status === 'excluded' ? 'This project falls outside the documented coverage. Check the extent with the provider.'
       : screening.partial ? 'Partial overlap. '+screening.spatial+' · '+screening.temporal+'. Check the covered intervals and footprint.'
@@ -2197,14 +2343,16 @@
     card.append(actions, delivery);
     if (accessLoading) card.append(node('div', {class: 'sc-loading', role: 'status'}, 'Searching provider file metadata…', button('Cancel', () => {accessController?.abort();}, 'btn small')));
     if (accessError) card.append(node('div', {class: 'sc-error', role: 'alert'}, accessError, accessFileResult?.files?.length ? ' Previously listed files remain visible; this does not establish complete availability.' : accessFileResult?.origin === 'discovered' ? ' No provider files are loaded. This does not establish that no data exist.' : ''));
-    if (accessPlan && !accessPlan.errors?.length) {
+    // A first search has a request plan but no provider response yet. On
+    // continuation, keep the earlier pages visible until the next reply.
+    if (accessPlan && !accessPlan.errors?.length && !(accessLoading && accessFileResult?.origin==='prepared')) {
       if(profile.kind === 'request' && !accessPlan.files?.length){
         const plannedRequests=accessPlan.manifest?.requests || [];
         const count=profile.strategy==='mrms'?plannedRequests.reduce((sum,request)=>sum+(request.initialDateListings||0),0):plannedRequests.length;
-        const unit=['daily-template','ims-daily-template','erddap'].includes(profile.strategy)?'prepared file request(s)':profile.strategy==='mrms'?'initial daily archive listing(s); pagination may add requests':'prepared provider request(s)';
+        const unit=['daily-template','ims-daily-template','erddap'].includes(profile.strategy)?'prepared file request':profile.strategy==='mrms'?'initial daily archive listing':'prepared provider request';
         card.append(node('div',{class:'sc-transfer-summary'},node('strong',{},'Total transfer size: unknown'),
-          p(count+' '+unit+'. '+(profile.strategy==='mrms'?'The listing will report observed file counts and sizes before file download.':'The provider has not supplied a total size for this selection.'),'sc-access-output-note'),
-          p(profile.strategy==='awdb-daily'?'The dated links below use your selected station and project period.':'Your project dates are retained. Review the prepared selection; the script offers explicit transfer choices where supported. Preparing this request does not download data.','sc-access-output-note')));
+          p(count+' '+unit+(count===1?'':'s')+'. '+(profile.strategy==='mrms'?'More pages may follow. Check file counts and sizes in the listing before downloading.'
+            :profile.strategy==='awdb-daily'?'Links use your chosen station and dates.':'Review the selection before downloading. No data have been transferred.'),'sc-access-output-note')));
       }
       card.append(renderAccessGuide(profile, blocked));
       if (accessFileResult && (profile.kind === 'files' || profile.canDiscover || accessFileResult.files.length)) card.append(renderAccessFiles(profile, blocked));
@@ -2263,6 +2411,15 @@
     const guide=SiteAccessGuide.forPlan(profile,accessPlan,accessPlatform);
     const project='Project: '+(query.mode==='area'?(query.areaName||'Project area')+' (original footprint retained in project GeoJSON)':query.lat+', '+query.lon)+'\nRequested dates: '+query.start+' through '+query.end;
     const section=node('section',{class:'sc-access-output sc-next-steps','aria-label':'How to get the data'},node('h4',{id:'sc-access-output-title',tabindex:'-1'},guide.title),p(project,'sc-project-context'));
+    const gaps=accessPlan.uncoveredIntervals||[];
+    if(gaps.length){
+      const grid=profile.strategy==='grid';
+      const summary=grid?'No indexed file for '+gaps.length+(gaps.length===1?' period':' periods')
+        :gaps.length+(gaps.length===1?' date skipped':' dates skipped')+' in this request';
+      section.append(node('details',{class:'sc-disclosure sc-request-gaps'},node('summary',{},summary),
+        node('ul',{},gaps.map(gap=>node('li',{},node('strong',{},gap.start===gap.end?gap.start:gap.start+' to '+gap.end),gap.reason?' · '+gap.reason:''))),
+        p(grid?'Check the provider directory for newer files.':'Your project dates stay the same. The manifest lists these gaps.')));
+    }
     if(guide.external){
       const providerAction=rules[profile.productId]?.station_lookup_label || 'Open provider workflow';
       section.append(p('Enter these selections at the provider.','sc-access-output-note'),
@@ -2297,17 +2454,38 @@
     const command = pythonLauncher() + ' ' + script.name;
     const selectedFlags = entries.length === totalFiles ? '' : ' ' + entries.map(entry => '--file ' + (entry.index + 1)).join(' ');
     return [{label: 'Preview the complete numbered file list (no transfer)', text: command},
-      {label: 'Download only the ' + entries.length + ' selected file(s)', text: command + ' --download' + selectedFlags + ' --confirm-transfer'},
-      {label: 'Alternative: explicitly download every loaded file', text: command + ' --download --confirm-transfer'}];
+      {label: 'Download the ' + entries.length + ' selected file' + (entries.length===1?'':'s'), text: command + ' --download' + selectedFlags + ' --confirm-transfer'}];
   }
-  function renderFileSelection(files, blocked) {
+  function renderFileSelection(files, blocked, matches=null, grouped=false) {
     const entries = selectedFileEntries(files), transfer = SiteAccess.transferSummary(entries.map(entry => entry.file));
     const amount = fileSize({sizeBytes: transfer.knownBytes, bytesApproximate: transfer.approximateCount > 0});
-    const size = transfer.unknownCount ? (transfer.knownBytes ? amount + ' known + ' : '') + transfer.unknownCount + ' unknown file size(s)' : amount;
-    const box = node('section', {class: 'sc-file-selection', 'aria-label': 'Selected provider files'}, node('strong', {}, entries.length + ' selected links of ' + files.length + ' loaded · ' + transfer.fileCount + ' unique transfers · ' + size));
-    const selectAll = button('Select all loaded files', () => {if (accessBlocked() || accessLoading) return; selectedFileKeys = new Set(files.map(fileSelectionKey)); renderPanel(); document.getElementById('sc-clear-file-selection')?.focus({preventScroll: true});}, 'btn small'); selectAll.disabled = blocked || accessLoading;
-    const clear = button('Clear selection', () => {selectedFileKeys.clear(); renderPanel();}, 'btn small', {id: 'sc-clear-file-selection'}); clear.disabled = !entries.length;
-    box.append(node('div', {class: 'sc-access-actions'}, selectAll, clear));
+    const size = transfer.unknownCount ? (transfer.knownBytes ? amount + ' known + ' : '') + transfer.unknownCount + ' unknown file size' + (transfer.unknownCount===1?'':'s') : amount;
+    const summary=entries.length?entries.length + ' selected link' + (entries.length===1?'':'s') + ' of ' + files.length + ' loaded · ' + transfer.fileCount + ' unique transfer' + (transfer.fileCount===1?'':'s') + ' · ' + size:'Choose files below or select a group';
+    const box = node('section', {class: 'sc-file-selection', 'aria-label': 'Selected provider files'}, node('strong', {}, summary));
+    function addFiles(items){
+      if (accessBlocked() || accessLoading || accessFileResult?.files!==files) return;
+      for(const file of items)selectedFileKeys.add(fileSelectionKey(file));
+      renderPanel();
+      document.getElementById('sc-clear-file-selection')?.focus({preventScroll:true});
+    }
+    const selectAll = button('Select all loaded files',()=>addFiles(files), 'btn small',{id:'sc-select-loaded'});
+    selectAll.disabled = blocked || accessLoading || entries.length===files.length;
+    const clear = button('Clear selection', () => {
+      selectedFileKeys.clear();renderPanel();document.getElementById('sc-select-loaded')?.focus({preventScroll:true});
+    }, 'btn small', {id: 'sc-clear-file-selection'});
+    const actions=node('div',{class:'sc-access-actions'});
+    if(matches&&matches.length<files.length){
+      const extra=matches.filter(f=>!selectedFileKeys.has(fileSelectionKey(f)));
+      const label=grouped?'Add layers from matching scenes':'Add matching files';
+      const add=button(label+' ('+extra.length+')',()=>addFiles(extra),'btn small');
+      add.disabled=blocked||accessLoading||!extra.length;
+      actions.append(add);
+      const hidden=entries.length-(matches.length-extra.length);
+      if(hidden)box.append(p(hidden+' selected outside this filter.','sc-access-output-note'));
+    }
+    actions.append(selectAll);
+    if(entries.length)actions.append(clear);
+    box.append(actions);
     if (!entries.length) return box;
     if (fileBatchSource !== files) {
       fileBatchSource = files;
@@ -2319,10 +2497,10 @@
     const current = () => accessFileResult?.files === files && !accessBlocked() && !accessLoading && !accessPlan?.errors?.length;
     const save = button('Download Python script for this file list', () => {if (current()) download(script.text, script.mime, script.name);}, 'btn small'); save.disabled = blocked || accessLoading;
     const commands = fileSelectionCommands(script, entries, files.length);
-    const steps = ['Save the script in a folder, then open a terminal in that folder.', 'Python 3.10 or later is required; no extra packages are needed.',
-      'Preview the numbered file list before running a transfer command. The script contains all ' + files.length + ' loaded files; the selected command uses their original one-based numbers.',
-      'Review the selected sizes, extents and provider terms. The script retains original files and writes transfer receipts; failed transfers remain explicit.'];
-    box.append(node('details', {class: 'sc-disclosure sc-selected-file-script', open: ''}, node('summary', {}, 'Download the selected files with Python'),
+    const steps = ['Save the script and open a terminal in its folder. Use Python 3.10 or later. No extra packages are needed.',
+      'Preview all '+files.length+' file links. The command uses their original numbers, even when you filter the list.',
+      'Check sizes, extents and terms. The script saves original files and records each transfer or failure.'];
+    box.append(node('details', {class: 'sc-disclosure sc-selected-file-script','data-reading':'selected-script'}, node('summary', {}, 'Download the selected files with Python'),
       node('ol', {}, steps.map(step => node('li', {}, step))), link('https://www.python.org/downloads/', 'Get Python ↗'), platformSelect('sc-file-python-platform'), save,
       ...commands.map(command => commandBlock(command, blocked || accessLoading, current))));
     return box;
@@ -2333,40 +2511,62 @@
       : files.filter(file => !fileSearch || [file.name, file.id, file.version, file.start, file.end].join(' ').toLowerCase().includes(fileSearch.toLowerCase()));
     const pageSize = 20, pages = Math.max(1, Math.ceil(filtered.length / pageSize)); filePage = Math.min(filePage, pages - 1);
     const missing = [];
-    if (accessFileResult.missingAssets > 0) missing.push(accessFileResult.missingAssets + ' requested layer link(s) missing');
-    if (accessFileResult.missingLinksTotal > 0) missing.push(accessFileResult.missingLinksTotal + ' granule(s) without an eligible file link');
-    const scope = accessFileResult.origin === 'prepared' ? 'Prepared links for the selected access method; not a provider-wide file census.' : accessFileResult.complete ? 'File metadata search complete for this request. File contents have not been downloaded or quality-checked by this search.' : accessFileResult.cancelled ? 'File metadata search cancelled. Any loaded files are retained; the search remains incomplete.' : accessFileResult.paginationComplete && !accessFileResult.cursor ? 'All provider metadata pages were read, but the file set remains incomplete: ' + (missing.length ? missing.join('; ') + '.' : 'requested file links or layers remain unresolved.') : 'File metadata search incomplete. Any loaded files are retained; more matching records may remain.';
+    if (accessFileResult.missingAssets > 0) missing.push('Missing layer links · '+accessFileResult.missingAssets);
+    if (accessFileResult.missingLinksTotal > 0) missing.push('Records without a file link · '+accessFileResult.missingLinksTotal);
+    const scope = accessFileResult.origin === 'prepared' ? 'Links prepared for your selection. The provider may have more files.'
+      : accessFileResult.complete ? 'Metadata search complete. File contents have not been checked.'
+      : accessFileResult.cancelled ? 'Search cancelled. Previously loaded links are still available.'
+      : accessFileResult.paginationComplete && !accessFileResult.cursor ? 'All metadata pages reviewed. The file list is incomplete. '+missing.join('. ')
+      : 'Search incomplete. More matching records may remain.';
     const section = node('section', {class: 'sc-provider-files', 'aria-label': 'Provider file links'}, node('div', {class: 'sc-provider-files-heading'}, node('h4', {}, 'Provider file links'), node('strong', {}, files.length + ' loaded')), p(scope, 'sc-access-output-note'));
+    if(accessFileResult.footprintWarning){
+      section.append(p(accessFileResult.footprintWarning,'sc-callout'));
+      const uncertain=accessFileResult.unresolvedScenes||[];
+      if(uncertain.length)section.append(node('details',{class:'sc-disclosure'},node('summary',{},'Check withheld scene locations ('+uncertain.length+')'),
+        node('ul',{},uncertain.map(scene=>node('li',{},link(scene.itemUrl,scene.itemId+' ↗','source-link'))))));
+    }
     const coverage=SiteAccess.fileCoverage(selectedId,files,query,accessFileResult);
-    if(coverage.assessed){
-      const span=coverage.basis==='nominal_file_dates'?(coverage.firstListed?'Nominal file dates in the request run from '+coverage.firstListed+' to '+coverage.lastListed+'. ':'No loaded filename has a nominal date in the request. '):coverage.firstListed?'Listed file metadata overlap '+coverage.firstListed+' to '+coverage.lastListed+'. ':'No dated file overlaps the request. ';
-      const count='Requested '+coverage.unit+' without a listed file · '+coverage.unlistedIntervals+'.';
-      const gaps=coverage.missingIntervals.slice(0,10).map(r=>r.start===r.end?r.start:r.start+' to '+r.end).join('; ');
-      section.append(p(span+count+(gaps?' Intervals: '+gaps+'.':'')+(coverage.missingIntervals.length>10?' All intervals are retained in the export.':'')+(!coverage.searchComplete?' The file list is incomplete or prepared; additional files may cover these intervals.':''),'sc-callout sc-file-time-coverage'),p(coverage.qualification,'sc-access-output-note'));
-    }else section.append(p(coverage.reason,'sc-access-output-note sc-file-time-coverage'));
+    const summary=node('div',{class:'sc-file-summary'});
+    if(coverage.assessed&&files.length){
+      const unit=coverage.requestedIntervals===1?coverage.unit.replace(/s$/,''):coverage.unit;
+      const count=coverage.listedIntervals+' of '+coverage.requestedIntervals+' '+unit+' listed';
+      const range=(a,b)=>a===b?a:a.slice(0,10)===b.slice(0,10)?a+' to '+b.slice(11):a+' to '+b;
+      const span=range(coverage.firstListed,coverage.lastListed);
+      const gaps=coverage.missingIntervals;
+      const info=node('div',{class:'sc-file-time-coverage'+(gaps.length?' sc-file-caution':'')},node('strong',{},count),
+        span?p(span.replace(/T/g,' '),'sc-access-output-note'):null,
+        prose(coverage.qualification,'sc-access-output-note'),
+        !coverage.searchComplete?p('Prepared or partial list. Additional files may cover these dates.','sc-access-output-note'):null);
+      if(gaps.length)info.append(node('details',{class:'sc-disclosure'},
+        node('summary',{},'Unlisted '+(coverage.unlistedIntervals===1?'interval':'intervals')+' ('+coverage.unlistedIntervals+')'),
+        node('ul',{},gaps.slice(0,10).map(g=>node('li',{},range(g.start,g.end).replace(/T/g,' ')))),
+        gaps.length>10?p('Showing the first 10 ranges. Save the access manifest for the full list.'):null));
+      summary.append(info);
+    }else if(files.length)summary.append(p(coverage.reason,'sc-access-output-note sc-file-time-coverage'));
     const spatialText = file => file.spatialDelivery || profile.spatialDelivery || 'Spatial delivery not supplied; inspect provider metadata.';
     const verificationText = file => file.verificationLabel || 'A file link or metadata listing does not verify its scientific contents.';
     const commonSpatial = files.length > 1 && files.every(file => spatialText(file) === spatialText(files[0])) ? spatialText(files[0]) : null;
     const commonVerification = files.length > 1 && files.every(file => verificationText(file) === verificationText(files[0])) ? verificationText(files[0]) : null;
-    if (commonSpatial || commonVerification) section.append(node('details', {class: 'sc-disclosure sc-common-file-notes'}, node('summary', {}, 'File extent and verification'), commonSpatial ? p(commonSpatial) : null, commonVerification ? p(commonVerification) : null));
     if (files.length) {
       const transfer = SiteAccess.transferSummary(files);
       const amount = fileSize({sizeBytes: transfer.knownBytes, bytesApproximate: transfer.approximateCount > 0});
-      const total = transfer.unknownCount ? (transfer.knownBytes ? 'Known file sizes: ' + amount + ' + ' : 'Total size unknown: ') + transfer.unknownCount + ' file size(s) not supplied' : 'Total transfer: ' + amount;
-      section.append(node('div', {class: 'sc-transfer-summary'}, node('strong', {}, total),
-        p('For ' + transfer.fileCount + ' unique transfers across ' + files.length + ' loaded file links, including files outside this display page or text filter. These are original provider files, not project-sized subsets.', 'sc-access-output-note'),
-        transfer.requiresConfirmation ? p('All files remain available. Review an individual file below, or select files to see the available download options. No data have been downloaded.', 'sc-access-output-note') : null));
-      section.append(renderFileSelection(files, blocked));
+      const total = transfer.unknownCount ? (transfer.knownBytes ? amount + ' known · ' : '') + transfer.unknownCount + ' unknown file size'+(transfer.unknownCount===1?'':'s') : 'Total transfer · ' + amount;
+      summary.append(node('div', {class: 'sc-file-total'+(transfer.requiresConfirmation?' sc-file-caution':'')}, node('strong', {}, total),
+        p(transfer.fileCount+' unique transfer'+(transfer.fileCount===1?'':'s')+' across all pages and filters. Files retain their original extent.', 'sc-access-output-note'),
+        transfer.requiresConfirmation ? p('Review file sizes before downloading.', 'sc-access-output-note') : null));
+      section.append(summary);
+      if (commonSpatial || commonVerification) section.append(node('details', {class: 'sc-disclosure sc-common-file-notes'}, node('summary', {}, 'File extent and verification'), commonSpatial ? p(commonSpatial) : null, commonVerification ? p(commonVerification) : null));
     }
-    const searchFiles = node('input', {id: 'sc-file-search', class: 'sc-search', type: 'search', placeholder: 'Search all loaded file names, periods or versions…', value: fileSearch, 'aria-label': 'Search loaded provider files'});
+    const searchFiles = node('input', {id: 'sc-file-search', class: 'sc-search', type: 'search', placeholder: grouped?'Filter scenes and layers…':'Filter names, dates or versions…', value: fileSearch, 'aria-label': 'Search loaded provider files'});
     searchFiles.addEventListener('input', () => {const caret = searchFiles.selectionStart; fileSearch = searchFiles.value; filePage = 0; renderPanel(); const restored = document.getElementById('sc-file-search'); restored?.focus({preventScroll: true}); restored?.setSelectionRange(caret, caret);});
-    section.append(searchFiles);
+    if (files.length || filtered.length || fileSearch) section.append(searchFiles);
+    if (files.length) section.append(renderFileSelection(files,blocked,fileSearch?(grouped?filtered.flatMap(scene=>scene.files):filtered):null,grouped));
     const list = node('div', {class: 'sc-file-list'});
     function fileRow(file) {
       const fileIndex = files.indexOf(file), key = fileSelectionKey(file), checkboxId = 'sc-file-pick-' + fileIndex;
       const checkbox = node('input', {type: 'checkbox', id: checkboxId, 'data-file-index': fileIndex + 1}); checkbox.checked = selectedFileKeys.has(key); checkbox.disabled = blocked || accessLoading;
       checkbox.addEventListener('change', () => {if (accessBlocked() || accessLoading) return; if (checkbox.checked) selectedFileKeys.add(key); else selectedFileKeys.delete(key); renderPanel(); document.getElementById(checkboxId)?.focus({preventScroll: true});});
-      const period = file.start || file.end ? (file.start || 'Unknown start') + ' → ' + (file.end || 'Unknown end') : 'Not established by asset metadata';
+      const period = file.start && file.start===file.end?file.start:file.start || file.end ? (file.start || 'Unknown start') + ' → ' + (file.end || 'Unknown end') : 'Not established by asset metadata';
       const fileAction=file.role==='checksum'?'Open checksum ↗':file.authRequired?'Sign in / open data ↗':'Download / open data ↗';
       let open = blocked || accessPlan?.errors?.length ? button(fileAction, () => {}, 'btn small', {disabled: '', 'aria-disabled': 'true'}) : link(file.url, fileAction, 'btn primary small');
       if (open.tagName === 'SPAN') open = button('No provider data URL listed', () => {}, 'btn small', {disabled: ''});
@@ -2378,7 +2578,7 @@
       const row = node('article', {class: 'sc-file-row', 'data-file-id': file.id || file.url}, node('label', {class: 'sc-file-select', for: checkboxId}, checkbox, 'Select file ' + (fileIndex + 1)), node('h5', {}, file.name || file.id || 'Provider file'),
         node('dl', {class: 'sc-file-facts'}, fact(file.associatedAcquisitionTime ? 'Asset reference period' : 'File period', period),
           fact('Transfer size', fileSize(file)), file.associatedAcquisitionTime ? fact('Associated acquisition', file.associatedAcquisitionTime) : null));
-      if (file.temporalSupportNote) row.append(p(file.temporalSupportNote, 'sc-file-verification'));
+      if (file.temporalSupportNote) row.append(p(file.temporalSupportNote, 'sc-file-verification sc-period-note'));
       if (file.role === 'checksum') row.prepend(node('span', {class: 'sc-access-chip'}, 'Checksum companion'));
       const metadata = node('details', {class:'sc-disclosure'}, node('summary', {}, 'File details'),
         commonSpatial ? null : p(spatialText(file), 'sc-file-spatial'),
@@ -2411,15 +2611,18 @@
       }
       list.append(scene);
     }
-    if (!filtered.length) list.append(p(files.length ? 'No loaded files match this filter. Clearing it restores the full loaded list.' : accessFileResult.complete ? 'No matching file metadata were returned for this request.' : 'No provider files are loaded yet. This is not proof that no data exist.', 'sc-status-line'));
+    if (!filtered.length && fileSearch) list.append(p('No matches. Clear the filter to see all results.', 'sc-status-line'),
+      button('Clear filter',()=>{fileSearch='';filePage=0;renderPanel();document.getElementById('sc-file-search')?.focus();},'btn small'));
+    else if (!filtered.length && !accessFileResult.footprintWarning) list.append(p(accessFileResult.complete ? 'No matching file metadata were returned. Check the provider archive or try another date.' : 'No files loaded yet. Coverage remains unknown.', 'sc-status-line'));
     section.append(list);
     const previous = button('← Previous', () => {filePage--; renderPanel(); document.getElementById('sc-file-page-status')?.focus({preventScroll: true});}, 'btn small'); previous.disabled = filePage === 0;
     const next = button('Next →', () => {filePage++; renderPanel(); document.getElementById('sc-file-page-status')?.focus({preventScroll: true});}, 'btn small'); next.disabled = filePage >= pages - 1;
     const countLabel = grouped ? (filtered.length === 1 ? ' scene' : ' scenes') : (filtered.length === 1 ? ' match' : ' matches');
-    section.append(node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-file-page-status', tabindex: '-1'}, filtered.length + countLabel + ' · display page ' + (filePage + 1) + ' / ' + pages), node('span', {}, previous, next)));
+    if(pages>1)section.append(node('div', {class: 'sc-station-pager'}, node('span', {id: 'sc-file-page-status', tabindex: '-1'}, filtered.length + countLabel + ' · display page ' + (filePage + 1) + ' / ' + pages), node('span', {}, previous, next)));
     const actions = node('div', {class: 'sc-access-actions'});
     if (accessFileResult.cursor) {const more = button(accessError ? 'Retry / continue file search' : 'Continue file search', () => discoverAccessFiles(true), 'btn primary small'); more.disabled = blocked || accessLoading; actions.append(more);}
-    const exportAll = button('Save all ' + files.length + ' file links + manifest', exportAccessManifest, 'btn small'); exportAll.disabled = blocked || accessLoading; actions.append(exportAll); section.append(actions);
+    const exportLabel=files.length>1?'Save all '+files.length+' file links + manifest':files.length?'Save file link + manifest':'Save search record';
+    const exportAll = button(exportLabel, exportAccessManifest, 'btn small'); exportAll.disabled = blocked || accessLoading; actions.append(exportAll); section.append(actions);
     if (accessFileResult.notes?.length) section.append(node('details', {class: 'sc-disclosure'}, node('summary', {}, 'File search scope'), node('ul', {}, accessFileResult.notes.map(note => node('li', {}, note)))));
     return section;
   }
@@ -2443,12 +2646,16 @@
       const scenes=new Map([...(previous.scenes||[]),...(response.scenes||[])].map(scene=>[scene.itemId,scene]));
       accessFileResult = {origin: 'discovered', files: [...files.values()], complete: response.complete === true, paginationComplete: response.paginationComplete === true,
         ...(response.scenes||previous.scenes?{scenes:[...scenes.values()]}:{}),
+        ...(response.footprintWarning||previous.footprintWarning?{
+          footprintWarning:response.footprintWarning||previous.footprintWarning,
+          unresolvedScenes:[...(previous.unresolvedScenes||[]),...(response.unresolvedScenes||[])]
+        }:{}),
         missingAssets: response.missingAssets ?? null, missingLinksTotal: response.missingLinksTotal ?? null, cursor: response.cursor || null,
         requests: [...(previous.requests || []), ...(response.requests || [])], notes: response.notes || [], error: response.error || null, cancelled: response.cancelled === true,
         historicalBatches: [...(previous.historicalBatches || []), {fileCount: (response.files || []).length, complete: response.complete === true, notes: response.notes || [], requests: response.requests || []}]};
       rememberEvidence(selectedId,scope,SiteShortlist.fileEvidence(accessProfile(selectedId),accessFileResult,query),accessFileResult.requests);
       renderOverview();accessError = response.error?.message || '';
-      if (accessFileResult.files.length || accessFileResult.scenes?.length || accessFileResult.complete || accessFileResult.cursor) projectFileSearches.set(selectedId,{plan:accessPlan,result:accessFileResult,options:{...accessOptions},error:accessError});
+      if (accessFileResult.files.length || accessFileResult.scenes?.length || accessFileResult.complete || accessFileResult.cursor || accessFileResult.footprintWarning) projectFileSearches.set(selectedId,{plan:accessPlan,result:accessFileResult,options:{...accessOptions},error:accessError});
       announce.textContent = accessFileResult.files.length + ' provider files listed. ' + (accessFileResult.complete ? 'Metadata search complete for this request.' : 'Search incomplete; inspect its continuation and scope.');
     } catch (error) {
       if (token !== accessGeneration) return;
@@ -2576,6 +2783,8 @@
         if (loading || dirty) return;
         if(sample&&discovery)discovery.changedPreviewStationId=selectedStationId;
         coopsProduct = productSelect.value; sample = null; stationDownloadPlan = null; savedLabel = ''; networkError = ''; stationPage = 0; coopsFilter = 'matching';
+        // The refreshed product has its own live status. Discard the prior datum assessment.
+        announce.textContent = '';
         if (discovery) delete discovery.emptyPreview;
         if (discovery) discovery.stations = discovery.stations.map(station => {
           const updated = {...station,coopsProduct}; delete updated.coopsPreview;
@@ -3277,15 +3486,13 @@
     return 'Daily value flags: '+flagText(point.flags,total.element==='MDPR'?'PRCP':'SNOW')+' | '+total.element+' total flags: '+flagText(decode(total.attributes),total.element)+' | '+duration+' duration flags: '+flagText(decode(total.daysAttributes),duration);
   }
   function waterFlagText(raw,quality,product){
-    // https://api.tidesandcurrents.noaa.gov/api/prod/responseHelp.html
-    const hourly=product==='hourly_height',preliminary=!hourly&&quality==='p';
-    if(typeof raw!=='string'||!hourly&&(product!=='water_level'||!['v','p'].includes(quality)))return raw;
-    const [first,...limits]=raw.split(',').map(v=>v.trim());
-    const names=hourly?['expected height']:['flat','rate of change','expected height'];
-    if(limits.length!==names.length||limits.some(v=>!/^[01]$/.test(v))||!(preliminary?/^\d+$/:/^[01]$/).test(first))return raw;
+    const decoded=SiteObservationChart.waterFlags(product,{dataFlags:raw,quality});
+    if(!decoded)return raw;
+    const {first,limits,preliminary,inferred}=decoded;
+    const names=product==='hourly_height'?['expected height']:['flat','rate of change','expected height'];
     const notes=[];
     if(preliminary)notes.push(first+' one-second sample'+(first==='1'?'':'s')+' outside the 3-sigma band');
-    else if(first==='1')notes.push('inferred water level');
+    else if(inferred)notes.push('inferred water level');
     limits.forEach((v,i)=>{if(v==='1')notes.push(names[i]+' limit exceeded');});
     return raw+' ('+(notes.join(', ')||'no flags set')+')';
   }
@@ -3423,7 +3630,8 @@
       const when=(peaks.length>2?'On '+peaks.length+' days':peaks.map(point=>shortDates.format(point.ms)).join(' and '))+(cf6Peaks?(cf6Peaks===peaks.length?' · Preliminary NWS CF6 source':' · Mixed sources, including preliminary NWS CF6'):'');
       figure.append(node('div',{class:'sc-chart-stats'},node('div',{},node('strong',{},(m.lowerBound?'≥ ':'')+fmt(m.sum)+' '+unit),node('span',{},label)),m.peak?node('div',{},node('strong',{},fmt(m.peak.value)+' '+unit),node('span',{},'Highest daily amount'),node('small',{},when)):null));
     }else if(m.peak){
-      const usgs=selectedId==='usgs_streamflow',status=usgs?SiteObservationChart.usgsStatus(m.peak.flags):[];
+      const usgs=selectedId==='usgs_streamflow',coops=selectedId==='noaa_coops_water_level';
+      const status=usgs?SiteObservationChart.usgsStatus(m.peak.flags):coops?SiteObservationChart.waterStatus(series.key,m.peak.flags):[];
       const ties=m.peakRows;
       const when=usgs&&ties.length>1?' on '+ties.length+' days (first '+m.peak.time+')':' on '+m.peak.time+(ties.length>1?' · first of '+ties.length+' tied observations':'');
       const sameStatus=!usgs||ties.every(point=>SiteObservationChart.usgsStatus(point.flags).join(' · ')===status.join(' · '));
@@ -3431,6 +3639,7 @@
       figure.append(p((usgs?'Highest daily mean':'Highest value in this preview')+' · '+fmt(m.peak.value)+' '+unit+when+qualification+(m.peak.preliminarySource?' · Preliminary NWS CF6 source':'')+'.','sc-chart-qualification'));
     }
     if(m.flaggedPeak)figure.append(p('Highest flagged value · '+fmt(m.flaggedPeak.value)+' '+unit+' on '+m.flaggedPeak.time+'. '+flagText(m.flaggedPeak.flags,series.key)+'.','sc-chart-qualification'));
+    if(m.inferredCount)figure.append(p('NOAA marked '+m.inferredCount+' of '+m.numeric.length+' numeric heights as inferred. Statistics retain these heights.','sc-chart-qualification'));
     const traceValues=m.numeric.filter(point=>point.trace&&!point.failed).length;
     const coverage=m.expected===null?m.numeric.length+' numeric '+(m.numeric.length===1?'value':'values')+' returned. Coverage is unknown because the reporting interval or timestamp alignment is uncertain.':
       (m.daily?(m.presumedZeroCount||m.ambiguousRainCount||m.failedCount?'Numeric entries returned for ':'Daily values reported on '):'Values reported at ')+m.numeric.length+' of '+m.expected+(m.daily?(m.expected===1?' day':' days'):(m.expected===1?' expected time':' expected times'))+
@@ -3575,7 +3784,7 @@
   function candidateSnapshot(includeStations = true) {
     if (!discovery) {
       if(selectedId==='nrcs_snotel_daily_swe')return {productId:selectedId,query,metadataScreening:snotelSummary(accessProfile(selectedId,query).stationDirectory),
-        directoryCheckedAt:data.snotelStations.directoryCheckedAt,source:data.snotelStations.sourceUrl,qualification:'Operating dates only. Daily SWE must be checked separately.'};
+        directoryCheckedAt:data.snotelStations.directoryCheckedAt,source:data.snotelStations.sourceUrl,qualification:'Directory dates only. Daily SWE must be checked separately.'};
       if(selectedId==='grdc_discharge'&&grdc.catalogue&&grdc.query===query)return {productId:selectedId,query,metadataScreening:grdcSummary(),
         directory:grdc.catalogue.name,qualification:'Year ranges from the imported catalogue only. Daily and monthly values must be checked separately.'};
       return null;
@@ -3747,14 +3956,14 @@
     const facts=[];
     if (model.sum!==null) facts.push((model.lowerBound?'Reported subtotal ≥ ':model.complete?'Reported total ':'Reported subtotal ')+amount(model.sum));
     if (model.peak) {
-      const flags=model.peak.flags, status=selectedId==='usgs_streamflow'?SiteObservationChart.usgsStatus(flags):selectedId==='noaa_coops_water_level'?[({v:'Verified',p:'Preliminary'})[flags?.quality]||flags?.quality].filter(Boolean):model.peak.preliminarySource?['preliminary NWS CF6 source']:[];
+      const flags=model.peak.flags, status=selectedId==='usgs_streamflow'?SiteObservationChart.usgsStatus(flags):selectedId==='noaa_coops_water_level'?SiteObservationChart.waterStatus(series.key,flags):model.peak.preliminarySource?['preliminary NWS CF6 source']:[];
       const ties=model.peakRows.length;
       const peakTime=selectedId==='noaa_coops_water_level'?model.peak.time.replace('T',' ').replace(/(?:\.000)?Z$/,'')+' UTC':model.peak.time;
       const label=selectedId==='usgs_streamflow'?'Highest reported daily mean in this preview · ':'Highest ';
       facts.push(label+amount(model.peak.value)+' on '+peakTime+(status.length?' ('+status.join(', ')+')':'')+(ties>1?' · first of '+ties+' tied observations':''));
     }
     if (facts.length) block.append(p(facts.join(' · ')));
-    const counts=[[model.missing?.length,'missing'],[model.traceCount,'trace'],[model.presumedZeroCount,'presumed zero'],[model.ambiguousRainCount,'H-flagged zero with unknown amount'],[model.failedCount,'QC flagged'],[model.multiDay.length,'multi-day totals'],[model.preliminarySourceCount,'preliminary NWS CF6 source'],[model.estimatedCount,'estimated'],[model.revisedCount,'revised'],[model.numeric.filter(r=>r.provisional).length,selectedId==='noaa_coops_water_level'?'preliminary':'provisional']];
+    const counts=[[model.missing?.length,'missing'],[model.traceCount,'trace'],[model.presumedZeroCount,'presumed zero'],[model.ambiguousRainCount,'H-flagged zero with unknown amount'],[model.failedCount,'QC flagged'],[model.multiDay.length,'multi-day totals'],[model.preliminarySourceCount,'preliminary NWS CF6 source'],[model.estimatedCount,'estimated'],[model.revisedCount,'revised'],[model.inferredCount,'inferred heights'],[model.numeric.filter(r=>r.provisional).length,selectedId==='noaa_coops_water_level'?'preliminary':'provisional']];
     const reported=counts.filter(([n])=>n>0).map(([n,label])=>n+' '+label);
     if (reported.length) block.append(p(reported.join(' · ')));
     if(selectedId==='usgs_streamflow'){
@@ -3778,6 +3987,9 @@
       h1{font-size:1.85rem;margin:.3rem 0}h2{font-size:1.1rem;margin:1.2rem 0 .3rem}p{margin:.3rem 0}a{color:#15554d}header{border-bottom:2px solid #315c59;padding-bottom:.7rem}table{width:100%;border-collapse:collapse}caption{text-align:left;margin:.4rem 0}td,th{padding:.32rem .4rem;border-bottom:1px solid #cad7d6;text-align:left;vertical-align:top}th{font-size:.85em}
       footer{border-top:1px solid #829894;margin-top:1rem;padding-top:.4rem;font-size:.85em}.print{float:right;padding:.4rem .7rem}a:focus,button:focus{outline:2px solid #2563eb}
       details{margin:.6rem 0}summary{font-weight:650}dl{margin:.6rem 0}dl>div{display:grid;grid-template-columns:minmax(8rem,30%) 1fr;gap:.6rem;padding:.2rem 0;border-bottom:1px solid #e4e9e8}dt{font-weight:600}dd{margin:0}.sc-source-links a{display:block}
+      .reading-part{display:block;margin-top:.45em}.sc-provider-notes>div{break-inside:avoid;padding-block:.45rem}.sc-provider-notes dt{color:#15554d}
+      h1,h2,h3{break-after:avoid}p,dd,li{text-wrap:pretty}li+li{margin-top:.4em}
+      @media screen and (max-width:520px){dl>div{grid-template-columns:minmax(0,1fr);gap:.15rem;padding:.45rem 0}body{margin:1rem auto}}
       @media print{body{width:auto;max-width:none;margin:0;padding:0;font:10pt/1.3 Arial,sans-serif}h1{font-size:19pt}h2{font-size:12pt;margin:8pt 0 2pt}p{margin:2pt 0}td,th{padding:3pt}.print{display:none}a{color:inherit}header,table,tr,footer{break-inside:avoid}}`));
     const group = data.hazard_groups.find(g=>g.id===hazardFilter)?.label || 'All hazard groups';
     const source = query.areaSource, ranking=shortlistDetails(scoped),picks=ranking.ids,ids=[...picks],credits=boundaryCredits();
@@ -3800,7 +4012,11 @@
           node('tr',{},node('th',{scope:'row'},key),node('td',{},key===creditLabel&&credits.includes(value)?'See boundary credit '+(credits.indexOf(value)+1)+' below.':String(value??'Unavailable')))))));
       }
     }
-    if(measurementChoice())doc.body.append(node('h2',{},'Requested measurement'),p(measurementChoice()[1]),p(measurementChoice()[3]));
+    if(measurementChoice()){
+      const guidance=SiteShortlist.rainGuide(hazardFilter,measurementId);
+      doc.body.append(node('h2',{},'Requested measurement'),p(measurementChoice()[1]),p(guidance?.lead||measurementChoice()[3]));
+      if(guidance)doc.body.append(providerNotes(guidance.notes));
+    }
     const showSelected=hasSelectedDataset(picks);
     if(showSelected&&measurementFitNote())doc.body.append(p(measurementFitNote()));
     if(showSelected&&measurementFacts().length)doc.body.append(node('dl',{},measurementFacts().map(([key,value])=>fact(key,value))));
@@ -3867,5 +4083,8 @@
     selectProduct(id) {if (!byId.has(id)) return; includeProduct(id); clearFilters(); selectProduct(id); host.hidden = false; mapApi?.setVisible(mapTools.open); requestAnimationFrame(() => {mapApi?.invalidate(); mapApi?.fit(); reveal(panel);});}
   };
   restoringProject=true;setQuery(query,'initial');restoringProject=false;loadRecent();
-  window.addEventListener('hashchange',restoreHash);restoreHash();
+  window.addEventListener('hashchange',restoreHash);
+  // The routing script that shows Site check comes after this one in the local page.
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>restoreHash(),{once:true});
+  else restoreHash();
 })();

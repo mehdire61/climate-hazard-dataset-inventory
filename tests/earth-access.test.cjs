@@ -32,14 +32,117 @@ test('point metadata query retains exact coordinates/dates and ignores station r
   assert.equal(u.searchParams.get('collection_concept_id'),collection.id);assert.equal(u.searchParams.has('radius'),false);assert.equal(mock.calls[0].options.credentials,'omit');
   assert.equal(r.complete,true);assert.equal(r.continuation,null);assert.equal(r.files[0].authRequired,true);assert.equal(r.files[0].format,'HDF');assert.equal(r.files[0].sizeMB,12.5);assert.deepEqual(r.query,query);
 });
+test('CMR limits each platform to its own period and preserves the full project dates',async()=>{
+  const A=require('../src/access.js'),profiles=require('../data/access.json').profiles;
+  const fire=profiles.modis_active_fire_standard,snow=profiles.modis_snow_mod10a1;
+  const q={...query,start:'2026-11-30',end:'2026-12-03'},parse=url=>new URL(url).searchParams;
+  const span=url=>parse(url).get('temporal');
+  const plan=A.prepare(fire.productId,q);
+  assert.deepEqual(plan.errors,[]);
+  assert.deepEqual(plan.manifest.query,q);
+  assert.deepEqual(plan.manifest.requests.map(r=>span(r.url)),[
+    '2026-11-30T00:00:00Z,2026-12-01T23:59:59.999Z','2026-11-30T00:00:00Z,2026-12-03T23:59:59.999Z']);
+  const mock=fetches([response([],0),response([],0)]);
+  const result=await E.discover({...fire,kind:'cmr'},q,{...mock,pageBudget:2});
+  assert.deepEqual(mock.calls.map(r=>r.url),plan.manifest.requests.map(r=>r.url));
+  assert.deepEqual(result.query,q);
+  const post={...q,start:'2026-12-02'};
+  assert.deepEqual(E.scopes(fire,post).map(s=>s.collection.shortName),['MYD14']);
+  assert.deepEqual(E.scopes(fire,{...q,start:'2002-06-01',end:'2002-07-03'}).map(s=>s.collection.shortName),['MOD14']);
+  const none=fetches([]);
+  await assert.rejects(E.discover({...snow,kind:'cmr'},post,none),code('SCOPE'));
+  assert.equal(none.calls.length,0);
+  const blocked=A.prepare(snow.productId,post);
+  assert.match(blocked.errors[0],/outside the documented scope/);
+  assert.equal(blocked.manifest,null);
+  assert.deepEqual(blocked.artifacts,[]);
+  const late={...entry(),time_start:'2026-12-02T00:05:00Z',time_end:'2026-12-02T00:10:00Z'};
+  await assert.rejects(E.discover({...fire,kind:'cmr'},q,fetches([response([late],1)])),code('SCOPE'));
+});
+test('NLDAS Rainf includes the next midnight only while retaining requested file timestamps',async()=>{
+  const A=require('../src/access.js'),id='nldas2_hourly_forcing_precip';
+  const fileA=require('../data/access.json').profiles[id].collections[0];
+  for(const [day,after] of [['2020-02-29','2020-03-01'],['2020-12-31','2021-01-01']]){
+    const q={...query,start:day,end:day},plan=A.prepare(id,q);
+    const url=plan.manifest.requests[0].url;
+    assert.equal(new URL(url).searchParams.get('temporal'),day+'T00:00:00Z,'+after+'T00:00:00Z');
+    assert.deepEqual(plan.manifest.query,q);
+    assert.ok(plan.notes.some(n=>n.includes(after+'T00:00:00Z')));
+    const stamp=i=>new Date(Date.parse(day)+i*3600000).toISOString();
+    const hourly=i=>({...entry(i+1,fileA),time_start:stamp(i),time_end:stamp(i)});
+    const mock=fetches([response(Array.from({length:25},(_,i)=>hourly(i)),25)]);
+    const found=await A.discover(id,q,mock);
+    assert.equal(mock.calls[0].url,url);
+    assert.equal(found.files.length,25);
+    assert.deepEqual(found.query,q);
+    assert.match(found.scope.temporal,/skip the first midnight/);
+    await assert.rejects(A.discover(id,q,fetches([response([hourly(25)],1)])),code('SCOPE'));
+    const other=A.prepare('merra2_wind10',q).manifest.requests[0].url;
+    assert.equal(new URL(other).searchParams.get('temporal'),day+'T00:00:00Z,'+day+'T23:59:59.999Z');
+  }
+});
 test('area searches retain holes and dateline parts; station buffer is excluded',async()=>{
   const geometry=G.rectangle(170,-10,-170,10),q={mode:'area',geometry,bufferKm:500,start:query.start,end:query.end};
   const scopes=E.scopes(profile,q);assert.equal(scopes.length,2);assert.deepEqual(scopes.map(s=>s.bounding_box).sort(),['-180,-10,-170,10','170,-10,180,10']);
   const mock=fetches(scopes.map(()=>response([],0))),r=await E.discover(profile,q,{...mock,pageBudget:2});assert.deepEqual(r.query.geometry,geometry);assert.equal(r.scope.stationBufferApplied,false);assert.equal(r.complete,true);assert.match(r.notes[0],/not exact polygon clips/);
 });
+test('overlapping dateline searches reconcile both CMR hit counts but count a shared granule and absent link once',async()=>{
+ const q={mode:'area',geometry:G.rectangle(179,35,-179,36),bufferKm:500,start:query.start,end:query.end};
+ const shared=entry(1),missing={...entry(2),links:[]};
+ const mock=fetches([response([shared,missing],2),response([shared,missing],3,'after'),response([entry(3)],3)]);
+ const first=await E.discover(profile,q,mock),second=await E.discover(profile,q,{...mock,cursor:first.continuation});
+ assert.equal(first.files.length,1);assert.deepEqual(second.files,[]);
+ assert.equal(second.continuation.read,2);assert.equal(second.granulesReadTotal,2);
+ const last=await E.discover(profile,q,{...mock,cursor:second.continuation});
+ assert.equal(last.granulesReadTotal,3);assert.equal(last.files.length,1);
+ assert.equal(last.missingLinksTotal,1);assert.equal(last.paginationComplete,true);assert.equal(last.complete,false);
+});
 test('global-temporal exception omits spatial filters rather than trusting malformed provider bounds',async()=>{
   const p={...profile,spatialMode:'global'},mock=fetches([response([entry()],1)]),r=await E.discover(p,query,mock),u=new URL(mock.calls[0].url);
   assert.equal(u.searchParams.has('point'),false);assert.equal(u.searchParams.has('bounding_box'),false);assert.match(r.scope.spatial,/Whole-domain/);assert.match(r.notes[0],/No project spatial filter/);
+});
+test('GRACE searches the global file by whole solution months while preserving project days and native bounds',async()=>{
+  const A=require('../src/access.js'),id='grace_jpl_mascon_cri_rl063_v04';
+  const c=A.describe(id).collections[0],e={...entry(1,c),time_start:'2002-04-16T00:00:00.000Z',time_end:'2026-10-16T23:59:59.000Z'};
+  for(const [day,first,last] of [['2002-04-01','2002-04-01','2002-04-30'],['2020-02-29','2020-02-01','2020-02-29'],['2026-10-31','2026-10-01','2026-10-31']]){
+    const q={...query,lon:0,lat:51.5,start:day,end:day},mock=fetches([response([e],1)]);
+    const plan=A.prepare(id,q),r=await A.discover(id,q,mock),url=new URL(mock.calls[0].url);
+    assert.equal(plan.manifest.requests[0].url,url.href);
+    assert.equal(url.searchParams.get('temporal'),first+'T00:00:00Z,'+last+'T23:59:59.999Z');
+    assert(!url.searchParams.has('point')&&!url.searchParams.has('bounding_box'));
+    assert.deepEqual(plan.manifest.query,q);assert.deepEqual(r.query,q);
+    assert.deepEqual([r.files[0].start,r.files[0].end],[e.time_start,e.time_end]);
+    for(const notes of [plan.notes,r.notes])assert.match(notes.join(' '),/whole calendar months.*missing months/);
+  }
+  const area={mode:'area',geometry:G.rectangle(170,-10,-170,10),bufferKm:500,start:'2020-12-31',end:'2021-01-01'};
+  const requests=A.prepare(id,area).manifest.requests;
+  assert.equal(requests.length,1);assert(!new URL(requests[0].url).searchParams.has('bounding_box'));
+  assert.equal(new URL(requests[0].url).searchParams.get('temporal'),'2020-12-01T00:00:00Z,2021-01-31T23:59:59.999Z');
+  assert(A.prepare(id,{...query,start:'2017-09-01',end:'2017-09-30'}).errors.length);
+});
+test('CMR rejects impossible, unzoned, disjoint and partial responses without accepting a bad page',async()=>{
+  for(const time of ['2020-06-31T00:00:00Z','2020-07-01T24:00:00Z','2020-07-01T01:00:00']){
+    const e={...entry(),time_start:time,time_end:time};
+    await assert.rejects(E.discover(profile,query,fetches([response([e],1)])),code('SCHEMA'));
+  }
+  for(const time of ['2020-07-01T01:59:59+02:00','2020-07-02T20:00:00-04:00']){
+    const e={...entry(2),time_start:time,time_end:time};
+    const r=await E.discover(profile,query,{...fetches([response([entry()],2,'retry'),response([e],2)]),pageBudget:2});
+    assert.equal(r.error.code,'SCOPE');assert.equal(r.complete,false);assert.equal(r.files.length,1);assert.equal(r.continuation.after,'retry');
+  }
+  const touching={...entry(),time_start:'2020-06-30T21:00:00Z',time_end:'2020-07-01T00:00:00Z'};
+  assert.equal((await E.discover(profile,query,fetches([response([touching],1)]))).complete,true);
+  const partial=new Response('{"feed":{"entry":[]}}',{status:206,headers:{'CMR-Hits':'0'}});
+  await assert.rejects(E.discover(profile,query,fetches([partial])),code('HTTP_206'));
+});
+test('Daymet precipitation searches reject temperature metadata or an unrelated file link',async()=>{
+  const c={...collection,granulePattern:'*prcp*'},p={...profile,collections:[c]};
+  const daily=(v)=>'daymet_v4_daily_na_'+v+'_2020.nc';
+  for(const [title,file] of [['tmax','tmax'],['prcp','tmin'],['prcp','prcp']]){
+    const e={...entry(),title:'Daymet_Daily_V4R1.'+daily(title),links:[dataLink('https://example.org/'+daily(file))]};
+    const result=E.discover(p,query,fetches([response([e],1)]));
+    if(title!==file||file!=='prcp')await assert.rejects(result,code('SCOPE'));else assert.equal((await result).complete,true);
+  }
 });
 test('all noninherited HTTPS data links are retained; metadata encoding and total sizes are not mislabeled',()=>{
   const e=entry();e.links.push(dataLink('https://data.example.org/second.nc'),dataLink('https://data.example.org/second.nc'),{...dataLink('https://data.example.org/inherited.nc'),inherited:true},{href:'https://data.example.org/browse.jpg',rel:'http://esipfed.org/ns/fedsearch/1.1/browse#'},dataLink('http://insecure.example.org/data.hdf'),dataLink('https://name:password@example.org/a.hdf'),dataLink('https://data.example.org/check.sha256'));

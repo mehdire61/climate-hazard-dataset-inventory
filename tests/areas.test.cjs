@@ -69,6 +69,79 @@ test('wrong or partial Census geometry cannot become a project boundary',async (
   for (const body of [{type:'FeatureCollection',features:[]}, {type:'FeatureCollection',exceededTransferLimit:true,features:[{geometry:polygon}]}, {type:'FeatureCollection',features:[{properties:{GEOID:'other'},geometry:polygon}]}])
     await assert.rejects(areas.load(censusItem,{...opts,fetchImpl:async () => payload(body)}));
 });
+test('boundary requests reject partial HTTP payloads even if one valid feature is present',async()=>{
+  const huc={kind:'huc12',id:'020700100103'};
+  const body={type:'FeatureCollection',features:[{type:'Feature',geometry:polygon,
+    properties:{GEOID:censusItem.id,huc12:huc.id,name:'Test unit',states:'MD'}}]};
+  for(const options of [{status:206},{status:200,headers:{'content-range':'bytes 0-99/1000'}}]){
+    const fetchImpl=async()=>new Response(JSON.stringify(body),options);
+    for(const item of [censusItem,huc])await assert.rejects(areas.load(item,{fetchImpl}),/partial|206/i);
+    await assert.rejects(areas.search({kind:'county',text:'Montgomery'},{fetchImpl}),/partial|206/i);
+  }
+});
+test('ArcGIS nested transfer limits qualify search pages and block partial polygons',async()=>{
+  const huc={kind:'huc12',id:'020700100103'};
+  const attributes={GEOID:censusItem.id,NAME:'Montgomery County',STATE:'24',huc12:huc.id,name:'Test unit',states:'MD'};
+  const fetchImpl=async()=>payload({type:'FeatureCollection',properties:{exceededTransferLimit:true},
+    features:[{type:'Feature',geometry:polygon,properties:attributes,attributes}]});
+  for(const item of [censusItem,huc]){
+    const result=await areas.search({kind:item.kind,text:'Test'},{...opts,fetchImpl});
+    assert.equal(result.items.length,1);
+    assert.equal(result.complete,false);
+    await assert.rejects(areas.load(item,{fetchImpl}),/partial|incomplete/i);
+  }
+});
+test('a boundary receipt hashes the original UTF-8 bytes and malformed text is rejected',async()=>{
+  const text=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',geometry:polygon,
+    properties:{GEOID:censusItem.id,NAME:'Málaga'}}]});
+  const raw=Buffer.from('\uFEFF'+text);
+  const result=await areas.load(censusItem,{fetchImpl:async()=>new Response(raw)});
+  assert.equal(result.source.rawSha256,crypto.createHash('sha256').update(raw).digest('hex'));
+  const bad=Buffer.from(text);
+  bad[bad.indexOf('á')]=255;
+  await assert.rejects(areas.load(censusItem,{fetchImpl:async()=>new Response(bad)}),/invalid JSON|UTF-8/i);
+});
+test('a late response after cancellation cannot verify a boundary',async()=>{
+  const controller=new AbortController();
+  await assert.rejects(areas.load(censusItem,{signal:controller.signal,fetchImpl:async()=>{
+    controller.abort();
+    return payload({type:'FeatureCollection',features:[{type:'Feature',geometry:polygon,properties:{GEOID:censusItem.id}}]});
+  }}),{name:'AbortError'});
+});
+test('regional WBD crossings require a valid full response, even with a second repeated vertex',async()=>{
+  const item={kind:'huc2',id:'02'};
+  const crossing=[[0,0],[2,2],[0,2],[2,0],[0,0]];
+  const withSpur=[[0,0],[2,2],[0,2],[1,2],[0,2],[2,0],[0,0]];
+  const body=ring=>({type:'FeatureCollection',features:[{type:'Feature',properties:{huc2:'02',name:'Regional fixture',states:null},
+    geometry:{type:'Polygon',coordinates:[ring]}}]});
+  for(const ring of [crossing,withSpur]){
+    const screening=body(ring),calls=[];
+    const result=await areas.load(item,{fetchImpl:async url=>{
+      const general=new URL(url).searchParams.has('maxAllowableOffset');
+      calls.push(general);
+      return payload(general?screening:body(polygon.coordinates[0]));
+    }});
+    assert.deepEqual(calls,[true,false]);
+    assert.deepEqual(result.geometry,polygon);
+    assert.equal(result.source.generalized,false);
+    assert.equal(result.source.touchingRingsDissolved,undefined);
+    assert.equal(result.source.screeningRequest.rawSha256,crypto.createHash('sha256').update(JSON.stringify(screening)).digest('hex'));
+    await assert.rejects(areas.load(item,{fetchImpl:async()=>payload(screening)}),/cross|repeats a vertex/);
+  }
+});
+test('a feature-level NAD83 declaration cannot relabel its undeclared WGS84 siblings',()=>{
+  const crs={type:'name',properties:{name:'EPSG:4269'}};
+  const geo=require('../src/geometry.js');
+  const one={type:'Feature',properties:{},geometry:geo.rectangle(-77.2,39,-77.1,39.1)};
+  const two={type:'Feature',properties:{},geometry:geo.rectangle(-77,39,-76.9,39.1)};
+  const group=features=>({type:'FeatureCollection',features});
+  for(const features of [[{...one,crs},two],[two,{...one,geometry:{...one.geometry,crs}}]]){
+    assert.throws(()=>areas.uploadedShape(group(features)),/mixed coordinate/);
+  }
+  assert.equal(areas.uploadedShape({...group([one,two]),crs}).operation,'EPSG:1188');
+  assert.equal(areas.uploadedShape(group([{...one,crs},{...two,crs}])).operation,'EPSG:1188');
+  assert.equal(areas.uploadedShape(group([one,two])).operation,undefined);
+});
 test('bundled countries preserve source coordinates and need no download',async()=>{
   const reference=require('../data/country-boundaries.json');
   for(const feature of reference.features){

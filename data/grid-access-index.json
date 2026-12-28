@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "createdAt": "2026-11-14T03:55:40.368122+00:00",
+  "createdAt": "2026-12-26T22:42:54.354233+00:00",
   "verificationMode": "dated-provider-directory-snapshot",
   "qualification": "Files were observed in provider directory listings at the stated metadata check times. Only identified representative payloads were downloaded and inspected. This snapshot is not a live availability test and does not establish valid data at the project geometry.",
   "products": {
@@ -29,9 +29,9 @@
       "listingChecks": [
         {
           "url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/netcdf/p05/by_month/",
-          "metadataCheckedAt": "2026-11-14T03:40:50.791861+00:00",
-          "sha256": "442df75c1de777f7a5aa974d93bc401b43c1a0e0e794093cc64815a5863762ef",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:51.885736+00:00",
+          "sha256": "f0e4079dda6556ea2f90a97927fd3fec3d2dcffd8b449b9e9d9efdeca83e83ec",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         }
       ],
       "payloadVerifications": [
@@ -6650,6 +6650,19 @@
           "sizeLabel": "79.9 MiB",
           "providerModifiedLabel": "2026-Nov-13 22:33",
           "metadataCheckedAt": "2026-11-14T03:40:50.791861+00:00"
+        },
+        {
+          "name": "chirps-v2.0.2026.11.days_p05.nc",
+          "url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/netcdf/p05/by_month/chirps-v2.0.2026.11.days_p05.nc",
+          "start": "2026-11-01",
+          "end": "2026-11-30",
+          "resolution": "0.05",
+          "bytes": 125405904,
+          "bytesApproximate": false,
+          "sizeLabel": "125405904 bytes",
+          "providerModifiedLabel": "2026-Dec-16 20:03",
+          "metadataCheckedAt": "2026-12-26T22:29:51.885736+00:00",
+          "coordinatesCheckedAt": "2026-12-26T22:42:51.522428+00:00"
         }
       ]
     },
@@ -6678,9 +6691,9 @@
       "listingChecks": [
         {
           "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/netcdf/byMonth/",
-          "metadataCheckedAt": "2026-11-14T03:50:31.881340+00:00",
-          "sha256": "a734f68dcfc15943bcbd2920aa03cfd788d04321b9e57b26d1971abb908e5811",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:51.885736+00:00",
+          "sha256": "f174aa5f447e6a04cf28ff06af2d992923972f0cd77ab1ec101d6ef454e6817b",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         }
       ],
       "payloadVerifications": [
@@ -13850,6 +13863,20 @@
           "providerModifiedLabel": "2026-Nov-13 22:21",
           "metadataCheckedAt": "2026-11-14T03:50:31.881340+00:00",
           "variant": "rnl"
+        },
+        {
+          "name": "chirps-v3.0.2026.11.days_p05.nc",
+          "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/netcdf/byMonth/chirps-v3.0.2026.11.days_p05.nc",
+          "start": "2026-11-01",
+          "end": "2026-11-30",
+          "resolution": "0.05",
+          "bytes": 294444456,
+          "bytesApproximate": false,
+          "sizeLabel": "294444456 bytes",
+          "providerModifiedLabel": "2026-Dec-16 21:46",
+          "metadataCheckedAt": "2026-12-26T22:29:51.885736+00:00",
+          "coordinatesCheckedAt": "2026-12-26T22:42:52.993183+00:00",
+          "variant": "rnl"
         }
       ]
     },
@@ -13878,9 +13905,9 @@
       "listingChecks": [
         {
           "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/sat/netcdf/byMonth/",
-          "metadataCheckedAt": "2026-11-14T03:50:33.471067+00:00",
-          "sha256": "9f51a344d825a7443b64f7edfc34f95a0ab09fb8c01ae2e11391001bd94ad665",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:51.811730+00:00",
+          "sha256": "9614188412f86d506e2a2f14dc16e16662dcc3e142cce5af4bf1f773a731f914",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         }
       ],
       "payloadVerifications": [
@@ -18022,6 +18049,20 @@
           "providerModifiedLabel": "2026-Nov-13 22:21",
           "metadataCheckedAt": "2026-11-14T03:50:33.471067+00:00",
           "variant": "sat"
+        },
+        {
+          "name": "chirps-v3.0.2026.11.days_p05.nc",
+          "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/sat/netcdf/byMonth/chirps-v3.0.2026.11.days_p05.nc",
+          "start": "2026-11-01",
+          "end": "2026-11-30",
+          "resolution": "0.05",
+          "bytes": 235807139,
+          "bytesApproximate": false,
+          "sizeLabel": "235807139 bytes",
+          "providerModifiedLabel": "2026-Dec-16 21:46",
+          "metadataCheckedAt": "2026-12-26T22:29:51.811730+00:00",
+          "coordinatesCheckedAt": "2026-12-26T22:42:54.354233+00:00",
+          "variant": "sat"
         }
       ]
     },
@@ -18061,27 +18102,27 @@
       "listingChecks": [
         {
           "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/025_degree/",
-          "metadataCheckedAt": "2026-11-14T03:42:05.093186+00:00",
-          "sha256": "82fa0b2bbba4d4ae23ce356ef9de1de07a28fc7032625f49e20b8c97277df195",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:54.156557+00:00",
+          "sha256": "46f89fc8c73f094ba8938a59be1c2750e22080f3f81abde98c21aac529877552",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         },
         {
           "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/",
-          "metadataCheckedAt": "2026-11-14T03:42:07.146257+00:00",
-          "sha256": "8fd70fd499c1cf924ebeafc4fda8d31a0e7fc04069af77f65a2877fb94e9ef63",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:52.448034+00:00",
+          "sha256": "c073134993cedf3d40e93c6f6f6e754813687a9dc6d07e6b13ca88e423ba42a8",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         },
         {
           "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/100_degree/",
-          "metadataCheckedAt": "2026-11-14T03:40:51.172835+00:00",
-          "sha256": "907dee258d03f87316ba451b2a2d5ceb795a5b75cf80ce8e6a30024dae7ba15e",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:53.196528+00:00",
+          "sha256": "51f95703961c54bfb2eb9771d8cbd46948fd0a140ad14aa8513b259418ab4822",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         },
         {
           "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/",
-          "metadataCheckedAt": "2026-11-14T03:42:09.308539+00:00",
-          "sha256": "36acee29fb95c2286f22de8fbf97aa768428e04b2aba525acd64a0e1572776a2",
-          "browserCors": "No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
+          "metadataCheckedAt": "2026-12-26T22:29:53.758464+00:00",
+          "sha256": "09d64c9ea89e4fabae839df8820930d1075ee0cf377a1e09a00de04dfea3539d",
+          "browserCors": "2026-11-14 check. No Access-Control-Allow-Origin header observed; browser listing fetch is not supported."
         }
       ],
       "payloadVerifications": [
@@ -18092,6 +18133,38 @@
           "sha256": "cd5103036acebd5e1ee791c6fb6279e5196bdd02602931f70a2efee8ee63e921",
           "fullPayloadRetrieved": true,
           "metadataEvidence": "docs/evidence/access/gpcc-sample-metadata.json"
+        },
+        {
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/025_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_025.nc.gz",
+          "retrievedAt": "2026-12-26T22:40:42.152012+00:00",
+          "bytes": 3897154,
+          "sha256": "0ddb3e11b2cd69c4fc72cceded3e7ae4966888c8723ccb6279dba85dea2bc918",
+          "fullPayloadRetrieved": true,
+          "metadataEvidence": "docs/evidence/review/grid-periods.json"
+        },
+        {
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_050.nc.gz",
+          "retrievedAt": "2026-12-26T22:40:40.349936+00:00",
+          "bytes": 1042175,
+          "sha256": "2eba194855dfee86736ee3f98145af294180dc264051b97c7f5f1b01f8ec9bbf",
+          "fullPayloadRetrieved": true,
+          "metadataEvidence": "docs/evidence/review/grid-periods.json"
+        },
+        {
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/100_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_100.nc.gz",
+          "retrievedAt": "2026-12-26T22:40:36.515614+00:00",
+          "bytes": 317789,
+          "sha256": "d6ea0a1a8020cbf0439b927ff599951fb9cf9b7d5b27beb9637eee9d69a36e9b",
+          "fullPayloadRetrieved": true,
+          "metadataEvidence": "docs/evidence/review/grid-periods.json"
+        },
+        {
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_250.nc.gz",
+          "retrievedAt": "2026-12-26T22:40:38.895349+00:00",
+          "bytes": 72024,
+          "sha256": "6b14beb6abc7e22b5c42dcc7b0219b24f879597a962da2bb8003b3b7ff26c400",
+          "fullPayloadRetrieved": true,
+          "metadataEvidence": "docs/evidence/review/grid-periods.json"
         }
       ],
       "notes": [
@@ -18664,6 +18737,20 @@
           "metadataCheckedAt": "2026-11-14T03:42:05.093186+00:00"
         },
         {
+          "name": "gpcc_precipitation_analysis_monthly_2026_09_v2025_025.nc.gz",
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/025_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_025.nc.gz",
+          "start": "2026-09-01",
+          "end": "2026-09-30",
+          "resolution": "0.25",
+          "bytes": 3897154,
+          "bytesApproximate": false,
+          "sizeLabel": "3897154 bytes",
+          "providerModifiedLabel": "30-Nov-2026 15:45:19",
+          "metadataCheckedAt": "2026-12-26T22:29:54.156557+00:00",
+          "payloadVerifiedAt": "2026-12-26T22:40:42.152012+00:00",
+          "payloadSha256": "0ddb3e11b2cd69c4fc72cceded3e7ae4966888c8723ccb6279dba85dea2bc918"
+        },
+        {
           "name": "gpcc_precipitation_analysis_monthly_1891_1895_v2025_050.nc.gz",
           "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/gpcc_precipitation_analysis_monthly_1891_1895_v2025_050.nc.gz",
           "start": "1891-01-01",
@@ -19226,6 +19313,20 @@
           "sizeLabel": "977564 bytes",
           "providerModifiedLabel": "30-Oct-2026 15:50:22",
           "metadataCheckedAt": "2026-11-14T03:42:07.146257+00:00"
+        },
+        {
+          "name": "gpcc_precipitation_analysis_monthly_2026_09_v2025_050.nc.gz",
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_050.nc.gz",
+          "start": "2026-09-01",
+          "end": "2026-09-30",
+          "resolution": "0.5",
+          "bytes": 1042175,
+          "bytesApproximate": false,
+          "sizeLabel": "1042175 bytes",
+          "providerModifiedLabel": "30-Nov-2026 15:45:19",
+          "metadataCheckedAt": "2026-12-26T22:29:52.448034+00:00",
+          "payloadVerifiedAt": "2026-12-26T22:40:40.349936+00:00",
+          "payloadSha256": "2eba194855dfee86736ee3f98145af294180dc264051b97c7f5f1b01f8ec9bbf"
         },
         {
           "name": "gpcc_precipitation_analysis_monthly_1891_1895_v2025_100.nc.gz",
@@ -19794,6 +19895,20 @@
           "metadataCheckedAt": "2026-11-14T03:40:51.172835+00:00"
         },
         {
+          "name": "gpcc_precipitation_analysis_monthly_2026_09_v2025_100.nc.gz",
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/100_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_100.nc.gz",
+          "start": "2026-09-01",
+          "end": "2026-09-30",
+          "resolution": "1",
+          "bytes": 317789,
+          "bytesApproximate": false,
+          "sizeLabel": "317789 bytes",
+          "providerModifiedLabel": "30-Nov-2026 15:45:19",
+          "metadataCheckedAt": "2026-12-26T22:29:53.196528+00:00",
+          "payloadVerifiedAt": "2026-12-26T22:40:36.515614+00:00",
+          "payloadSha256": "d6ea0a1a8020cbf0439b927ff599951fb9cf9b7d5b27beb9637eee9d69a36e9b"
+        },
+        {
           "name": "gpcc_precipitation_analysis_monthly_1891_1895_v2025_250.nc.gz",
           "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/gpcc_precipitation_analysis_monthly_1891_1895_v2025_250.nc.gz",
           "start": "1891-01-01",
@@ -20356,6 +20471,20 @@
           "sizeLabel": "68951 bytes",
           "providerModifiedLabel": "30-Oct-2026 15:50:22",
           "metadataCheckedAt": "2026-11-14T03:42:09.308539+00:00"
+        },
+        {
+          "name": "gpcc_precipitation_analysis_monthly_2026_09_v2025_250.nc.gz",
+          "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_250.nc.gz",
+          "start": "2026-09-01",
+          "end": "2026-09-30",
+          "resolution": "2.5",
+          "bytes": 72024,
+          "bytesApproximate": false,
+          "sizeLabel": "72024 bytes",
+          "providerModifiedLabel": "30-Nov-2026 15:45:19",
+          "metadataCheckedAt": "2026-12-26T22:29:53.758464+00:00",
+          "payloadVerifiedAt": "2026-12-26T22:40:38.895349+00:00",
+          "payloadSha256": "6b14beb6abc7e22b5c42dcc7b0219b24f879597a962da2bb8003b3b7ff26c400"
         }
       ]
     }

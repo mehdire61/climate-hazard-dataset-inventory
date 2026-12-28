@@ -7,6 +7,31 @@ const {project,productIds} = require('./fixtures/inventory-v02.json');
 const hazards = require('../data/hazard_groups.json').map(group=>group.id);
 const parse = value=>state.parse(JSON.stringify(value),productIds,hazards);
 
+test('omitted legacy station distances use the same defaults on links, project files and retained scopes',async()=>{
+  const kept=require('../src/kept-results.js');
+  const point={...project.query};delete point.radiusKm;
+  const area={mode:'area',geometry:geometry.rectangle(-78,38,-77,39),start:point.start,end:point.end};
+  for(const [query,key,expected] of [[point,'radiusKm',100],[{...point,radiusKm:0},'radiusKm',0],[area,'bufferKm',0]]){
+    const p={...project,query},file=await state.openFile(state.serialize(p),productIds,hazards);
+    const link=await state.openLink(decodeURIComponent(state.fragment(p).split('?project=')[1]),productIds,hazards);
+    assert.equal(file.query[key],expected);assert.equal(link.query[key],expected);
+    assert.equal(state.key(file),state.key(p));assert.equal(state.key(link),state.key(p));
+    const scope=kept.footprint(query,'a'.repeat(64));
+    assert.equal(scope[key],expected);assert.doesNotMatch(kept.scopeLabel(scope),/undefined|null/);
+  }
+});
+
+test('a county or place reference with the other geography’s digit count cannot acquire a Census identity',async()=>{
+  const q={mode:'area',geometry:geometry.rectangle(-78,38,-77,39),bufferKm:0,start:project.query.start,end:project.query.end};
+  for(const [kind,id,layer] of [['county','1245025',82],['place','24031',28]]){
+    const query={...q,areaSource:{kind,id,layer,geometrySha256:'a'.repeat(64)}};
+    const restored=parse({...project,query}).query;
+    assert.equal(restored.areaSource.kind,'project-link');
+    assert.equal(restored.areaSource.censusKind,undefined);assert.equal(restored.areaSource.id,undefined);
+    assert.deepEqual(restored.geometry,q.geometry);
+  }
+});
+
 test('project size limits apply to UTF-8 content while allowing older area-file indentation',()=>{
   assert.equal(state.serialize(project),JSON.stringify(project,null,2));
   const query={mode:'area',bufferKm:0,areaName:'Test area',start:project.query.start,end:project.query.end,geometry:geometry.rectangle(-78,38,-77,39)};

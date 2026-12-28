@@ -26,7 +26,7 @@
   },
   "subjectOf": {
     "@type": "CreativeWork",
-    "url": "https://daac.ornl.gov/VEGETATION/guides/fire_emissions_v4.html"
+    "url": "https://data.ornldaac.earthdata.nasa.gov/public/global_vegetation/fire_emissions_v4_R1/comp/fire_emissions_v4_R1.pdf"
   }
 }</script>
 </head>
@@ -40,18 +40,19 @@
 <p><a class="action" href="../index.html#inventory?record=gfed4_1s_legacy">Open full inventory record</a></p>
 <h2>Measurement and coverage</h2>
 <dl><dt>Edition</dt><dd>4 / 4.1s; pin individual files and small-fire treatment</dd>
-<dt>Units</dt><dd>Variable-specific; burned fraction is dimensionless; inspect area/emission units</dd>
+<dt>Units</dt><dd>GFED4.0 burned area in hectares. Burned fraction and allocation fractions are dimensionless. Read units for each emissions field.</dd>
 <dt>Geographic coverage</dt><dd>Global gridded fire data</dd>
-<dt>Period of record</dt><dd>1997 onward in historical releases; exact endpoint and resolution vary by file family</dd>
+<dt>Period of record</dt><dd>GFED4.0 burned area spans June 1995 to December 2016 monthly and August 2000 to December 2015 daily. GFED4.1s annual HDF5 spans 1997–2015.</dd>
 <dt>Spatial support</dt><dd>0.25 degree aggregate grid for main release</dd>
 <dt>Temporal support</dt><dd>Monthly burned area/emissions; daily or 3-hour emissions scaling and separate daily BA files where documented</dd></dl>
 <h2>Limitations</h2>
-<ul><li>Small-fire corrections and pre-MODIS inputs differ; file families have distinct temporal coverage.</li></ul>
+<ul><li>Small-fire corrections and pre-MODIS inputs differ; file families have distinct temporal coverage.</li>
+<li>GFED4.0 area files omit the small-fire correction. GFED4.1s includes it. Daily and three-hour emissions allocation fractions cover 2003–2015.</li></ul>
 <h3>Shared inputs</h3>
 <p>MODIS burned area and active-fire lineage plus modeled fuel/emission factors.</p>
 <h2>Access and terms</h2>
 <p>Follow ORNL DAAC dataset terms; exact file-level rights were not checked.</p>
-<ul><li><a href="https://daac.ornl.gov/VEGETATION/guides/fire_emissions_v4.html">Provider documentation</a></li>
+<ul><li><a href="https://data.ornldaac.earthdata.nasa.gov/public/global_vegetation/fire_emissions_v4_R1/comp/fire_emissions_v4_R1.pdf">Provider documentation</a></li>
 <li><a href="https://doi.org/10.3334/ORNLDAAC/1293">Provider data access</a></li></ul>
 </main>
 <footer>Catalog curated by <a href="https://github.com/mehdire61">Mehdi Rezaeianzadeh</a>. <a href="https://github.com/mehdire61/climate-hazard-dataset-inventory/issues/new?template=case-feedback.yml">Share a use case on GitHub</a></footer>

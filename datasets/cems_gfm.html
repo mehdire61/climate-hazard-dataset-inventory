@@ -42,13 +42,14 @@
 <dl><dt>Edition</dt><dd>Pin required: processing version and asset metadata; PUM version is not automatically dataset version</dd>
 <dt>Units</dt><dd>Class codes/geometry; pin selected field and units</dd>
 <dt>Geographic coverage</dt><dd>Global service domain subject to Sentinel-1 acquisition availability, processed land imagery and valid observation coverage; not an activation-based service.</dd>
-<dt>Period of record</dt><dd>Acquisition dates vary by asset and location. The catalog has no verified latest archive date. Search the selected period for dated scenes.</dd>
+<dt>Period of record</dt><dd>The global scene index spans January 1, 2015 to December 26, 2026 at review. Local coverage depends on satellite passes and usable pixels.</dd>
 <dt>Spatial support</dt><dd>20 m processed grid, Equi7Grid; not 20 m positional/measurement accuracy</dd>
 <dt>Temporal support</dt><dd>Per available processed Sentinel-1 IW GRD acquisition; actual revisit varies</dd></dl>
 <h2>Limitations</h2>
 <ul><li>SAR can be affected by vegetation, urban scattering, shadow/layover, surface roughness, geometry and revisit. Cloud penetration does not ensure complete mapping.</li>
 <li>Retain permanent/reference water, likelihood, exclusion and advisory information; verify exact class semantics.</li>
-<li>The documented Observed Water Extent includes the logical OR of flood extent and a temporally derived seasonal/permanent reference-water mask; it is not wholly new water detection on that pass. Zeros in reference/exclusion areas are not automatically observed dry.</li></ul>
+<li>The documented Observed Water Extent includes the logical OR of flood extent and a temporally derived seasonal/permanent reference-water mask; it is not wholly new water detection on that pass. Zeros in reference/exclusion areas are not automatically observed dry.</li>
+<li>The spatial index can misplace or miss tiles across the date line. Check the native projected bounds when the listed footprint looks too wide or no scene is returned near 180°.</li></ul>
 <h3>Shared inputs</h3>
 <p>Check overlap in Sentinel-1 imagery, reference-water layers, terrain/ancillary inputs, algorithms and calibration. When evaluating a model, assess independence for the selected acquisition and layer.</p>
 <h2>Access and terms</h2>

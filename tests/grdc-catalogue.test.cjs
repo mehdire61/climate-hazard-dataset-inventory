@@ -3,6 +3,20 @@ const assert=require('node:assert/strict');
 const grdc=require('../src/grdc-catalogue.js'),geometry=require('../src/geometry.js');
 const file=(content,name='catalogue.csv')=>new File([content],name);
 
+test('GRDC repeated station rows retain separate periods and gaps without silently choosing conflicting locations',async()=>{
+  const header='station_no;station_latitude;station_longitude;d_start;d_end\n';
+  const rows='001;0;0;1971;1980\n001;0;0;2020;2025\n001;0;0;2020;2025';
+  for(const preamble of ['', 'GRDC catalogue, exported, for review\r\n\r\n']){
+    const data=await grdc.read(file(preamble+header+rows));
+    assert.equal(data.stations.length,1);
+    assert.equal(data.stations[0].periods.length,2);
+    const q={mode:'point',lat:0,lon:0,radiusKm:1,start:'2024-02-29',end:'2024-02-29'};
+    assert.equal(grdc.match(data,q,geometry)[0].dateState,'Year ranges overlap');
+    assert.equal(grdc.match(data,{...q,start:'2000-01-01',end:'2000-12-31'},geometry)[0].dateState,'Outside project years');
+  }
+  await assert.rejects(grdc.read(file(header+rows+'\n001;0;10;2024;2025')),/001.*conflicting coordinates/i);
+});
+
 test('GRDC catalogue keeps GRDC numbers, windows, missing values, quoted names and report-only geography',async()=>{
   const data=await grdc.read(file('station_no;station_id;station_name;station_latitude;station_longitude;d_start;d_end;m_start;m_end\r\n001;771;"Name; two";0;180;2000;2002;2010;2012\r\n002;772;Nearby;0;-179.8;1998;2001;;\r\n003;773;Unknown;0;179.95;-999;;;\r\n004;774;Invalid;;-179.95;2010;2011;;\r\n005;775;Far;10;45;;;;'));
   assert.equal(data.skipped,1);assert.equal(data.stations.length,4);

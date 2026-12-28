@@ -42,6 +42,18 @@ test('hourly download guidance uses the correct NOAA flag definitions', () => {
   assert.doesNotMatch(plan.manifest.notes.join(' '), /preliminary/i);
 });
 
+test('CO-OPS original requests, scripts and default folders distinguish products and vertical datum',()=>{
+  const station=require('./fixtures/coops/battery-metadata.json'),q={...weather.query,start:'2020-02-29',end:'2020-02-29'};
+  const plans=[['water_level','MSL'],['water_level','MLLW'],['hourly_height','MSL']].map(([coopsProduct,explicitDatum])=>{
+    const plan=D.prepare('noaa_coops_water_level',{...station,coopsProduct,coopsAvailability:{...station.coopsAvailability,explicitDatum}},q);
+    assert.deepEqual(plan.errors,[]);assert.equal(plan.manifest.datum,explicitDatum);
+    assert.equal(new URL(plan.requests[0].url).searchParams.get('datum'),explicitDatum);
+    assert.equal(plan.transferEstimate.nominalSlots,coopsProduct==='water_level'?240:24);
+    return plan;
+  });
+  for(const get of [p=>p.script.name,p=>p.folderName,p=>p.requests[0].name])assert.equal(new Set(plans.map(get)).size,plans.length);
+});
+
 test('CO-OPS disjoint and overlapping metadata rows preserve real gaps without duplicate boundary requests', () => {
   const s=structuredClone(navy), q={...weather.query,start:'2020-07-01',end:'2020-07-03'};
   s.coopsAvailability.periods=[['2020-07-01 00:00','2020-07-01 00:12'],['2020-07-01 00:06','2020-07-01 00:18'],['2020-07-03 12:00','2020-07-03 12:06']].map(([first,last])=>({first,last,product:'Verified 6-Minute Water Level',kind:'verified',start:first.slice(0,10),end:last.slice(0,10)}));
@@ -75,9 +87,12 @@ test('public file checkbox scripts preserve full loaded order and refuse authent
 });
 
 const runner=String.raw`
-import contextlib, importlib.util, io, json, sys
+import contextlib, importlib.util, io, json, os, sys
 from pathlib import Path
 payload=json.load(sys.stdin)
+if payload.get('longFolder'):
+    payload['output']=str(Path(payload['output']).joinpath(*(['climate-archive-2020']*13)))
+    assert len(payload['output'])>260
 spec=importlib.util.spec_from_file_location('station_download',payload['script'])
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 calls=[]
@@ -100,6 +115,11 @@ class Opener:
                 body=BrokenBody()
             raise m.HTTPError(request.full_url,entry['httpError'],'fixture failure',{},body)
         if entry=='CANCEL': raise KeyboardInterrupt()
+        if isinstance(entry,dict):
+            response=Response(entry['body'])
+            response.headers.update(entry.get('headers',{}))
+            response.status=entry.get('status',200)
+            return response
         return Response(entry)
 m.build_opener=lambda *args:Opener()
 m.time.sleep=lambda seconds:None
@@ -111,6 +131,12 @@ with contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
     try: status=m.main()
     except SystemExit as e: status=e.code
 folder=Path(payload['output'])
+if payload.get('longFolder') and os.name=='nt':
+    # Read back with a normal Path and the native prefix, independent of the writer.
+    folder=Path('\\\\?\\'+payload['output'])
+    unc='\\\\example\\share\\'+('archive\\'*34)+'result.json'
+    assert os.fspath(m.OutputPath(unc))=='\\\\?\\UNC\\'+unc[2:]
+    assert os.fspath(m.OutputPath(folder))==str(folder)
 receipts=list(folder.glob('receipt-*.json'))
 receipt=json.loads(receipts[0].read_text()) if receipts else None
 print(json.dumps({'exit':status,'calls':calls,'receipt':receipt,'files':{p.name:p.read_bytes().decode('utf-8') for p in sorted(folder.glob('*'), reverse=True) if p.is_file() and not p.name.startswith('receipt-')},'log':log.getvalue()}))
@@ -129,6 +155,19 @@ function execute(plan,responses,args=['--download','--confirm-transfer'],extra={
 }
 const weatherPlan=()=>D.prepare('ghcn_daily',weather.station,weather.query);
 
+test('long station folders preserve provider bytes, the USGS page name and readable receipts',()=>{
+  const plan=D.prepare('usgs_streamflow',river.station,river.query);
+  const data=JSON.parse(river.result.rawText);
+  const text=JSON.stringify({...data,numberMatched:data.features.length,numberReturned:data.features.length,links:[]});
+  const result=execute(plan,[text],undefined,{longFolder:true});
+  assert.equal(result.exit,0,result.log);
+  assert.equal(result.receipt.complete,true);
+  const expected=plan.requests[0].name.replace(/\.json$/,'_page1.json');
+  assert.equal(result.receipt.files[0].file,expected);
+  assert.deepEqual(result.files,{[expected]:text});
+  assert.doesNotMatch(result.log,/\\\\\?\\/);
+});
+
 test('generated station script dry run and missing confirmation make no network request or data files',()=>{
   for(const args of [[],['--download']]) {const result=execute(weatherPlan(),[],args);assert.equal(result.calls.length,0);assert.equal(result.receipt,null);assert.deepEqual(result.files,{});assert.equal(result.exit,args.length?2:0);}
 });
@@ -139,11 +178,38 @@ test('generated downloader preserves exact real NCEI payload bytes and records r
   assert.equal(result.receipt.files[0].sha256,require('node:crypto').createHash('sha256').update(weather.result.rawText).digest('hex'));
 });
 
+test('selected station transfers reject parseable partial responses and record selection scope',()=>{
+  const plan=D.prepare('ghcn_daily',weather.station,{...weather.query,start:'2019-12-31',end:'2020-07-03'});
+  const args=['--download','--confirm-transfer','--file','2'];
+  for(const response of [{status:206},{headers:{'Content-Range':'bytes 0-512/1024'}}]){
+    const result=execute(plan,[{body:weather.result.rawText,...response}],args);
+    assert.equal(result.calls.length,1);assert.equal(result.calls[0],plan.requests[1].url);
+    assert.equal(result.exit,1);assert.equal(result.receipt.complete,false);assert.equal(result.receipt.files.length,0);
+    assert.match(result.receipt.failures[0].error,/complete HTTP 200/);
+  }
+  const success=execute(plan,[weather.result.rawText],args);
+  assert.equal(success.exit,0);assert.equal(success.receipt.complete,true);
+  assert.deepEqual(success.receipt.selectedRequests,[2]);assert.equal(success.receipt.allPreparedRequestsComplete,false);
+});
+
 test('generated USGS downloader follows same-query next pages and preserves both original pages',()=>{
   const plan=D.prepare('usgs_streamflow',river.station,river.query), data=JSON.parse(river.result.rawText), next=new URL(plan.requests[0].url);next.searchParams.set('offset','2');
   const pages=[{...data,features:data.features.slice(0,2),numberReturned:2,links:[{rel:'next',href:next.href}]},{...data,features:data.features.slice(2),numberReturned:1,links:[]}].map(JSON.stringify);
   const result=execute(plan,pages);assert.equal(result.exit,0);assert.equal(result.calls.length,2);assert.equal(result.receipt.files.length,2);assert.equal(result.receipt.files.reduce((n,f)=>n+f.returnedRows,0),3);
   assert.deepEqual(result.receipt.files.map(file=>result.files[file.file]),pages);
+});
+
+test('USGS optional numberMatched applies across the selected request, even when the final response omits it',()=>{
+  const plan=D.prepare('usgs_streamflow',river.station,river.query),data=JSON.parse(river.result.rawText);
+  const next=new URL(plan.requests[0].url);next.searchParams.set('cursor','after-two');
+  const first={...data,numberMatched:3,numberReturned:2,features:data.features.slice(0,2),links:[{rel:'next',href:next.href}]};
+  const last={...data,numberReturned:1,features:data.features.slice(2),links:[]};
+  const run=page=>execute(plan,[first,page].map(JSON.stringify));
+  const success=run(last);assert.equal(success.exit,0);assert.equal(success.receipt.allPreparedRequestsComplete,true);
+  for(const page of [{...last,numberMatched:4},{...last,numberReturned:0,features:[]}]){
+    const failed=run(page);assert.equal(failed.exit,1);assert.equal(failed.receipt.complete,false);
+    assert.equal(failed.receipt.files.length,1);assert.match(failed.receipt.failures[0].error,/numberMatched/);
+  }
 });
 
 test('generated CO-OPS downloader accepts the exact historical overlap and rejects a no-data response',()=>{

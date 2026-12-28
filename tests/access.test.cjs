@@ -70,6 +70,38 @@ test('SNODAS selects dated masked archives, preserves documented SWE gaps and di
 test('Three existing station routes are retained and have no new automatic discovery mode',()=>{
  for(const id of ['ghcn_daily','noaa_coops_water_level','usgs_streamflow'])assert.equal(access.describe(id).kind,'station');
 });
+test('GFED5.1 separates the ecosystem burned-area files from the two emissions archives',()=>{
+ const id='gfed_5_1',audit=require('../docs/evidence/access/science/gfed5-archive-review.json');
+ const prepare=year=>access.prepare(id,{...point,start:year+'-01-01',end:year+'-01-31'});
+ const pre=prepare('2001'),all=prepare('2002');
+ assert.deepEqual(pre.files.map(f=>f.name),['GFED5.1_monthly.zip','GFED5.1_daily.zip']);
+ assert.equal(pre.manifest.transferSummary.knownBytes,20186187027);
+ assert.equal(all.manifest.transferSummary.knownBytes,20490528814);
+ assert.equal(all.manifest.transferSummary.unknownCount,0);
+ assert.equal(all.manifest.transferSummary.requiresConfirmation,true);
+ assert.equal(prepare('2023').files.length,0);
+ const [monthly,daily,eco]=all.files;
+ assert.match(monthly.temporalSupportNote,/No burned-area field/);
+ assert.match(daily.temporalSupportNote,/cannot establish daily burned area/);
+ assert.match(eco.temporalSupportNote,/burned_area in m² per month/);
+ const guide=require('../src/access-guide.js');
+ assert.match(guide.text(guide.forPlan(access.describe(id),pre),'2001'),/ecosystem\.zip for monthly burned area.*2002.*2022/);
+ for(const f of all.files){
+   const r=audit.archives[f.name];
+   assert.equal(f.sizeBytes,r.archiveBytes);
+   assert.equal(f.checksum,r.providerChecksum);
+   assert.equal(f.url,r.directory.url);
+   assert.equal(r.directory.status,206);
+ }
+ for(const year of [1997,2001,2022]){
+   const sample=audit.samples['GFED5.1_monthly_'+year+'.nc'];
+   assert.equal(sample.fields.C,'g C per month');
+   assert.equal(Object.hasOwn(sample.fields,'burned_area'),false);
+   assert.equal(sample.gridDegrees,year<2001?1:0.25);
+ }
+ for(const year of [2002,2022])assert.equal(audit.samples['GFED5.1_ecosystem_'+year+'.nc'].fields.burned_area,'m2 per month');
+ assert.equal(audit.samples['GFED5.1_daily_1997-01.nc'].fields.C,'g C per day');
+});
 test('GFD preserves all dated downloads and stores verification receipts for provider data',()=>{
   const id='gfd_modis_v1';
   const files=require('../data/access.json').profiles[id].files;
@@ -167,6 +199,88 @@ test('SNOTEL retains one unresolved directory entry for a station with an unknow
  assert.deepEqual(Array.from(options[0].choices,c=>c.value),['',s.id]);
  assert.equal(context.SiteAccess.hasSnotelStation(point),true);
 });
+test('SNOTEL keeps only daily WTEQ periods extending beyond the archived station dates',()=>{
+ const {stations,wteqPeriods}=require('../data/snotel-stations.json');
+ const folder=require('node:path').join(__dirname,'../docs/evidence/snotel');
+ const receipt=require('../docs/evidence/snotel/receipts.json').find(r=>r.file==='daily-wteq-elements.json.gz');
+ const payload=require('node:zlib').gunzipSync(fs.readFileSync(folder+'/'+receipt.file));
+ assert.equal(createHash('sha256').update(payload).digest('hex'),wteqPeriods.sourceSha256);
+ assert.equal(receipt.url,wteqPeriods.sourceUrl);
+ assert.equal(receipt.retrievedAt,wteqPeriods.checkedAt);
+ const directory=JSON.parse(payload),byId=new Map(directory.map(s=>[s.stationTriplet,s]));
+ assert.equal(byId.size,directory.length);
+ assert.equal(byId.size,stations.length);
+ const expected={};
+ for(const station of stations){
+   const s=byId.get(station.id);
+   assert.deepEqual([s.latitude,s.longitude,s.beginDate.slice(0,10),s.endDate.slice(0,10)],
+     [station.lat,station.lon,station.start,station.end||'2100-01-01']);
+   assert.equal(s.stationElements.length,1);
+   const [element]=s.stationElements;
+   assert.deepEqual([element.elementCode,element.durationName,element.ordinal,element.storedUnitCode],['WTEQ','DAILY',1,'in']);
+   const start=element.beginDate.slice(0,10),end=element.endDate.slice(0,10);
+   if(start<station.start||end>(station.end||'2100-01-01'))expected[station.id]={start,end:end==='2100-01-01'?null:end};
+ }
+ assert.equal(Object.keys(expected).length,122);
+ assert.deepEqual(wteqPeriods.exceptions,expected);
+});
+test('SNOTEL permits unresolved WTEQ checks before the station start without asserting a period match',()=>{
+ const id='nrcs_snotel_daily_swe',stationTriplet='1214:UT:SNTL';
+ const q={...point,lat:40.46182,lon:-112.25233,radiusKm:1,start:'2012-09-28',end:'2012-09-30'};
+ const {stationDirectory,options}=access.describe(id,q),[station]=stationDirectory;
+ assert.equal(station.id,stationTriplet);
+ assert.equal(station.start,'2012-10-01');
+ assert.equal(station.dateState,'unresolved');
+ assert.deepEqual(station.wteqPeriod,{start:'2012-05-09',end:null});
+ assert.equal(access.hasSnotelStation(q),true);
+ assert.deepEqual(options[0].choices.map(c=>c.value),['',stationTriplet]);
+ assert.match(station.label,/WTEQ.*2012-05-09.*unresolved/i);
+ const plan=access.prepare(id,q,{stationTriplet});
+ assert.deepEqual(plan.errors,[]);
+ const {manifest}=plan,{sourceUrl,checkedAt,sourceSha256}=require('../data/snotel-stations.json').wteqPeriods;
+ assert.deepEqual(manifest.query,q);
+ assert.deepEqual(manifest.station.wteqSource,{sourceUrl,checkedAt,sourceSha256});
+ assert.deepEqual(manifest.station.wteqPeriod,station.wteqPeriod);
+ assert.equal(manifest.station.dateState,'unresolved');
+ assert.match(manifest.notes.join(' '),/WTEQ.*unresolved/i);
+ assert.ok(plan.artifacts.find(a=>a.role==='instructions').text.includes(sourceUrl));
+ const receipt=require('../docs/evidence/snotel/receipts.json').find(r=>r.file==='bevans-cabin-daily-wteq.json');
+ assert.equal(manifest.requests[0].url,receipt.url);
+ const [reading]=require('../docs/evidence/snotel/bevans-cabin-daily-wteq.json');
+ assert.equal(reading.stationTriplet,stationTriplet);
+ const [{stationElement,values}]=reading.data;
+ assert.deepEqual([stationElement.elementCode,stationElement.durationName,stationElement.storedUnitCode],['WTEQ','DAILY','in']);
+ assert.deepEqual(values.map(v=>[v.date,v.value,v.qcFlag]),[
+   ['2012-09-28',0,'V'],['2012-09-29',0,'V'],['2012-09-30',0,'V']]);
+ for(const [day,state] of [['2012-05-08','outside_period'],['2012-05-09','unresolved'],['2012-10-01','match']]){
+   const daily={...q,start:day,end:day},[hit]=access.describe(id,daily).stationDirectory;
+   assert.equal(hit.dateState,state);
+   assert.equal(!!hit.wteqPeriod,state==='unresolved');
+   assert.equal(access.hasSnotelStation(daily),state!=='outside_period');
+ }
+});
+test('SNOTEL distinguishes an open WTEQ end from confirmed post-closure observations',()=>{
+ const id='nrcs_snotel_daily_swe',stationTriplet='1106:MT:SNTL';
+ const q={...point,lat:46.4845,lon:-110.7125,radiusKm:1,start:'2023-07-12',end:'2024-01-01'};
+ const [hit]=access.describe(id,q).stationDirectory;
+ assert.equal(hit.end,'2023-07-11');
+ assert.equal(hit.dateState,'unresolved');
+ assert.deepEqual(hit.wteqPeriod,{start:'2008-07-09',end:null});
+ assert.equal(access.hasSnotelStation(q),true);
+ const {manifest,errors}=access.prepare(id,q,{stationTriplet});
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(manifest.requests.map(r=>[r.start,r.end]),[[q.start,'2023-12-31'],['2024-01-01',q.end]]);
+ assert.match(manifest.notes.join(' '),/open WTEQ end.*after closure/i);
+ // An element may start after the station opens, or end before its last actual reading.
+ for(const [key,lat,lon,day] of [['370:ID:SNTL',45.04315,-116.13253,'1986-09-30'],
+    ['1175:AK:SNTL',67.9297,-162.2906,'2012-01-04'],[stationTriplet,q.lat,q.lon,hit.end]]){
+   const query={...q,lat,lon,start:day,end:day};
+   const station=access.describe(id,query).stationDirectory.find(s=>s.id===key);
+   assert.equal(station.dateState,'match');
+   assert.equal(station.wteqPeriod,undefined);
+   assert.deepEqual(access.prepare(id,query,{stationTriplet:key}).errors,[]);
+ }
+});
 test('SNOTEL links use the selected station, original project dates, daily WTEQ and provider flags',()=>{
  const id='nrcs_snotel_daily_swe',q={...point,lat:45.04315,lon:-116.13253,start:'2024-04-01',end:'2024-04-03'};
  const choice={stationTriplet:'370:ID:SNTL'};
@@ -202,7 +316,8 @@ test('SNOTEL links use the selected station, original project dates, daily WTEQ 
    const raw=fs.readFileSync(folder+'/'+receipt.file);
    const response=receipt.file.endsWith('.gz')?require('node:zlib').gunzipSync(raw):raw;
    assert.equal(require('node:crypto').createHash('sha256').update(response).digest('hex'),receipt.responseSha256);
-   if(receipt.file.endsWith('.gz')){
+   assert.equal(response.length,receipt.responseBytes);
+   if(receipt.file==='daily-wteq-stations.json.gz'){
      const directory=require('../data/snotel-stations.json');
      assert.equal(directory.sourceSha256,receipt.responseSha256);
      assert.deepEqual(directory.stations,JSON.parse(response).map(s=>({
@@ -271,6 +386,18 @@ test('Storm reports select actual annual details plus locations files and preser
  const p=access.prepare('ncei_storm_events_hail',{...point,start:'2019-12-31',end:'2020-01-01'});assert.deepEqual(p.errors,[]);assert.equal(p.files.length,4);
  assert.ok(p.files.every(f=>/d2019_|d2020_/.test(f.name)));assert.equal(p.manifest.accessProfile.eventType,'Hail');assert.ok(p.manifest.accessProfile.temporalDelivery.includes('CZ_TIMEZONE'));
 });
+test('2026 Storm Events retains location evidence by revision and only covers reported months',()=>{
+ for(const type of ['hail','thunderstorm_wind','tornado']){
+   const plan=day=>access.prepare('ncei_storm_events_'+type,{...point,start:day,end:day});
+   const june=plan('2026-06-01'),aug=plan('2026-08-01'),sep=plan('2026-09-01');
+   assert.deepEqual(june.errors,[]);assert.equal(june.files.length,4);
+   for(const pair of [june.files.filter(f=>f.name.includes('c20261026')),june.files.filter(f=>f.name.includes('c20261119')),aug.files]){
+     assert.equal(pair.length,2);assert.ok(pair.some(f=>f.name.includes('_locations-')));assert.ok(pair.some(f=>f.name.includes('_details-')));
+   }
+   assert.ok(aug.files.every(f=>f.name.includes('c20261119')));
+   assert.equal(sep.files.length,0);
+ }
+});
 test('GESLA ERDDAP prepared URLs use exclusive next day and retain both quality flags',()=>{
  const p=access.prepare('gesla41',point);assert.deepEqual(p.errors,[]);assert.equal(p.files.length,0);assert.ok(p.manifest.requests.length);
  const url=decodeURIComponent(p.manifest.requests[0].url);assert.ok(url.includes('time<2020-07-04T00:00:00Z'));assert.ok(url.includes('flag1,flag2'));assert.ok(url.includes('longitude>=281'));
@@ -280,6 +407,85 @@ test('Longitude convention conversion preserves Greenwich and dateline coverage'
  assert.deepEqual(access._test.lon360Boxes([-5,10,5,20]),[[355,10,360,20],[0,10,5,20]]);
  assert.deepEqual(access._test.lon360Boxes([-180,-90,180,90]),[[0,-90,360,90]]);
  assert.deepEqual(access._test.lon360Boxes([-180,0,-170,1]),[[180,0,190,1]]);
+});
+test('GESLA filters stations with the selected area buffer, including a gauge outside the polygon',()=>{
+ const g=require('../src/geometry.js'),station={lat:21.306694,lon:-157.867};
+ const q={...area,geometry:g.rectangle(-157.852,21.308,-157.851,21.309),bufferKm:3};
+ assert.equal(g.classify(q,station).relation,'nearby');
+ for(const bufferKm of [0,3]){
+  const plan=access.prepare('gesla41',{...q,bufferKm});
+  const [w,s,e,n]=plan.manifest.requests[0].providerBounds;
+  assert.equal(station.lon+360>=w&&station.lon+360<=e&&station.lat>=s&&station.lat<=n,bufferKm>0);
+  assert.equal(plan.manifest.query.bufferKm,bufferKm);
+ }
+ for(const [lon,lat] of [[179.99,50],[0,40],[-90,89.98]]){
+  const a={...q,geometry:g.rectangle(lon-.005,lat-.005,lon+.005,lat+.005)};
+  const boxes=g.searchBoxes(a).flatMap(access._test.lon360Boxes);
+  assert.deepEqual(access.prepare('gesla41',a).manifest.requests.map(r=>r.providerBounds),boxes);
+ }
+});
+test('an edited project geometry cannot reuse a previous lake match, and Feature inputs export valid GeoJSON',()=>{
+ const g=require('../src/geometry.js'),query={...area,bufferKm:0,geometry:structuredClone(g.rectangle(6.1,46.2,6.2,46.3))};
+ const hasLeman=()=>access.projectLakes(query).some(r=>r.choice.value==='southern_europe/leman');
+ assert(hasLeman());
+ query.geometry.coordinates=structuredClone(g.rectangle(0,0,.1,.1).coordinates);
+ assert(!hasLeman());
+ query.geometry={type:'Feature',properties:{},geometry:g.rectangle(6.1,46.2,6.2,46.3)};
+ assert(hasLeman());
+ const plan=access.prepare('chirps_v2_daily',query);
+ assert.deepEqual(plan.manifest.query,query);
+ assert.deepEqual(JSON.parse(plan.artifacts.find(a=>a.role==='geometry').text).geometry,query.geometry.geometry);
+});
+test('unsupported IMS transitions and partly out-of-release ESA periods leave no actionable handoff',()=>{
+ for(const [id,start,end,opts] of [
+  ['ims_snow_ice','2014-12-02','2014-12-03',{grid:'4km',minorVersion:'1.3'}],
+  ['esa_cci_sm_combined_v09_2','2024-12-31','2025-01-01',{}]]){
+  const plan=access.prepare(id,{...point,start,end},opts);
+  assert(plan.errors.length);assert.equal(plan.manifest,null);assert.deepEqual(plan.artifacts,[]);assert.deepEqual(plan.files,[]);
+ }
+});
+test('file interval counts preserve leap days and skip checksum links without normalizing invalid calendar dates',()=>{
+ const id='chirps_v2_daily',q={...point,start:'2020-02-28',end:'2020-03-01'};
+ const rows=[{start:'2020-02-28',end:'2020-02-29'},{start:'2020-02-29',end:'2020-02-29'},{role:'checksum'}];
+ const c=access.fileCoverage(id,rows,q,{complete:true});
+ assert.equal(c.requestedIntervals,3);assert.equal(c.listedIntervals,2);assert.deepEqual(c.missingIntervals,[{start:'2020-03-01',end:'2020-03-01',count:1}]);
+ for(const bad of ['2020-02-30','2020-02-30T00:00:00Z','2020-02-29T24:00:00Z',null,42]){
+  const result=access.fileCoverage(id,[...rows,{start:bad,end:bad}],q);
+  assert.equal(result.assessed,false);assert.equal(result.undatedFiles,1);
+ }
+ assert.equal(access.fileCoverage(id,rows,{...q,start:'2020-02-30'}).assessed,false);
+});
+
+test('NLDAS counts distinct hourly endings after the opening midnight through the following midnight',()=>{
+ const id='nldas2_hourly_forcing_precip',q={...point,start:'2020-12-31',end:'2020-12-31'};
+ const files=Array.from({length:25},(_,i)=>{const stamp=new Date(Date.parse(q.start)+i*3600000).toISOString();return {start:stamp,end:stamp};});
+ const c=access.fileCoverage(id,[...files,files[12]],q,{complete:true});
+ assert.equal(c.basis,'hour_ending_utc');assert.equal(c.listedIntervals,24);
+ assert.equal(c.firstListed,'2020-12-31T01:00Z');assert.equal(c.lastListed,'2021-01-01T00:00Z');
+ assert.deepEqual(access.fileCoverage(id,files.slice(0,-1),q).missingIntervals,[{start:c.lastListed,end:c.lastListed,count:1}]);
+ assert.equal(access.fileCoverage(id,[{start:files[0].start,end:files[1].end}],q).assessed,false);
+});
+
+test('SMAP uses three-hour averages while TRMM windows cross UTC midnight on both ends',()=>{
+ const q={...point,start:'2020-02-29',end:'2020-02-29'},smap='smap_l4_surface_rootzone_moisture',trmm='trmm_3b42_v7';
+ const at=(h,adjust=0)=>new Date(Date.parse(q.start)+h*3600000+adjust).toISOString();
+ const hourly=Array.from({length:9},(_,i)=>({start:at(3*i-3),end:at(3*i)}));
+ const centered=Array.from({length:9},(_,i)=>({start:at(3*i-1.5),end:at(3*i+1.5,-1)}));
+ const model=access.fileCoverage(smap,hourly,q),rain=access.fileCoverage(trmm,centered,q);
+ assert.deepEqual([model.requestedIntervals,model.listedIntervals,model.firstListed,model.lastListed],[8,8,'2020-02-29T00:00Z','2020-02-29T21:00Z']);
+ assert.equal(access.fileCoverage(smap,hourly.slice(0,1),q).listedIntervals,0);
+ assert.equal(access.fileCoverage(smap,hourly.filter((_,i)=>i!==4),q).missingIntervals[0].start,'2020-02-29T09:00Z');
+ assert.deepEqual([rain.requestedIntervals,rain.listedIntervals,rain.firstListed,rain.lastListed],[9,9,'2020-02-28T22:30Z','2020-02-29T22:30Z']);
+ assert.equal(access.fileCoverage(trmm,centered,{...q,end:'2020-03-01'}).requestedIntervals,17);
+ assert.equal(access.fileCoverage(trmm,hourly,q).assessed,false);
+ assert.equal(access.fileCoverage(smap,centered,q).assessed,false);
+});
+
+test('MERRA-2 daily containers do not certify wind values or 24 distinct internal samples',()=>{
+ const q={...point,end:point.start},id='merra2_wind10',file={start:q.start+'T00:00:00Z',end:q.start+'T23:00:00Z'};
+ const c=access.fileCoverage(id,[file,file],q);
+ assert.equal(c.listedIntervals,1);assert.equal(c.basis,'daily_file_dates');assert.match(c.qualification,/24 distinct/);
+ assert.equal(access.fileCoverage(id,[{...file,end:q.start+'T22:00:00Z'}],q).assessed,false);
 });
 
 test('Prepared payload manifests retain unknown sizes rather than report an empty zero-byte selection',()=>{

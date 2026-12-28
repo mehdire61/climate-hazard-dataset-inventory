@@ -17,11 +17,12 @@
   function catalog(options) { return options.data || configured || root.InventoryApp?.data?.geography || {}; }
   function countryData(options) { return options.boundaries || root.InventoryApp?.data?.countryBoundaries || (typeof require === 'function' ? require('../data/country-boundaries.json') : {}); }
   function url(layer, parameters) { return CENSUS + '/' + layer + '/query?' + new URLSearchParams(parameters); }
-  async function sha256(text) {
-    if (root.crypto?.subtle) return [...new Uint8Array(await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2,'0')).join('');
-    if (typeof require === 'function') return require('node:crypto').createHash('sha256').update(text).digest('hex');
+  async function sha256(value) {
+    if (root.crypto?.subtle) return [...new Uint8Array(await root.crypto.subtle.digest('SHA-256', typeof value==='string'?new TextEncoder().encode(value):value))].map(x => x.toString(16).padStart(2,'0')).join('');
+    if (typeof require === 'function') return require('node:crypto').createHash('sha256').update(value).digest('hex');
     return null;
   }
+  const truncated = data => data.exceededTransferLimit || data.properties?.exceededTransferLimit;
   async function request(url, options) {
     const controller = new AbortController();
     const abort = () => controller.abort(options.signal?.reason);
@@ -29,21 +30,25 @@
     options.signal?.addEventListener('abort', abort, {once: true});
     const timer = setTimeout(() => controller.abort(), options.timeoutMs || 30000);
     try {
+      controller.signal.throwIfAborted();
       const response = await (options.fetchImpl || root.fetch)(url, {signal: controller.signal, credentials: 'omit'});
-      if (!response.ok) throw new Error('Boundary provider returned HTTP ' + response.status + '. Retry or use a GeoJSON boundary.');
+      if (response.status !== 200) throw new Error('Boundary provider returned HTTP ' + response.status + '. Retry or use a GeoJSON boundary.');
+      if (response.headers?.get('content-range')) throw new Error('Boundary provider returned a partial response. Retry or use a complete GeoJSON boundary.');
       const tooLarge = () => new Error('Boundary response exceeds the 8 MB browser limit. Use a smaller area or prepare a coarser GeoJSON file.');
       if (Number(response.headers?.get('content-length')) > MAX_BYTES) {await response.body?.cancel(); throw tooLarge();}
-      let rawText;
+      let raw;
       if (response.body?.getReader) {
         const reader=response.body.getReader(), chunks=[]; let bytes=0;
         while (true) {const {value,done}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>MAX_BYTES){await reader.cancel();throw tooLarge();}chunks.push(value);}
-        const joined=new Uint8Array(bytes);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength;}
-        rawText=new TextDecoder().decode(joined);
-      } else {rawText=await response.text();if(new TextEncoder().encode(rawText).length>MAX_BYTES)throw tooLarge();}
+        raw=new Uint8Array(bytes);let offset=0;for(const chunk of chunks){raw.set(chunk,offset);offset+=chunk.byteLength;}
+      } else {raw=new Uint8Array(await response.arrayBuffer());if(raw.length>MAX_BYTES)throw tooLarge();}
       let data;
-      try { data = JSON.parse(rawText); } catch (_) { throw new Error('Boundary provider returned invalid JSON.'); }
+      try { data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)); } catch (_) { throw new Error('Boundary provider returned invalid JSON or UTF-8.'); }
+      if (!data || typeof data!=='object') throw new Error('Boundary provider returned no usable response.');
       if (data.error) throw new Error('Boundary provider: ' + (data.error.message || 'request failed'));
-      return {data, receipt: {url, resolvedUrl: response.url || url, retrievedAt: new Date().toISOString(), rawSha256: await sha256(rawText)}};
+      const rawSha256=await sha256(raw);
+      controller.signal.throwIfAborted();
+      return {data, receipt: {url, resolvedUrl: response.url || url, retrievedAt: new Date().toISOString(), rawSha256}};
     } catch (error) {
       if (controller.signal.aborted) {
         if (options.signal?.aborted) throw new DOMException('Boundary lookup cancelled.', 'AbortError');
@@ -117,12 +122,15 @@
   }
   function uploadedShape(input){
     const names=new Set();
-    function visit(value){
+    function visit(value,hasCrs=false){
       if(!value||typeof value!=='object')return value;
       const result={...value};
-      if(Object.hasOwn(value,'crs')){names.add(value.crs?.type==='name'?value.crs.properties?.name:'unknown');delete result.crs;}
-      if(value.type==='Feature')result.geometry=visit(value.geometry);
-      if(value.type==='FeatureCollection'&&Array.isArray(value.features))result.features=value.features.map(visit);
+      if(Object.hasOwn(value,'crs')){hasCrs=true;names.add(value.crs?.type==='name'?value.crs.properties?.name:'unknown');delete result.crs;}
+      // A legacy CRS applies only to its descendants. Undeclared siblings
+      // still use GeoJSON's default WGS84 longitude and latitude.
+      if(!hasCrs&&['Polygon','MultiPolygon'].includes(value.type))names.add('EPSG:4326');
+      if(value.type==='Feature')result.geometry=visit(value.geometry,hasCrs);
+      if(value.type==='FeatureCollection'&&Array.isArray(value.features))result.features=value.features.map(feature=>visit(feature,hasCrs));
       return result;
     }
     const stripped=visit(input);
@@ -144,6 +152,11 @@
     }).map(part=>turf.feature(part));
     if(!pieces.length||turf.difference(turf.featureCollection([turf.feature(shape),...pieces])))throw outside();
     return {shape,operation:'EPSG:1188',notes:['NAD83 (EPSG:4269) to WGS84 using EPSG:1188, published accuracy 4 m. This operation retains horizontal longitude/latitude at screening precision.',...geometry().normalizationNotes(shape)]};
+  }
+  function checkedAreaDifference(turf,feature,shape,error) {
+    const original=turf.area(feature),delta=Math.abs(turf.area(shape)-original);
+    if(!Number.isFinite(delta)||delta>Math.max(0.001,original*1e-10))throw error;
+    return delta;
   }
   // TIGER and WBD sometimes encode two simple rings as one walk through a shared vertex.
   // Split only at identical source coordinates. Check ring orientation, containment and area
@@ -195,8 +208,7 @@
       // A dangling spike has no area but changes the boundary line. Leave it for explicit source review.
       if(backtracks || !splits)throw error;
       const shape=geometry().normalize(prepared.length===1?{type:'Polygon',coordinates:prepared[0]}:{type:'MultiPolygon',coordinates:prepared});
-      const original=turf.area(feature),delta=Math.abs(turf.area(shape)-original);
-      if(!Number.isFinite(delta)||delta>Math.max(0.001,original*1e-10))throw error;
+      const delta=checkedAreaDifference(turf,feature,shape,error);
       return {shape,note:' Split provider rings at repeated identical vertices ('+splits+' additional rings). Retained source coordinates and checked topology and spherical area; area difference '+delta.toPrecision(3)+' m².'};
     }
   }
@@ -322,7 +334,7 @@
     if (!Array.isArray(answer.data.features)) throw new Error('USGS returned no list of hydrologic units.');
     const items = answer.data.features.map(feature => wbdMetadata(feature.attributes, kind));
     if (!point && numeric && items.some(item => !item.id.startsWith(term))) throw new Error('USGS returned a different hydrologic-unit code.');
-    return {items, requests:[answer.receipt], complete:!answer.data.exceededTransferLimit};
+    return {items, requests:[answer.receipt], complete:!truncated(answer.data)};
   }
   async function loadWbd(item, options) {
     const {kind, id} = item, level = HUC_LAYERS[kind] * 2;
@@ -334,7 +346,7 @@
     const generalized = detail === 'screening';
     if (generalized) params.maxAllowableOffset = String(screeningOffset(kind));
     const answer = await request(wbdUrl(kind, params), options);
-    if (answer.data.type !== 'FeatureCollection' || answer.data.exceededTransferLimit || answer.data.properties?.exceededTransferLimit ||
+    if (answer.data.type !== 'FeatureCollection' || truncated(answer.data) ||
         !Array.isArray(answer.data.features) || answer.data.features.length !== 1) throw new Error('USGS returned an incomplete hydrologic-unit boundary.');
     const a = answer.data.features[0].properties, metadata = wbdMetadata(a, kind);
     if (metadata.id !== id) throw new Error('Returned boundary does not match the selected HUC.');
@@ -342,12 +354,15 @@
     try { const prepared=providerShape(answer.data);shape=prepared.shape;overlayNote=prepared.note; }
     catch (error) {
       error.boundaryReceipt=answer.receipt;
-      if (level > 6 || !generalized || !/repeats a vertex|self-intersection|touching/i.test(error.message)) throw error;
+      if (level > 6 || !generalized || !/repeats a vertex|touching/i.test(error.message)) throw error;
       const turf = root.turf || (typeof require === 'function' && require('../vendor/turf.min.js'));
       const feature = answer.data.features[0];
       if (!turf || turf.coordAll(feature).length > 100000) throw error;
-      // Union the footprint with itself to dissolve self-touching seams in the regional screening representation.
-      shape = geometry().normalize(turf.union(turf.featureCollection([feature,feature])));
+      // A regional seam may be dissolved only if it preserves area. A crossing
+      // can also contain a repeated vertex and must fall back to full detail.
+      try {shape = geometry().normalize(turf.union(turf.featureCollection([feature,feature])));}
+      catch {throw error;}
+      checkedAreaDifference(turf,feature,shape,error);
       overlayNote = ' A polygon union resolved touching rings in the generalized response. The screening geometry passed topology validation.';
     }
     const date = a.loaddate == null ? null : new Date(a.loaddate);
@@ -391,7 +406,7 @@
       try {
         const answer = await request(url(layer, {f:'json',where,outFields:'GEOID,NAME,STATE',returnGeometry:'false',orderByFields:'NAME,GEOID',resultRecordCount:'100'}), options);
         if (!Array.isArray(answer.data.features)) throw new Error('Boundary search returned no feature array.');
-        if (answer.data.exceededTransferLimit || answer.data.features.length >= 100) {
+        if (truncated(answer.data) || answer.data.features.length >= 100) {
           complete = false; notes.push('Name search returned a first batch of up to 100 matches per layer. Refine the name or state to see a complete selection list.');
         }
         const matches = answer.data.features.map(feature => {
@@ -441,7 +456,7 @@
       source = censusSource(item.kind,item.id,item.layer);
     }
     const answer = await request(target, options);
-    if (answer.data.exceededTransferLimit) throw new Error('Provider returned a partial boundary. Use a complete GeoJSON boundary.');
+    if (truncated(answer.data)) throw new Error('Provider returned a partial boundary. Use a complete GeoJSON boundary.');
     if (answer.data.type !== 'FeatureCollection' || !Array.isArray(answer.data.features) || !answer.data.features.length) throw new Error('Provider returned no polygon boundary.');
     if (item.kind !== 'country' && (answer.data.features.length !== 1 || answer.data.features[0].properties?.GEOID !== item.id)) throw new Error('Returned boundary does not match the selected Census identifier.');
     let shape;

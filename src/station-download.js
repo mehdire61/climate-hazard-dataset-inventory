@@ -11,6 +11,8 @@
       const providers = moduleFor('SiteProviders', 'providers.js');
       // Reuse station, query and known-overlap validation, but never the preview's duration cap.
       const base = new URL(providers.requestURL(productId, station, query));
+      // Keep the local path short when the folder and each filename both carry the datum.
+      const prefix = productId === 'noaa_coops_water_level' ? 'coops_' + base.searchParams.get('product') + '_' + base.searchParams.get('datum') : productId;
       const requests = [], notes = [], unrequestedIntervals = [];
       const start = Date.parse(query.start + 'T00:00:00Z'), end = Date.parse(query.end + 'T00:00:00Z');
       let datum = null, directUrl = null;
@@ -18,7 +20,7 @@
         const number = requests.length + 1;
         requests.push({url: url.href, start: date(first), end: date(last),
           ...(exact ? {startTime: iso(first), endTime: iso(last)} : {}),
-          name: productId + '_' + station.id + '_' + date(first) + '_' + date(last) + '_part' + number + '.json'});
+          name: prefix + '_' + station.id + '_' + date(first) + '_' + date(last) + '_part' + number + '.json'});
       };
       if (productId === 'ghcn_daily') {
         const direct = new URL(base); direct.searchParams.set('startDate', query.start);
@@ -77,7 +79,7 @@
       }
       notes.push((transferEstimate ? 'Transfer size is approximate; the actual size is unknown before retrieval.' : 'Transfer size is unknown before retrieval.') + ' Review the request count and dates, then explicitly choose one request or the full batch. No overall transfer-size or file-count cap is imposed.',
         'A completed transfer means the scheduled requests were read. It does not establish continuous, quality-approved observations or scientific suitability. Missing rows remain missing.');
-      const folderName = productId + (productId === 'noaa_coops_water_level' ? '_' + moduleFor('SiteCoopsAvailability', 'coops-availability.js').productSpec(station).id : '') + '_' + station.id + '_' + query.start + '_' + query.end + '_data';
+      const folderName = prefix + '_' + station.id + '_' + query.start + '_' + query.end + '_data';
       const manifest = {schemaVersion: 1, preparedAt: new Date().toISOString(), productId, station: copy(station), query: copy(query),
         requestedWindow: {start: query.start, end: query.end}, datum, coopsProduct: productId === 'noaa_coops_water_level' ? base.searchParams.get('product') : null, requests, unrequestedIntervals, notes,
         transferSummary: {initialRequests: requests.length, totalPagesKnown: productId !== 'usgs_streamflow', estimatedTotalBytes: transferEstimate?.centralBytes ?? null, estimate: transferEstimate, requiresConfirmation: true},
@@ -89,7 +91,7 @@
   function python(config) {
     return '#!/usr/bin/env python3\n"""Review without flags; --download --confirm-transfer starts the selected transfer."""\nimport json\nCONFIG = json.loads(' + JSON.stringify(JSON.stringify(config)) + ')\n' + String.raw`
 import argparse, datetime as dt, hashlib, time
-from pathlib import Path
+${moduleFor('SiteProviderRequests','provider-requests.js').pythonPaths}
 from urllib.parse import urlsplit, urlunsplit, parse_qs
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
@@ -162,7 +164,7 @@ def validate_payload(payload, request, seen):
             raise ValueError('Invalid USGS pagination link structure')
         for row in rows:
             p = row.get('properties', {}) if isinstance(row, dict) else {}
-            if p.get('monitoring_location_id') != station or p.get('parameter_code') != '00060' or p.get('statistic_id') != '00003' or not p.get('time_series_id') or not p.get('unit_of_measure'):
+            if p.get('monitoring_location_id') != station or p.get('parameter_code') != '00060' or p.get('statistic_id') != '00003' or not all(isinstance(p.get(k), str) and p[k].strip() for k in ('time_series_id', 'unit_of_measure')):
                 raise ValueError('USGS station, parameter, statistic, series or units differ')
             day = p.get('time', '')
             if dt.date.fromisoformat(day).isoformat() != day or not request['start'] <= day <= request['end']:
@@ -200,18 +202,18 @@ def main():
         print('No network request made. Use --download --confirm-transfer after reviewing; optionally add --file N.')
         return 0
     if not args.confirm_transfer: parser.error('No payload request sent. Transfer size is unknown; review and add --confirm-transfer.')
-    folder = Path(args.output or CONFIG['folderName'])
+    folder = OutputPath(args.output or CONFIG['folderName'])
     folder.mkdir(parents=True, exist_ok=True)
     receipt = folder / ('receipt-' + dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '.json')
-    report = {'prepared': CONFIG, 'startedAt': utc_now(), 'complete': False, 'scheduledRequestsComplete': False,
+    report = {'prepared': CONFIG, 'startedAt': utc_now(), 'complete': False, 'scheduledRequestsComplete': False, 'allPreparedRequestsComplete': False,
               'selectedRequests': [i for i, _ in selected], 'explicitTransferConfirmation': True, 'files': [], 'attempts': [], 'failures': [],
-              'qualification': 'Transfer completion is not observation completeness or scientific suitability. Original JSON is preserved without resampling, unit conversion or quality filtering.'}
+              'qualification': 'Completion covers only the selected transfers. Observation completeness and scientific suitability remain unchecked. Original JSON is preserved without resampling, unit conversion or quality filtering.'}
     def persist(): receipt.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     persist()
     opener = build_opener(NoRedirect())
     completed = 0
     for number, request in selected:
-        url, page, seen_links, seen_rows = request['url'], 1, set(), set()
+        url, page, seen_links, seen_rows, expected_rows = request['url'], 1, set(), set(), None
         try:
             while url:
                 checked_next(url, request['url'])
@@ -228,7 +230,8 @@ def main():
                 report['attempts'].append(attempt); persist()
                 with opener.open(Request(url, headers={'User-Agent': 'Climate-Hazard-Inventory/0.4', 'Accept': 'application/json'}), timeout=90) as response:
                     attempt['httpStatus'] = response.status
-                    if response.status != 200: raise ValueError('Expected HTTP200')
+                    if response.status != 200 or response.headers.get('Content-Range') is not None:
+                        raise ValueError('Expected a complete HTTP 200 response')
                     if 'html' in response.headers.get('Content-Type', '').lower(): raise ValueError('Provider returned an HTML page')
                     digest, size = hashlib.sha256(), 0
                     with partial.open('xb') as output:
@@ -240,6 +243,14 @@ def main():
                     if length and int(length) != size: raise ValueError('Incomplete HTTP payload')
                 payload = json.loads(partial.read_text(encoding='utf-8-sig'))
                 count, next_url = validate_payload(payload, request, seen_rows)
+                if CONFIG['productId'] == 'usgs_streamflow':
+                    if 'numberMatched' in payload:
+                        matched = payload['numberMatched']
+                        if type(matched) is not int or (expected_rows is not None and matched != expected_rows):
+                            raise ValueError('Invalid or changed USGS numberMatched count')
+                        expected_rows = matched
+                    if expected_rows is not None and (len(seen_rows) > expected_rows or not next_url and len(seen_rows) != expected_rows):
+                        raise ValueError('USGS pagination differs from numberMatched')
                 if next_url: checked_next(next_url, request['url'])
                 partial.rename(target)
                 report['files'].append({'requestNumber': number, 'page': page, 'file': target.name, 'url': url,
@@ -267,6 +278,7 @@ def main():
     report['finishedAt'] = utc_now()
     report['scheduledRequestsComplete'] = completed == len(selected) and not report['failures']
     report['complete'] = report['scheduledRequestsComplete']
+    report['allPreparedRequestsComplete'] = report['complete'] and completed == len(requests)
     report['completedInitialRequests'] = completed
     persist()
     print('Completed', completed, 'of', len(selected), 'selected initial requests; receipt:', receipt)

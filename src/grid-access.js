@@ -50,6 +50,7 @@
     }
     if (!base || file.url !== base + file.name || !validDate(start) || !validDate(end) || start > end || file.start !== start || file.end !== end || !Number.isSafeInteger(file.bytes) || file.bytes <= 0 || typeof file.bytesApproximate !== 'boolean' || !Number.isFinite(Date.parse(file.metadataCheckedAt))) fail('A file-index entry has an invalid URL, period or verification record. No download plan was accepted.', 'INDEX');
     if (file.payloadVerifiedAt && (!Number.isFinite(Date.parse(file.payloadVerifiedAt)) || !/^[a-f0-9]{64}$/.test(file.payloadSha256 || ''))) fail('A payload-verification record is malformed.', 'INDEX');
+    if (file.coordinatesCheckedAt && !Number.isFinite(Date.parse(file.coordinatesCheckedAt))) fail('A grid coordinate check is missing its date.', 'INDEX');
   }
   function plan(id, query, options = {}) {
     if (!query || !validDate(query.start) || !validDate(query.end) || query.start > query.end) fail('Enter valid inclusive project dates.', 'INPUT');
@@ -67,7 +68,9 @@
       .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name))
       .map(file => ({...copy(file), spatialDelivery: product.spatialDelivery, domainBounds: copy(product.domainBounds), temporalDelivery: product.temporalDelivery,
         overlapStart: file.start < query.start ? query.start : file.start, overlapEnd: file.end > query.end ? query.end : file.end,
-        payloadVerifiedAt: file.payloadVerifiedAt || null, verificationStatus: file.payloadVerifiedAt ? 'Representative full payload inspected on the stated date' : 'Filename observed in the dated provider directory; this individual payload was not inspected'}));
+        payloadVerifiedAt: file.payloadVerifiedAt || null, verificationStatus: file.payloadVerifiedAt ? 'Representative full payload inspected on the stated date'
+          : file.coordinatesCheckedAt ? 'Checked the grid, time coordinates and units on '+file.coordinatesCheckedAt.slice(0,10)+'. Precipitation values were not checked.'
+          : 'Filename observed in the dated provider directory; this individual payload was not inspected'}));
     const uncoveredIntervals = [];
     let next = query.start;
     for (const file of files) {

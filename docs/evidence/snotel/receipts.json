@@ -19,5 +19,19 @@
     "retrievedAt": "2026-11-19T14:26:46.483434+00:00",
     "responseBytes": 397258,
     "responseSha256": "c4bc084e6e9113156a4f5a829d566cb2dd1c3ccd150b630955a633f67883f626"
+  },
+  {
+    "file": "daily-wteq-elements.json.gz",
+    "url": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/stations?stationTriplets=%2A%3A%2A%3ASNTL&elements=WTEQ&durations=DAILY&activeOnly=false&returnStationElements=true",
+    "retrievedAt": "2026-12-26T20:15:41.825038+00:00",
+    "responseBytes": 596392,
+    "responseSha256": "27e195d1f30ed9f4874eed767499323b1d48bb61cf625aa8b5ca1f8ee25c5151"
+  },
+  {
+    "file": "bevans-cabin-daily-wteq.json",
+    "url": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=1214%3AUT%3ASNTL&elements=WTEQ&duration=DAILY&beginDate=2012-09-28&endDate=2012-09-30&returnFlags=true",
+    "retrievedAt": "2026-12-26T20:16:58.956261+00:00",
+    "responseBytes": 417,
+    "responseSha256": "eff702cb08d1e648c79ef8110d8d2227cd47015690efc9ee2b4049db4e084825"
   }
 ]

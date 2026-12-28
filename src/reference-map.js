@@ -146,13 +146,16 @@
         const load = async (...args) => {
           try {return await localTile(...args);}
           catch {
-            if (!worldOnly && local && visible) {
+            // A regional file can finish after a view or projection change.
+            // Only its original layer may trigger the overview fallback.
+            if (!worldOnly && local===layer && visible) {
               worldOnly=true;map.removeLayer(local);local=null;sync();
             }
             return undefined;
           }
         };
-        local = cartography(load,worldOnly ? pack.embeddedZoom : pack.maxZoom,'sc-basemap-offline').setZIndex(1).addTo(map);
+        const layer = cartography(load,worldOnly ? pack.embeddedZoom : pack.maxZoom,'sc-basemap-offline');
+        local = layer.setZIndex(1).addTo(map);
       }
       if (!requested || !detailNeeded()) stop();
       else if (!owner && !failed) start();

@@ -45,6 +45,17 @@ const groupFirst={flood:'usgs_streamflow',snow:'modis_snow_mod10a1',drought:'usg
       if(choice==='spei')await page.locator('#sc-access-option-window').selectOption('90');
       const full=JSON.parse(await read(page,'Export screening evidence (JSON)'));
       assert.equal(full.measurement.id,choice,name);assert.deepEqual(full.query,q,name);
+      if(choice==='annual-peak'){
+        const peak=new URL(await page.getByRole('link',{name:/Check USGS peak records in search rectangle/}).getAttribute('href'));
+        assert.equal(peak.pathname,'/ogcapi/v1/collections/peaks/items');
+        assert.equal(peak.searchParams.get('parameter_code'),'00060');
+        assert(!peak.searchParams.has('statistic_id')&&!peak.searchParams.has('time'));
+        const [w,s,e,n]=peak.searchParams.get('bbox').split(',').map(Number);
+        assert(w<q.lon&&q.lon<e&&s<q.lat&&q.lat<n);
+        const caution=Object.fromEntries(full.measurement.selectedFacts)['Peak record'];
+        assert.match(caution,/can miss gauges with annual peaks/);
+        assert((await read(page,'Download screening brief (HTML)')).includes(caution));
+      }
       for(const id of expected)assert(full.shortlist.includes(id),name+' misses '+id+' in '+full.shortlist);
       if(!expected.length){assert.equal(full.shortlist.length,0,name);assert.equal(full.selectedProductId,null);assert.equal(full.observationPreview,null);assert(await page.locator('.sc-matrix-empty').isVisible());}
       if(name==='Ahr'){

@@ -1,0 +1,112 @@
+{
+  "prism": {
+    "date": "2026-12-25",
+    "url": "https://ftp.prism.oregonstate.edu/time_series/us/an/4km/ppt/daily/2026/prism_ppt_us_25m_20261225.zip",
+    "bytes": 1499213,
+    "members": [
+      "prism_ppt_us_25m_20261225.info.txt",
+      "prism_ppt_us_25m_20261225.prj",
+      "prism_ppt_us_25m_20261225.stn.csv",
+      "prism_ppt_us_25m_20261225.stx",
+      "prism_ppt_us_25m_20261225.tif",
+      "prism_ppt_us_25m_20261225.tif.aux.xml",
+      "prism_ppt_us_25m_20261225.xml"
+    ],
+    "version": "D2",
+    "release": 1,
+    "units": "mm",
+    "nativeScan": {
+      "size": [
+        1405,
+        621
+      ],
+      "crs": "EPSG:4269",
+      "noData": -9999,
+      "nonFillCells": 481631,
+      "minMm": 0.0,
+      "maxMm": 184.15818786621094
+    }
+  },
+  "gridMET": {
+    "date": "2026-12-24",
+    "url": "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.ascii?precipitation_amount%5B17516:1:17524%5D%5B240%5D%5B650%5D",
+    "axisLength": 17525,
+    "lastIndex": 17524,
+    "lastDayCoordinate": 46378,
+    "latLon": [
+      39.400000000000006,
+      -97.68333330000002
+    ],
+    "fill": 32767,
+    "scaleFactor": 0.1,
+    "offset": 0,
+    "packedValues": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      77,
+      0,
+      0
+    ],
+    "lastCellMm": 0.0
+  },
+  "NLDAS2": {
+    "latestFileTimestamp": "2026-12-23T12:00:00+00:00",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&page_size=49&sort_key=-start_date",
+    "latestGranule": "G4476374038-GES_DISC",
+    "checkedHours": 49,
+    "lastCompleteUTCDate": "2026-12-22",
+    "followingDayHours": 12,
+    "variable": "Rainf",
+    "units": "kg m-2",
+    "source": "https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/NLDAS2_README.pdf",
+    "scope": "CMR timestamps and links only. Protected files and their measurements were not tested."
+  },
+  "receipts": [
+    {
+      "observedAt": "2026-12-26T22:47:00.325485+00:00",
+      "url": "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.ascii?precipitation_amount%5B17516:1:17524%5D%5B240%5D%5B650%5D",
+      "status": 200,
+      "bytes": 661,
+      "sha256": "5fac8cd1018adde39987b48bccc176d72d788ec4fda43d1f8d8ffa7c7b1aed41"
+    },
+    {
+      "observedAt": "2026-12-26T22:46:37.584687+00:00",
+      "url": "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.das",
+      "status": 200,
+      "bytes": 3799,
+      "sha256": "ee4f70b6dbd561367cbd167a4fe17b136d1e093cb75c11ec4ce65f22f60a3348"
+    },
+    {
+      "observedAt": "2026-12-26T22:46:37.509136+00:00",
+      "url": "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.dds",
+      "status": 200,
+      "bytes": 396,
+      "sha256": "d4732f34132e181095902aaff6f1c661054ab2aa4ca55154177c171ca50f912e"
+    },
+    {
+      "observedAt": "2026-12-26T22:46:37.729720+00:00",
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&page_size=49&sort_key=-start_date",
+      "status": 200,
+      "bytes": 178194,
+      "sha256": "d194e2032bbc791d8fa738b0101dd336c9ee930bb059dc6d7829b5f6b85a41ee"
+    },
+    {
+      "observedAt": "2026-12-26T22:47:00.741781+00:00",
+      "url": "https://ftp.prism.oregonstate.edu/time_series/us/an/4km/ppt/daily/2026/prism_ppt_us_25m_20261225.zip",
+      "status": 200,
+      "bytes": 1499213,
+      "sha256": "eb37265bda09b6018a0d21c33ada158df3cd0fb08daf39cb31808f96e208f020"
+    },
+    {
+      "observedAt": "2026-12-26T22:46:37.846351+00:00",
+      "url": "https://ftp.prism.oregonstate.edu/time_series/us/an/4km/ppt/daily/2026/",
+      "status": 200,
+      "bytes": 87638,
+      "sha256": "89dd2989786ee7f376a882226ac32709718bff0d21a33ed6b603e1f0b306ef67"
+    }
+  ]
+}

@@ -126,11 +126,20 @@ async function checkTemperaturePreview(page){
   assert(await page.locator('.sc-candidate-drawer').evaluate(el=>el.open));
   await prcp.click();
   assert.match(await sample.innerText(),/34\.8 mm/);
+  const note=page.locator('#sc-keep-note');
+  await note.fill('Check the multi-day report');
+  await max.press('Enter');assert.equal(await note.inputValue(),'');
+  await note.fill('Maximum missing');
+  await prcp.press('Space');assert.equal(await note.inputValue(),'Check the multi-day report');
   await sample.locator('.sc-observation-source>summary').click();
   const source=await fullReport(page,'Download sources and request details');
   assert.equal(source.hazardGroup,'temperature');assert.equal(source.selectedSeries.key,'PRCP');
   await page.locator('#sc-keep-result').click();
-  const rainFacts=Object.fromEntries((await fullReport(page)).keptResults.at(-1).facts);
+  const keptRain=(await fullReport(page)).keptResults.at(-1);
+  assert.equal(keptRain.note,'Check the multi-day report');
+  const rainFacts=Object.fromEntries(keptRain.facts);
+  await max.click();assert.equal(await note.inputValue(),'Maximum missing');
+  await prcp.click();assert.equal(await note.inputValue(),'');
   assert.equal(rainFacts['Series ID'],'PRCP');assert.equal(rainFacts['Measurement fit'],source.measurementFit);
   assert.equal(rainFacts['Trace'],'1');assert.equal(rainFacts['Multi-day reports'],'1');
   assert.match(source.measurementFit,/Daily precipitation.*temperature/);
@@ -231,8 +240,8 @@ async function checkSelectionAndAccess(page){
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',request=>{if(request.url().includes('/data/on-demand/'))loads.push(request.url());});
     await page.goto(new URL('#inventory?compare=ghcn_daily,stage_iv',url).href);
-    await page.waitForFunction(()=>document.querySelector('#comparison').open&&document.activeElement===document.querySelector('#comparison summary'));
-    const bounds=await page.locator('#comparison summary').boundingBox();
+    await page.waitForFunction(()=>document.querySelector('#comparison').open&&document.activeElement===document.querySelector('#comparison > summary'));
+    const bounds=await page.locator('#comparison > summary').boundingBox();
     assert(bounds.y>=0&&bounds.y+bounds.height<=900,'shared comparison must open on screen');
     const rights=await page.locator('#commercial').evaluate(el=>{
       const style=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d');

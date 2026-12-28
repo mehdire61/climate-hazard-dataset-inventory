@@ -1,0 +1,765 @@
+{
+  "checkedOn": "2026-12-26",
+  "product": "G02156 v1 ASCII, current filename valid dates at 00 UTC",
+  "through": "2026-12-26",
+  "yearDirectories": 66,
+  "expectedGridDays": 23665,
+  "listedGridDays": 23611,
+  "missingGridDays": 54,
+  "allEligibleAsciiMissingDates": [
+    "1997-02-16",
+    "1997-08-27",
+    "1998-02-21",
+    "1998-10-19",
+    "2000-01-22",
+    "2000-08-14",
+    "2000-10-18",
+    "2001-08-10",
+    "2001-09-12",
+    "2001-10-03",
+    "2001-12-17",
+    "2003-12-09",
+    "2005-06-05",
+    "2005-07-05",
+    "2005-10-12",
+    "2006-07-05",
+    "2006-07-06",
+    "2006-07-07",
+    "2006-07-08",
+    "2007-03-14",
+    "2007-03-15",
+    "2008-03-12",
+    "2009-03-27",
+    "2014-10-21",
+    "2014-10-22",
+    "2014-10-23",
+    "2015-04-19",
+    "2017-11-04",
+    "2017-11-05"
+  ],
+  "partialAsciiGapsByDate": {
+    "2004-11-13": [
+      "4km"
+    ],
+    "2005-02-11": [
+      "4km"
+    ],
+    "2005-11-18": [
+      "24km"
+    ],
+    "2006-03-04": [
+      "24km"
+    ],
+    "2012-05-17": [
+      "24km"
+    ]
+  },
+  "grids": {
+    "24km": {
+      "first": "1997-02-05",
+      "last": "2026-12-26",
+      "directories": 30,
+      "expectedDays": 10917,
+      "listedDays": 10885,
+      "missingDays": 32,
+      "missingDates": [
+        "1997-02-16",
+        "1997-08-27",
+        "1998-02-21",
+        "1998-10-19",
+        "2000-01-22",
+        "2000-08-14",
+        "2000-10-18",
+        "2001-08-10",
+        "2001-09-12",
+        "2001-10-03",
+        "2001-12-17",
+        "2003-12-09",
+        "2005-06-05",
+        "2005-07-05",
+        "2005-10-12",
+        "2005-11-18",
+        "2006-03-04",
+        "2006-07-05",
+        "2006-07-06",
+        "2006-07-07",
+        "2006-07-08",
+        "2007-03-14",
+        "2007-03-15",
+        "2008-03-12",
+        "2009-03-27",
+        "2012-05-17",
+        "2014-10-21",
+        "2014-10-22",
+        "2014-10-23",
+        "2015-04-19",
+        "2017-11-04",
+        "2017-11-05"
+      ],
+      "versions": {
+        "1.1": {
+          "first": "1997-02-05",
+          "last": "2004-02-23",
+          "files": 2563
+        },
+        "1.2": {
+          "first": "2004-02-24",
+          "last": "2014-12-02",
+          "files": 3918
+        },
+        "1.3": {
+          "first": "2014-12-03",
+          "last": "2026-12-26",
+          "files": 4404
+        }
+      },
+      "leapYearsWithDays060And366": [
+        2000,
+        2004,
+        2008,
+        2012,
+        2016,
+        2020,
+        2024
+      ]
+    },
+    "4km": {
+      "first": "2004-02-25",
+      "last": "2026-12-26",
+      "directories": 23,
+      "expectedDays": 8341,
+      "listedDays": 8322,
+      "missingDays": 19,
+      "missingDates": [
+        "2004-11-13",
+        "2005-02-11",
+        "2005-06-05",
+        "2005-07-05",
+        "2005-10-12",
+        "2006-07-05",
+        "2006-07-06",
+        "2006-07-07",
+        "2006-07-08",
+        "2007-03-14",
+        "2007-03-15",
+        "2008-03-12",
+        "2009-03-27",
+        "2014-10-21",
+        "2014-10-22",
+        "2014-10-23",
+        "2015-04-19",
+        "2017-11-04",
+        "2017-11-05"
+      ],
+      "versions": {
+        "1.2": {
+          "first": "2004-02-25",
+          "last": "2014-12-02",
+          "files": 3918
+        },
+        "1.3": {
+          "first": "2014-12-03",
+          "last": "2026-12-26",
+          "files": 4404
+        }
+      },
+      "leapYearsWithDays060And366": [
+        2004,
+        2008,
+        2012,
+        2016,
+        2020,
+        2024
+      ]
+    },
+    "1km": {
+      "first": "2014-12-03",
+      "last": "2026-12-26",
+      "directories": 13,
+      "expectedDays": 4407,
+      "listedDays": 4404,
+      "missingDays": 3,
+      "missingDates": [
+        "2015-04-19",
+        "2017-11-04",
+        "2017-11-05"
+      ],
+      "versions": {
+        "1.3": {
+          "first": "2014-12-03",
+          "last": "2026-12-26",
+          "files": 4404
+        }
+      },
+      "leapYearsWithDays060And366": [
+        2016,
+        2020,
+        2024
+      ]
+    }
+  },
+  "allPublishedAsciiExceptionsMatch": true,
+  "samples": [
+    {
+      "grid": "1km",
+      "validDate": "2024-02-29",
+      "minorVersion": "1.3",
+      "dataLogDate": "2024-02-28",
+      "processing": "Wed Feb 28 22:00:54 2024",
+      "name": "ims2024060_00UTC_1km_v1.3.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 2976782,
+      "fullDownload": false
+    },
+    {
+      "grid": "1km",
+      "validDate": "2026-12-26",
+      "minorVersion": "1.3",
+      "dataLogDate": "2026-12-25",
+      "processing": "Fri Dec 25 22:00:20 2026",
+      "name": "ims2026360_00UTC_1km_v1.3.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 2819278,
+      "fullDownload": false
+    },
+    {
+      "grid": "24km",
+      "validDate": "2000-12-31",
+      "minorVersion": "1.1",
+      "dataLogDate": "2000-12-30",
+      "processing": "Sat Dec 30 22:55:01 2000",
+      "name": "ims2000366_00UTC_24km_v1.1.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 26572,
+      "fullDownload": false
+    },
+    {
+      "grid": "24km",
+      "validDate": "2004-02-23",
+      "minorVersion": "1.1",
+      "dataLogDate": "2004-02-22",
+      "processing": "Sun Feb 22 21:42:00 2004",
+      "name": "ims2004054_00UTC_24km_v1.1.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 27386,
+      "fullDownload": false
+    },
+    {
+      "grid": "24km",
+      "validDate": "2004-02-24",
+      "minorVersion": "1.2",
+      "dataLogDate": "2004-02-23",
+      "processing": "Mon Feb 23 20:37:33 2004",
+      "name": "ims2004055_00UTC_24km_v1.2.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 27429,
+      "fullDownload": false
+    },
+    {
+      "grid": "24km",
+      "validDate": "2004-11-13",
+      "minorVersion": "1.2",
+      "dataLogDate": "2004-11-12",
+      "processing": "Fri Nov 12 21:13:09 2004",
+      "name": "ims2004318_00UTC_24km_v1.2.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 26880,
+      "fullDownload": false
+    },
+    {
+      "grid": "24km",
+      "validDate": "2014-12-02",
+      "minorVersion": "1.2",
+      "dataLogDate": "2014-12-01",
+      "processing": "Mon Dec  1 22:12:36 2014",
+      "name": "ims2014336_00UTC_24km_v1.2.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 27415,
+      "fullDownload": false
+    },
+    {
+      "grid": "24km",
+      "validDate": "2026-12-26",
+      "minorVersion": "1.3",
+      "dataLogDate": "2026-12-25",
+      "processing": "Fri Dec 25 22:01:25 2026",
+      "name": "ims2026360_00UTC_24km_v1.3.asc.gz",
+      "bytesRead": 27357,
+      "bytesListed": 27357,
+      "fullDownload": true,
+      "rawCodeCounts": {
+        "0": 258403,
+        "1": 498940,
+        "2": 187769,
+        "3": 19530,
+        "4": 83934
+      }
+    },
+    {
+      "grid": "4km",
+      "validDate": "2004-02-29",
+      "minorVersion": "1.2",
+      "dataLogDate": "2004-02-28",
+      "processing": "Tue Mar  9 14:59:23 2004",
+      "name": "ims2004060_00UTC_4km_v1.2.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 431672,
+      "fullDownload": false
+    },
+    {
+      "grid": "4km",
+      "validDate": "2012-05-17",
+      "minorVersion": "1.2",
+      "dataLogDate": "2012-05-16",
+      "processing": "Wed May 16 20:44:29 2012",
+      "name": "ims2012138_00UTC_4km_v1.2.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 473604,
+      "fullDownload": false
+    },
+    {
+      "grid": "4km",
+      "validDate": "2014-12-03",
+      "minorVersion": "1.3",
+      "dataLogDate": "2014-12-02",
+      "processing": "Tue Dec  2 22:04:05 2014",
+      "name": "ims2014337_00UTC_4km_v1.3.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 440361,
+      "fullDownload": false
+    },
+    {
+      "grid": "4km",
+      "validDate": "2026-12-26",
+      "minorVersion": "1.3",
+      "dataLogDate": "2026-12-25",
+      "processing": "Fri Dec 25 22:01:16 2026",
+      "name": "ims2026360_00UTC_4km_v1.3.asc.gz",
+      "bytesRead": 2048,
+      "bytesListed": 439641,
+      "fullDownload": false
+    }
+  ],
+  "receipts": {
+    "1km-2014": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2014/",
+      "checksAtUTC": "2026-12-26T23:16:01+00:00",
+      "sha256": "dcaa8b7efb5af04893f4f081f3cd6ce40390f74a4f1a2e793d8cebad9178c33a"
+    },
+    "1km-2015": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2015/",
+      "checksAtUTC": "2026-12-26T23:16:14+00:00",
+      "sha256": "dcd1f2c90a1233ab54d8f26f2d3c2898d9c7f3d288ff519bf9252179048d776b"
+    },
+    "1km-2016": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2016/",
+      "checksAtUTC": "2026-12-26T23:16:15+00:00",
+      "sha256": "f85b6ce42bc99c3e7bbd4d98a745af7c02bd3d557c5819eb19e72df7a248d0c7"
+    },
+    "1km-2017": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2017/",
+      "checksAtUTC": "2026-12-26T23:16:16+00:00",
+      "sha256": "579cd1a81ce6f8e73a467d2533f05d7b3068c4c4e1df16d6dcecc0efcecf393e"
+    },
+    "1km-2018": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2018/",
+      "checksAtUTC": "2026-12-26T23:16:18+00:00",
+      "sha256": "7775ce0f1fb7e659bc8cc1b861dbd60ab906d3d3fe6dc72c3d1cc1c1623841e6"
+    },
+    "1km-2019": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2019/",
+      "checksAtUTC": "2026-12-26T23:16:19+00:00",
+      "sha256": "102f237d8761609b054ae872b2d340051edfdbfcac29dd6a390daa308b35b6f1"
+    },
+    "1km-2020": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2020/",
+      "checksAtUTC": "2026-12-26T23:16:20+00:00",
+      "sha256": "c991b8f5515cdd75de0c68acc1a7015b68ae779431ccf4418cf6f6ec48744465"
+    },
+    "1km-2021": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2021/",
+      "checksAtUTC": "2026-12-26T23:16:22+00:00",
+      "sha256": "6eb99ab2718c474c09aee12c39bfad047f8b04285fa5f1acd13e9763e47f14e0"
+    },
+    "1km-2022": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2022/",
+      "checksAtUTC": "2026-12-26T23:16:23+00:00",
+      "sha256": "80c66549f0997d56dc25332984353a175e9a7b762ee50bb65be536f3151ffd35"
+    },
+    "1km-2023": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2023/",
+      "checksAtUTC": "2026-12-26T23:16:24+00:00",
+      "sha256": "5f60bcf4ebffee89684ce94515594e8df436bb1362f158f11ec60c92ad94057d"
+    },
+    "1km-2024": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2024/",
+      "checksAtUTC": "2026-12-26T23:16:26+00:00",
+      "sha256": "f54fc6a65d3419c4639c5773e487395a2cd6a70e4646b1e33e1ff1d6cb3ddc2c"
+    },
+    "1km-2025": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2025/",
+      "checksAtUTC": "2026-12-26T23:16:27+00:00",
+      "sha256": "4e39c75524fc5e2da5693a6e6bec9943573787af50381a9cf5c9cee26dbeeb6d"
+    },
+    "1km-2026": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2026/",
+      "checksAtUTC": "2026-12-26T23:15:59+00:00",
+      "sha256": "62a1c68c88aa754561b0accae895b056fb305684f2883b53d7d94f8bc9c1d653"
+    },
+    "1km": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/",
+      "checksAtUTC": "2026-12-26T23:15:58+00:00",
+      "sha256": "c93643bb7bfd1cbffc9cf7bf16ae58577fa17b32d193155d0233ba10d578b645"
+    },
+    "24km-1997": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/1997/",
+      "checksAtUTC": "2026-12-26T23:16:01+00:00",
+      "sha256": "8b34fc1399a0c69501b0255bbe1d132e5222aabff373389e0cc8c0c64f348403"
+    },
+    "24km-1998": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/1998/",
+      "checksAtUTC": "2026-12-26T23:16:02+00:00",
+      "sha256": "88737ec6626e54afcdc4b8d2175a174f12d4073d42a74d1c6bdff185b23a9a6d"
+    },
+    "24km-1999": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/1999/",
+      "checksAtUTC": "2026-12-26T23:16:02+00:00",
+      "sha256": "a5b6b488b73e392d564e8e2ae05254259363886796be2c2ab72a611a2b9f1403"
+    },
+    "24km-2000": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2000/",
+      "checksAtUTC": "2026-12-26T23:16:03+00:00",
+      "sha256": "3bc740bc5791c1c401f56f3fc1077f87d8ba8b85ce029c788e4c97dab6dd9a95"
+    },
+    "24km-2001": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2001/",
+      "checksAtUTC": "2026-12-26T23:16:03+00:00",
+      "sha256": "f537735adc3461105ade24ea6734b51df1d3dd6b8e193dc90658ec0acd962457"
+    },
+    "24km-2002": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2002/",
+      "checksAtUTC": "2026-12-26T23:16:03+00:00",
+      "sha256": "92a9e27447eb50e1e7a848c99ce858eedc1406a3259e76c84687c6225a9fce20"
+    },
+    "24km-2003": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2003/",
+      "checksAtUTC": "2026-12-26T23:16:04+00:00",
+      "sha256": "9427bb2b54b047828e0060a8cc793d82d87ac29084099a6c172ab8c981867c37"
+    },
+    "24km-2004": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2004/",
+      "checksAtUTC": "2026-12-26T23:15:59+00:00",
+      "sha256": "d63dde66dcc5ec3e09ee481fbf45735659650cf82ae49879be1469faf0bc3568"
+    },
+    "24km-2005": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2005/",
+      "checksAtUTC": "2026-12-26T23:16:04+00:00",
+      "sha256": "d851d937b9c72fab3223e03195b3f0e2861b2050414d3d87717db2bdbdde18b7"
+    },
+    "24km-2006": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2006/",
+      "checksAtUTC": "2026-12-26T23:16:05+00:00",
+      "sha256": "f65ed89219ceca3dfa15924084f5c2a9a125a447f8578c3149ab56f6cd881f92"
+    },
+    "24km-2007": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2007/",
+      "checksAtUTC": "2026-12-26T23:16:06+00:00",
+      "sha256": "0eff8db51a0adab8e7b3dd4f20865d465006647e5d2ee092153bf2f56cef46c0"
+    },
+    "24km-2008": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2008/",
+      "checksAtUTC": "2026-12-26T23:16:07+00:00",
+      "sha256": "9a3f1b28d51a242d191c00da71153ea4ef00d030825abb996d77880ae5246ca4"
+    },
+    "24km-2009": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2009/",
+      "checksAtUTC": "2026-12-26T23:16:08+00:00",
+      "sha256": "6b2ad4ab3f911a2aaf5a9c28f6c076cf3bf1b9f80b3c89bf79512ddb782c7de2"
+    },
+    "24km-2010": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2010/",
+      "checksAtUTC": "2026-12-26T23:16:09+00:00",
+      "sha256": "7838f29773fb763c38c919c8eb82a3a39814dccd9e59fd2abc100db81ff80cc3"
+    },
+    "24km-2011": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2011/",
+      "checksAtUTC": "2026-12-26T23:16:10+00:00",
+      "sha256": "4be158b5f492fb666586c8a3bcc53081edda23065946a70c6aa5e59da82cd7cf"
+    },
+    "24km-2012": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2012/",
+      "checksAtUTC": "2026-12-26T23:16:11+00:00",
+      "sha256": "d331e3bc632c3f2862a47e6cb9dfcc147954ac300c341f6020df74e40cb99a30"
+    },
+    "24km-2013": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2013/",
+      "checksAtUTC": "2026-12-26T23:16:12+00:00",
+      "sha256": "7c935f4f2e867d75144c5f9692aa67a49924b802f712844cea504d4477b93484"
+    },
+    "24km-2014": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2014/",
+      "checksAtUTC": "2026-12-26T23:16:00+00:00",
+      "sha256": "9d00d2dd6163d7d3cf417321428716cba80c4667c600a2ba3819283add2f437c"
+    },
+    "24km-2015": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2015/",
+      "checksAtUTC": "2026-12-26T23:16:13+00:00",
+      "sha256": "f9b1283703b2d3780227725f2168932af904053f888b0bcfe52a1e0ca98d0548"
+    },
+    "24km-2016": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2016/",
+      "checksAtUTC": "2026-12-26T23:16:14+00:00",
+      "sha256": "3f67677ca779463420764c03df3e6e8066990ebc6d772eac3fa6dbd4b4632f88"
+    },
+    "24km-2017": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2017/",
+      "checksAtUTC": "2026-12-26T23:16:16+00:00",
+      "sha256": "be7755e9cdfc4a552213b14efb8ca0e44b10fc280edc93ff5e8540a6b56f3c47"
+    },
+    "24km-2018": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2018/",
+      "checksAtUTC": "2026-12-26T23:16:17+00:00",
+      "sha256": "3e063d794fb044652d9a75e5882e08f4b6e73524c2f2fc5cc3d8c2f497a5a344"
+    },
+    "24km-2019": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2019/",
+      "checksAtUTC": "2026-12-26T23:16:18+00:00",
+      "sha256": "904b15f7d21b80067acaf0fdc1c1523003861aa10dba104c0a91c84ecc67a74c"
+    },
+    "24km-2020": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2020/",
+      "checksAtUTC": "2026-12-26T23:16:19+00:00",
+      "sha256": "5a25671237476e0a4fd52175e03be00cbe68a648fa55ea5ef381adedbefaafa3"
+    },
+    "24km-2021": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2021/",
+      "checksAtUTC": "2026-12-26T23:16:21+00:00",
+      "sha256": "57d44c5ced098b44b30895c62d8ddc931947d57bbc55d73c779eaedc09da7508"
+    },
+    "24km-2022": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2022/",
+      "checksAtUTC": "2026-12-26T23:16:22+00:00",
+      "sha256": "1edbde4def770a4a4e5acd27971aa15a12108395bf40ebd8896a412469039994"
+    },
+    "24km-2023": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2023/",
+      "checksAtUTC": "2026-12-26T23:16:23+00:00",
+      "sha256": "e3af4fe6a5b8867a7c2e320dd948cbc90b7bc1a64cade75e646f5c68dae7eef6"
+    },
+    "24km-2024": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2024/",
+      "checksAtUTC": "2026-12-26T23:16:25+00:00",
+      "sha256": "acc98f61e517bfe56441e32a027b124119872a86df31c389ecef5563f4c6f3c0"
+    },
+    "24km-2025": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2025/",
+      "checksAtUTC": "2026-12-26T23:16:26+00:00",
+      "sha256": "9b1302739c6b658d68395eba4cd1cd5686c1e4b1b8c0f1372e80fee5257a8007"
+    },
+    "24km-2026": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2026/",
+      "checksAtUTC": "2026-12-26T23:15:36+00:00",
+      "sha256": "fb21f98b93c48a4500c4323948704fe71ebe0f5d3ae82ecb074521157be7cc10"
+    },
+    "24km": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/",
+      "checksAtUTC": "2026-12-26T23:15:56+00:00",
+      "sha256": "8d3848c09f0be13a746f1461764a5cc6bbbcd62e74c0050acfbd8fcc698183d4"
+    },
+    "4km-2004": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2004/",
+      "checksAtUTC": "2026-12-26T23:15:59+00:00",
+      "sha256": "38101d50805deacc506b789dd44cb2354af01d0b2cbf6d6edbc0aeef5710f8b3"
+    },
+    "4km-2005": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2005/",
+      "checksAtUTC": "2026-12-26T23:16:05+00:00",
+      "sha256": "8d8636c4bcb7f9f629631f40a54ee5292d3ff2badc397e56062b05d03236ccba"
+    },
+    "4km-2006": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2006/",
+      "checksAtUTC": "2026-12-26T23:16:06+00:00",
+      "sha256": "fa43faf52063bd75ea2646a8074502aa7c55c28ef5e3d48002eb7fe886a4e6c5"
+    },
+    "4km-2007": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2007/",
+      "checksAtUTC": "2026-12-26T23:16:07+00:00",
+      "sha256": "88f7d4529e33b273c5b7d525f6375d5e8c50fda3df0f89453c97fe32e51beffd"
+    },
+    "4km-2008": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2008/",
+      "checksAtUTC": "2026-12-26T23:16:08+00:00",
+      "sha256": "05adad2a0b128fbe42ad195e0ac2ce97e8bab70735b1f14101a5e7c9eff3bece"
+    },
+    "4km-2009": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2009/",
+      "checksAtUTC": "2026-12-26T23:16:08+00:00",
+      "sha256": "a58e8e327319fa687707f93c86a945e9edf12f9052605ea89db7739f840d7af6"
+    },
+    "4km-2010": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2010/",
+      "checksAtUTC": "2026-12-26T23:16:09+00:00",
+      "sha256": "25e92c6bdb14067010dfbac8bf925c1fdb929ffc46c773356ae50162d48ea1ff"
+    },
+    "4km-2011": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2011/",
+      "checksAtUTC": "2026-12-26T23:16:10+00:00",
+      "sha256": "fa62f328e905feed13e0588f04ab35d395c27c3e207f1e72aa9ebf43549e5f8b"
+    },
+    "4km-2012": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2012/",
+      "checksAtUTC": "2026-12-26T23:16:11+00:00",
+      "sha256": "053f39748728dc0889c3520c497010c94167b01a2db94f985db2dcd3711991c8"
+    },
+    "4km-2013": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2013/",
+      "checksAtUTC": "2026-12-26T23:16:12+00:00",
+      "sha256": "1557a7b297f650924b5e1b95fea64b72b6abfebb13f9fbf99be0676bfe7a4bb3"
+    },
+    "4km-2014": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2014/",
+      "checksAtUTC": "2026-12-26T23:16:00+00:00",
+      "sha256": "31e8d727d6e22277e91b28f0ffcee98d621ca1818b947dcd3b65f9ab9a482f50"
+    },
+    "4km-2015": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2015/",
+      "checksAtUTC": "2026-12-26T23:16:13+00:00",
+      "sha256": "9690d9ee9a8997c28baeb0fcf4837463de28e80d10f2c7d3ad16ce196b4ef5d0"
+    },
+    "4km-2016": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2016/",
+      "checksAtUTC": "2026-12-26T23:16:15+00:00",
+      "sha256": "43f082ab89484fddd2530cef6848cac6e02eed6bb32993b1fba2970eb51fb202"
+    },
+    "4km-2017": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2017/",
+      "checksAtUTC": "2026-12-26T23:16:16+00:00",
+      "sha256": "79e035db691074798e18c88eec7c25fcd2fb210d6b228323921306bed97b9576"
+    },
+    "4km-2018": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2018/",
+      "checksAtUTC": "2026-12-26T23:16:17+00:00",
+      "sha256": "dcd6ab728de92bcaaa2c47744e47ca54eedbc2c5e03ec6d78f640dcaf850e6cb"
+    },
+    "4km-2019": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2019/",
+      "checksAtUTC": "2026-12-26T23:16:19+00:00",
+      "sha256": "25b2a5232e4cb5125fd0d4513da56ff727021297a64fa5ca1a76adda6ab13c1e"
+    },
+    "4km-2020": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2020/",
+      "checksAtUTC": "2026-12-26T23:16:20+00:00",
+      "sha256": "982cbc5fb8b307fad7b709498f8421f20242167c229ca3b069d9ca204d5a4fe8"
+    },
+    "4km-2021": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2021/",
+      "checksAtUTC": "2026-12-26T23:16:21+00:00",
+      "sha256": "ac1b12c776358b79bd956240a4646797fb7ac402c3ba93c5733edb3fe90440da"
+    },
+    "4km-2022": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2022/",
+      "checksAtUTC": "2026-12-26T23:16:22+00:00",
+      "sha256": "baee9f003160a38220badbb5bd68768552fedcb66bfbd5699ffcbfa5fa5d7390"
+    },
+    "4km-2023": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2023/",
+      "checksAtUTC": "2026-12-26T23:16:24+00:00",
+      "sha256": "f29e11f0aebf33d669d5f361036ec4b5c2b0fa73b5874195b22c94f995933dcd"
+    },
+    "4km-2024": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2024/",
+      "checksAtUTC": "2026-12-26T23:16:25+00:00",
+      "sha256": "9c827f1b93aee5bd835c95b8ba243eb2f8cb2a0f4881680d1601949558392ab7"
+    },
+    "4km-2025": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2025/",
+      "checksAtUTC": "2026-12-26T23:16:27+00:00",
+      "sha256": "d77e631e053265d53c81cb7194cb1944ac6ea3e03953dbb50a3fe14d9e2e8247"
+    },
+    "4km-2026": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2026/",
+      "checksAtUTC": "2026-12-26T23:15:58+00:00",
+      "sha256": "e04a70e5e3972b99375d81c374574458cafb51797b3656ab86cbc4b863713483"
+    },
+    "4km": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/",
+      "checksAtUTC": "2026-12-26T23:15:57+00:00",
+      "sha256": "30495b0f2bfb774ab723563a2f456091a9b92b99162fa01c8ef74b58a9d4e3bf"
+    },
+    "metadata": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/metadata/",
+      "checksAtUTC": "2026-12-26T23:16:18+00:00",
+      "sha256": "eadaaff77322e419da1d4ed34c013473f6d38929b1eee615dfec5e2dc5ade7d3"
+    },
+    "missing": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/metadata/G02156_missing_files.txt",
+      "checksAtUTC": "2026-12-26T23:16:23+00:00",
+      "sha256": "1c2f8d42175c5845ddbb02586d2e4d0c335a007964e658a24bb4e5927c30227a"
+    },
+    "root": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/",
+      "checksAtUTC": "2026-12-26T23:15:36+00:00",
+      "sha256": "9fdb9e02a13c4abd2ffdf8aab4724afaec5d91a987761ffb7fad26ddc78289aa"
+    },
+    "sample-1km-20240229": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2024/ims2024060_00UTC_1km_v1.3.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:49+00:00",
+      "sha256": "c17d9b11fb480342ff0edb155e9de56be3d1dc8a0f8cf3893a71bdf4d2b73978"
+    },
+    "sample-1km-20261226": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/1km/2026/ims2026360_00UTC_1km_v1.3.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:48+00:00",
+      "sha256": "ee98c402336c240f044628cee07d1c5365578a102139ca2810987ec59fe185c8"
+    },
+    "sample-24km-20001231": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2000/ims2000366_00UTC_24km_v1.1.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:45+00:00",
+      "sha256": "4da8da813666f8a10f89c43ade8d63b18bd10b01f1fd3676ff11c4a5e4225bd0"
+    },
+    "sample-24km-20040223": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2004/ims2004054_00UTC_24km_v1.1.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:45+00:00",
+      "sha256": "85c0281f6d2b13268e4b0e631cffccd65003081e465a2bf9f77a126ce87ef213"
+    },
+    "sample-24km-20040224": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2004/ims2004055_00UTC_24km_v1.2.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:45+00:00",
+      "sha256": "63bdee25216bfe87e2a214bba731db94335059ee4985fc5ac95e77e70eeff899"
+    },
+    "sample-24km-20041113": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2004/ims2004318_00UTC_24km_v1.2.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:46+00:00",
+      "sha256": "fcd48258ad8c35be8bf7c0aa8c31a827bbfcbaed174a40e1e59df5b31a459095"
+    },
+    "sample-24km-20141202": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2014/ims2014336_00UTC_24km_v1.2.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:46+00:00",
+      "sha256": "06755e37f6212fa8a9c5de9d2001c4fe91516cba533590df6ec40dd660683fdc"
+    },
+    "sample-24km-20261226": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/24km/2026/ims2026360_00UTC_24km_v1.3.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:44+00:00",
+      "sha256": "3f3b747ad7b76442e4542eb70b3131eb0efb3cfe300691848953ba08746560b5"
+    },
+    "sample-4km-20040229": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2004/ims2004060_00UTC_4km_v1.2.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:47+00:00",
+      "sha256": "757574b757ddd9eaf3f4d8fbdffbb0a9f824692fb200cec477300b6e794019d7"
+    },
+    "sample-4km-20120517": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2012/ims2012138_00UTC_4km_v1.2.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:48+00:00",
+      "sha256": "f41a9f0bab689613bbe946b1a069edbca50eeabd3807d87c732155e6e0e1c8b6"
+    },
+    "sample-4km-20141203": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2014/ims2014337_00UTC_4km_v1.3.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:48+00:00",
+      "sha256": "344747c765f99a514be50ca7f27b18670e54638ea6e9fb8c8813134a044c5e38"
+    },
+    "sample-4km-20261226": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/4km/2026/ims2026360_00UTC_4km_v1.3.asc.gz",
+      "checksAtUTC": "2026-12-26T23:17:47+00:00",
+      "sha256": "63fa29fe0f99ba769913f0a0f9bedd435d26e3d7cedcb0c7490cd310af5b8878"
+    }
+  }
+}

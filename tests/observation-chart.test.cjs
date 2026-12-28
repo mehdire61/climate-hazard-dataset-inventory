@@ -145,3 +145,33 @@ test('isolated readings and duplicate dates cannot create a continuous series', 
   assert.equal(duplicate.kind, 'points');
   assert.equal(duplicate.expected, null);
 });
+
+test('only valid reporting dates within the preview can supply maxima and tied maxima',()=>{
+  const window={start:'2024-02-29',end:'2024-03-01'};
+  const input=[
+    {time:'2024-02-29',value:0},{time:'2024-03-01',value:0},
+    {time:'2024-02-30',value:101},{time:'2024-03-01garbage',value:102},
+    {time:'2024-03-02',value:103},{time:'2024-02-28',value:104}
+  ];
+  const c=model(daily('PRCP',input),window,'ghcn_daily');
+  assert.equal(c.rows.length,6);assert.equal(c.expected,null);assert.equal(c.sum,null);
+  assert.equal(c.numeric.length,2);assert.equal(c.peak.value,0);
+  assert.deepEqual(c.peakRows.map(r=>r.time),['2024-02-29','2024-03-01']);
+  const invalid=model(daily('PRCP',input),{...window,start:'2024-02-30'},'ghcn_daily');
+  assert.equal(invalid.peak,null);assert.equal(invalid.expected,null);
+});
+test('a sub-slot window with no native sample time cannot establish complete coverage',()=>{
+  const window={startTime:'2024-02-29T00:01:00Z',endTime:'2024-02-29T00:05:00Z'};
+  const c=model({key:'water_level',cadenceMs:sixMinutes,points:[]},window,'noaa_coops_water_level');
+  assert.equal(c.expected,0);assert.equal(c.complete,false);assert.deepEqual(c.missing,[]);
+  const fraction=model({key:'water_level',cadenceMs:0.5,points:[]},window,'noaa_coops_water_level');
+  assert.equal(fraction.expected,null);
+});
+test('missing trace flags alone and overflowing accumulations cannot create a numeric total',()=>{
+  const missing=model(daily('SNOW',[point(1,null,{measurementFlag:'T'})]),twoDays,'ghcn_daily');
+  assert.equal(missing.traceCount,1);assert.equal(missing.sum,null);assert.equal(missing.peak,null);
+  const trace=model(daily('SNOW',[point(1,0,{measurementFlag:'T'})]),twoDays,'ghcn_daily');
+  assert.equal(trace.sum,0);assert(trace.lowerBound);assert.equal(trace.peak,null);
+  const extreme=model(daily('PRCP',[point(1,1e308),point(2,1e308)]),twoDays,'ghcn_daily');
+  assert.equal(extreme.sum,null);assert.equal(extreme.complete,false);assert.equal(extreme.peakRows.length,2);
+});

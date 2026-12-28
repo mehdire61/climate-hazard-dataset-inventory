@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "review_date": "2026-12-11",
-  "catalog_revision": "v0.4 | 2026-12-13 | Scientific and technical review",
+  "review_date": "2026-12-26",
+  "catalog_revision": "v0.4 | 2026-12-26 | Maintenance review of station and grid records",
   "scope": "Documented dates and extents for dataset discovery; actual files or station observations require a separate check.",
   "date_policy": "Historical inclusive calendar dates, ending no later than today in UTC. Monthly/annual/event/scenario support remains explicit; dates are not converted into daily availability.",
   "spatial_policy": "WGS84 longitude/latitude. Regional boxes are conservative screening bounds. A generalized Natural Earth country layer provides a coarse land check only; a possible mask conflict is never a firm no-data finding.",
@@ -1423,10 +1423,11 @@
         "F06",
         "F34",
         "R26_USGS",
-        "R26_USGS_OKINAWA"
+        "R26_USGS_OKINAWA",
+        "USGS_SEPARATE_PEAKS"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "A nearby gauge may drain a different catchment. Daily mean discharge is not an instantaneous flood peak."
     },
@@ -3096,17 +3097,19 @@
         "intervals": [],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "Record-specific monthly or annual coverage; actual time series uninspected."
+        "note": "Check each station and time step. The same 1,653 IDs appear in both directories, but 11 monthly and 27 annual series are empty."
       },
       "access_requirement": "provider_terms",
       "access_note": "Direct text or ZIP download",
       "evidence_ids": [
         "F16",
         "F17",
-        "F18"
+        "F18",
+        "PSMSL_20261217_MONTHLY",
+        "PSMSL_20261217_ANNUAL"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Monthly and annual mean sea levels do not resolve storm-surge peaks."
     },
@@ -3136,10 +3139,11 @@
       "access_note": "Earth Engine ImageCollection GLOBAL_FLOOD_DB/MODIS_EVENTS/V1 or the provider's documented download route",
       "evidence_ids": [
         "F19",
-        "F20"
+        "F20",
+        "GFD_20261226_OBJECTS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-17",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "A missing mapped event is not evidence that a site remained dry. Check event footprint, dates and clear-view bands.",
       "web_recheck": {
@@ -3170,18 +3174,27 @@
             "end": "2023-12-31"
           }
         ],
-        "uncertain_windows": [],
+        "uncertain_windows": [
+          {
+            "start": "2024-01-01",
+            "end": "2024-01-09",
+            "reason": "Both the CSV and GeoPackage contain 5,503 matching report IDs and date pairs. Reports 5503–5506 overlap 1–9 January 2024 despite the December 2023 release label. These records do not establish coverage of the rest of January."
+          }
+        ],
         "known_through": null,
-        "note": "Documented v0.9.0 inventory window; assess event dates individually."
+        "note": "The stated inventory ends in December 2023. Check individual reports near that boundary."
       },
       "access_requirement": "provider_terms",
       "access_note": "Archive download",
       "evidence_ids": [
         "F21",
-        "F22"
+        "F22",
+        "DFO_RECORDS_090",
+        "DFO_TERMS_090",
+        "DFO_DOI_TERMS_090"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "No report does not establish absence of flooding; reporting is uneven."
     },
@@ -3440,8 +3453,8 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-09-30",
-        "note": "Solutions combine irregular sampling within each monthly window. For June–September 2026, only solution timestamps are confirmed.",
+        "known_through": "2026-10-31",
+        "note": "Solutions integrate irregular sampling. For June–October 2026 only the nominal solution timestamps were verified.",
         "solution_calendar": [
           {
             "month": "2002-04",
@@ -5008,6 +5021,12 @@
             "timestamp": "2026-09-16",
             "samplingStart": null,
             "samplingEnd": null
+          },
+          {
+            "month": "2026-10",
+            "timestamp": "2026-10-16",
+            "samplingStart": null,
+            "samplingEnd": null
           }
         ]
       },
@@ -5027,8 +5046,8 @@
         "JPL_CRI_V4_TIME_AXIS",
         "JPL_MASCON_REFERENCE"
       ],
-      "curation_reviewed_on": "2026-12-08",
-      "catalog_documentation_checked_on": "2026-12-08",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Displayed grid spacing is not independent measurement resolution; no single-site water-storage truth is implied."
     },
@@ -5067,8 +5086,20 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-23",
-        "note": "Global daily file coverage combines Terra MOD14 and Aqua MYD14 Collection 6.1. Dates between the listed intervals have zero granules on both platforms. A listed day can have a partial swath or a single platform. Check the local overpass and fire mask."
+        "known_through": "2026-12-26",
+        "note": "Only Aqua contributes after December 1, 2026. Dates between intervals have no listed swaths from either platform. Check the local overpass, fire mask and observation opportunities.",
+        "qualifications": [
+          {
+            "start": "2026-12-01",
+            "end": "2026-12-01",
+            "reason": "The last Terra MOD14 swath ends at 14:00 UTC on December 1, 2026. Aqua continued. Check actual overpasses before comparing detection counts."
+          },
+          {
+            "start": "2026-12-26",
+            "end": "2026-12-26",
+            "reason": "At review, Aqua MYD14 was listed only through 09:50 UTC on December 26, 2026. Check for later files."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download; authentication depends on distribution",
@@ -5084,10 +5115,13 @@
         "R26_MOD14",
         "CMR_MYD14_STATUS",
         "V03_MOD14_DAYS",
-        "V03_MYD14_DAYS"
+        "V03_MYD14_DAYS",
+        "TERRA_EOS_20261201",
+        "MOD14_FINAL_061",
+        "MYD14_20261226"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-30",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "No detection can reflect cloud, overpass timing or detection limits; choose standard science versus NRT deliberately."
     },
@@ -5106,19 +5140,31 @@
         "intervals": [
           {
             "start": "2012-01-19",
+            "end": "2012-03-24"
+          },
+          {
+            "start": "2012-03-26",
             "end": null
           }
         ],
         "uncertain_windows": [],
-        "known_through": null,
-        "note": "Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Select the platform and processing stream. Check provider files for the latest available date.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90,
+        "known_through": "2026-12-26",
+        "note": "Suomi NPP began at 02:48 UTC on a calibration day. March 25, 2012 has no global file. Select the platform, processing version and local overpass.",
         "qualifications": [
           {
             "start": "2012-01-19",
             "end": "2012-01-19",
             "reason": "The first Suomi NPP swaths on January 19 include instrument calibration. NASA recommends January 20, 2012 as the effective science start."
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-02",
+            "reason": "The final Suomi NPP VNP14IMG.002 swath ends November 2, 2026 at 14:00 UTC. NOAA-20 and NOAA-21 continued."
+          },
+          {
+            "start": "2026-12-26",
+            "end": "2026-12-26",
+            "reason": "At review the latest NOAA-20 and NOAA-21 swaths ended at 17:48 UTC on December 26, 2026. Check for later files."
           }
         ]
       },
@@ -5138,12 +5184,16 @@
         "ATLAS_FIRE_LAADS_ARCHIVE_RETENTION_PLAN",
         "ATLAS_FIRE_VIIRS_GUIDE_1_2",
         "ATLAS_FIRE_FIRMS_TYPE_FIX",
-        "R26_VIIRS"
+        "R26_VIIRS",
+        "VIIRS_VNP14IMG_LAST",
+        "VIIRS_VJ1_20261226",
+        "VIIRS_VJ2_20261226",
+        "VIIRS_C2_TIMELINE"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
-      "note": "S-NPP distribution ceased on 2026-11-02 per NOAA; this does not establish the end of all VIIRS products."
+      "note": "The final Suomi NPP VNP14IMG.002 swath ends November 2, 2026 at 14:00 UTC. NOAA-20 and NOAA-21 continued."
     },
     "mcd64a1": {
       "support_type": "grid",
@@ -5164,7 +5214,7 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-09-30",
+        "known_through": "2026-10-31",
         "publication_policy": {
           "kind": "mcd64a1_monthly",
           "checked_on": "2026-11-14",
@@ -5173,7 +5223,7 @@
             "https://cmr.earthdata.nasa.gov/search/collections.json?concept_id=C2565786756-LPCLOUD"
           ]
         },
-        "note": "MCD64A1 Collection 061 metadata checked 2026-11-16 begin 2000-11-01; selected file contents remain uninspected. A CMR latest-start-date query for MCD64A1.061 collection C2565786756-LPCLOUD, checked 2026-11-14, returned a September 2026 granule ending 2026-09-30. This is a kept metadata horizon, not a dataset end date or proof that later files cannot exist. Source: https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565786756-LPCLOUD&page_size=1&sort_key=-start_date . Monthly file publication and per-pixel usable dates require inspection; earlier months are not guaranteed available."
+        "note": "CMR listings checked 2026-12-26 reach October 2026. Inspect the tile’s burn date, uncertainty, quality flags and usable observation window. Terra stopped in December. Future production of this combined product is unconfirmed."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download; authentication depends on distribution",
@@ -5181,10 +5231,12 @@
         "FIRE10",
         "FIRE11",
         "A05",
-        "R26_MCD64A1"
+        "R26_MCD64A1",
+        "TERRA_EOS_20261201",
+        "MCD64A1_202610"
       ],
-      "curation_reviewed_on": "2026-11-16",
-      "catalog_documentation_checked_on": "2026-11-16",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Burn day estimates and uncertainty are distinct from active-fire detection times."
     },
@@ -6393,10 +6445,11 @@
         "FIRE14",
         "FIRE15",
         "FIRE16",
-        "R26_MTBS"
+        "R26_MTBS",
+        "MTBS_APRIL_2025"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-01",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Coverage is threshold-selected large fires, not all burned area. Check event perimeter and assessment dates."
     },
@@ -6422,14 +6475,14 @@
           {
             "start": "1997-01-01",
             "end": "2001-12-31",
-            "reason": "Some GFED 5.1 variables begin in 2002; select the variable/file before assuming early coverage."
+            "reason": "Emissions archives start in 1997. The ecosystem archive with monthly burned area starts in 2002. Check the actual variable before using earlier years."
           }
         ],
         "known_through": null,
-        "note": "Frozen DOI snapshot; the fire-type core starts in 2002 and extensions are separate."
+        "note": "The fixed Zenodo record covers emissions from 1997. Ecosystem files begin in 2002."
       },
       "access_requirement": "provider_terms",
-      "access_note": "Provider download; authentication depends on distribution",
+      "access_note": "Public whole-archive downloads from the fixed Zenodo record.",
       "evidence_ids": [
         "FIRE07",
         "FIRE08",
@@ -6437,10 +6490,10 @@
         "V021_LINEAGE_05",
         "R26_LICENSE_gfed_5_1"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-01",
-      "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
-      "note": "Daily emissions timing involves model-based disaggregation; monthly burned area is a different variable."
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
+      "basis": "The record, ZIP directories and selected NetCDF fields were compared for the fixed Zenodo release. Sampling cannot establish valid values for a project.",
+      "note": "Use GFED5.1_ecosystem.zip for monthly burned area (2002–2022). The Zenodo description also lists burned area in GFED5.1_monthly.zip, but the 1997, 2001 and 2022 files checked there contain emissions and no burned-area field."
     },
     "gpm_imerg_final_v07b": {
       "support_type": "grid",
@@ -6520,7 +6573,19 @@
           }
         ],
         "known_through": null,
-        "note": "documented 1998–2019 record; boundary timestamps can include 1997-12-31."
+        "note": "documented 1998–2019 record; boundary timestamps can include 1997-12-31.",
+        "qualifications": [
+          {
+            "start": "1997-12-31",
+            "end": "1997-12-31",
+            "reason": "The first TRMM 3B42 V7 interval begins at 22:30 UTC on 1997-12-31. Only the last 90 minutes of that UTC day overlap the record."
+          },
+          {
+            "start": "2019-12-31",
+            "end": "2019-12-31",
+            "reason": "The last TRMM 3B42 V7 interval ends just before 22:30 UTC on 2019-12-31. The final 90 minutes of that UTC day fall outside the record."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download or API",
@@ -6528,10 +6593,13 @@
         "A06",
         "A04",
         "A05",
-        "V021_LINEAGE_02"
+        "V021_LINEAGE_02",
+        "TRMM_FIRST_INTERVAL",
+        "TRMM_LAST_INTERVAL",
+        "TRMM_LEAP_WINDOWS"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-01",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Match three-hour interval support and units before computing totals or evaluating extremes."
     },
@@ -6986,7 +7054,7 @@
           }
         ],
         "known_through": null,
-        "note": "Guide says 1841; collection metadata starts 1842-10-25; exact earliest record remains unresolved. The catalog has no verified latest archive date. Check records for the requested period.",
+        "note": "The guide mentions 1841. Collection metadata and the first sampled CSV rows start October 25, 1842. The latest archive date is unverified. Use ISO_TIME to filter fixes by UTC date.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -6998,10 +7066,12 @@
         "A23",
         "A25",
         "V021_LINEAGE_07",
-        "R26_IBTRACS"
+        "R26_IBTRACS",
+        "IBTRACS_20261226_EP",
+        "IBTRACS_20261226_SP"
       ],
-      "curation_reviewed_on": "2026-11-15",
-      "catalog_documentation_checked_on": "2026-11-01",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Distance from a track is not a wind footprint or site hazard intensity; agency conventions and completeness vary."
     },
@@ -11639,6 +11709,16 @@
             "name": "Pacific archived track cell",
             "bounds": [
               140,
+              15,
+              145,
+              20
+            ],
+            "start": "1949-01-01"
+          },
+          {
+            "name": "Pacific archived track cell",
+            "bounds": [
+              140,
               20,
               145,
               25
@@ -12197,10 +12277,12 @@
         "A18",
         "ATLAS_ATM_S35",
         "R26_HURDAT",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NHC_2025_ATLANTIC",
+        "NHC_2025_PACIFIC"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Best tracks are not complete local wind fields; six-hourly and special fixes need consistent handling."
     },
@@ -12223,7 +12305,7 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-10-01",
+        "known_through": "2026-12-01",
         "publication_policy": {
           "kind": "merra2_monthly",
           "checked_on": "2026-11-14",
@@ -12232,7 +12314,7 @@
             "https://gmao.gsfc.nasa.gov/gmao-products/merra-2/faq_merra-2/"
           ]
         },
-        "note": "The latest M2I1NXASM daily file listed on November 24, 2026 contains hourly timestamps through October 1 at 23:00 UTC. Check the current listing for later dates."
+        "note": "The latest listed daily file ends at 23:00 UTC on December 1, 2026. Check the archive for later dates."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download or API",
@@ -12240,10 +12322,13 @@
         "A20",
         "A05",
         "ATLAS_ATM_S13",
-        "V03_MERRA_LISTING"
+        "V03_MERRA_LISTING",
+        "MERRA2_20261201",
+        "MERRA2_FILE_SPEC",
+        "MERRA2_DOI_TITLE"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Hourly instantaneous modeled diagnostics should not be treated as observed peak gusts."
     },
@@ -12261,24 +12346,39 @@
         "kind": "range",
         "intervals": [
           {
-            "start": "1997-01-01",
+            "start": "1995-06-01",
             "end": null
           }
         ],
         "uncertain_windows": [],
         "known_through": null,
         "access_route_end": "2016-12-31",
-        "access_route_note": "The selected ORNL CMR collection C2763353619-ORNL_CLOUD ends 2016-12-31 (metadata rechecked 2026-11-14). Producer GFED4s extends to 2025 with a different post-2016 active-fire emissions method; later dates require a separately verified producer file/release. The full GFED4s family is not excluded. Sources: https://cmr.earthdata.nasa.gov/search/collections.json?concept_id=C2763353619-ORNL_CLOUD ; https://www.globalfiredata.org/data.html",
-        "note": "Archived file families have different support. The selected ORNL access method is finite; later producer GFED4s emissions extensions must not be confused with the same burned-area-derived archive."
+        "access_route_note": "The selected ORNL archive ends in 2016. Later producer GFED4s estimates through 2025 use a different active-fire emissions method. They are not excluded, but require a separate producer file and version check.",
+        "note": "Select the file family. Monthly burned area starts in June 1995, daily burned area starts in August 2000 and annual GFED4.1s HDF5 files cover 1997–2015.",
+        "qualifications": [
+          {
+            "start": "1995-06-01",
+            "end": "1996-12-31",
+            "reason": "Before 1997, this archive lists only monthly GFED4.0 burned area without small fires. No GFED4.1s emissions files cover these years."
+          },
+          {
+            "start": "2016-01-01",
+            "end": "2016-12-31",
+            "reason": "The 2016 search returns monthly burned area and emission factors. Annual GFED4.1s HDF5 files end in 2015. The guide and CMR differ on 2016 text estimates. Inspect those files separately."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider download or API",
       "evidence_ids": [
         "FIRE09",
-        "V021_LINEAGE_06"
+        "V021_LINEAGE_06",
+        "ORNL_R1_FILE_GUIDE",
+        "GFED_MQ_199506",
+        "GFED4_1S_ANNUAL"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-01",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Monthly products, temporal scaling factors and separate daily burned-area files are distinct."
     },
@@ -12329,12 +12429,19 @@
           },
           {
             "start": "2022-10-23",
-            "end": null
+            "end": "2026-12-01"
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-22",
-        "note": "The global daily granule listing contains record gaps. A listed day can have files for only some tiles. Check the project tile, cloud, polar darkness and QA flags. Global CMR day counts checked November 24, 2026 cover the record through November 22. Dates between intervals have no listed daily file in this collection."
+        "known_through": null,
+        "note": "The final day has partial coverage. There are no MOD10A1 files between the listed intervals. On listed days, check the project tile, cloud, polar darkness and quality flags.",
+        "qualifications": [
+          {
+            "start": "2026-12-01",
+            "end": "2026-12-01",
+            "reason": "Terra stopped collecting data during December 1, 2026. Only 199 MOD10A1 granules were listed worldwide, compared with 298 on November 30. Check your tile and its quality flags."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Provider download or API",
@@ -12343,10 +12450,12 @@
         "A05",
         "R26_MOD10A1",
         "REV2_MOD10_LATEST",
-        "V03_MOD10_DAYS"
+        "V03_MOD10_DAYS",
+        "TERRA_EOS_20261201",
+        "MOD10A1_FINAL_061"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Daily product cadence does not guarantee valid daily snow observations at this point."
     },
@@ -12373,21 +12482,159 @@
             "end": null
           }
         ],
-        "uncertain_windows": [],
-        "known_through": null,
-        "note": "The 24 km ASCII grid begins February 5, 1997. The finer grids start later, with 4 km on February 25, 2004 and 1 km on December 3, 2014. Check the chosen grid and minor version for individual files. A current archive lookup is needed to establish the latest available date.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "uncertain_windows": [
+          {
+            "start": "1997-02-16",
+            "end": "1997-02-16",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "1997-08-27",
+            "end": "1997-08-27",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "1998-02-21",
+            "end": "1998-02-21",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "1998-10-19",
+            "end": "1998-10-19",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2000-01-22",
+            "end": "2000-01-22",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2000-08-14",
+            "end": "2000-08-14",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2000-10-18",
+            "end": "2000-10-18",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2001-08-10",
+            "end": "2001-08-10",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2001-09-12",
+            "end": "2001-09-12",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2001-10-03",
+            "end": "2001-10-03",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2001-12-17",
+            "end": "2001-12-17",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2003-12-09",
+            "end": "2003-12-09",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2005-06-05",
+            "end": "2005-06-05",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2005-07-05",
+            "end": "2005-07-05",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2005-10-12",
+            "end": "2005-10-12",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2006-07-05",
+            "end": "2006-07-08",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2007-03-14",
+            "end": "2007-03-15",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2008-03-12",
+            "end": "2008-03-12",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2009-03-27",
+            "end": "2009-03-27",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2014-10-21",
+            "end": "2014-10-23",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2015-04-19",
+            "end": "2015-04-19",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          },
+          {
+            "start": "2017-11-04",
+            "end": "2017-11-05",
+            "reason": "No IMS ASCII file was listed on any available grid for part or all of the requested period. Check GeoTIFF and NetCDF separately."
+          }
+        ],
+        "known_through": "2026-12-26",
+        "note": "ASCII listings reach December 26, 2026. The 24 km grid starts February 5, 1997. The finer grids start later, with 4 km on February 25, 2004 and 1 km on December 3, 2014. Use the valid date in each current filename.",
+        "qualifications": [
+          {
+            "start": "2004-11-13",
+            "end": "2004-11-13",
+            "reason": "On 2004-11-13, the 4 km ASCII file is missing. The 24 km file is listed. Check resolution before changing grids."
+          },
+          {
+            "start": "2005-02-11",
+            "end": "2005-02-11",
+            "reason": "On 2005-02-11, the 4 km ASCII file is missing. The 24 km file is listed. Check resolution before changing grids."
+          },
+          {
+            "start": "2005-11-18",
+            "end": "2005-11-18",
+            "reason": "On 2005-11-18, the 24 km ASCII file is missing. The 4 km file is listed. Check resolution before changing grids."
+          },
+          {
+            "start": "2006-03-04",
+            "end": "2006-03-04",
+            "reason": "On 2006-03-04, the 24 km ASCII file is missing. The 4 km file is listed. Check resolution before changing grids."
+          },
+          {
+            "start": "2012-05-17",
+            "end": "2012-05-17",
+            "reason": "On 2012-05-17, the 24 km ASCII file is missing. The 4 km file is listed. Check resolution before changing grids."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider download or API",
       "evidence_ids": [
         "CRYO02",
         "ATLAS_SITE_SRC03",
-        "REV021_SUPPORT_IMS"
+        "REV021_SUPPORT_IMS",
+        "IMS_ASCII_EXCEPTIONS_20261226",
+        "IMS_ASCII_20261226"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Select the spatial grid explicitly; archive dates for 24 km do not prove 4 km or 1 km availability.",
       "web_recheck": {
@@ -12413,16 +12660,21 @@
         "intervals": [],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "A check of the four provider layers on 2026-11-15 found dated reports from 1897-04-03. Other records have missing or uncertain dates, so this is not a firm archive start. Search events and inspect date uncertainty; the website launch date does not exclude historical events."
+        "note": "On December 26, 2026 the earliest dated COOLR record was April 3, 1897. Undated reports can fall outside the apparent range. Check the event date and its uncertainty."
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider download or API",
       "evidence_ids": [
         "LAND01",
-        "LAND02"
+        "LAND02",
+        "COOLR_REPORTS_POLYGONS_DATES",
+        "COOLR_REPORTS_POINTS_DATES",
+        "COOLR_EVENTS_POLYGONS_DATES",
+        "COOLR_EVENTS_POINTS_DATES",
+        "LHASA_V2_TRAINING"
       ],
-      "curation_reviewed_on": "2026-11-13",
-      "catalog_documentation_checked_on": "2026-11-03",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "No report is not evidence of no landslide. Trigger scope differs between contributing inventories."
     },
@@ -12467,10 +12719,11 @@
         "V021_LINEAGE_03",
         "V021_LINEAGE_04",
         "R26_LHASA",
-        "LHASA_V2_ARCHIVE_GUIDE"
+        "LHASA_V2_ARCHIVE_GUIDE",
+        "LHASA_V2_TRAINING"
       ],
-      "curation_reviewed_on": "2026-11-17",
-      "catalog_documentation_checked_on": "2026-11-17",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Archived probabilities support relative hazard ranking. Version 1.1 class outputs and live model services are separate records."
     },
@@ -12494,7 +12747,7 @@
         ],
         "uncertain_windows": [],
         "known_through": null,
-        "note": "Activation, acquisition and asset dates require lookup. The catalog has no verified latest archive date. Check records for the requested period.",
+        "note": "Search the activation portal for historical products. The public API omits some older activations. Check the event, image and delivery dates individually.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12505,10 +12758,12 @@
         "OBS02",
         "OBS03",
         "OBS04",
-        "R26_CEMS"
+        "R26_CEMS",
+        "CEMS_RAPID_PAGE_20261226",
+        "CEMS_EMSR517_2021"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "No activation does not mean no flood. Confirm the selected product and evidence supporting modeled versus observed layers."
     },
@@ -12531,10 +12786,8 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": null,
-        "note": "A STAC search dates the acquisitions and assets it returns for the project. Check the local revisit and coverage of those assets.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "known_through": "2026-12-26",
+        "note": "A STAC search dates the acquisitions and assets it returns for the project. Inspect the local revisit and usable coverage. Global dates do not guarantee a pass."
       },
       "access_requirement": "registration_or_terms",
       "access_note": "STAC asset discovery/download, dedicated web portal, REST API, WMS; API authentication depends on route",
@@ -12545,10 +12798,14 @@
         "OBS09",
         "REV021_SUPPORT_GFM_ARCHIVE",
         "R26_GFM",
-        "GFM_AHR_REFERENCE"
+        "GFM_AHR_REFERENCE",
+        "GFM_STAC_RANGE_20261226",
+        "GFM_STAC_DATELINE",
+        "GFM_STAC_FIJI",
+        "GFM_EQUI7_T3"
       ],
-      "curation_reviewed_on": "2026-12-08",
-      "catalog_documentation_checked_on": "2026-12-08",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "This is not activation-based Rapid Mapping. Acquisition overlap alone is not a valid flood classification at the site."
     },
@@ -12572,7 +12829,27 @@
         "kind": "unknown",
         "intervals": [
           {
-            "start": "2022-12-16",
+            "start": "2023-03-28",
+            "end": "2023-05-19"
+          },
+          {
+            "start": "2023-05-22",
+            "end": "2023-07-10"
+          },
+          {
+            "start": "2023-07-26",
+            "end": "2023-08-15"
+          },
+          {
+            "start": "2023-08-17",
+            "end": "2023-09-21"
+          },
+          {
+            "start": "2023-09-27",
+            "end": "2024-10-16"
+          },
+          {
+            "start": "2024-10-18",
             "end": null
           }
         ],
@@ -12580,13 +12857,18 @@
           {
             "start": "2022-12-16",
             "end": "2023-03-27",
-            "reason": "Collection metadata starts 2022-12-16, but the earliest version D granule listed on 2026-11-15 starts 2023-03-28. Check files for this earlier interval."
+            "reason": "Collection metadata begin December 16, 2022. No Version D granules were listed before March 28, 2023. Check the provider before using the earlier interval."
           }
         ],
-        "known_through": null,
-        "note": "Version D collection start and first listed granule are distinct. Coverage depends on the satellite pass and valid retrievals. The catalog has no verified latest archive date. Check records for the requested period.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "known_through": "2026-12-22",
+        "note": "The global Version D listing has gaps. File dates do not establish a pass over the project or valid retrievals. Check the cycle, pass and acquisition time.",
+        "qualifications": [
+          {
+            "start": "2023-03-28",
+            "end": "2023-03-29",
+            "reason": "Version D listings begin late on March 28, before the March 30 calibration phase. Check cycle 474 files and flags individually."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Earthdata granule search, PO.DAAC subscriber or authenticated cloud/download",
@@ -12596,10 +12878,12 @@
         "OBS15",
         "R26_SWOT_L2_HR_Raster_D",
         "SWOT_HANDBOOK",
-        "SWOT_RASTER_D_WSE_PDD"
+        "SWOT_RASTER_D_WSE_PDD",
+        "SWOT_D2_NOTE_20261120",
+        "SWOT_RASTER_20261222"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Inspect swath, pixel quality and water-body support; granule discovery does not establish a valid water elevation. A 21-day orbit repeat is not a guaranteed local observation cadence.",
       "web_recheck": {
@@ -12630,7 +12914,31 @@
         "kind": "unknown",
         "intervals": [
           {
-            "start": "2022-12-16",
+            "start": "2023-03-28",
+            "end": "2023-05-19"
+          },
+          {
+            "start": "2023-05-22",
+            "end": "2023-07-10"
+          },
+          {
+            "start": "2023-07-26",
+            "end": "2023-08-15"
+          },
+          {
+            "start": "2023-08-17",
+            "end": "2023-09-21"
+          },
+          {
+            "start": "2023-09-27",
+            "end": "2023-12-24"
+          },
+          {
+            "start": "2023-12-28",
+            "end": "2024-10-16"
+          },
+          {
+            "start": "2024-10-18",
             "end": null
           }
         ],
@@ -12638,13 +12946,18 @@
           {
             "start": "2022-12-16",
             "end": "2023-03-27",
-            "reason": "Collection metadata starts 2022-12-16, but the earliest version D granule listed on 2026-11-15 starts 2023-03-28. Check files for this earlier interval."
+            "reason": "Collection metadata begin December 16, 2022. No Version D granules were listed before March 28, 2023. Check the provider before using the earlier interval."
           }
         ],
-        "known_through": null,
-        "note": "Version D collection start and first listed granule are distinct. Coverage depends on the satellite pass and valid retrievals. The catalog has no verified latest archive date. Check records for the requested period.",
-        "latest_availability": "unchecked",
-        "recent_window_days": 90
+        "known_through": "2026-12-22",
+        "note": "The global Version D listing has gaps. File dates do not establish a pass over the project or valid retrievals. Check the cycle, pass and acquisition time.",
+        "qualifications": [
+          {
+            "start": "2023-03-28",
+            "end": "2023-03-29",
+            "reason": "Version D listings begin late on March 28, before the March 30 calibration phase. Check cycle 474 files and flags individually."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Earthdata granule search, PO.DAAC subscriber or authenticated cloud/download",
@@ -12655,10 +12968,12 @@
         "OBS15",
         "R26_SWOT_L2_HR_RiverSP_D",
         "SWOT_HANDBOOK",
-        "SWOT_RIVER_D_WSE_PDD"
+        "SWOT_RIVER_D_WSE_PDD",
+        "SWOT_D2_NOTE_20261120",
+        "SWOT_RIVERSP_20261222"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "The river must be represented in the prior river database; swath discovery alone does not establish a valid node/reach value. A 21-day orbit repeat is not a guaranteed local observation cadence.",
       "web_recheck": {
@@ -12762,10 +13077,11 @@
         "R26_MRMS",
         "R2_MRMS_NOAA",
         "SCS_MRMS_04",
-        "V03_MRMS_OPERATIONS"
+        "V03_MRMS_OPERATIONS",
+        "MRMS_GRID_HEADERS"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-12-10",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Choose accumulation and refresh separately; radar-only QPE is distinct from multi-sensor passes."
     },
@@ -12835,20 +13151,13 @@
         "kind": "range",
         "intervals": [
           {
-            "start": "2015-01-01",
+            "start": "2020-10-14",
             "end": null
           }
         ],
-        "uncertain_windows": [
-          {
-            "start": "2014-01-01",
-            "end": "2014-12-31",
-            "reason": "NOAA documents operational MRMS deployment in 2014. An exact start for this field is not established; earlier research/NMQ products and archives need separate verification."
-          }
-        ],
+        "uncertain_windows": [],
         "known_through": null,
-        "note": "The operational transition year (2014) is uncertain for individual fields. Research and NMQ predecessors are separate records. The selected AWS archive begins 2020-10-14. Check field, domain and pass for historical dates.",
-        "access_route_start": "2020-10-14",
+        "note": "Operational MultiSensor QPE began on 2020-10-14 with MRMS v12.0. Earlier locally gauge-corrected radar QPE is a different product. Check the first available accumulation for the selected domain and pass.",
         "latest_availability": "unchecked",
         "recent_window_days": 90
       },
@@ -12862,10 +13171,11 @@
         "R26_MRMS",
         "R2_MRMS_NOAA",
         "SCS_MRMS_04",
-        "V03_MRMS_OPERATIONS"
+        "V03_MRMS_OPERATIONS",
+        "MRMS_GRID_HEADERS"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-12-13",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Gauge input, latency and processing pass differ; do not borrow radar-only cadence."
     },
@@ -12945,8 +13255,15 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-09-30",
-        "note": "On 2026-11-16, NCAR listed records through 2026-09-30. Newer files may exist. This archive adds Alaska and Puerto Rico in April 2017. Verify the first valid day and cell in the selected files."
+        "known_through": "2026-11-30",
+        "note": "NCAR’s archive record reaches November 30, 2026. The UCAR search page still ends August 31, 2023. Alaska and Puerto Rico enter this archive in April 2017. Check the first valid day and cell.",
+        "qualifications": [
+          {
+            "start": "2001-12-31",
+            "end": "2001-12-31",
+            "reason": "NCAR’s collection interval starts at 12:00:01 UTC on December 31, 2001. Verify the first valid accumulation before using that day."
+          }
+        ]
       },
       "access_requirement": "route_dependent",
       "access_note": "Selected archive or provider download; not tested",
@@ -12956,10 +13273,12 @@
         "OBS28",
         "R26_STAGE4",
         "PRO26_STAGE4_PROCESSING",
-        "NOAA_STAGE4_SOURCE"
+        "NOAA_STAGE4_SOURCE",
+        "STAGE_IV_DOI_20261217",
+        "STAGE_IV_CKAN_20261209"
       ],
-      "curation_reviewed_on": "2026-11-30",
-      "catalog_documentation_checked_on": "2026-11-25",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Match RFC mosaic, accumulation and mask. Alaska and Puerto Rico cannot inherit the earlier CONUS start."
     },
@@ -13040,8 +13359,15 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-07-31",
-        "note": "The latest dated event in the checked 2026 file is 2026-07-31. Newer months require an updated file check; the archive is published after reporting and review."
+        "known_through": "2026-08-31",
+        "note": "The latest hail report in the inspected November 2026 release starts on 2026-08-31. This is a reporting snapshot. Check newer revisions, event times and location completeness.",
+        "qualifications": [
+          {
+            "start": "2026-05-01",
+            "end": "2026-06-30",
+            "reason": "The November 19 snapshot has event details but no linked locations for May or June 2026. Check the October 26 pair too. Keep unmatched reports and join each version separately."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider web search or annual compressed CSV tables. This inventory links to metadata and access routes; no event data are embedded.",
@@ -13057,10 +13383,13 @@
         "NWS_MARINE",
         "STORM_FSM",
         "STORM_MHL",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Hail sizes and reporting completeness vary; a reported maximum is not an area-wide hail footprint. No report does not establish no event."
     },
@@ -13097,8 +13426,15 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-07-31",
-        "note": "The latest dated event in the checked 2026 file is 2026-07-31. Newer months require an updated file check; the archive is published after reporting and review."
+        "known_through": "2026-08-27",
+        "note": "The latest tornado report in the inspected November 2026 release starts on 2026-08-27. This is a reporting snapshot. Check newer revisions, event times and location completeness.",
+        "qualifications": [
+          {
+            "start": "2026-05-01",
+            "end": "2026-06-30",
+            "reason": "The November 19 snapshot has event details but no linked locations for May or June 2026. Check the October 26 pair too. Keep unmatched reports and join each version separately."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider web search or annual compressed CSV tables. This inventory links to metadata and access routes; no event data are embedded.",
@@ -13115,10 +13451,13 @@
         "NWS_MARINE",
         "STORM_FSM",
         "STORM_MHL",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Reported path segments and EF ratings are not spatially uniform wind observations. No report does not establish no event."
     },
@@ -13155,8 +13494,15 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-07-31",
-        "note": "The latest dated event in the checked 2026 file is 2026-07-31. Newer months require an updated file check; the archive is published after reporting and review."
+        "known_through": "2026-08-31",
+        "note": "The latest thunderstorm wind report in the inspected November 2026 release starts on 2026-08-31. This is a reporting snapshot. Check newer revisions, event times and location completeness.",
+        "qualifications": [
+          {
+            "start": "2026-05-01",
+            "end": "2026-06-30",
+            "reason": "The November 19 snapshot has event details but no linked locations for May or June 2026. Check the October 26 pair too. Keep unmatched reports and join each version separately."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Provider web search or annual compressed CSV tables. This inventory links to metadata and access routes; no event data are embedded.",
@@ -13171,10 +13517,13 @@
         "NWS_MARINE",
         "STORM_FSM",
         "STORM_MHL",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "Separate measured from estimated gusts and damage reports; reporting bias is substantial. No report does not establish no event."
     },
@@ -13272,10 +13621,11 @@
         "SCS_IEM_01",
         "R26_MRMS",
         "R2_MRMS_NOAA",
-        "V03_MRMS_OPERATIONS"
+        "V03_MRMS_OPERATIONS",
+        "MRMS_GRID_HEADERS"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Dates and extent come from the provider sources cited for this dataset. File and observation checks are separate.",
       "note": "MESH is radar-derived hail-size estimation, not observed hail truth; MESHMax windows are separate products."
     },
@@ -13457,10 +13807,11 @@
         "NRCS_AWDB_API",
         "NRCS_SNOTEL_DIRECTORY",
         "NRCS_SNOTEL_WTEQ_SAMPLE",
-        "USDA_DIGITAL_RIGHTS"
+        "USDA_DIGITAL_RIGHTS",
+        "NRCS_SNOTEL_WTEQ_PERIODS"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Coarse regions enclose coordinates in the cited provider directory, including inactive stations. The cited WTEQ sample verifies three daily values at one site.",
       "note": "Choose a SNOTEL station whose location and elevation represent the project. Verify its daily observations and flags at NRCS.",
       "context_for": [
@@ -13533,10 +13884,11 @@
         "JRC_FLOODMAP_RP100",
         "JRC_FLOODMAP_SAMPLE",
         "JRC_FLOODMAP_NOTICE",
-        "JRC_FLOODMAP_ODBL"
+        "JRC_FLOODMAP_ODBL",
+        "JRC_RP100_ACCESS_20261226"
       ],
-      "curation_reviewed_on": "2026-12-11",
-      "catalog_documentation_checked_on": "2026-12-11"
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26"
     },
     "nohrsc_snodas_daily_swe": {
       "support_type": "grid",
@@ -13630,8 +13982,15 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-23",
-        "note": "Provider-listed missing or erroneous SWE days are excluded. Other dates represent nominal coverage, pending a valid cell in the file."
+        "known_through": "2026-12-26",
+        "note": "Provider-listed missing or erroneous SWE days are excluded. Other dates represent nominal coverage, pending a valid cell in the file.",
+        "qualifications": [
+          {
+            "start": "2014-10-09",
+            "end": "2019-10-10",
+            "reason": "From 2014-10-09 through 2019-10-10, affected SNODAS cells near water bodies and coasts can show false zero SWE. Check the NSIDC repair mask on the unmasked grid and verify grid alignment before using it with a masked file. Treat affected zeros as missing."
+          }
+        ]
       },
       "access_requirement": "provider_terms",
       "access_note": "Public masked daily files from NSIDC.",
@@ -13645,10 +14004,11 @@
         "SNODAS_GAPS",
         "SNODAS_FILES",
         "SNODAS_SAMPLE",
-        "SNODAS_NWS_TERMS"
+        "SNODAS_NWS_TERMS",
+        "SNODAS_MASKED_20261226"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "context_for": [
         "flood",
         "drought"
@@ -13928,8 +14288,8 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-23",
-        "note": "Daily CONUS precipitation begins in 1981. The November 23, 2026 archive contains the dated 4 km precipitation raster. Recent PRISM grids can be revised."
+        "known_through": "2026-12-25",
+        "note": "Daily CONUS precipitation begins in 1981. The checked 4 km archive includes December 25, 2026. Recent grids can change."
       },
       "access_requirement": "provider_terms",
       "access_note": "Choose U.S., 4 km, daily precipitation and a date in the PRISM download service. Retain the supplied raster metadata.",
@@ -13938,10 +14298,11 @@
         "PRISM_CONUS_DAILY_PPT_ACCESS",
         "PRISM_CONUS_DAILY_PPT_REF1",
         "PRISM_CONUS_DAILY_PPT_TERMS",
-        "PRISM_DAILY_20261123"
+        "PRISM_DAILY_20261123",
+        "PRISM_DAILY_20261225"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-30",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Station density, terrain and changing input networks affect local estimates and trends.",
       "context_for": [
@@ -14143,8 +14504,8 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-22",
-        "note": "Daily CONUS precipitation begins in 1979. On November 24, 2026 the provider time axis and a sampled land cell reached November 22. Recent data can be revised."
+        "known_through": "2026-12-24",
+        "note": "Daily CONUS precipitation begins in 1979. The time axis and a sampled Kansas cell reach December 24, 2026. Recent data can change."
       },
       "access_requirement": "provider_terms",
       "access_note": "Choose the pr_YYYY.nc precipitation file for each requested year. Read its coordinates, units, time axis and fill value.",
@@ -14152,10 +14513,11 @@
         "GRIDMET_DAILY_PRECIPITATION_DOC",
         "GRIDMET_DAILY_PRECIPITATION_ACCESS",
         "GRIDMET_DAILY_PRECIPITATION_REF1",
-        "GRIDMET_DAILY_20261122"
+        "GRIDMET_DAILY_20261122",
+        "GRIDMET_DAILY_20261224"
       ],
-      "curation_reviewed_on": "2026-12-11",
-      "catalog_documentation_checked_on": "2026-12-11",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Changing data sources can distort trends in precipitation intensity and frequency. The grid can smooth extremes and sharp gradients across terrain. The latest 60 days are preliminary.",
       "context_for": [
@@ -14186,8 +14548,20 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-20",
-        "note": "January 1, 1979 onward. Public granules were listed through November 20, 2026."
+        "known_through": "2026-12-22",
+        "note": "Hourly timestamps begin at 13:00 UTC on January 1, 1979. The first UTC day is incomplete. The dated listing covers all 24 hours of December 22, 2026 and the first 12 hours of December 23.",
+        "qualifications": [
+          {
+            "start": "1979-01-01",
+            "end": "1979-01-01",
+            "reason": "The first NLDAS-2 File A timestamp is 1979-01-01 13:00 UTC. Only 12 of the 24 hourly Rainf amounts for that UTC day are listed, including the hour ending at 00:00 on January 2. A full-day total is unavailable."
+          },
+          {
+            "start": "2026-12-23",
+            "end": "2026-12-23",
+            "reason": "The December 26 listing contained only 12 of 24 hourly Rainf amounts for December 23 UTC. Check for later files before computing a daily total."
+          }
+        ]
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find hourly File A granules and select total precipitation. Read per-file field names, units and temporal bounds.",
@@ -14195,10 +14569,14 @@
         "NLDAS2_HOURLY_FORCING_PRECIP_DOC",
         "NLDAS2_HOURLY_FORCING_PRECIP_ACCESS",
         "NLDAS2_HOURLY_FORCING_PRECIP_TERMS",
-        "NLDAS2_HOURLY_FORCING_PRECIP_CMR"
+        "NLDAS2_HOURLY_FORCING_PRECIP_CMR",
+        "NLDAS2_FIRST_HOUR",
+        "NLDAS2_FILE_A_20261223",
+        "NLDAS_LEAP_MIDNIGHT",
+        "NLDAS_FILE_A_CELL_METHOD"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-12-10",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Temporal disaggregation depends on available radar, satellite and other inputs. Methods change across regions and eras.",
       "context_for": [
@@ -14267,8 +14645,8 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-17",
-        "note": "The weekly GIS archive begins January 4, 2000. The November 17, 2026 merged shapefile was checked on November 24. D0–D4 polygons occur only where a class is mapped that week."
+        "known_through": "2026-12-22",
+        "note": "Weekly GIS editions start January 4, 2000. The latest checked Tuesday is December 22, 2026. D0–D4 polygons occur only where a class is mapped."
       },
       "access_requirement": "provider_terms",
       "access_note": "Choose the Tuesday edition of the national merged polygon archive. Use an equal-area projection and assign the highest mapped class at each location when calculating exclusive class areas. For the U.S. Virgin Islands, use the separate island assessments linked in the record.",
@@ -14278,10 +14656,11 @@
         "USDM_WEEKLY_DROUGHT_REF1",
         "USDM_WEEKLY_DROUGHT_TERMS",
         "USDM_ISLAND_ASSESSMENTS",
-        "USDM_PACIFIC_ASSESSMENTS"
+        "USDM_PACIFIC_ASSESSMENTS",
+        "USDM_20261222"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Use mutually exclusive polygons for class areas. Overlapping threshold files must not be summed across classes."
     },
@@ -14345,16 +14724,12 @@
           },
           {
             "start": "2026-10-19",
-            "end": "2026-11-18"
-          },
-          {
-            "start": "2026-11-20",
             "end": null
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-22",
-        "note": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. The 2019 safe-mode outage interrupted L-band observations on June 19. Collection resumed July 23 at 22:28 UTC. Enhanced L3 has partial coverage on both boundary days and no daily granules June 20–July 22. In 2022 no L3 daily files were listed August 7–September 19 or September 21. A file was listed September 20 and listings resumed September 22. Global CMR day counts checked November 24, 2026 cover the record through November 22. Dates between intervals have no listed daily file in this collection."
+        "known_through": "2026-12-25",
+        "note": "No daily files were listed between the intervals. SMAP had partial coverage on June 19 and July 23, 2019. In 2022, September 20 has a file between two gaps. October 18, 2026 remains missing. Check retrieval flags on listed days."
       },
       "access_requirement": "earthdata_account",
       "access_note": "Find exact-version granules, then choose the appropriate orbit, grid, soil-moisture field and quality flags.",
@@ -14365,10 +14740,11 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
         "SMAP_2019_RECOVERY",
-        "V03_SMAP_L3_DAYS"
+        "V03_SMAP_L3_DAYS",
+        "SPL3SMP_E_20261225"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Apply retrieval-quality, surface, frozen-ground and radio-frequency-interference flags before spatial averaging.",
       "context_for": [
@@ -14399,7 +14775,7 @@
           }
         ],
         "uncertain_windows": [],
-        "known_through": "2026-11-21",
+        "known_through": "2026-12-24",
         "note": "L4 estimates begin March 31, 2015. During SMAP outages the land model continues to produce estimates. The dated qualifications describe changes in observation input.",
         "qualifications": [
           {
@@ -14429,10 +14805,12 @@
         "SMAP_2019_SAFE_MODE",
         "SMAP_2019_RECOVERY",
         "V03_SMAP_ASSIMILATION",
-        "SMAP_L4_V8_GUIDE"
+        "SMAP_L4_V8_GUIDE",
+        "SPL4SMGP_20261224",
+        "SMAP_L4_MIDNIGHT"
       ],
-      "curation_reviewed_on": "2026-11-24",
-      "catalog_documentation_checked_on": "2026-11-24",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks.",
       "context_for": [
@@ -14509,10 +14887,12 @@
         "MODIS_MOD16A2GF_ACTUAL_ET_ACCESS",
         "MODIS_MOD16A2GF_ACTUAL_ET_REF1",
         "MODIS_MOD16A2GF_ACTUAL_ET_TERMS",
-        "MODIS_MOD16A2GF_ACTUAL_ET_CMR"
+        "MODIS_MOD16A2GF_ACTUAL_ET_CMR",
+        "TERRA_EOS_20261201",
+        "MOD16A2GF_2025"
       ],
-      "curation_reviewed_on": "2026-11-23",
-      "catalog_documentation_checked_on": "2026-11-23",
+      "curation_reviewed_on": "2026-12-26",
+      "catalog_documentation_checked_on": "2026-12-26",
       "basis": "Provider documentation and access evidence are linked in the record.",
       "note": "ET and PET have different meanings. Apply QA, scale and fill rules separately to ET; year-end gap filling introduces latency."
     },

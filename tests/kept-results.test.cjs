@@ -29,6 +29,42 @@ test('a former Rhine footprint is hash checked even when reopened on a U.S. poin
   assert.deepEqual(opened.keptFootprints[hash],geometry);
   await assert.rejects(state.openFile(state.serialize({...project,keptFootprints:{}}),[product],['flood']),/boundary/);
 });
+
+test('a verified historical boundary keeps its hashed representation across repeated saves, including the original active area',async()=>{
+  const shape=SiteGeometry.rectangle(7,47,9,49);
+  const raw={coordinates:shape.coordinates,type:shape.type};
+  const hash=await areas.sha256(JSON.stringify(raw));
+  const q={mode:'area',areaName:'Upper Rhine box',geometry:raw,bufferKm:0,start:query.start,end:query.end};
+  const scope=kept.footprint(q,hash),open=p=>state.openFile(state.serialize(p),[product],['flood']);
+  for(const current of [true,false]){
+    const project={...base,...(current?{query:q}:{keptFootprints:{[hash]:raw}}),keptResults:[{...item,scope}]};
+    const reopened=await open(await open(project));
+    assert.equal(JSON.stringify(reopened.keptFootprints[hash]),JSON.stringify(raw));
+    if(current)assert.deepEqual(reopened.query.geometry,shape);
+    assert.equal(reopened.keptResults[0].scope.geometrySha256,hash);
+    const changed=structuredClone(project);
+    (current?changed.query.geometry:changed.keptFootprints[hash]).coordinates[0][1][0]=8;
+    await assert.rejects(open(changed),/boundary.*SHA-256/);
+  }
+});
+
+test('historical scope and kept time reject impossible calendar dates, distances and scalar coercion',async()=>{
+  const open=record=>state.openFile(state.serialize({...base,keptResults:[record]}),[product],['flood']);
+  for(const keptAt of [123,0,'1','2024-02-30T00:00:00Z',['2024-02-29T12:00:00Z']]){
+    await assert.rejects(open({...item,keptAt}),/invalid kept result/);
+  }
+  for(const change of [{start:'0000-01-01'},{start:'2012-02-30'},{radiusKm:SiteGeometry.limits.maxRadiusKm+1}]){
+    await assert.rejects(open({...item,scope:{...item.scope,...change}}),/invalid kept result/);
+  }
+  const area={mode:'area',areaName:'Historical area',boundaryId:'',start:query.start,end:query.end,bufferKm:0,geometrySha256:'a'.repeat(64)};
+  for(const change of [{geometrySha256:[area.geometrySha256]},{bufferKm:SiteGeometry.limits.maxRadiusKm+1}]){
+    assert.throws(()=>kept.validate({...item,scope:{...area,...change}},[product]),/invalid kept result/);
+  }
+  for(const keptAt of ['2024-02-29T23:59:59.123Z','2024-02-29T23:59:59-05:00']){
+    const restored=await open({...item,keptAt});
+    assert.equal(restored.keptResults[0].keptAt,keptAt);
+  }
+});
 test('unavailable SHA-256 stops verification with recovery instructions, distinct from a mismatched digest',async t=>{
   const battery=require('../data/cases/battery.json');
   const geometry=SiteGeometry.rectangle(7,47,9,49),hash=await areas.sha256(JSON.stringify(geometry));
@@ -177,6 +213,16 @@ test('documented product pairs resolve to their own input note',()=>{
   }
 });
 
+test('LHASA distinguishes possible inventory reuse from common forcing families, with edition guards',()=>{
+  const model={productId:'lhasa_model'};
+  for(const [productId,pattern]of [['nasa_coolr',/Global Landslide Catalog.*event ID/],['gpm_imerg_final_v07b',/does not establish.*Final V07B/],['smap_l4_surface_rootzone_moisture',/Profile wetness differs from volumetric/]]){
+    const pair=[model,{productId}];
+    const notes=kept.sharedInputs(pair);
+    assert.equal(notes.length,1);assert.match(notes[0],pattern);
+    assert.deepEqual(kept.sharedInputs([...pair].reverse()),notes);
+    assert.doesNotMatch(kept.sharedInputs([{...model,edition:'2.1.1'},{productId}]).join(' '),pattern);
+  }
+});
 test('PRISM radar comparisons distinguish the Stage IV blend from the MRMS weighting input',()=>{
   const prism='prism_conus_daily_ppt', stage='stage_iv', radar='mrms_radaronly_qpe';
   const pairs=(...ids)=>kept.sharedInputs(ids.map(productId=>({productId})));
@@ -250,6 +296,19 @@ const pair=[catalogResult(daymet),catalogResult(ghcn)];
 const handoff={...base,selectedId:daymet,keptResults:pair};
 const reopen=doc=>state.openFile(typeof doc==='string'?doc:JSON.stringify(doc),[daymet,ghcn,other],['flood']);
 const freshExport=()=>({...handoff,...kept.lineageExport(pair)});
+
+test('the reviewed DFO release keeps its event-selection link to GFD while old handoffs keep their recorded note',async()=>{
+  const dfo=catalogResult('dfo_event_archive'),gfd=catalogResult('gfd_modis_v1');
+  const [row]=kept.lineageView([dfo,gfd]).current;
+  assert.equal(row.basis,'Event-selection input');
+  assert.ok(row.sources.includes('https://doi.org/10.5281/zenodo.19288171'));
+  assert.ok(row.sources.includes(productsById.get(gfd.productId).documentation_url));
+  const old={...dfo,edition:'v0.9.0, January 1985–December 2023, as listed on the current page'};
+  const earlier={...base,selectedId:old.productId,keptResults:[old,gfd],sharedInputs:['Original event-selection note']};
+  const saved=await state.openFile(state.serialize(earlier),[old.productId,gfd.productId],['flood']);
+  assert.deepEqual(saved.sharedInputs,earlier.sharedInputs);assert.equal(saved.keptResults[0].edition,old.edition);
+  assert.equal(kept.lineageView(saved.keptResults,saved.keptLineage).current[0].basis,'Relationship unverified');
+});
 
 test('same-station lineage distinguishes different elements and different periods',()=>{
   const observation=(key,period)=>({...catalogResult(ghcn),kind:'Station observations',

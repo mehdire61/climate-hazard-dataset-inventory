@@ -47,7 +47,11 @@ node tests/global-basin-browser.cjs http://127.0.0.1:8765/ chromium
 node tests/measurement-browser.cjs http://127.0.0.1:8765/ chromium search
 node tests/availability-browser.cjs http://127.0.0.1:8765/ chromium
 node tests/practitioner-browser.cjs http://127.0.0.1:8765/ chromium
+node tests/reading-browser.cjs http://127.0.0.1:8765/ chromium
+node tests/project-map-browser.cjs http://127.0.0.1:8765/ chromium
 ```
+
+The reading checks exercise all measurement choices, phone shortcuts, project date corrections, recurring gaps, keyboard focus in short and tall dialogs, and fidelity to all 72 catalog records. The project map checks use local assets. The [maintenance review](RELEASE-v0.4.2.md) links the dated provider evidence, including the scope of the file-time and grid checks.
 
 The inventory suite also covers flood scene metadata, gauge and polygon areas, and project handoffs. To check [v0.4 migration](RELEASE-v0.4.md#opening-a-v03-project), open a copy of a v0.3 project. Compare its kept summaries and recorded guidance with the original, then save to a new filename and reopen. Check the current shortlist separately. A successful test run establishes software behavior within the tested cases. Assess provider coverage and scientific suitability separately.
 
@@ -88,6 +92,15 @@ Both grid commands use [grid_http.py](../scripts/grid_http.py). Reads are paced 
 - Preserve USGS `drainage_area` and `contributing_drainage_area` separately in square miles. A missing contributing area stays unknown. Multiply the unrounded value by 2.589988110336 for km². For example, [Buffalo Bayou](https://waterdata.usgs.gov/monitoring-location/USGS-08074000/) reports 336 mi² for both fields, while [James River at New Rockford](https://waterdata.usgs.gov/monitoring-location/USGS-06468000/) reports 714 and 279 mi² respectively.
 - Check the MRMS variable and the actual archive together. [NOAA’s v12.2 table](https://www.nssl.noaa.gov/projects/mrms/operational/tables.php) lists nominal latencies of 20 and 60 minutes for the two MultiSensor passes. [Earlier versions differed](https://inside.nssl.noaa.gov/mrms/build_timeline/). These timings cannot establish how many gauges contributed to a given grid cell.
 - For a UTC day, a backward hourly accumulation includes the hour ending at the following midnight. Compare [NLDAS-2 forcing conventions](https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/NLDAS2_README.pdf#page=22) with each field’s request and its time bounds. Instantaneous fields and running accumulations require different handling.
+
+## Recheck the v0.4.2 candidate
+
+- Compare the [GFED5.1 archive receipts](evidence/access/science/gfed5-archive-review.json) with the [fixed record](https://zenodo.org/records/16794692). The 26, 312 and 21 NetCDF members in the monthly, daily and ecosystem archives exclude macOS metadata. A listed filename does not establish which variables it contains. Compare the stored fields and units after verifying the member digest.
+
+- Inspect [the MRMS sample receipts](evidence/access/mrms-headers.json) for domain, product, time, grid increments and GRIB2 parameter codes. A first file or observed grid spacing cannot establish archive completeness or effective resolution.
+- Match the [NRCS response hashes](evidence/snotel/receipts.json) to the uncompressed responses and compare dates on both the station and daily WTEQ records. Keep the station check open where either interval permits a check. Verify the dated provider values separately.
+- The [Key West fixture](../tests/fixtures/coops/key-west-msl-2017-03-01.json) is the original [NOAA six-minute MSL response](https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=climate_inventory_review&begin_date=20170301+00%3A00&end_date=20170301+23%3A54&datum=MSL&station=8724580&time_zone=gmt&units=metric&format=json) captured 26 December 2026. SHA-256 `40824d61f96c57559aac36605f341944adfe9fd6d837e09e322f45ce0440420c`. A fresh provider response can change. Compare the status, product and [flag definition](https://api.tidesandcurrents.noaa.gov/api/prod/responseHelp.html) before replacing the fixture.
+- Run `node --test tests/access.test.cjs tests/observation-status.test.cjs tests/science-requests.test.cjs tests/catalog-interpretation.test.cjs tests/provider-requests.test.cjs`. Run the complete integration checks above to include the saved steps, comparison, exported brief and USGS peak links.
 
 ## Package a handoff
 

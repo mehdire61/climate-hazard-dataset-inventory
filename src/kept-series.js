@@ -16,16 +16,20 @@
   function timestamp(s,precise){
     check(text(s,24)&&(precise?/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.000)?Z$/:/^\d{4}-\d\d-\d\d$/).test(s),'the date or UTC timestamp');
     const ms=Date.parse(s);
-    check(Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===s.slice(0,10),'the calendar date');
+    check(!s.startsWith('0000-')&&Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===s.slice(0,10),'the calendar date');
     return ms;
   }
-  function flagsFor(flags,id,key){
+  function flagsFor(flags,id,key,unit){
     if(flags===null)return null;
     check(object(flags,flagKeys[id]),'provider flags');
     for(const [name,value] of Object.entries(flags)){
       if(name==='qualifier'&&Array.isArray(value))check(value.length<=32&&value.every(flagText),'USGS qualifiers');
-      else if(name==='timeSeriesId')check(text(value)&&key.startsWith(value+'|'),'the USGS time series');
+      else if(name==='timeSeriesId')check(text(value)&&key===value+'|'+unit,'the USGS time series');
       else check(flagText(value)||name==='sigma'&&Number.isFinite(value),'provider flag values');
+    }
+    if(id==='ghcn_daily'&&typeof flags.attributes==='string'){
+      const parts=flags.attributes.split(',').map(value=>value.trim());
+      check(['measurementFlag','qualityFlag','sourceFlag'].every((name,i)=>(flags[name]||'').trim()===(parts[i]||'')),'the decoded GHCN flags');
     }
     return {...flags,...(Array.isArray(flags.qualifier)?{qualifier:[...flags.qualifier]}:{})};
   }
@@ -66,11 +70,12 @@
     check(Array.isArray(rows)&&rows.length>0&&rows.length<=limit+1&&
       Array.isArray(flags)&&flags.length>0&&flags.length<=rows.length,'the number of rows and flag records');
     const overflow=rows.length>limit?new Set():null;
-    const table=Array.from(flags,f=>flagsFor(f,id,key));
+    const table=Array.from(flags,f=>flagsFor(f,id,key,unit));
     const points=Array.from(rows,row=>{
       check(Array.isArray(row)&&(row.length===3||ghcn&&row.length===4),'the observation row');
       const [time,value,index]=row,ms=timestamp(time,coops);
       check(ms>=from&&ms<=to&&(value===null||Number.isFinite(value))&&Number.isInteger(index)&&index>=0&&index<table.length,'the observation time, value or flag reference');
+      if(ghcn)check(value!==-9999&&(!table[index]?.missingSentinel||value===null),'the GHCN missing value');
       if(overflow){
         check(ms%cadence===0,'the timing of the full preview');
         overflow.add(ms);
@@ -96,7 +101,7 @@
     const flags=[],indices=new Map(),rows=[];
     try{
       for(const point of points){
-        const f=flagsFor(point.flags??null,productId,key),signature=JSON.stringify(f);
+        const f=flagsFor(point.flags??null,productId,key,unit),signature=JSON.stringify(f);
         if(!indices.has(signature)){indices.set(signature,flags.length);flags.push(f);}
         const row=[point.time,point.value,indices.get(signature)];
         if(point.multiDay)row.push(multiDay(point.multiDay,key));
@@ -118,10 +123,15 @@
     const expected=new Map(kept.observation(sample,series,item.productId));
     const optional=['Datum','Sampling product','Time convention','Highest quantified value','Peak observation time','Peak flags','Tied maximum',
       'Lower-bound subtotal','Reported subtotal','Reported total','Provider flag counts'];
-    const seen=new Set();
+    const seen=new Set();let epoch;
     for(const fact of item.facts){
       check(Array.isArray(fact)&&fact.length===2,'the kept facts');
       const [name,value]=fact;
+      if(name==='NOAA datum-table epoch'){
+        const years=typeof value==='string'&&/^([12]\d{3})\s*[-–]\s*([12]\d{3})$/.exec(value);
+        check(!epoch&&years&&years[1]<=years[2]&&['MSL','MHHW','MHW','MTL','MLW','MLLW'].includes(window.datum),'the NOAA datum-table epoch');
+        epoch=value;
+      }
       if(!expected.has(name)&&!optional.includes(name))continue;
       check(!seen.has(name)&&expected.has(name)&&value===expected.get(name),'the recorded '+name);
       seen.add(name);

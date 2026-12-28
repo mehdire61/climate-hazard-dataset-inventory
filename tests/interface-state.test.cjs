@@ -196,6 +196,7 @@ test('selected file numbers follow the full loaded list across filtering, pagina
   c.fileSearch='file30';c.filePage=1;let entries=read(c,'selectedFileEntries(files)');assert.deepEqual(entries.map(entry=>entry.index),[2,30]);
   c.files.push({id:'f45',url:'https://example.test/45'});entries=read(c,'selectedFileEntries(files)');assert.deepEqual(entries.map(entry=>entry.index),[2,30]);
   c.script={name:'fixture_files.py'};const commands=read(c,'fileSelectionCommands(script,selectedFileEntries(files),files.length)');assert.equal(commands[1].text,'py -3 fixture_files.py --download --file 3 --file 31 --confirm-transfer');
+  assert.equal(commands.length,2,'the selected command is the only transfer command');
   c.files[2]={...c.files[2],url:'https://example.test/changed'};assert.deepEqual(read(c,'selectedFileEntries(files)').map(entry=>entry.index),[30]);
 });
 
@@ -206,7 +207,7 @@ test('explicit all-file selection uses a short all-file command and remains sepa
 
 test('authenticated file selection retains totals and individual-file guidance without a fabricated command',()=>{
   const c=scope();c.files=[{id:'a',url:'https://example.test/private',authRequired:true,sizeBytes:null}];c.accessFileResult={files:c.files};run(c,'selectedFileKeys.add(fileSelectionKey(files[0]));');c.SiteAccess.fileScript=()=>({artifact:null,reason:'Authentication required; use individual links.'});
-  const rendered=run(c,'renderFileSelection(files,false)');assert.match(rendered.textContent,/1 selected links of 1 loaded/);assert.match(rendered.textContent,/1 unknown file size/);assert.match(rendered.textContent,/Authentication required/);assert.doesNotMatch(rendered.textContent,/--download/);
+  const rendered=run(c,'renderFileSelection(files,false)');assert.match(rendered.textContent,/1 selected link of 1 loaded/);assert.match(rendered.textContent,/1 unknown file size/);assert.match(rendered.textContent,/Authentication required/);assert.doesNotMatch(rendered.textContent,/--download/);
 });
 
 test('identical spatial and verification notes appear once while differing file facts remain attached',()=>{

@@ -211,6 +211,12 @@
           stamp(m.peak.ms,m.daily)+(m.peakRows.length>1?' (first of '+m.peakRows.length+')':''):'—'));
         if(any)add('USGS flags on the displayed date',models.map((m,i)=>dailyFlow[i]&&m.peak?
           SiteObservationChart.usgsStatus(m.peak.flags).join(' · ')||'Status unavailable':null));
+        if(records.some(r=>r.item.productId==='noaa_coops_water_level')){
+          const water=(m,i)=>records[i].item.productId==='noaa_coops_water_level'&&m.peak;
+          add('NOAA status at displayed maximum',models.map((m,i)=>water(m,i)?
+            SiteObservationChart.waterStatus(records[i].series.key,m.peak.flags).join(' · ')||'Status unavailable':null));
+          if(models.some(m=>m.inferredCount))add('Inferred heights',models.map((m,i)=>water(m,i)?m.inferredCount:null));
+        }
         add('Quantified / expected',models.map(m=>m.quantifiedCount+' / '+(m.expected??'unknown')));
         add('Missing slots',models.map(m=>m.missing?.length??'Unknown'));
         if(any)add('Missing daily means on',models.map((m,i)=>dailyFlow[i]?SiteObservationChart.missingDailyDates(m):null));

@@ -106,7 +106,7 @@
     let renderedStations = null, rendering = false, fitEnvelope = null;
     const wrap = lon => ((lon + 180) % 360 + 360) % 360 - 180;
     const shift = lon => referenceLongitude + wrap(lon - referenceLongitude);
-    let projectNeedsPolarView = false;
+    let projectNeedsPolarView = false, lookupPoint = null;
     let localProjection;
     function centeredProjection(origin) {
       const rad = Math.PI / 180, disk = window.SiteGeometry.limits.maxRadiusKm * 1000;
@@ -145,14 +145,15 @@
     }
     function updateProjection() {
       const maxLatitude = L.Projection.SphericalMercator.MAX_LATITUDE;
-      const polar = projectNeedsPolarView || stations.some(station => Math.abs(station.lat) > maxLatitude && Number.isFinite(station.lon));
+      const beyond = point => point && Math.abs(point.lat) > maxLatitude && Number.isFinite(point.lon);
+      const polar = projectNeedsPolarView || beyond(lookupPoint) || stations.some(beyond);
       const center = query ? window.SiteGeometry.center(query) : map.getCenter();
       let crs = polar ? L.CRS.EPSG4326 : L.CRS.EPSG3857;
       if (polar && query && query.mode !== 'area' && (query.radiusKm ?? 100) < window.SiteGeometry.limits.maxRadiusKm / 2) {
         const origin = L.latLng(center.lat, center.lon);
-        const distant = stations.some(station => Number.isFinite(station.lat) && Number.isFinite(station.lon) &&
-          origin.distanceTo([station.lat, station.lon]) >= Math.PI * L.CRS.Earth.R / 2);
-        if (!distant) {
+        const distant = point => point && Number.isFinite(point.lat) && Number.isFinite(point.lon) &&
+          origin.distanceTo([point.lat, point.lon]) >= Math.PI * L.CRS.Earth.R / 2;
+        if (!distant(lookupPoint) && !stations.some(distant)) {
           if (!localProjection || localProjection.origin.lat !== center.lat || localProjection.origin.lon !== center.lon) localProjection = centeredProjection(center);
           crs = localProjection;
         }
@@ -239,6 +240,7 @@
       stationLayer.clearLayers();
       const bins = new Map();
       const grouped = stations.length > 800;
+      let selectedMark, highlightedMark;
       for (const station of stations) {
         if (!Number.isFinite(station.lat) || !Number.isFinite(station.lon)) continue;
         const ll = L.latLng(station.lat, shift(station.lon));
@@ -249,7 +251,10 @@
       }
       for (const members of bins.values()) {
         if (members.length > 1) {
-          const ll = L.latLng(members.reduce((sum, item) => sum + item.ll.lat, 0) / members.length, members.reduce((sum, item) => sum + item.ll.lng, 0) / members.length);
+          // Group in the displayed projection. Nearby polar stations can lie
+          // on opposite sides of the longitude seam.
+          const sum = members.reduce((point,item)=>point.add(map.project(item.ll)),L.point(0,0));
+          const ll = map.unproject(sum.divideBy(members.length));
           const screened = members.some(item => item.station.coopsAvailability || options.stationAvailability?.(item.station));
           const mark = L.circleMarker(ll, {renderer, radius: Math.min(18, 6 + Math.log2(members.length)), color: screened ? '#64716d' : '#3f6f62', fillColor: screened ? '#aeb8b3' : '#83a99a', fillOpacity: .8, weight: 1.5}).addTo(stationLayer);
           mark.bindTooltip(pointText('', members.length + ' loaded candidates grouped here. ' + (screened ? 'Availability varies; inspect the station list. ' : '') + 'Zoom in or use the searchable list.'));
@@ -262,14 +267,21 @@
           const mark = L.circleMarker(ll, {renderer, radius: station.id === selected ? 7 : 4.5, color: station.id === selected ? '#173e35' : nearby ? '#9a6c31' : availability ? '#64716d' : '#2b7660', fillColor: availabilityColor || (nearby ? '#d8aa68' : '#5b9b80'), fillOpacity: .95, weight: station.id === selected ? 3 : 1.3}).addTo(stationLayer);
           mark.bindTooltip(pointText('', (station.name || station.id) + ' [' + station.id + ']' + (availability ? ' · ' + availability.label : '') + (nearby ? ' · outside footprint, within buffer' : '')));
           mark.on('click', () => {if (!interaction) options.onStation?.(station.id);});
-          if (station.id === selected) {mark.setRadius(8); mark.setStyle({color:'#172f5a',fillColor:'#f5b544',weight:3}); mark.bringToFront();}
-          if (station.id === highlighted) {mark.setRadius(9); mark.setStyle({color:'#173e35',weight:3}); mark.bringToFront(); mark.openTooltip();}
+          if (station.id === selected) {mark.setRadius(8); mark.setStyle({color:'#172f5a',fillColor:'#f5b544',weight:3}); selectedMark=mark;}
+          if (station.id === highlighted) {mark.setRadius(9); mark.setStyle({color:'#173e35',weight:3}); highlightedMark=mark;}
         }
       }
+      // Later collocated markers must not intercept the selected station's click.
+      selectedMark?.bringToFront();
+      if (highlightedMark) {highlightedMark.bringToFront(); highlightedMark.openTooltip();}
       options.onStationSummary?.({loaded: stations.length, markers: bins.size, grouped: bins.size < stations.length});
       renderedStations = stations; rendering = false;
     }
     function setQuery(next) {
+      // A new lookup can start while the same project is being screened.
+      // Discard a first corner only when the project footprint changes.
+      if (firstCorner && (query?.mode!==next.mode || query?.geometry!==next.geometry ||
+          query?.lat!==next.lat || query?.lon!==next.lon)) cancelDrawing();
       query = next;
       fitEnvelope = null;
       let overlayOmitted = false;
@@ -329,6 +341,7 @@
     }
     function fit() {
       if (!query) return;
+      updateProjection();
       if (map.options.crs.code === 'PROJECT:AEQD') {fitAzimuthal(false); return;}
       let bounds = projectLayer.getBounds();
       const bufferedBounds = bufferLayer.getBounds();
@@ -345,8 +358,18 @@
     }
     function cancelDrawing() {
       if (interaction === 'huc') options.onHucPick?.(false);
-      interaction = null; firstCorner = null; drawingLayer.clearLayers(); container.classList.remove('sc-map-picking');
+      interaction = null; firstCorner = null; lookupPoint = null; drawingLayer.clearLayers(); container.classList.remove('sc-map-picking');
       options.onNotice?.('');
+    }
+    function rectangleBounds(a,b) {
+      const left=Math.min(a.lng,b.lng), right=Math.max(a.lng,b.lng), width=right-left;
+      // Leaflet repeats the world. Measure the drawn span before wrapping either
+      // corner, allowing only projection roundoff at exactly one full turn.
+      const tolerance=4*Number.EPSILON*Math.max(360,Math.abs(left),Math.abs(right));
+      if (b.outsideProjection || Math.abs(b.lat)>90 || a.lat===b.lat || !width || width>360+tolerance) return null;
+      const full=Math.abs(width-360)<=tolerance, east=wrap(right);
+      return {west:full?-180:wrap(left),east:full||east===-180?180:east,
+        south:Math.min(a.lat,b.lat),north:Math.max(a.lat,b.lat)};
     }
     map.on('click', event => {
       if (interaction && event.latlng.outsideProjection) {options.onNotice?.('Choose a point within the projected Earth, or use Fit project.'); return;}
@@ -358,40 +381,46 @@
       } else if (interaction === 'rectangle') {
         if (!firstCorner) {firstCorner = event.latlng; L.circleMarker(firstCorner, {radius: 4, color: '#a87536'}).addTo(drawingLayer); options.onNotice?.('Click the opposite corner to finish the rectangle.');}
         else {
-          const west = wrap(Math.min(firstCorner.lng, event.latlng.lng)), east = wrap(Math.max(firstCorner.lng, event.latlng.lng));
-          const bounds = {west, south: Math.min(firstCorner.lat, event.latlng.lat), east, north: Math.max(firstCorner.lat, event.latlng.lat)};
+          const bounds = rectangleBounds(firstCorner,event.latlng);
+          if (!bounds) {options.onNotice?.('Choose another corner with a different latitude and longitude, up to 360° across. Press Escape to cancel.'); return;}
           cancelDrawing(); options.onRectangle?.(bounds);
         }
       }
     });
     map.on('mousemove', event => {
       if (interaction !== 'rectangle' || !firstCorner) return;
-      drawingLayer.clearLayers(); L.rectangle(L.latLngBounds(firstCorner, event.latlng), {color: '#a87536', weight: 1.5, dashArray: '4 3', fillOpacity: .1, interactive: false}).addTo(drawingLayer);
+      drawingLayer.clearLayers();
+      if (rectangleBounds(firstCorner,event.latlng)) L.rectangle(L.latLngBounds(firstCorner, event.latlng), {color: '#a87536', weight: 1.5, dashArray: '4 3', fillOpacity: .1, interactive: false}).addTo(drawingLayer);
     });
     map.on('moveend zoomend', () => {renderStations();});
-    container.addEventListener('keydown', event => {if (event.key === 'Escape') cancelDrawing();});
+    function escapeDrawing(event) {if (event.key === 'Escape') cancelDrawing();}
+    container.addEventListener('keydown', escapeDrawing);
     return {
       setQuery,
       setStations(next, selectedId, scope) {if (renderedStations === next && selected === selectedId && stationScope===scope) return; stationScope=scope; stations = next || []; selected = selectedId || ''; const signature=stations.map(s=>s.id+':'+s.lat+':'+s.lon).join('|'); const changed=signature!==candidateSignature;candidateSignature=signature;updateProjection();renderStations();if(changed&&stations.length)fitCandidates();},
       highlightStation(id) {if (highlighted === id) return; highlighted = id; renderStations();},
       fit, fitCandidates, setOnline:reference.setOnline, setVisible:reference.setVisible,
       invalidate() {map.invalidateSize({pan: false}); renderStations();},
-      beginPoint() {cancelDrawing(); interaction = 'point'; container.classList.add('sc-map-picking'); options.onNotice?.('Click the map to set a draft point, then Check site.');},
+      beginPoint() {cancelDrawing(); interaction = 'point'; container.classList.add('sc-map-picking'); container.focus(); options.onNotice?.('Click the map to set a draft point, then Check site.');},
       beginHucPick() {
         cancelDrawing(); interaction = 'huc'; options.onHucPick?.(true); container.classList.add('sc-map-picking');
         options.onNotice?.('Click a location to find its hydrologic unit. Press Escape to cancel.');
       },
       showHucPoint(point) {
+        drawingLayer.clearLayers();
+        lookupPoint = point;
+        updateProjection();
         const location = [point.lat,shift(point.lon)];
         L.circleMarker(location,{className:'sc-huc-pin',radius:6,color:'#fff',weight:2,fillColor:'#8e3f19',fillOpacity:1,interactive:false}).addTo(drawingLayer);
         if (!map.getBounds().contains(location)) map.panTo(location,{animate:false});
         options.onNotice?.('Lookup location · '+point.lat+'°, '+point.lon+'°');
       },
-      beginRectangle() {cancelDrawing(); interaction = 'rectangle'; container.classList.add('sc-map-picking'); options.onNotice?.('Click two opposite corners. This defines a rectangle, not an administrative boundary.');},
+      beginRectangle() {cancelDrawing(); interaction = 'rectangle'; container.classList.add('sc-map-picking'); container.focus(); options.onNotice?.('Click two opposite corners to draw a rectangle. Press Escape to cancel.');},
       cancelDrawing,
       getDisplayState() {return {geometry: projectLayer.toGeoJSON(), stationCoordinates: stations.map(station => ({id: station.id, lat: station.lat, lon: shift(station.lon)})), referenceLongitude,zoom:map.getZoom(),bounds:map.getBounds(),online:reference.online,selected};},
       destroy() {
         // Release project layers before removing their renderer.
+        container.removeEventListener('keydown', escapeDrawing);
         for(const layer of [projectLayer,bufferLayer,stationLayer,drawingLayer])layer.clearLayers();
         removeGuide();
         reference.destroy();

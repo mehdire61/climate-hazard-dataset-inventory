@@ -8,7 +8,7 @@
       // Chart rows are copies. Keep the original provider points and all their flags intact.
       row.usable=Number.isFinite(row.value)&&Number.isFinite(row.ms)&&row.ms>=model.start&&row.ms<=model.end&&
         !row.failed&&!row.trace&&!row.presumedZero&&!row.ambiguousRain;
-      if(!Number.isFinite(row.ms))continue;
+      if(!(row.ms>=model.start&&row.ms<=model.end))continue;
       const first=rows.get(row.ms);
       if(first){
         first.duplicate=row.duplicate=true;
@@ -28,7 +28,7 @@
     const rows=index(model);
     const slot=(ms,row)=>({ms,[side]:row,[side+'Expected']:expected(model,ms)});
     // Irregular series can contain several actual rows at the same timestamp.
-    if(model.expected===null)return model.rows.filter(r=>Number.isFinite(r.ms)).map(r=>slot(r.ms,r));
+    if(model.expected===null)return model.rows.filter(r=>rows.has(r.ms)).map(r=>slot(r.ms,r));
     return [...rows.keys()].sort((a,b)=>a-b).map(ms=>slot(ms,rows.get(ms)));
   }
 
@@ -72,7 +72,13 @@
     // The USGS adapter accepts only daily mean discharge. Its series IDs identify individual records.
     else if(id!=='usgs_streamflow'&&(!a.series.key||a.series.key!==b.series.key))
       reason='Choose the same variable and sampling product for both observations.';
-    else if(!a.series.unit||a.series.unit!==b.series.unit)reason='The units differ or are unknown. No unit conversion was applied.';
+    else if(typeof a.series.unit!=='string'||/^(?:unknown|n\/a)?$/i.test(a.series.unit.trim())||a.series.unit!==b.series.unit)reason='The units differ or are unknown. No unit conversion was applied.';
+    else if(id==='usgs_streamflow'&&[a,b].some(v=>typeof v.series.key!=='string'||!v.series.key.endsWith('|'+v.series.unit)))reason='The recorded discharge series and units do not agree.';
+    else if(id==='noaa_coops_water_level'&&[a,b].some(({series,window})=>series.cadenceMs!==({water_level:360000,hourly_height:3600000})[series.key]||window.product&&window.product!==series.key))
+      reason='The water-level product and sampling intervals do not agree.';
+    else if(id!=='noaa_coops_water_level'&&!daily)reason='These records require daily reporting intervals.';
+    else if(id==='noaa_coops_water_level'&&(a.window.datum&&a.window.datum!==factsA.Datum||b.window.datum&&b.window.datum!==factsB.Datum))
+      reason='The recorded datum differs from the requested datum. Check the vertical references before comparing heights.';
     else if(id==='noaa_coops_water_level')reason=waterReference(factsA,factsB,warnings);
 
     if(daily)warnings.push('Dates follow each provider’s reporting day. The same date can cover different observation hours.');
@@ -85,18 +91,21 @@
 
     // A daily label at midnight is not an observation at that UTC instant.
     const times=mixed?[]:[...new Set([...rowsA.keys(),...rowsB.keys()])].sort((x,y)=>x-y);
-    let paired=0,min=Infinity,max=-Infinity,sum=0,correction=0,magnitude=0;
+    let paired=0,min=Infinity,max=-Infinity,sum=0,correction=0,overflow=false;
+    // Compensate the signed inputs before subtraction can round away small contributions.
+    function add(value){
+      const next=sum+value;
+      correction+=Math.abs(sum)>=Math.abs(value)?(sum-next)+value:(value-next)+sum;
+      sum=next;
+    }
     for(const ms of times){
       const x=rowsA.get(ms)||null,y=rowsB.get(ms)||null;
       const value=!reason&&x?.usable&&y?.usable?y.value-x.value:null;
       const delta=Number.isFinite(value)?value:null;
       if(delta!==null){
         paired++;min=Math.min(min,delta);max=Math.max(max,delta);
-        // Compensate accumulation when small changes sit between two large, opposing ones.
-        const next=sum+delta;
-        correction+=Math.abs(sum)>=Math.abs(delta)?(sum-next)+delta:(delta-next)+sum;
-        sum=next;magnitude+=Math.abs(delta);
-      }
+        add(-x.value);add(y.value);
+      }else if(value!==null)overflow=true;
       timeline.push({ms,a:x,b:y,aExpected:expected(left,ms),bExpected:expected(right,ms),delta});
     }
     if(sameProduct&&factsA['Station ID']&&factsB['Station ID']){
@@ -106,9 +115,14 @@
       }else warnings.push(id==='usgs_streamflow'?'Different gauges may drain different catchments. Check drainage area, regulation and travel time.':
         'These observations come from different stations. Check location and local conditions.');
     }
-    if(!reason&&!paired)reason='No quantified values align on the same '+(daily?'reporting dates.':'UTC timestamps.');
-    const total=sum+correction;
-    const stats=paired?{min,max,mean:Math.abs(total)<=Number.EPSILON*magnitude?0:total/paired}:null;
+    if(overflow)warnings.push('Differences outside the numeric range were excluded.');
+    if(!reason&&!paired)reason=overflow?'The aligned differences exceed the numeric range.':'No quantified values align on the same '+(daily?'reporting dates.':'UTC timestamps.');
+    let mean=paired?(sum+correction)/paired:0;
+    if(!Number.isFinite(mean)){
+      const scale=Math.max(Math.abs(min),Math.abs(max));
+      mean=scale?timeline.reduce((s,t)=>s+(t.delta??0)/scale,0)/paired*scale:0;
+    }
+    const stats=paired?{min,max,mean}:null;
     return {left,right,timeline,paired,overlay:paired>0,difference:paired>0,warnings,reason,stats,daily};
   }
 

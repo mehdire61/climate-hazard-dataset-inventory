@@ -37,7 +37,7 @@ function runMrms(result,responses,{defaultOutput=false,preexistingHtml=null,extr
   const f=save(result,directory||temp()), fixture=path.join(f.dir,'responses.json'), manifest=path.join(f.dir,defaultOutput?result.productId+'_file-manifest.json':'manifest.json'), wrapper=path.join(f.dir,'mock-network.py');
   const html=path.join(f.dir,defaultOutput?result.productId+'_file-links.html':'manifest.html');
   if(preexistingHtml!==null)fs.writeFileSync(html,preexistingHtml);
-  fs.writeFileSync(fixture,JSON.stringify(responses));
+  fs.writeFileSync(fixture,JSON.stringify(responses.map(r=>typeof r==='string'?{body:Buffer.from(r).toString('base64')}:r)));
   fs.writeFileSync(wrapper,`import base64,io,json,runpy,sys,time,urllib.request\nfrom pathlib import Path\nscript,fixture,output,mode,extra=sys.argv[1:]\nresponses=json.loads(Path(fixture).read_text())\nurls=[]\nclass Response(io.BytesIO):\n    def __init__(self,value):\n        super().__init__(base64.b64decode(value['body']))\n        self.status=value.get('status',200)\n        self.headers=value.get('headers',{})\ndef mock(request,timeout=None):\n    urls.append(request.full_url)\n    if not responses: raise RuntimeError('Unexpected extra request')\n    response=responses.pop(0)\n    if isinstance(response,dict):\n        if response.get('cancel'): raise KeyboardInterrupt()\n        if 'error' in response: raise RuntimeError(response['error'])\n        return Response(response)\n    return io.BytesIO(response.encode())\nurllib.request.urlopen=mock\ntime.sleep=lambda *_:None\nsys.argv=[script,'--execute']+([] if mode=='default' else ['--output',output])+json.loads(extra)\ntry:\n    runpy.run_path(script,run_name='__main__')\nfinally:\n    Path(output+'.urls.json').write_text(json.dumps(urls))\n`);
   const p=python([wrapper,f.target,fixture,manifest,defaultOutput?'default':'custom',JSON.stringify(extraArgs)],f.dir);
   let output=null;try{output=JSON.parse(p.stdout);}catch(_){}
@@ -217,12 +217,46 @@ test('CDS later failure preserves the earlier receipt and incomplete status; emp
   const e=save(plan()); fakeCds(e.dir,{empty:true}); const eo=path.join(e.dir,'empty'); const er=python([e.target,'--execute','--confirm-transfer','--output',eo],e.dir); assert.equal(er.status,2); assert.equal(JSON.parse(fs.readFileSync(path.join(eo,'retrieval-manifest.json'))).files.length,0);
 });
 
+test('CDS interrupted writes and login HTML do not become completed GRIB files',()=>{
+  const p=plan('era5_t2m',{...q,start:'2020-02-29',end:'2020-02-29'});
+  for(const code of ["Path(target).write_bytes(b'<html>Sign in</html>')","Path(target).write_bytes(b'GRIBpartial')\n        raise KeyboardInterrupt()"]){
+    const f=save(p),out=path.join(f.dir,'transfer');
+    fs.writeFileSync(path.join(f.dir,'cdsapi.py'),'from pathlib import Path\nclass Client:\n    def __init__(self,**kwargs): pass\n    def retrieve(self,dataset,request,target):\n        '+code+'\n');
+    const run=python([f.target,'--execute','--confirm-transfer','--output',out],f.dir);
+    assert.equal(run.status,2,run.stderr);
+    const receipt=JSON.parse(fs.readFileSync(path.join(out,'retrieval-manifest.json')));
+    assert.equal(receipt.complete,false);assert.equal(receipt.files.length,0);
+    assert.equal(fs.existsSync(path.join(out,p.requests[0].target)),false);
+    assert.ok(fs.existsSync(receipt.partialFile));assert.match(receipt.error,/GRIB|KeyboardInterrupt/);
+  }
+});
+
 test('MRMS follows encoded pagination and retains all files with explicit unverified payload status',()=>{
   const p=plan('mrms_mesh',{...q,start:'2020-10-14',end:'2020-10-14'}),prefix='CONUS/MESH_00.50/20201014/';
   const r=runMrms(p,[listing(prefix,['a.grib2.gz'],{truncated:true,token:'next+/='}),listing(prefix,['b.grib2.gz'])]);
   assert.equal(r.p.status,0,r.p.stderr); assert.equal(r.manifest.complete,true); assert.equal(r.manifest.files.length,2);
   assert.equal(new URL(r.urls[1]).searchParams.get('continuation-token'),'next+/='); assert.ok(r.manifest.files.every(f=>f.payloadVerified===false)); assert.equal(JSON.parse(r.p.stdout).payloadsDownloaded,0);
   assert.deepEqual(r.manifest.configuration.originalQuery,{...q,start:'2020-10-14',end:'2020-10-14'});
+});
+
+test('MRMS rejects partial listings before any selected payload and rejects changed objects of the same size',()=>{
+  const p=plan('mrms_mesh',{...q,start:'2024-02-29',end:'2024-02-29'}),prefix='CONUS/MESH_00.50/20240229/';
+  const bytes=zlib.gzipSync(Buffer.from([71,82,73,66,0,0,0,2,0,0,0,0]));
+  const page=listing(prefix,['a.grib2.gz'],{size:bytes.length}),body=Buffer.from(page).toString('base64');
+  const args={extraArgs:['--download','--file','1']};
+  for(const response of [{status:206,body},{body,headers:{'Content-Range':'bytes 100-199/500'}},{body,headers:{'Content-Length':String(page.length+3)}},page.replace('<Prefix>','<Name>other-bucket</Name><Prefix>')]){
+    const bad=runMrms(p,[response],args);
+    assert.equal(bad.p.status,2,bad.p.stderr);assert.equal(bad.manifest.complete,false);
+    assert.equal(bad.manifest.files.length,0);assert.equal(bad.urls.length,1);
+  }
+  for(const headers of [{'Content-Range':'bytes 0-50/300'},{ETag:'"different-object"'}]){
+    const changed=runMrms(p,[page,{body:bytes.toString('base64'),headers}],args);
+    assert.equal(changed.p.status,2,changed.p.stderr);assert.equal(changed.manifest.complete,true);
+    assert.equal(changed.manifest.transfer.complete,false);assert.equal(changed.manifest.transfer.files.length,0);
+    assert.match(changed.manifest.transfer.failures[0].error,/ETag|complete HTTP/);
+  }
+  const ok=runMrms(p,[page,{body:bytes.toString('base64'),headers:{ETag:'"provider-tag"'}}],args);
+  assert.equal(ok.p.status,0,ok.p.stderr);assert.equal(ok.manifest.transfer.files[0].responseETag,'"provider-tag"');
 });
 
 test('MRMS failure and cancellation preserve accepted earlier pages without claiming completeness',()=>{
@@ -336,7 +370,15 @@ test('MRMS mixed projects retain their original dates and only prepare listings 
   assert.deepEqual(c.originalQuery,mixed);assert.equal(c.start,'2020-10-14');assert.equal(c.end,mixed.end);assert.equal(c.archiveReview.firstObservedDate,'2020-10-14');assert.match(c.archiveReview.listingUrl,/noaa-mrms-pds/);assert.equal(new URL(c.archiveReview.listingUrl).searchParams.get('prefix'),prefixes.mrms_mesh[0]);assert.equal(c.archiveReview.checkedAt,require('../docs/evidence/access/mrms-regional-prefixes.json').checkedAt.slice(0,10));assert.ok(dry.warnings.length);assert.match(p.notes.join(' '),/does not establish absence/);
   for(const id of Object.keys(prefixes))for(const year of ['1700','1965','2016','2019']){
     const before=plan(id,{...q,start:year+'-06-01',end:year+'-06-30'});
-    assert.match(before.errors.join(' '),/another archive/);assert.deepEqual(before.requests,[]);assert.deepEqual(before.artifacts,[]);
+    assert.match(before.errors.join(' '),id==='mrms_multisensor_qpe'?/MultiSensor.*began on 2020-10-14/:/another archive/);
+    assert.deepEqual(before.requests,[]);assert.deepEqual(before.artifacts,[]);
+  }
+  for(const mrmsField of prefixes.mrms_multisensor_qpe){
+    const cfg=config(plan('mrms_multisensor_qpe',mixed,{mrmsField}));
+    assert.deepEqual(cfg.originalQuery,mixed);
+    assert.equal(cfg.start,'2020-10-14');
+    assert.match(cfg.archiveWarnings[0],/v12\.0.*different product/);
+    assert.doesNotMatch(cfg.qualification,/another archive/);
   }
 });
 

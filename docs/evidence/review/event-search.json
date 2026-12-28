@@ -1,0 +1,501 @@
+{
+  "verified_responses": 49,
+  "gfm": {
+    "collection_utc": [
+      "2015-01-01T00:02:36+00:00",
+      "2026-12-26T20:36:35+00:00"
+    ],
+    "projected_case": {
+      "item": "ENSEMBLE_FLOOD_20201218T173217_VV_OC020M_E120N072T3",
+      "proj_bbox_m": [
+        12000000,
+        7200000,
+        12300000,
+        7500000
+      ],
+      "max_corner_axis_error_m": 4.9e-05,
+      "probes": {
+        "lusaka": {
+          "lon_lat": [
+            28.3,
+            -15.4
+          ],
+          "matched": 1,
+          "proj_m": [
+            -3200244.690007,
+            4129020.089192
+          ],
+          "in_tile": false
+        },
+        "taveuni": {
+          "lon_lat": [
+            -179.9,
+            -16.68
+          ],
+          "matched": 0,
+          "proj_m": [
+            12108209.70046,
+            7231640.889929
+          ],
+          "in_tile": true
+        },
+        "east180": {
+          "lon_lat": [
+            180.0,
+            -16.68
+          ],
+          "matched": 0,
+          "proj_m": [
+            12097974.088696,
+            7234815.811376
+          ],
+          "in_tile": true
+        },
+        "west180": {
+          "lon_lat": [
+            -180.0,
+            -16.68
+          ],
+          "matched": 0,
+          "proj_m": [
+            12097974.088696,
+            7234815.811376
+          ],
+          "in_tile": true
+        }
+      }
+    },
+    "candidate": {
+      "first-area": {
+        "pages": 1,
+        "accepted": 3,
+        "links": 17,
+        "missing": 1,
+        "complete": false,
+        "versions": [
+          "GFM v3.1.0"
+        ],
+        "unresolved": 0,
+        "footprint_warning": false
+      },
+      "nrt-area": {
+        "pages": 1,
+        "accepted": 4,
+        "links": 24,
+        "missing": 0,
+        "complete": true,
+        "versions": [
+          "v4.1.1"
+        ],
+        "unresolved": 0,
+        "footprint_warning": false
+      },
+      "ahr": {
+        "pages": 1,
+        "accepted": 3,
+        "links": 18,
+        "missing": 0,
+        "complete": true,
+        "versions": [
+          "GFM v3.1.0"
+        ],
+        "unresolved": 0,
+        "footprint_warning": false
+      },
+      "fiji": {
+        "pages": 2,
+        "accepted": 8,
+        "links": 48,
+        "missing": 0,
+        "complete": false,
+        "versions": [
+          "GFM v3.1.0"
+        ],
+        "unresolved": 3,
+        "footprint_warning": true
+      },
+      "taveuni": {
+        "pages": 1,
+        "accepted": 0,
+        "links": 0,
+        "missing": 0,
+        "complete": false,
+        "versions": [],
+        "unresolved": 0,
+        "footprint_warning": true
+      },
+      "lusaka": {
+        "pages": 1,
+        "accepted": 0,
+        "links": 0,
+        "missing": 0,
+        "complete": false,
+        "versions": [],
+        "unresolved": 1,
+        "footprint_warning": true
+      },
+      "east180": {
+        "pages": 1,
+        "accepted": 0,
+        "links": 0,
+        "missing": 0,
+        "complete": false,
+        "versions": [],
+        "unresolved": 0,
+        "footprint_warning": true
+      },
+      "west180": {
+        "pages": 1,
+        "accepted": 0,
+        "links": 0,
+        "missing": 0,
+        "complete": false,
+        "versions": [],
+        "unresolved": 0,
+        "footprint_warning": true
+      }
+    }
+  },
+  "rapid": {
+    "default_page": 10,
+    "listing": 274,
+    "activation_span": [
+      "2023-03-24T12:39:00",
+      "2026-12-26T13:18:00"
+    ],
+    "earliest_reported_event": {
+      "code": "EMSR661",
+      "eventTime": "2003-05-14T06:00:00",
+      "activationTime": "2023-05-12T12:54:00"
+    },
+    "older_portal_activation_absent": "EMSR517",
+    "detail_errors": {
+      "rapid-EMSR517": "HTTP Error 403: Forbidden"
+    }
+  },
+  "coolr": {
+    "layers": {
+      "Reports_Points": {
+        "features": 14750,
+        "dated": 13113,
+        "null": 1637,
+        "first": "1915-12-15T04:29:08+00:00",
+        "last": "2025-05-18T00:00:00+00:00"
+      },
+      "Reports_Polygons": {
+        "features": 48,
+        "dated": 44,
+        "null": 4,
+        "first": "1897-04-03T00:00:00+00:00",
+        "last": "2024-05-28T00:00:02+00:00"
+      },
+      "Events_Points": {
+        "features": 40154,
+        "dated": 40138,
+        "null": 16,
+        "first": "2011-03-30T00:00:00+00:00",
+        "last": "2024-04-29T00:00:00+00:00"
+      },
+      "Events_Polygons": {
+        "features": 22421,
+        "dated": 20521,
+        "null": 1900,
+        "first": "2012-08-18T00:00:00+00:00",
+        "last": "2022-10-13T00:00:00+00:00"
+      }
+    },
+    "generated_script": {
+      "Reports_Points": {
+        "boxes_or_points": 1,
+        "features": 1,
+        "null": 0
+      },
+      "Reports_Polygons": {
+        "boxes_or_points": 1,
+        "features": 1,
+        "null": 0
+      },
+      "Events_Points": {
+        "boxes_or_points": 1,
+        "features": 11,
+        "null": 0
+      },
+      "Events_Polygons": {
+        "boxes_or_points": 1,
+        "features": 45,
+        "null": 2
+      },
+      "unknown": {
+        "boxes_or_points": 1,
+        "features": 1,
+        "null": 1
+      },
+      "dateline": {
+        "boxes_or_points": 2,
+        "features": 0,
+        "null": 0
+      },
+      "sides": {
+        "boxes_or_points": 2,
+        "features": 2,
+        "null": 0
+      },
+      "none": {
+        "boxes_or_points": 1,
+        "features": 0,
+        "null": 0
+      }
+    }
+  },
+  "lhasa": {
+    "linked_collection": "C2654319036-GES_DISC",
+    "archive_version": "2.0.0"
+  },
+  "receipts": {
+    "batch-Events_Points": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0/query?f=geojson&objectIds=18910%2C18984%2C18987%2C18988%2C19001%2C19005%2C19027%2C19028%2C19099%2C19100%2C19118&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:19:51.152553+00:00",
+      "sha256": "6a6a69aa04b7626303d67b9304cdda39a76562a72e09564a15305918bf308e27"
+    },
+    "batch-Events_Polygons": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0/query?f=geojson&objectIds=56%2C617%2C2449%2C2518%2C3094%2C4009%2C4225%2C4417%2C5236%2C5271%2C5840%2C5962%2C6058%2C6149%2C7226%2C7470%2C9486%2C9583%2C10284%2C10385%2C10932%2C11740%2C12279%2C12361%2C13264%2C13317%2C13958%2C14487%2C14578%2C14695%2C16366%2C16461%2C16499%2C16975%2C17060%2C17201%2C17472%2C17841%2C18222%2C18612%2C19163%2C19721%2C20410%2C20421%2C21256&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:20:18.709555+00:00",
+      "sha256": "d7791198bbdc951958fc748e5d5f3d5f62cc34f498447682558021cc2df57ea0"
+    },
+    "batch-Reports_Points": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=geojson&objectIds=11769&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:19:51.150552+00:00",
+      "sha256": "34807bf4591143db83f7ba0f0e90d7bebb8981e2b823be5b0a5530d64b03ed7e"
+    },
+    "batch-Reports_Polygons": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0/query?f=geojson&objectIds=2&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:19:51.151551+00:00",
+      "sha256": "e38cf6332c0f5bb289ce63525a2c964f9fdce7f55240f2a3c40b353fa005367a"
+    },
+    "batch-sides": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=geojson&objectIds=9326%2C9543&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:20:18.710067+00:00",
+      "sha256": "9156a12700ccae36947f90966255773781e199f1806b3cef515cc1fe6c29f12d"
+    },
+    "batch-unknown": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=geojson&objectIds=1&where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:19:51.337358+00:00",
+      "sha256": "2351e21dc67af3d24c2369120defa802804939d266261ca42d59b6bf387612b3"
+    },
+    "Events_Points-first": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0/query?f=json&where=event_date+IS+NOT+NULL&orderByFields=event_date+ASC&outFields=event_date%2Cobjectid%2Cevent_time&resultRecordCount=1&returnGeometry=false",
+      "at": "2026-12-26T23:16:19.462239+00:00",
+      "sha256": "61274ed8a27eb4584f7459c3e7a199c644199efa1c290d1f0ab269b48709d051"
+    },
+    "Events_Points-periods": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+      "at": "2026-12-26T23:15:27.005196+00:00",
+      "sha256": "7fc7f626f6bf8037438cb2eac2ebb94ad5684f1abd3ba16e6c4906a5850fb0ad"
+    },
+    "Events_Points-sample": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0/query?f=geojson&objectIds=18910&where=1%3D1&outFields=objectid%2Cevent_date&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:16:56.878289+00:00",
+      "sha256": "9f3702cfa5a916f6bf678f68b9aeae44c54e3752805af26a81edc2164c531aa9"
+    },
+    "Events_Points": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0?f=json",
+      "at": "2026-12-26T23:15:26.779422+00:00",
+      "sha256": "c970ebc4e3d7930f688d417fd8d03f60d8902f23c6dbc0479eee8ab51f9b977a"
+    },
+    "Events_Polygons-first": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0/query?f=json&where=event_date+IS+NOT+NULL&orderByFields=event_date+ASC&outFields=event_date%2Cobjectid%2Cevent_time&resultRecordCount=1&returnGeometry=false",
+      "at": "2026-12-26T23:16:20.615008+00:00",
+      "sha256": "83421b29332dde51bb2b5f467c8f44bc3c1fbbc007a89f7795ccb4e4daa254f0"
+    },
+    "Events_Polygons-periods": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+      "at": "2026-12-26T23:15:27.144250+00:00",
+      "sha256": "34f5b86ba41c0321bc8bbe65f79f015f391a2b4ea8d204d200a3515e507c72ac"
+    },
+    "Events_Polygons-sample": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0/query?f=geojson&objectIds=56&where=1%3D1&outFields=objectid%2Cevent_date&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:16:56.987923+00:00",
+      "sha256": "6e1f95d2ecb2aef2cd4c1348a9d2f40549f80f40061997fd27c8cc8036038ba5"
+    },
+    "Events_Polygons": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0?f=json",
+      "at": "2026-12-26T23:15:27.039153+00:00",
+      "sha256": "e0711610d6e32ecf4580da5b3240beae12f6f5da3cdefa0ab3e73b56e7fe1cd5"
+    },
+    "gfm-ahr": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=7.112%2C50.544%2C7.112%2C50.544&datetime=2021-07-18T00%3A00%3A00Z%2F2021-07-18T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:16:18.997268+00:00",
+      "sha256": "7afe3a420f6aac99fd9302e2f37eb3ff1a5dce99d7a04e325c71cbc836025920"
+    },
+    "gfm-collection": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM",
+      "at": "2026-12-26T23:15:25.700901+00:00",
+      "sha256": "c12de087eb9429d61d05abf32d9583dbe4b10eb52899d459e52847a8c7bd5d4b"
+    },
+    "gfm-east180": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=180%2C-16.68%2C180%2C-16.68&datetime=2020-12-18T00%3A00%3A00Z%2F2020-12-18T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:17:42.641279+00:00",
+      "sha256": "65398c493d5ae0e6ac0161ae417ba0030cde4936589ac7194ac3a2fbb91b1909"
+    },
+    "gfm-fiji-e": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=179%2C-17.5%2C180%2C-16.25&datetime=2020-12-12T00%3A00%3A00Z%2F2020-12-30T23%3A59%3A59.999999Z&limit=1",
+      "at": "2026-12-26T23:16:18.662618+00:00",
+      "sha256": "bb5012011fd7f506c704edd31caf15fade3ef24d5e1e20cc73131c4f4e116edd"
+    },
+    "gfm-fiji-east": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=179%2C-17.5%2C180%2C-16.25&datetime=2020-12-12T00%3A00%3A00Z%2F2020-12-30T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:16:57.188363+00:00",
+      "sha256": "bac0678ae6dee9996c953e221be804394587b80cf47bcd8d248d4f322c9478e7"
+    },
+    "gfm-fiji-w": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-180%2C-17.5%2C-179%2C-16.25&datetime=2020-12-12T00%3A00%3A00Z%2F2020-12-30T23%3A59%3A59.999999Z&limit=1",
+      "at": "2026-12-26T23:16:18.675148+00:00",
+      "sha256": "65398c493d5ae0e6ac0161ae417ba0030cde4936589ac7194ac3a2fbb91b1909"
+    },
+    "gfm-fiji-west": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-180%2C-17.5%2C-179%2C-16.25&datetime=2020-12-12T00%3A00%3A00Z%2F2020-12-30T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:16:57.520042+00:00",
+      "sha256": "65398c493d5ae0e6ac0161ae417ba0030cde4936589ac7194ac3a2fbb91b1909"
+    },
+    "gfm-first-area": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=87%2C23%2C87%2C23&datetime=2015-01-01T00%3A00%3A00Z%2F2015-01-01T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:16:57.054605+00:00",
+      "sha256": "785d5adedff3c8a4e377e68aa42b169fb33449aedcc8f7aa5f0b9aecaa9756c7"
+    },
+    "gfm-first": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?datetime=2015-01-01T00%3A00%3A00Z%2F2015-01-01T00%3A05%3A00Z&limit=1",
+      "at": "2026-12-26T23:16:17.920437+00:00",
+      "sha256": "a68792b8947b638edeb00487a95e4159ad30a1163d14555ab37faaa546c6e40f"
+    },
+    "gfm-lusaka": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=28.3%2C-15.4%2C28.3%2C-15.4&datetime=2020-12-18T00%3A00%3A00Z%2F2020-12-18T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:17:42.639280+00:00",
+      "sha256": "e12e80ec24715bed4631efd528e2a7ce0b3260f28321e8f0617913261abe89fd"
+    },
+    "gfm-nrt-area": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-73%2C-43%2C-73%2C-43&datetime=2026-12-26T00%3A00%3A00Z%2F2026-12-26T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:16:57.096311+00:00",
+      "sha256": "99c9159800af692f45e1d755e5aa8f80a6fac3d8642b86a8507af94756776cf1"
+    },
+    "gfm-nrt": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?datetime=2026-12-26T00%3A00%3A00Z%2F2026-12-26T10%3A00%3A00Z&limit=1",
+      "at": "2026-12-26T23:16:17.961444+00:00",
+      "sha256": "ff1b648639b7ce68f84f922056230321c05a3575873ad27c15f72ac7ca2cff2b"
+    },
+    "gfm-taveuni": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-179.9%2C-16.68%2C-179.9%2C-16.68&datetime=2020-12-18T00%3A00%3A00Z%2F2020-12-18T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:17:42.637282+00:00",
+      "sha256": "65398c493d5ae0e6ac0161ae417ba0030cde4936589ac7194ac3a2fbb91b1909"
+    },
+    "gfm-west180": {
+      "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-180%2C-16.68%2C-180%2C-16.68&datetime=2020-12-18T00%3A00%3A00Z%2F2020-12-18T23%3A59%3A59.999999Z&limit=250",
+      "at": "2026-12-26T23:17:43.427410+00:00",
+      "sha256": "65398c493d5ae0e6ac0161ae417ba0030cde4936589ac7194ac3a2fbb91b1909"
+    },
+    "query-dateline-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272024-02-29%27+AND+event_date+%3C+DATE+%272024-03-01%27%29+OR+event_date+IS+NULL&geometry=179.95%2C-30%2C180%2C30&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:50.818118+00:00",
+      "sha256": "8b3c6001f3eaae9ca5a2e7a13513ce33c6e9d51bf7fd1346c4da2c821f924d41"
+    },
+    "query-dateline-1": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272024-02-29%27+AND+event_date+%3C+DATE+%272024-03-01%27%29+OR+event_date+IS+NULL&geometry=-180%2C-30%2C-179.95%2C30&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:50.885123+00:00",
+      "sha256": "8b3c6001f3eaae9ca5a2e7a13513ce33c6e9d51bf7fd1346c4da2c821f924d41"
+    },
+    "query-Events_Points-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272011-03-30%27+AND+event_date+%3C+DATE+%272011-03-31%27%29+OR+event_date+IS+NULL&geometry=98.94%2C8.28%2C98.95%2C8.29&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:49.838552+00:00",
+      "sha256": "a70c552eb497f38dc46ff5495b7ad2ab0a92910e7fbf7bfde35e1aca899d1ffd"
+    },
+    "query-Events_Polygons-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272012-08-18%27+AND+event_date+%3C+DATE+%272012-08-19%27%29+OR+event_date+IS+NULL&geometry=119.98%2C-1.35%2C119.99%2C-1.34&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:50.703702+00:00",
+      "sha256": "5d4a6f3f93562204d6d517d313fc3763a71784a69e2923d90056e45cb85acf26"
+    },
+    "query-none-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272024-02-29%27+AND+event_date+%3C+DATE+%272024-03-01%27%29+OR+event_date+IS+NULL&geometry=-30%2C0&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:50.896124+00:00",
+      "sha256": "8b3c6001f3eaae9ca5a2e7a13513ce33c6e9d51bf7fd1346c4da2c821f924d41"
+    },
+    "query-Reports_Points-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%271915-12-15%27+AND+event_date+%3C+DATE+%271915-12-16%27%29+OR+event_date+IS+NULL&geometry=1.21%2C51.09%2C1.22%2C51.1&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:49.833558+00:00",
+      "sha256": "e9252cd34274ab74623710bfd5804604f557d27913f7b4b2e7934ac6d7fa1682"
+    },
+    "query-Reports_Polygons-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%271897-04-03%27+AND+event_date+%3C+DATE+%271897-04-04%27%29+OR+event_date+IS+NULL&geometry=6.4%2C45.86%2C6.41%2C45.87&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:49.836555+00:00",
+      "sha256": "b4ddb42d84c13dd0855163bec8dcca1c65ca295de11b4d99cf43400d16fb14f6"
+    },
+    "query-sides-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%271897-04-03%27+AND+event_date+%3C+DATE+%272026-12-27%27%29+OR+event_date+IS+NULL&geometry=179.95%2C-50%2C180%2C75&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:20:18.077944+00:00",
+      "sha256": "916fe9a40d4580d84242ea7c5e2c65d9d8341d69bbf2855fcd0d259ab35cf145"
+    },
+    "query-sides-1": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%271897-04-03%27+AND+event_date+%3C+DATE+%272026-12-27%27%29+OR+event_date+IS+NULL&geometry=-180%2C-50%2C-179.95%2C75&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:20:18.080940+00:00",
+      "sha256": "3f6754542ff45735e3ca76377c27a35504d9724ce18a6dbcd5570ac0bb7da6c3"
+    },
+    "query-unknown-0": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=%28event_date+%3E%3D+DATE+%272024-02-29%27+AND+event_date+%3C+DATE+%272024-03-01%27%29+OR+event_date+IS+NULL&geometry=94.693%2C18.741%2C94.694%2C18.742&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true",
+      "at": "2026-12-26T23:19:50.711233+00:00",
+      "sha256": "32d917be4da25ab54adc67777eccb9199d00017d6df2277018626032a9afc34d"
+    },
+    "rapid-EMSR656": {
+      "url": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR656",
+      "at": "2026-12-26T23:16:55.896820+00:00",
+      "sha256": "f30eba2919697035b2401a6fab6f24e9ee43da2a2583ef6261c3bd9f167709a2"
+    },
+    "rapid-summary": {
+      "url": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations-info/?limit=300&offset=0",
+      "at": "2026-12-26T23:16:17.919436+00:00",
+      "sha256": "7a53f41d9e7a2d8a3a44e570e3eae998504fd95aeef4ca337ad3733d5b2f6e82"
+    },
+    "rapid": {
+      "url": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations-info/",
+      "at": "2026-12-26T23:15:25.702897+00:00",
+      "sha256": "7914066e1c8c2f09c7e6b69a737583adf65aef7e183c6f02029af77e1ef61e90"
+    },
+    "Reports_Points-first": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=event_date+IS+NOT+NULL&orderByFields=event_date+ASC&outFields=event_date%2Cobjectid%2Cevent_time&resultRecordCount=1&returnGeometry=false",
+      "at": "2026-12-26T23:16:19.008805+00:00",
+      "sha256": "31e075fed3bd0281d1ae022f759d0598092fef08ab6f60599cca7790d5b928e3"
+    },
+    "Reports_Points-periods": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+      "at": "2026-12-26T23:15:26.564119+00:00",
+      "sha256": "c26abf3fad96e9bfdf09f39e2197654f503a10a261e6bd5e20399177f5add2b9"
+    },
+    "Reports_Points-sample": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=geojson&objectIds=11769&where=1%3D1&outFields=objectid%2Cevent_date&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:16:55.898820+00:00",
+      "sha256": "8fee7ff54def48b88221ea5a5631603d60f5a2e0a05400f536cf507093aac4b0"
+    },
+    "Reports_Points": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0?f=json",
+      "at": "2026-12-26T23:15:25.703896+00:00",
+      "sha256": "b08472a79e5673a078e42ca35f96c9ce147cf6c004dac64bb9b9830cb34cec35"
+    },
+    "Reports_Polygons-first": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0/query?f=json&where=event_date+IS+NOT+NULL&orderByFields=event_date+ASC&outFields=event_date%2Cobjectid%2Cevent_time&resultRecordCount=1&returnGeometry=false",
+      "at": "2026-12-26T23:16:19.208365+00:00",
+      "sha256": "771216eca7fb14bddfefee1b148a97f5ee271cab0de8564a7b3a9d036af5a2d3"
+    },
+    "Reports_Polygons-periods": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+      "at": "2026-12-26T23:15:26.737485+00:00",
+      "sha256": "6a3522af215d12822c10a181317436214fda65a9e439a6a1fc8f3ae38bcceb7f"
+    },
+    "Reports_Polygons-sample": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0/query?f=geojson&objectIds=2&where=1%3D1&outFields=objectid%2Cevent_date&returnGeometry=true&outSR=4326",
+      "at": "2026-12-26T23:16:56.704470+00:00",
+      "sha256": "dbf8dc42858a53bf770de625838779953d10f6656d7709a549549f09380bfda4"
+    },
+    "Reports_Polygons": {
+      "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0?f=json",
+      "at": "2026-12-26T23:15:26.735488+00:00",
+      "sha256": "b969cbaf5874025a0b49a325e138e31a90c0c9a63c27000458dc10b9b79153d2"
+    }
+  }
+}

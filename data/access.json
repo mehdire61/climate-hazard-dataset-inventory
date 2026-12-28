@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-24T12:57:35+00:00",
+  "reviewedAt": "2026-12-26T23:20:18.710067+00:00",
   "profiles": {
     "ghcn_daily": {
       "productId": "ghcn_daily",
@@ -91,11 +91,18 @@
       "spatialDelivery": "All stations worldwide in the selected archive; not clipped to the project.",
       "temporalDelivery": "Complete station records at monthly or annual support; selected dates are context only.",
       "verification": {
-        "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "status": "sample-payload-checked",
+        "label": "Checked ZIP integrity and the series for all 1,653 station IDs in each archive. Confirm local dates, flags and datum history before comparing records.",
+        "checkedAt": "2026-12-26T23:00:43.974157+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/coast-periods.json"
+        ]
       },
-      "notes": [],
+      "notes": [
+        "Match the station ID and datum history. A coordinate can refer to several gauges. RLR offsets are already applied.",
+        "Treat −99999 as missing. In the missing-days column, 99 marks an interpolated month. An annual Y flags gaps.",
+        "Read the station notes for flag 001. Flag 010 marks mean tide level and 011 combines both flags. Keep leading zeros."
+      ],
       "steps": [
         "Download the archive for the selected support.",
         "Use filelist.txt to identify candidate stations against project.geojson; check each station record and RLR information.",
@@ -108,13 +115,14 @@
           "url": "https://psmsl.org/data/obtaining/rlr.monthly.data/rlr_monthly.zip",
           "start": null,
           "end": null,
-          "sizeBytes": 18967897,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "Provider file prefix checked (64 KiB maximum); full file contents and project coverage not verified.",
+          "sizeBytes": 19048146,
+          "checkedAt": "2026-12-26T23:00:43.843727+00:00",
+          "verificationLabel": "December 17, 2026 extraction. Verified the ZIP and read 830,357 rows. 11 station files are empty. File size may change.",
           "selection": {
             "support": "monthly"
           },
-          "prefixVerifiedAt": "2026-11-14T03:53:31.965370+00:00"
+          "prefixVerifiedAt": "2026-11-14T03:53:31.965370+00:00",
+          "bytesApproximate": true
         },
         {
           "id": "https://psmsl.org/data/obtaining/rlr.annual.data/rlr_annual.zip",
@@ -122,12 +130,13 @@
           "url": "https://psmsl.org/data/obtaining/rlr.annual.data/rlr_annual.zip",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 15759210,
+          "checkedAt": "2026-12-26T23:00:43.974157+00:00",
+          "verificationLabel": "December 17, 2026 extraction. Verified the ZIP and read 66,144 rows. 27 station files are empty. File size may change.",
           "selection": {
             "support": "annual"
-          }
+          },
+          "bytesApproximate": true
         }
       ],
       "options": [
@@ -150,7 +159,9 @@
       "catalogEvidenceIds": [
         "F16",
         "F17",
-        "F18"
+        "F18",
+        "PSMSL_20261217_MONTHLY",
+        "PSMSL_20261217_ANNUAL"
       ]
     },
     "gsim_indices": {
@@ -281,16 +292,19 @@
       "strategy": "snapshot",
       "summary": "Download the pinned Global Flood Records release in CSV or GeoPackage.",
       "auth": "No account for the listed public files.",
-      "providerUrl": "https://doi.org/10.5281/zenodo.19288170",
+      "providerUrl": "https://doi.org/10.5281/zenodo.19288171",
       "docsUrl": "https://floodobservatory.colorado.edu/wiki/FloodRecords",
       "spatialDelivery": "Complete event archive; reported affected regions are not measured flood footprints.",
       "temporalDelivery": "Event records; no event has been matched to the project by this download plan.",
       "verification": {
-        "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "status": "sample-payload-checked",
+        "label": "Checked both release files, report dates and coordinate ranges. Event reports have uneven coverage.",
+        "checkedAt": "2026-12-26T22:28:11.737304+00:00"
       },
       "notes": [
+        "Both the CSV and GeoPackage contain 5,503 matching report IDs and date pairs. Reports 5503–5506 overlap 1–9 January 2024 despite the December 2023 release label. These records do not establish coverage of the rest of January.",
+        "Two EPSG:4326 records have longitudes outside −180° to 180°. Inspect Thailand 5161 and Cuba 5228 before spatial filtering. Do not treat a failed intersection as evidence of no flood.",
+        "The included LICENSE.txt and CITATION.cff identify CC0. Zenodo metadata lists CC BY 4.0 and DataCite lists both. Retain the release citation and verify applicable terms before reuse. Separate flood maps have their own terms.",
         "The catalog concept record 19288170 resolved to version record 19288171 when checked. This request pins the observed version."
       ],
       "steps": [
@@ -306,8 +320,8 @@
           "start": null,
           "end": null,
           "sizeBytes": 4489216,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "checkedAt": "2026-12-26T22:28:11.737304+00:00",
+          "verificationLabel": "File size and provider checksum matched. Report IDs and date pairs checked in both formats.",
           "checksum": "md5:96d8ae15108b4314c8238954fd90f2cc",
           "version": "Zenodo 19288171",
           "selection": {
@@ -321,8 +335,8 @@
           "start": null,
           "end": null,
           "sizeBytes": 428865,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "Provider file prefix checked (64 KiB maximum); full file contents and project coverage not verified.",
+          "checkedAt": "2026-12-26T22:27:11.984727+00:00",
+          "verificationLabel": "File size and provider checksum matched. Report IDs and date pairs checked in both formats.",
           "checksum": "md5:8fe3cd72474abe8d4d83641e2d33266f",
           "version": "Zenodo 19288171",
           "selection": {
@@ -350,8 +364,12 @@
       ],
       "catalogEvidenceIds": [
         "F21",
-        "F22"
-      ]
+        "F22",
+        "DFO_RECORDS_090",
+        "DFO_TERMS_090",
+        "DFO_DOI_TERMS_090"
+      ],
+      "accessNotice": "Check the longitudes for Thailand report 5161 and Cuba report 5228 before a spatial filter. Both fall outside the valid longitude range."
     },
     "ibtracs_v04r01": {
       "productId": "ibtracs_v04r01",
@@ -364,11 +382,17 @@
       "spatialDelivery": "Complete selected basin/global track archive; a center-track intersection is not a wind or flood footprint.",
       "temporalDelivery": "Full archive of documented three-hourly and other reported fixes; no project-time trimming.",
       "verification": {
-        "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "status": "sample-payload-checked",
+        "label": "Checked the beginning and end of all eight CSVs. The sample includes provisional tracks. It cannot establish the full date range of every file.",
+        "checkedAt": "2026-12-26T23:00:45.557623+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/coast-periods.json"
+        ]
       },
-      "notes": [],
+      "notes": [
+        "Filter fixes by ISO_TIME in UTC. The 2027 season includes December 2026. Check TRACK_TYPE for provisional fixes and spurs.",
+        "Keep SID and agency fields. Preserve NA as North Atlantic. When combining basin files, check for repeated fixes and track crossings at 180°."
+      ],
       "steps": [
         "Download the chosen original CSV.",
         "Use SID and ISO_TIME to identify complete storms relevant to the project; retain original agency columns.",
@@ -381,14 +405,15 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": 333271989,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "Provider file prefix checked (64 KiB maximum); full file contents and project coverage not verified.",
+          "sizeBytes": 333402529,
+          "checkedAt": "2026-12-26T23:00:44.343174+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "ALL"
           },
-          "prefixVerifiedAt": "2026-11-14T03:53:33.337212+00:00"
+          "prefixVerifiedAt": "2026-11-14T03:53:33.337212+00:00",
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.EP.list.v04r01.csv",
@@ -396,13 +421,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.EP.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 47183678,
+          "checkedAt": "2026-12-26T23:00:44.384702+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "EP"
-          }
+          },
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NA.list.v04r01.csv",
@@ -410,13 +436,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NA.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 57593315,
+          "checkedAt": "2026-12-26T23:00:44.764567+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "NA"
-          }
+          },
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
@@ -424,13 +451,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 27959848,
+          "checkedAt": "2026-12-26T23:00:44.800565+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "NI"
-          }
+          },
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SA.list.v04r01.csv",
@@ -438,13 +466,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SA.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 56442,
+          "checkedAt": "2026-12-26T23:00:45.208448+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "SA"
-          }
+          },
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SI.list.v04r01.csv",
@@ -452,13 +481,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SI.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 78057805,
+          "checkedAt": "2026-12-26T23:00:45.146431+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "SI"
-          }
+          },
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SP.list.v04r01.csv",
@@ -466,13 +496,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SP.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 35811377,
+          "checkedAt": "2026-12-26T23:00:45.482084+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "SP"
-          }
+          },
+          "bytesApproximate": true
         },
         {
           "id": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.WP.list.v04r01.csv",
@@ -480,13 +511,14 @@
           "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.WP.list.v04r01.csv",
           "start": null,
           "end": null,
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 114745451,
+          "checkedAt": "2026-12-26T23:00:45.557623+00:00",
+          "verificationLabel": "Checked the beginning and end of this CSV on December 26, 2026. File size may change as tracks are revised.",
           "version": "v04r01",
           "selection": {
             "basin": "WP"
-          }
+          },
+          "bytesApproximate": true
         }
       ],
       "options": [
@@ -535,7 +567,9 @@
         "A18",
         "A23",
         "A25",
-        "V021_LINEAGE_07"
+        "V021_LINEAGE_07",
+        "IBTRACS_20261226_EP",
+        "IBTRACS_20261226_SP"
       ]
     },
     "hurdat2": {
@@ -549,11 +583,16 @@
       "spatialDelivery": "Complete selected basin; no project polygon or track-impact filtering.",
       "temporalDelivery": "Full storm archive through the year in the filename; predominant six-hourly and special fixes.",
       "verification": {
-        "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "status": "sample-payload-checked",
+        "label": "Checked both archives through 2025. Track screening includes all 87,584 fixes and the straight segments between them. Check the actual storm path and timing.",
+        "checkedAt": "2026-12-26T22:27:12.582062+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/coast-periods.json"
+        ]
       },
-      "notes": [],
+      "notes": [
+        "Select the basin and storm ID. Read dates and UTC times from individual fixes, including special fixes. Check missing-value codes for wind, pressure and radii."
+      ],
       "steps": [
         "Read the HURDAT2 format and choose the basin.",
         "Match storms and dates to the project without treating center tracks as hazard footprints.",
@@ -567,8 +606,8 @@
           "start": "1851-01-01",
           "end": "2025-12-31",
           "sizeBytes": 7071568,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "Provider file prefix checked (64 KiB maximum); full file contents and project coverage not verified.",
+          "checkedAt": "2026-12-26T22:27:11.308701+00:00",
+          "verificationLabel": "1,988 storms and 55,524 fixes checked. The 5° screening cells include segments between fixes.",
           "selection": {
             "basin": "atlantic"
           },
@@ -581,9 +620,9 @@
           "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt",
           "start": "1949-01-01",
           "end": "2025-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "sizeBytes": 4087516,
+          "checkedAt": "2026-12-26T22:27:12.582062+00:00",
+          "verificationLabel": "1,262 storms and 32,060 fixes checked. The 5° screening cells include segments between fixes.",
           "selection": {
             "basin": "nepac"
           },
@@ -610,14 +649,16 @@
       "catalogEvidenceIds": [
         "A19",
         "A18",
-        "ATLAS_ATM_S35"
+        "ATLAS_ATM_S35",
+        "NHC_2025_ATLANTIC",
+        "NHC_2025_PACIFIC"
       ]
     },
     "ncei_storm_events_hail": {
       "productId": "ncei_storm_events_hail",
       "kind": "files",
       "strategy": "snapshot",
-      "summary": "Select the annual details and locations tables intersecting the requested years.",
+      "summary": "Select annual report tables and their matching location files. Overlapping 2026 revisions are listed separately.",
       "auth": "No account for the listed public files.",
       "providerUrl": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "docsUrl": "https://www.ncei.noaa.gov/access/storm-events-database/",
@@ -625,15 +666,17 @@
       "temporalDelivery": "Annual file selection only. Reports have local event times with CZ_TIMEZONE; project dates are not treated as UTC observations.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "label": "Checked the October and November 2026 file pairs. Earlier years are dated directory links.",
+        "checkedAt": "2026-12-26T22:30:14.901644+00:00"
       },
       "notes": [
         "Filter details EVENT_TYPE = Hail and join locations on EVENT_ID. Retain reports with missing coordinates for explicit review.",
+        "In the inspected 2026 releases, the 19 November details file covers January–August but its locations omit May and June. For January–July, check the 26 October pair as well. Join details and locations by EVENT_ID within each version, keep unmatched reports and count each event once.",
         "Reporting completeness and location uncertainty differ by era. Files may be revised after the directory snapshot."
       ],
       "steps": [
         "Download the details and locations tables for the selected years.",
+        "Keep matching creation dates together. Compare versions by EVENT_ID before counting events. Each ID may have several location rows.",
         "Filter EVENT_TYPE = Hail and resolve CZ_TIMEZONE before time-window selection.",
         "Match reports/path segments to project.geojson and retain source identifiers and qualification fields."
       ],
@@ -1556,10 +1599,10 @@
           "name": "StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
           "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
           "start": "2026-01-01",
-          "end": "2026-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "end": "2026-07-31",
+          "sizeBytes": 9233803,
+          "checkedAt": "2026-12-26T22:30:13.341979+00:00",
+          "verificationLabel": "26 October pair · January–July 2026. One row per report in details, zero or more locations per ID.",
           "version": "20261026",
           "table": "details"
         },
@@ -2480,11 +2523,35 @@
           "name": "StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
           "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
           "start": "2026-01-01",
-          "end": "2026-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "end": "2026-07-31",
+          "sizeBytes": 1038483,
+          "checkedAt": "2026-12-26T22:30:14.901644+00:00",
+          "verificationLabel": "26 October pair · January–July 2026. One row per report in details, zero or more locations per ID.",
           "version": "20261026",
+          "table": "locations"
+        },
+        {
+          "id": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "name": "StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "start": "2026-01-01",
+          "end": "2026-08-31",
+          "sizeBytes": 11624261,
+          "checkedAt": "2026-12-26T22:27:12.207300+00:00",
+          "verificationLabel": "19 November pair · January–August 2026. No May or June location rows in this version. Retain the older pair.",
+          "version": "20261119",
+          "table": "details"
+        },
+        {
+          "id": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "name": "StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "start": "2026-01-01",
+          "end": "2026-08-31",
+          "sizeBytes": 321726,
+          "checkedAt": "2026-12-26T22:27:13.817180+00:00",
+          "verificationLabel": "19 November pair · January–August 2026. No May or June location rows in this version. Retain the older pair.",
+          "version": "20261119",
           "table": "locations"
         }
       ],
@@ -2496,14 +2563,17 @@
         "SCS_NCEI_03",
         "SCS_NWS_01",
         "SCS_NWS_02",
-        "SCS_NWS_04"
+        "SCS_NWS_04",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ]
     },
     "ncei_storm_events_tornado": {
       "productId": "ncei_storm_events_tornado",
       "kind": "files",
       "strategy": "snapshot",
-      "summary": "Select the annual details and locations tables intersecting the requested years.",
+      "summary": "Select annual report tables and their matching location files. Overlapping 2026 revisions are listed separately.",
       "auth": "No account for the listed public files.",
       "providerUrl": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "docsUrl": "https://www.ncei.noaa.gov/access/storm-events-database/",
@@ -2511,15 +2581,17 @@
       "temporalDelivery": "Annual file selection only. Reports have local event times with CZ_TIMEZONE; project dates are not treated as UTC observations.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "label": "Checked the October and November 2026 file pairs. Earlier years are dated directory links.",
+        "checkedAt": "2026-12-26T22:30:14.901644+00:00"
       },
       "notes": [
         "Filter details EVENT_TYPE = Tornado and join locations on EVENT_ID. Retain reports with missing coordinates for explicit review.",
+        "In the inspected 2026 releases, the 19 November details file covers January–August but its locations omit May and June. For January–July, check the 26 October pair as well. Join details and locations by EVENT_ID within each version, keep unmatched reports and count each event once.",
         "Reporting completeness and location uncertainty differ by era. Files may be revised after the directory snapshot."
       ],
       "steps": [
         "Download the details and locations tables for the selected years.",
+        "Keep matching creation dates together. Compare versions by EVENT_ID before counting events. Each ID may have several location rows.",
         "Filter EVENT_TYPE = Tornado and resolve CZ_TIMEZONE before time-window selection.",
         "Match reports/path segments to project.geojson and retain source identifiers and qualification fields."
       ],
@@ -3442,10 +3514,10 @@
           "name": "StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
           "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
           "start": "2026-01-01",
-          "end": "2026-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "end": "2026-07-31",
+          "sizeBytes": 9233803,
+          "checkedAt": "2026-12-26T22:30:13.341979+00:00",
+          "verificationLabel": "26 October pair · January–July 2026. One row per report in details, zero or more locations per ID.",
           "version": "20261026",
           "table": "details"
         },
@@ -4366,11 +4438,35 @@
           "name": "StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
           "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
           "start": "2026-01-01",
-          "end": "2026-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "end": "2026-07-31",
+          "sizeBytes": 1038483,
+          "checkedAt": "2026-12-26T22:30:14.901644+00:00",
+          "verificationLabel": "26 October pair · January–July 2026. One row per report in details, zero or more locations per ID.",
           "version": "20261026",
+          "table": "locations"
+        },
+        {
+          "id": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "name": "StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "start": "2026-01-01",
+          "end": "2026-08-31",
+          "sizeBytes": 11624261,
+          "checkedAt": "2026-12-26T22:27:12.207300+00:00",
+          "verificationLabel": "19 November pair · January–August 2026. No May or June location rows in this version. Retain the older pair.",
+          "version": "20261119",
+          "table": "details"
+        },
+        {
+          "id": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "name": "StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "start": "2026-01-01",
+          "end": "2026-08-31",
+          "sizeBytes": 321726,
+          "checkedAt": "2026-12-26T22:27:13.817180+00:00",
+          "verificationLabel": "19 November pair · January–August 2026. No May or June location rows in this version. Retain the older pair.",
+          "version": "20261119",
           "table": "locations"
         }
       ],
@@ -4383,14 +4479,17 @@
         "SCS_NWS_01",
         "SCS_NWS_03",
         "SCS_SCI_01",
-        "SCS_NWS_04"
+        "SCS_NWS_04",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ]
     },
     "ncei_storm_events_thunderstorm_wind": {
       "productId": "ncei_storm_events_thunderstorm_wind",
       "kind": "files",
       "strategy": "snapshot",
-      "summary": "Select the annual details and locations tables intersecting the requested years.",
+      "summary": "Select annual report tables and their matching location files. Overlapping 2026 revisions are listed separately.",
       "auth": "No account for the listed public files.",
       "providerUrl": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "docsUrl": "https://www.ncei.noaa.gov/access/storm-events-database/",
@@ -4398,15 +4497,17 @@
       "temporalDelivery": "Annual file selection only. Reports have local event times with CZ_TIMEZONE; project dates are not treated as UTC observations.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "label": "Checked the October and November 2026 file pairs. Earlier years are dated directory links.",
+        "checkedAt": "2026-12-26T22:30:14.901644+00:00"
       },
       "notes": [
         "Filter details EVENT_TYPE = Thunderstorm Wind and join locations on EVENT_ID. Retain reports with missing coordinates for explicit review.",
+        "In the inspected 2026 releases, the 19 November details file covers January–August but its locations omit May and June. For January–July, check the 26 October pair as well. Join details and locations by EVENT_ID within each version, keep unmatched reports and count each event once.",
         "Reporting completeness and location uncertainty differ by era. Files may be revised after the directory snapshot."
       ],
       "steps": [
         "Download the details and locations tables for the selected years.",
+        "Keep matching creation dates together. Compare versions by EVENT_ID before counting events. Each ID may have several location rows.",
         "Filter EVENT_TYPE = Thunderstorm Wind and resolve CZ_TIMEZONE before time-window selection.",
         "Match reports/path segments to project.geojson and retain source identifiers and qualification fields."
       ],
@@ -5329,10 +5430,10 @@
           "name": "StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
           "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
           "start": "2026-01-01",
-          "end": "2026-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "end": "2026-07-31",
+          "sizeBytes": 9233803,
+          "checkedAt": "2026-12-26T22:30:13.341979+00:00",
+          "verificationLabel": "26 October pair · January–July 2026. One row per report in details, zero or more locations per ID.",
           "version": "20261026",
           "table": "details"
         },
@@ -6253,11 +6354,35 @@
           "name": "StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
           "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
           "start": "2026-01-01",
-          "end": "2026-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T03:44:10.287421+00:00",
-          "verificationLabel": "URL observed in official provider metadata; full file contents not verified.",
+          "end": "2026-07-31",
+          "sizeBytes": 1038483,
+          "checkedAt": "2026-12-26T22:30:14.901644+00:00",
+          "verificationLabel": "26 October pair · January–July 2026. One row per report in details, zero or more locations per ID.",
           "version": "20261026",
+          "table": "locations"
+        },
+        {
+          "id": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "name": "StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+          "start": "2026-01-01",
+          "end": "2026-08-31",
+          "sizeBytes": 11624261,
+          "checkedAt": "2026-12-26T22:27:12.207300+00:00",
+          "verificationLabel": "19 November pair · January–August 2026. No May or June location rows in this version. Retain the older pair.",
+          "version": "20261119",
+          "table": "details"
+        },
+        {
+          "id": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "name": "StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+          "start": "2026-01-01",
+          "end": "2026-08-31",
+          "sizeBytes": 321726,
+          "checkedAt": "2026-12-26T22:27:13.817180+00:00",
+          "verificationLabel": "19 November pair · January–August 2026. No May or June location rows in this version. Retain the older pair.",
+          "version": "20261119",
           "table": "locations"
         }
       ],
@@ -6268,7 +6393,10 @@
         "SCS_NCEI_02",
         "SCS_NCEI_03",
         "SCS_NWS_01",
-        "SCS_NWS_04"
+        "SCS_NWS_04",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ]
     },
     "gesla41": {
@@ -6279,7 +6407,7 @@
       "auth": "No account for the listed public files.",
       "providerUrl": "https://uhslc.soest.hawaii.edu/erddap/tabledap/global_hourly_gesla.html",
       "docsUrl": "https://gesla787883612.wordpress.com/downloads/",
-      "spatialDelivery": "Station coordinates in the requested bounding box(s); original polygon/radius remains in the manifest for exact spatial qualification.",
+      "spatialDelivery": "Candidate stations come from bounding boxes around the point radius or project area plus its outside buffer. Verify exact station locations before use.",
       "temporalDelivery": "Requested half-open UTC interval; hourly/subhourly provider records remain unchanged.",
       "verification": {
         "status": "sample-downloaded",
@@ -6489,15 +6617,19 @@
       "temporalDelivery": "Selected acquisition or event assessment times; on-demand",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "label": "The 274-entry API summary omitted a documented 2021 flood. Check the activation portal for older events.",
+        "checkedAt": "2026-12-26T23:16:17.919436+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/event-search.json"
+        ]
       },
       "notes": [
+        "The public summary API omits older activations. Search the activation portal as well, especially before March 2023.",
         "The public API describes activations and downloadable products, but an event/footprint match has not been made by this handoff.",
         "An activation centroid is not used as a substitute for the project polygon or product footprint."
       ],
       "steps": [
-        "Locate an existing flood activation overlapping the project and relevant event period.",
+        "Search the activation portal for floods in your area and period. The summary API omits some older activations, including events before March 2023.",
         "Choose AOI, product type and delivered version; inspect acquisition time and sensitivity/access restrictions.",
         "Download the specific product ZIP and metadata from the activation, keeping delineation separate from modeled products."
       ],
@@ -6511,6 +6643,10 @@
       ],
       "relatedLinks": [
         {
+          "label": "Search activations, including older events",
+          "url": "https://mapping.emergency.copernicus.eu/activations/"
+        },
+        {
           "label": "Public activation metadata API",
           "url": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations-info/"
         }
@@ -6519,7 +6655,9 @@
         "OBS01",
         "OBS02",
         "OBS03",
-        "OBS04"
+        "OBS04",
+        "CEMS_RAPID_PAGE_20261226",
+        "CEMS_EMSR517_2021"
       ]
     },
     "cems_gfm": {
@@ -6534,12 +6672,16 @@
       "temporalDelivery": "Acquisition-time metadata overlap; no resampling or continuous monitoring coverage inferred.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official provider metadata checked; individual files have not all been downloaded.",
-        "checkedAt": "2026-11-14T03:44:10.287421+00:00"
+        "label": "Checked scene metadata in 2015, 2020, 2021 and 2026. A date-line tile appeared in the wrong search. Check tile bounds and quality layers.",
+        "checkedAt": "2026-12-26T23:16:57.096311+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/event-search.json"
+        ]
       },
       "notes": [
         "The selected final ensemble flood/water layers remain distinct. Quality, reference-water and exclusion/advisory layers are included alongside them.",
-        "A matching tile can still have masked, excluded or unusable pixels at the site."
+        "A matching tile can still have masked, excluded or unusable pixels at the site.",
+        "Check tile coordinates near the date line. The app sets aside scenes with bounding boxes wider than 180° and flags empty searches within one 300 km tile diagonal of the date line."
       ],
       "steps": [
         "Search acquisition files for the submitted geometry and dates.",
@@ -6563,7 +6705,11 @@
         "OBS06",
         "OBS07",
         "OBS09",
-        "REV021_SUPPORT_GFM_ARCHIVE"
+        "REV021_SUPPORT_GFM_ARCHIVE",
+        "GFM_STAC_RANGE_20261226",
+        "GFM_STAC_DATELINE",
+        "GFM_STAC_FIJI",
+        "GFM_EQUI7_T3"
       ]
     },
     "gpcc_monthly_v2025": {
@@ -6589,15 +6735,19 @@
         "https://opendata.dwd.de/climate_environment/GPCC/html/gpcc_precipitation_analysis_monthly_v2025_doi_download.html"
       ],
       "validation": {
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00",
-        "level": "All four directory listings and one full representative file checked",
+        "checkedAt": "2026-12-26T22:40:42.152012+00:00",
+        "level": "All 192 links checked. Read all four September 2026 grids and a January 2025 sample.",
         "evidenceFiles": [
           "docs/evidence/access/gpcc-100-listing.json",
           "docs/evidence/access/gpcc-sample-receipt.json",
-          "docs/evidence/access/gpcc-sample-metadata.json"
+          "docs/evidence/access/gpcc-sample-metadata.json",
+          "docs/evidence/review/grid-periods.json"
         ],
         "browserLiveAvailability": false,
-        "payloadRetrieved": true
+        "payloadRetrieved": true,
+        "firstIndexedMonth": "1891-01-01",
+        "lastIndexedMonth": "2026-09-30",
+        "indexedFiles": 192
       },
       "catalogEvidenceIds": [
         "GPCC_2025",
@@ -6617,8 +6767,8 @@
       "summary": "Choose verified provider files for the submitted dates.",
       "verification": {
         "status": "metadata-checked",
-        "label": "All four directory listings and one full representative file checked",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "All 192 links checked. Read all four September 2026 grids and a January 2025 sample.",
+        "checkedAt": "2026-12-26T22:40:42.152012+00:00"
       },
       "notes": [],
       "files": [],
@@ -6648,15 +6798,19 @@
         "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/README-CHIRPS2-Daily.txt"
       ],
       "validation": {
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00",
-        "level": "550 observed monthly file links and one full representative NetCDF4 inspected",
+        "checkedAt": "2026-12-26T22:42:51.522428+00:00",
+        "level": "551 monthly links checked. Inspected one full file and the November 2026 grid and time axes.",
         "evidenceFiles": [
           "docs/evidence/access/chirps-monthly-files-listing.json",
           "docs/evidence/access/chirps-sample-receipt.json",
-          "docs/evidence/access/chirps-sample-metadata.json"
+          "docs/evidence/access/chirps-sample-metadata.json",
+          "docs/evidence/review/grid-periods.json"
         ],
         "browserLiveAvailability": false,
-        "payloadRetrieved": true
+        "payloadRetrieved": true,
+        "firstIndexedMonth": "1981-01-01",
+        "lastIndexedMonth": "2026-11-30",
+        "indexedFiles": 551
       },
       "catalogEvidenceIds": [
         "A07",
@@ -6673,8 +6827,8 @@
       "summary": "Choose verified provider files for the submitted dates.",
       "verification": {
         "status": "metadata-checked",
-        "label": "550 observed monthly file links and one full representative NetCDF4 inspected",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "551 monthly links checked. Inspected one full file and the November 2026 grid and time axes.",
+        "checkedAt": "2026-12-26T22:42:51.522428+00:00"
       },
       "notes": [],
       "files": [],
@@ -6707,18 +6861,19 @@
         "https://github.com/chc-ucsb/chc-data-download"
       ],
       "validation": {
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00",
-        "level": "Full monthly directory snapshot and complete representative NetCDF4 payload inspected",
+        "checkedAt": "2026-12-26T22:42:52.993183+00:00",
+        "level": "551 monthly links checked. Inspected one full file and the November 2026 grid and time axes.",
         "evidenceFiles": [
           "docs/evidence/access/chirps-v3-rnl-monthly-listing.json",
           "docs/evidence/access/chirps-v3-rnl-sample-receipt.json",
-          "docs/evidence/access/chirps-v3-rnl-sample-metadata.json"
+          "docs/evidence/access/chirps-v3-rnl-sample-metadata.json",
+          "docs/evidence/review/grid-periods.json"
         ],
         "payloadRetrieved": true,
         "browserLiveAvailability": false,
         "firstIndexedMonth": "1981-01-01",
-        "lastIndexedMonth": "2026-10-31",
-        "indexedFiles": 550
+        "lastIndexedMonth": "2026-11-30",
+        "indexedFiles": 551
       },
       "catalogEvidenceIds": [
         "A08",
@@ -6760,8 +6915,8 @@
       "summary": "Choose verified provider files for the submitted dates.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Full monthly directory snapshot and complete representative NetCDF4 file contents inspected",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "551 monthly links checked. Inspected one full file and the November 2026 grid and time axes.",
+        "checkedAt": "2026-12-26T22:42:52.993183+00:00"
       },
       "notes": [],
       "files": [],
@@ -6794,18 +6949,19 @@
         "https://github.com/chc-ucsb/chc-data-download"
       ],
       "validation": {
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00",
-        "level": "Full monthly directory snapshot and complete representative NetCDF4 payload inspected",
+        "checkedAt": "2026-12-26T22:42:54.354233+00:00",
+        "level": "318 monthly links checked. Inspected one full file and the November 2026 grid and time axes.",
         "evidenceFiles": [
           "docs/evidence/access/chirps-v3-sat-monthly-listing.json",
           "docs/evidence/access/chirps-v3-sat-sample-receipt.json",
-          "docs/evidence/access/chirps-v3-sat-sample-metadata.json"
+          "docs/evidence/access/chirps-v3-sat-sample-metadata.json",
+          "docs/evidence/review/grid-periods.json"
         ],
         "payloadRetrieved": true,
         "browserLiveAvailability": false,
         "firstIndexedMonth": "2000-06-01",
-        "lastIndexedMonth": "2026-10-31",
-        "indexedFiles": 317
+        "lastIndexedMonth": "2026-11-30",
+        "indexedFiles": 318
       },
       "catalogEvidenceIds": [
         "A08",
@@ -6849,8 +7005,8 @@
       "summary": "Choose verified provider files for the submitted dates.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Directory snapshot and representative June 2000 monthly NetCDF containing daily values inspected on 2026-11-14; earliest file contents and other packaging access methods remain unverified.",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "318 monthly links checked. Inspected one full file and the November 2026 grid and time axes.",
+        "checkedAt": "2026-12-26T22:42:54.354233+00:00"
       },
       "notes": [],
       "files": [],
@@ -9583,7 +9739,9 @@
         "OBS26",
         "OBS27",
         "OBS28",
-        "PRO26_STAGE4_PROCESSING"
+        "PRO26_STAGE4_PROCESSING",
+        "STAGE_IV_DOI_20261217",
+        "STAGE_IV_CKAN_20261209"
       ],
       "preserveCatalogCaveats": true,
       "requiredChoices": [
@@ -9599,8 +9757,11 @@
       "summary": "Prepare a product-specific selection handoff for the provider workflow.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Official metadata and live portal shell reachable; download order and file contents not tested",
-        "checkedAt": "2026-11-14T04:05:41.157220+00:00"
+        "label": "NCAR’s dated archive record reaches November 30, 2026. UCAR’s search page still ends in 2023. Check the individual files before relying on coverage.",
+        "checkedAt": "2026-12-26T22:59:24+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/regional-periods.json"
+        ]
       },
       "notes": [
         "The NCAR summary and NWS 2017 change notice describe different 24-hour construction. Do not assume a uniform sum of four 6-hour fields across the full record.",
@@ -9631,11 +9792,12 @@
       "temporalDelivery": "Five-minute original swaths; retain platform and overpass times.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Collection dates and global granule listings checked. Inspect the selected files for usable values.",
+        "checkedAt": "2026-12-26T23:02:01.348070+00:00",
         "evidenceFiles": [
           "docs/evidence/access/science/MOD14-collections.json",
-          "docs/evidence/access/science/MYD14-collections.json"
+          "docs/evidence/access/science/MYD14-collections.json",
+          "docs/evidence/review/satellite-periods.json"
         ]
       },
       "collections": [
@@ -9644,14 +9806,17 @@
           "shortName": "MOD14",
           "version": "061",
           "label": "MOD14",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2000-02-24",
+          "end": "2026-12-01"
         },
         {
           "id": "C2278858993-LPCLOUD",
           "shortName": "MYD14",
           "version": "061",
           "label": "MYD14",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2002-07-04"
         }
       ],
       "catalogEvidenceIds": [
@@ -9662,10 +9827,14 @@
         "A05",
         "ATLAS_FIRE_LAADS_MOD14",
         "ATLAS_FIRE_LAADS_FIRE_DOMAIN",
-        "ATLAS_FIRE_FIRMS_ARCHIVE"
+        "ATLAS_FIRE_FIRMS_ARCHIVE",
+        "TERRA_EOS_20261201",
+        "MOD14_FINAL_061",
+        "MYD14_20261226"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
+        "Terra MOD14 ended on December 1, 2026. Aqua MYD14 continued. Check the platform for each overpass.",
         "Standard archive, not FIRMS NRT points. No detection is not a verified no-fire observation. Preserve QA, cloud masks and geolocation."
       ],
       "steps": [
@@ -9688,12 +9857,13 @@
       "temporalDelivery": "Six-minute original swaths, platform-specific support.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Reviewed all three Collection 2 timelines. NOAA-20 and NOAA-21 continued after the final Suomi NPP file. Check local overpasses and flags.",
+        "checkedAt": "2026-12-26T23:06:54.972316+00:00",
         "evidenceFiles": [
           "docs/evidence/access/science/VNP14IMG-collections.json",
           "docs/evidence/access/science/VJ114IMG-collections.json",
-          "docs/evidence/access/science/VJ214IMG-collections.json"
+          "docs/evidence/access/science/VJ214IMG-collections.json",
+          "docs/evidence/review/streams.json"
         ]
       },
       "collections": [
@@ -9703,7 +9873,8 @@
           "version": "002",
           "label": "VNP14IMG",
           "authRequired": true,
-          "start": "2012-01-19"
+          "start": "2012-01-19",
+          "end": "2026-11-02"
         },
         {
           "id": "C2734197957-LPCLOUD",
@@ -9735,11 +9906,16 @@
         "ATLAS_FIRE_LAADS_VNP14IMG_ARCHIVE",
         "ATLAS_FIRE_LAADS_ARCHIVE_RETENTION_PLAN",
         "ATLAS_FIRE_VIIRS_GUIDE_1_2",
-        "ATLAS_FIRE_FIRMS_TYPE_FIX"
+        "ATLAS_FIRE_FIRMS_TYPE_FIX",
+        "VIIRS_VNP14IMG_LAST",
+        "VIIRS_VJ1_20261226",
+        "VIIRS_VJ2_20261226",
+        "VIIRS_C2_TIMELINE"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
-        "Retain platform/end-of-life caveats. Do not merge overlapping platforms as independent daily samples or substitute FIRMS NRT points."
+        "Retain platform/end-of-life caveats. Do not merge overlapping platforms as independent daily samples or substitute FIRMS NRT points.",
+        "Match platform and acquisition time before counting detections. The same swath can appear in several processing versions. A swath ending at midnight can appear in the following day’s search."
       ],
       "steps": [
         "Discover original-file candidates for the submitted project and dates.",
@@ -9761,10 +9937,12 @@
       "temporalDelivery": "Monthly files with per-pixel burn day-of-year; not monthly event perimeters.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Collection dates and global granule listings checked. Inspect the selected files for usable values.",
+        "checkedAt": "2026-12-26T23:01:08.867641+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/MCD64A1-collections.json"
+          "docs/evidence/access/science/MCD64A1-collections.json",
+          "docs/evidence/review/satellite-periods.json",
+          "docs/evidence/review/file-times.json"
         ]
       },
       "collections": [
@@ -9773,13 +9951,16 @@
           "shortName": "MCD64A1",
           "version": "061",
           "label": "MCD64A1",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2000-11-01"
         }
       ],
       "catalogEvidenceIds": [
         "FIRE10",
         "FIRE11",
-        "A05"
+        "A05",
+        "TERRA_EOS_20261201",
+        "MCD64A1_202610"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
@@ -9808,7 +9989,8 @@
         "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
         "checkedAt": "2026-11-14T04:00:50.525Z",
         "evidenceFiles": [
-          "docs/evidence/access/science/GPM_3IMERGHH-collections.json"
+          "docs/evidence/access/science/GPM_3IMERGHH-collections.json",
+          "docs/evidence/review/file-times.json"
         ]
       },
       "collections": [
@@ -9859,7 +10041,8 @@
         "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
         "checkedAt": "2026-11-14T04:00:50.525Z",
         "evidenceFiles": [
-          "docs/evidence/access/science/TRMM_3B42-collections.json"
+          "docs/evidence/access/science/TRMM_3B42-collections.json",
+          "docs/evidence/review/file-times.json"
         ]
       },
       "collections": [
@@ -9875,11 +10058,14 @@
         "A06",
         "A04",
         "A05",
-        "V021_LINEAGE_02"
+        "V021_LINEAGE_02",
+        "TRMM_LEAP_WINDOWS"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
-        "Keep precipitation rate, RMS error, source fields and fill values. Ended archive is not extended by substituting IMERG."
+        "Keep precipitation rate, RMS error, source fields and fill values. Ended archive is not extended by substituting IMERG.",
+        "Three-hour intervals from 1997-12-31 22:30 UTC to 2019-12-31 22:30 UTC (exclusive). Both boundary dates have partial UTC coverage.",
+        "A full UTC day overlaps nine file windows. Both edge windows cross midnight. Keep their bounds and rates when comparing accumulations."
       ],
       "steps": [
         "Discover original-file candidates for the submitted project and dates.",
@@ -9901,10 +10087,12 @@
       "temporalDelivery": "Daily files containing hourly instantaneous samples, not hourly means.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Collection dates and global granule listings checked. Inspect the selected files for usable values.",
+        "checkedAt": "2026-12-26T23:01:08.916727+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/M2I1NXASM-collections.json"
+          "docs/evidence/access/science/M2I1NXASM-collections.json",
+          "docs/evidence/review/satellite-periods.json",
+          "docs/evidence/review/file-times.json"
         ]
       },
       "collections": [
@@ -9913,17 +10101,22 @@
           "shortName": "M2I1NXASM",
           "version": "5.12.4",
           "label": "M2I1NXASM",
-          "authRequired": true
+          "authRequired": true,
+          "start": "1980-01-01"
         }
       ],
       "catalogEvidenceIds": [
         "A20",
         "A05",
-        "ATLAS_ATM_S13"
+        "ATLAS_ATM_S13",
+        "MERRA2_20261201",
+        "MERRA2_FILE_SPEC",
+        "MERRA2_DOI_TITLE"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
-        "U10M and V10M, m/s, are components, not gusts or maxima. No vector conversion, terrain correction or bias adjustment."
+        "U10M and V10M, m/s, are components, not gusts or maxima. No vector conversion, terrain correction or bias adjustment.",
+        "NASA specifies hourly snapshots (00–23 UTC). The DOI registry says three-hourly. Verify the file time coordinate before calculating wind statistics."
       ],
       "steps": [
         "Discover original-file candidates for the submitted project and dates.",
@@ -9945,10 +10138,12 @@
       "temporalDelivery": "Daily tile composites; retain provider QA and observation support.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Collection dates and global granule listings checked. Inspect the selected files for usable values.",
+        "checkedAt": "2026-12-26T23:01:08.569927+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/MOD10A1-collections.json"
+          "docs/evidence/access/science/MOD10A1-collections.json",
+          "docs/evidence/review/satellite-periods.json",
+          "docs/evidence/review/file-times.json"
         ]
       },
       "collections": [
@@ -9957,16 +10152,21 @@
           "shortName": "MOD10A1",
           "version": "61",
           "label": "MOD10A1",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2000-02-24",
+          "end": "2026-12-01"
         }
       ],
       "catalogEvidenceIds": [
         "CRYO01",
         "A05",
-        "REV2_MOD10_LATEST"
+        "REV2_MOD10_LATEST",
+        "TERRA_EOS_20261201",
+        "MOD10A1_FINAL_061"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
+        "Terra snow observations end on December 1, 2026. The last day has partial coverage.",
         "CMR version 61 and filename 061 identify Collection 6.1. Snow cover is not SWE/depth. QA/cloud classes are not snow-free zeros."
       ],
       "steps": [
@@ -9989,10 +10189,11 @@
       "temporalDelivery": "Single-pass acquisitions with exact times and quality flags.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Checked Version D metadata through December 22. Confirm the pass, field and processing release in each file.",
+        "checkedAt": "2026-12-26T23:06:55.297121+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/SWOT_L2_HR_Raster_D-collections.json"
+          "docs/evidence/access/science/SWOT_L2_HR_Raster_D-collections.json",
+          "docs/evidence/review/streams.json"
         ]
       },
       "collections": [
@@ -10001,14 +10202,17 @@
           "shortName": "SWOT_L2_HR_Raster_D",
           "version": "D",
           "label": "SWOT_L2_HR_Raster_D",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2022-12-16"
         }
       ],
       "catalogEvidenceIds": [
         "OBS11",
         "OBS14",
         "OBS15",
-        "SWOT_RASTER_D_WSE_PDD"
+        "SWOT_RASTER_D_WSE_PDD",
+        "SWOT_D2_NOTE_20261120",
+        "SWOT_RASTER_20261222"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
@@ -10034,10 +10238,11 @@
       "temporalDelivery": "Single-pass acquisitions; not continuous daily streamflow.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Checked Version D metadata through December 22. Confirm the pass, field and processing release in each file.",
+        "checkedAt": "2026-12-26T23:06:55.406660+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/SWOT_L2_HR_RiverSP_D-collections.json"
+          "docs/evidence/access/science/SWOT_L2_HR_RiverSP_D-collections.json",
+          "docs/evidence/review/streams.json"
         ]
       },
       "collections": [
@@ -10046,7 +10251,8 @@
           "shortName": "SWOT_L2_HR_RiverSP_D",
           "version": "D",
           "label": "SWOT_L2_HR_RiverSP_D",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2022-12-16"
         }
       ],
       "catalogEvidenceIds": [
@@ -10054,11 +10260,14 @@
         "OBS13",
         "OBS14",
         "OBS15",
-        "SWOT_RIVER_D_WSE_PDD"
+        "SWOT_RIVER_D_WSE_PDD",
+        "SWOT_D2_NOTE_20261120",
+        "SWOT_RIVERSP_20261222"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
-        "Node/reach ZIPs remain distinct. WSE, width and derived discharge differ; preserve quality, algorithm, river IDs and vertical references."
+        "Keep node and reach ZIPs separate. Preserve river IDs, quality flags and vertical references.",
+        "The November 2026 D2 release note reports no RiverSP discharge estimates. Water level alone cannot supply discharge."
       ],
       "steps": [
         "Discover original-file candidates for the submitted project and dates.",
@@ -10076,12 +10285,13 @@
       "auth": "Public CMR metadata; protected scientific files require Earthdata/provider authentication. Authenticated retrieval is untested.",
       "providerUrl": "https://podaac.jpl.nasa.gov/dataset/TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4",
       "docsUrl": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_ReleaseNotes_JPL_MASCON.txt",
-      "spatialDelivery": "Original provider granules/tiles; point or project-bounding box candidates, not a polygon clip or valid-pixel coverage guarantee.",
+      "spatialMode": "global",
+      "spatialDelivery": "One global file. Check the native land and ocean masks, sampling windows and valid cells for your project.",
       "temporalDelivery": "Whole multi-year file of irregular approximately monthly solutions; preserve time bounds and missing months.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Global CMR record and JPL solution timestamps checked. Authenticated payload and local values remain unverified.",
+        "checkedAt": "2026-12-26T22:26:01.194292+00:00",
         "evidenceFiles": [
           "docs/evidence/access/science/TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4-collections.json"
         ]
@@ -10107,11 +10317,12 @@
       ],
       "preserveCatalogCaveats": true,
       "notes": [
+        "The global file listing omits a location filter. A point search in CMR can miss this file near Greenwich or the poles because the listed bounds follow grid centers.",
         "0.5-degree storage grid is not independent 0.5-degree resolution. Total-water-storage anomaly is not soil moisture alone. Retain reference baseline, masks, uncertainty and scaling metadata.",
-        "Calendar months identify nominal monthly solutions. Each estimate integrates irregular sampling over its own time bounds. A date inside a solution month gives no daily value. The JPL processing-day table provides bounds through May 2026. For June–September 2026 the product time series confirms the timestamp only. Later solutions require a fresh check."
+        "Calendar months identify nominal monthly solutions. Each estimate integrates irregular sampling over its own time bounds. A date inside a solution month gives no daily value. The JPL processing-day table provides bounds through May 2026. For June–October 2026 the product time series confirms the timestamp only. Later solutions require a fresh check."
       ],
       "steps": [
-        "Discover original-file candidates for the submitted project and dates.",
+        "Find the global file for the selected months. Compare your dates with the solution calendar before using a value.",
         "Traverse all metadata pages or retain explicit partial state.",
         "Download selected provider files using Earthdata Login; retain native QA, fill values, time and geolocation."
       ],
@@ -10125,15 +10336,16 @@
       "summary": "Discover GFED4/4.1s whole-domain files.",
       "auth": "Public CMR metadata; protected scientific files require Earthdata/provider authentication. Authenticated retrieval is untested.",
       "providerUrl": "https://doi.org/10.3334/ORNLDAAC/1293",
-      "docsUrl": "https://daac.ornl.gov/VEGETATION/guides/fire_emissions_v4.html",
+      "docsUrl": "https://data.ornldaac.earthdata.nasa.gov/public/global_vegetation/fire_emissions_v4_R1/comp/fire_emissions_v4_R1.pdf",
       "spatialDelivery": "Whole-domain global search; no point/area filtering because observed provider spatial metadata would cause false negatives.",
-      "temporalDelivery": "Annual HDF5 and support files; monthly values/daily fractions remain unchanged.",
+      "temporalDelivery": "Use MQ for monthly burned area, DQ for daily area and annual HDF5 files for GFED4.1s. Daily and three-hour emissions fractions cover 2003–2015.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and representative CMR granule metadata verified; authenticated file contents retrieval untested.",
-        "checkedAt": "2026-11-14T04:00:50.525Z",
+        "label": "Checked file families and their date ranges. Inspect the 2016 text estimates separately.",
+        "checkedAt": "2026-12-26T23:10:34.327061+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/gfed4-cmr.json"
+          "docs/evidence/access/science/gfed4-cmr.json",
+          "docs/evidence/review/streams.json"
         ]
       },
       "collections": [
@@ -10142,16 +10354,22 @@
           "shortName": "fire_emissions_v4_R1_1293",
           "version": "4.1",
           "label": "fire_emissions_v4_R1_1293",
-          "authRequired": true
+          "authRequired": true,
+          "start": "1995-06-01",
+          "end": "2016-12-31"
         }
       ],
       "catalogEvidenceIds": [
         "FIRE09",
-        "V021_LINEAGE_06"
+        "V021_LINEAGE_06",
+        "ORNL_R1_FILE_GUIDE",
+        "GFED_MQ_199506",
+        "GFED4_1S_ANNUAL"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
-        "GFED4 and GFED4.1s families differ. Emissions, allocation fractions, burned area, regional tables and emission factors are not interchangeable. Spatial metadata are degenerate; use global temporal discovery."
+        "GFED4 and GFED4.1s families differ. Emissions, allocation fractions, burned area, regional tables and emission factors are not interchangeable. Spatial metadata are degenerate; use global temporal discovery.",
+        "The guide describes 2016 text emissions estimates, but CMR dates those tables only through 2015. Open the table to check its last year."
       ],
       "steps": [
         "Discover original-file candidates for the submitted project and dates.",
@@ -10186,7 +10404,8 @@
       "catalogEvidenceIds": [
         "FIRE14",
         "FIRE15",
-        "FIRE16"
+        "FIRE16",
+        "MTBS_APRIL_2025"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
@@ -10246,6 +10465,12 @@
             }
           ]
         }
+      ],
+      "relatedLinks": [
+        {
+          "label": "USGS release record · v12",
+          "url": "https://data.usgs.gov/datacatalog/data/USGS%3A5e541969e4b0ff554f753113"
+        }
       ]
     },
     "gfd_modis_v1": {
@@ -10260,18 +10485,20 @@
       "temporalDelivery": "Whole event intervals. Date-overlap filtering does not clip events or produce daily observations.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "All 913 GCS object links listed. Event 1587 ZIP downloaded/CRC-valid and embedded metadata inspected. No local spatial overlap inference.",
-        "checkedAt": "2026-11-14T04:01:38.209Z",
+        "label": "All 913 object names, dates, versions and sizes match the December 26 listing. An earlier file check covered event 1587. Inspect each event footprint and its cloud mask.",
+        "checkedAt": "2026-12-26T22:24:06.163640+00:00",
         "evidenceFiles": [
           "docs/evidence/access/science/gfd-all-files.json",
           "docs/evidence/access/science/gfd-events.json",
           "docs/evidence/access/science/DFO_1587_From_20000217_to_20000311.zip-receipt.json",
-          "docs/evidence/access/science/public-payload-inspection.json"
+          "docs/evidence/access/science/public-payload-inspection.json",
+          "docs/evidence/review/coast-periods.json"
         ]
       },
       "catalogEvidenceIds": [
         "F19",
-        "F20"
+        "F20",
+        "GFD_20261226_OBJECTS"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
@@ -23077,19 +23304,18 @@
       "productId": "gfed_5_1",
       "kind": "files",
       "strategy": "snapshot",
-      "summary": "Download the fixed GFED5.1 archive matching the intended statistic.",
+      "summary": "Select the GFED5.1 archive by variable. Only the ecosystem download contained burned area in the samples checked.",
       "auth": "Public provider files, no account for this access method.",
       "providerUrl": "https://zenodo.org/records/16794692",
       "docsUrl": "https://www.nature.com/articles/s41597-025-06127-w",
       "spatialDelivery": "Whole global archive, no point extraction or project clip.",
-      "temporalDelivery": "Monthly burned area/emissions or daily emissions for 1997–2022; ecosystem breakdown starts 2002.",
+      "temporalDelivery": "Monthly and daily emissions, 1997–2022. The ecosystem archive supplies monthly burned area and carbon emissions for 2002–2022.",
       "verification": {
-        "status": "provider-listed-unverified",
-        "label": "Provider file list and MD5 checked; direct API/sample-file requests blocked HTTP403. Scientific archives not downloaded.",
-        "checkedAt": "2026-11-14T04:01:38.209Z",
+        "status": "sample-payload-checked",
+        "label": "All three ZIP directories and six NetCDF members checked. Full ZIP checksums and all-year availability remain unverified.",
+        "checkedAt": "2026-12-26T20:49:29.107689+00:00",
         "evidenceFiles": [
-          "docs/evidence/access/science/gfed5-record.json",
-          "docs/evidence/access/science/GFED5.1_code.zip-receipt.json"
+          "docs/evidence/access/science/gfed5-archive-review.json"
         ]
       },
       "catalogEvidenceIds": [
@@ -23100,14 +23326,14 @@
       ],
       "preserveCatalogCaveats": true,
       "notes": [
-        "Daily archive is trace-gas emissions, not a verified daily burned-area product.",
-        "Fixed record 16794692, published 2025-10-01 v1. Newer GFED/sftp releases are not silently substituted.",
-        "Direct requests received HTTP403 unusual-traffic restrictions. No bypass attempted; use provider page/support if needed."
+        "Use GFED5.1_ecosystem.zip for monthly burned area (2002–2022). The Zenodo description also lists burned area in GFED5.1_monthly.zip, but the 1997, 2001 and 2022 files checked there contain emissions and no burned-area field.",
+        "The daily archive contains modeled emissions. Daily burned area cannot be inferred from these values.",
+        "Fixed record 16794692, published 2025-10-01 v1. Newer GFED/sftp releases are not silently substituted."
       ],
       "steps": [
-        "Select the statistic-specific archive and inspect its size.",
-        "Open the fixed Zenodo record; download manually if direct requests are blocked.",
-        "Check the MD5; retain native NetCDF coordinates, units and attribution."
+        "Choose the archive by quantity and period. Monthly burned area is in the ecosystem archive from 2002.",
+        "Review the full transfer size and open the fixed Zenodo record if a file link fails.",
+        "Check the provider MD5 and inspect the coordinates, time labels, units and attribution in the NetCDF files."
       ],
       "files": [
         {
@@ -23116,12 +23342,13 @@
           "name": "GFED5.1_monthly.zip",
           "start": "1997-01-01",
           "end": "2022-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T04:01:38.209Z",
-          "verificationLabel": "File and MD5 listed by fixed Zenodo record; direct file contents checks blocked HTTP403 in this environment.",
-          "label": "Monthly burned area/emissions, about 1.7 GB",
+          "sizeBytes": 1744750696,
+          "checkedAt": "2026-12-26T20:49:29.107689+00:00",
+          "verificationLabel": "Zenodo record, byte count, ZIP directory and selected NetCDF members checked. Verify the full archive against the provider MD5 after transfer.",
+          "label": "Monthly emissions",
           "checksum": "md5:c1aeb51bc629a08345af1b91b5c5236d",
-          "sizeLabel": "About 1.7 GB (provider listing; payload unverified)"
+          "sizeLabel": "1,744,750,696 bytes (fixed Zenodo record)",
+          "temporalSupportNote": "1997–2022. Monthly emissions. No burned-area field in the 1997, 2001 or 2022 files inspected. For burned area, check the ecosystem archive from 2002."
         },
         {
           "id": "https://zenodo.org/records/16794692/files/GFED5.1_daily.zip?download=1",
@@ -23129,12 +23356,13 @@
           "name": "GFED5.1_daily.zip",
           "start": "1997-01-01",
           "end": "2022-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T04:01:38.209Z",
-          "verificationLabel": "File and MD5 listed by fixed Zenodo record; direct file contents checks blocked HTTP403 in this environment.",
-          "label": "Daily emissions, about 18.4 GB",
+          "sizeBytes": 18441436331,
+          "checkedAt": "2026-12-26T20:49:29.107689+00:00",
+          "verificationLabel": "Zenodo record, byte count, ZIP directory and selected NetCDF members checked. Verify the full archive against the provider MD5 after transfer.",
+          "label": "Daily emissions",
           "checksum": "md5:7bfc3f6721c38003dd92c408485f5785",
-          "sizeLabel": "About 18.4 GB (provider listing; payload unverified)"
+          "sizeLabel": "18,441,436,331 bytes (fixed Zenodo record)",
+          "temporalSupportNote": "1997–2022. Daily emissions allocated by model. These files cannot establish daily burned area."
         },
         {
           "id": "https://zenodo.org/records/16794692/files/GFED5.1_ecosystem.zip?download=1",
@@ -23142,12 +23370,13 @@
           "name": "GFED5.1_ecosystem.zip",
           "start": "2002-01-01",
           "end": "2022-12-31",
-          "sizeBytes": null,
-          "checkedAt": "2026-11-14T04:01:38.209Z",
-          "verificationLabel": "File and MD5 listed by fixed Zenodo record; direct file contents checks blocked HTTP403 in this environment.",
-          "label": "Monthly ecosystem breakdown, about 304.3 MB",
+          "sizeBytes": 304341787,
+          "checkedAt": "2026-12-26T20:49:29.107689+00:00",
+          "verificationLabel": "Zenodo record, byte count, ZIP directory and selected NetCDF members checked. Verify the full archive against the provider MD5 after transfer.",
+          "label": "Monthly burned area and carbon emissions",
           "checksum": "md5:6df1f662630ff0bccc355a59af54f2e5",
-          "sizeLabel": "About 304.3 MB (provider listing; payload unverified)"
+          "sizeLabel": "304,341,787 bytes (fixed Zenodo record)",
+          "temporalSupportNote": "2002–2022. Monthly burned_area in m² per month and carbon_emissions in g C per month, with ecosystem breakdowns."
         }
       ],
       "options": []
@@ -23224,36 +23453,39 @@
       "productId": "ims_snow_ice",
       "kind": "request",
       "strategy": "ims-daily-template",
-      "summary": "Prepare IMS grid- and minor-version-specific daily file requests.",
+      "summary": "Choose an IMS grid and file version. To cross version changes on one grid, choose “Match versions to file dates”.",
       "auth": "Public provider files, no account for the listed access method.",
       "providerUrl": "https://noaadata.apps.nsidc.org/NOAA/G02156/",
       "docsUrl": "https://nsidc.org/data/g02156/versions/1",
       "spatialDelivery": "Whole Northern Hemisphere polar-stereographic categorical grid; no project extraction.",
-      "temporalDelivery": "Current filename is valid-at-00UTC date. Header date is processing time, often the preceding day.",
+      "temporalDelivery": "Use the 00:00 UTC valid date in the filename. The processing date in the header can differ.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "The first 24 km v1.1, 4 km v1.2 and 1 km v1.3 ASCII files were decompressed and their raster dimensions checked. A separate 4 km v1.3 file from July 1, 2020 was also checked.",
-        "checkedAt": "2026-11-24T21:10:18Z",
+        "label": "Checked all 66 grid and year directories against the provider’s ASCII exceptions. The three grids list 23,611 files through December 26, 2026. Values need separate review.",
+        "checkedAt": "2026-12-26T23:17:49+00:00",
         "evidenceFiles": [
           "docs/evidence/access/science/ims-index.json",
           "docs/evidence/access/science/ims2020183_00UTC_4km_v1.3.asc.gz-receipt.json",
           "docs/evidence/access/science/public-payload-inspection.json",
-          "docs/evidence/access/science/ims-ascii-boundaries.json"
+          "docs/evidence/access/science/ims-ascii-boundaries.json",
+          "docs/evidence/review/ims.json"
         ]
       },
       "catalogEvidenceIds": [
         "CRYO02",
         "ATLAS_SITE_SRC03",
-        "REV021_SUPPORT_IMS"
+        "REV021_SUPPORT_IMS",
+        "IMS_ASCII_EXCEPTIONS_20261226",
+        "IMS_ASCII_20261226"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
         "Historical ASCII files were renamed in April 2022. Do not add another day to current 00UTC filenames.",
         "ASCII valid dates depend on both grid and minor version. The 24 km v1.2 archive starts February 24, 2004, one day before the first 4 km file. Version 1.3 begins December 3, 2014.",
-        "Year-directory requests returned HTTP500, while direct documented sample succeeded. Failed listing is not missing-data evidence."
+        "The plan omits known missing ASCII files at your resolution. Check other formats separately and keep any change of resolution explicit."
       ],
       "steps": [
-        "Choose grid and verify historical minor version in the provider directory/user guide.",
+        "Check the grid resolution. Match versions to file dates or choose a single historical version.",
         "Prepare date-specific gzip ASCII URLs, inspect the dry run, then explicitly download.",
         "Use matching geolocation/projection ancillary files; retain categories and valid-date convention."
       ],
@@ -23285,7 +23517,11 @@
           "choices": [
             {
               "value": "",
-              "label": "Select from historical provider directory"
+              "label": "Choose a file version"
+            },
+            {
+              "label": "Match versions to file dates",
+              "value": "by-date"
             },
             {
               "value": "1.1",
@@ -23325,7 +23561,69 @@
         "https://nsidc.org/data/g02156/versions/1",
         "https://nsidc.org/sites/default/files/g02156-v001-userguide_1_1.pdf",
         "https://nsidc.org/ru/node/57082"
-      ]
+      ],
+      "missingAsciiDates": {
+        "24km": [
+          "1997-02-16",
+          "1997-08-27",
+          "1998-02-21",
+          "1998-10-19",
+          "2000-01-22",
+          "2000-08-14",
+          "2000-10-18",
+          "2001-08-10",
+          "2001-09-12",
+          "2001-10-03",
+          "2001-12-17",
+          "2003-12-09",
+          "2005-06-05",
+          "2005-07-05",
+          "2005-10-12",
+          "2005-11-18",
+          "2006-03-04",
+          "2006-07-05",
+          "2006-07-06",
+          "2006-07-07",
+          "2006-07-08",
+          "2007-03-14",
+          "2007-03-15",
+          "2008-03-12",
+          "2009-03-27",
+          "2012-05-17",
+          "2014-10-21",
+          "2014-10-22",
+          "2014-10-23",
+          "2015-04-19",
+          "2017-11-04",
+          "2017-11-05"
+        ],
+        "4km": [
+          "2004-11-13",
+          "2005-02-11",
+          "2005-06-05",
+          "2005-07-05",
+          "2005-10-12",
+          "2006-07-05",
+          "2006-07-06",
+          "2006-07-07",
+          "2006-07-08",
+          "2007-03-14",
+          "2007-03-15",
+          "2008-03-12",
+          "2009-03-27",
+          "2014-10-21",
+          "2014-10-22",
+          "2014-10-23",
+          "2015-04-19",
+          "2017-11-04",
+          "2017-11-05"
+        ],
+        "1km": [
+          "2015-04-19",
+          "2017-11-04",
+          "2017-11-05"
+        ]
+      }
     },
     "nasa_coolr": {
       "productId": "nasa_coolr",
@@ -23339,20 +23637,26 @@
       "temporalDelivery": "Event dates and uncertainty vary. Unknown-date records are kept separately, not silently omitted.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "All four layer metadata schemas checked. Public Reports_Points GeoJSON and date/null/bbox object-ID query succeeded. Full archive not downloaded.",
-        "checkedAt": "2026-11-14T04:02:58.537Z",
+        "label": "Checked four layer schemas and date summaries. Eight sample requests retained 61 features, including three with no event date. Check duplicates and reporting bias.",
+        "checkedAt": "2026-12-26T23:15:26.737485+00:00",
         "evidenceFiles": [
           "docs/evidence/access/science/coolr-layer.json",
           "docs/evidence/access/science/coolr-Reports_Polygons-layer.json",
           "docs/evidence/access/science/coolr-Events_Points-layer.json",
           "docs/evidence/access/science/coolr-Events_Polygons-layer.json",
           "docs/evidence/access/science/coolr-public-sample.json",
-          "docs/evidence/access/science/coolr-prepared-ids-sample.json"
+          "docs/evidence/access/science/coolr-prepared-ids-sample.json",
+          "docs/evidence/review/event-search.json"
         ]
       },
       "catalogEvidenceIds": [
         "LAND01",
-        "LAND02"
+        "LAND02",
+        "COOLR_REPORTS_POLYGONS_DATES",
+        "COOLR_REPORTS_POINTS_DATES",
+        "COOLR_EVENTS_POLYGONS_DATES",
+        "COOLR_EVENTS_POINTS_DATES",
+        "LHASA_V2_TRAINING"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
@@ -23449,7 +23753,8 @@
         "label": "Version-pinned collection and all 2,140 CMR filenames checked. Protected NetCDF variables have not been independently retrieved.",
         "checkedAt": "2026-11-17",
         "evidenceFiles": [
-          "docs/evidence/lhasa/lhasa-v2-granules.json"
+          "docs/evidence/lhasa/lhasa-v2-granules.json",
+          "docs/evidence/review/file-times.json"
         ]
       },
       "collections": [
@@ -23467,7 +23772,8 @@
         "V021_LINEAGE_03",
         "V021_LINEAGE_04",
         "R26_LHASA",
-        "LHASA_V2_ARCHIVE_GUIDE"
+        "LHASA_V2_ARCHIVE_GUIDE",
+        "LHASA_V2_TRAINING"
       ],
       "preserveCatalogCaveats": true,
       "notes": [
@@ -26602,7 +26908,7 @@
         "checkedAt": "2026-11-19T14:26:10.036006+00:00"
       },
       "notes": [
-        "The reviewed station directory includes inactive sites. The listed station operation period can be longer than its WTEQ record.",
+        "The reviewed station directory includes inactive sites. Station operating dates and daily WTEQ dates can differ in either direction. Check actual values and flags.",
         "NRCS returns the station reporting date and element units. Missing or flagged rows require review."
       ],
       "steps": [
@@ -26701,6 +27007,7 @@
       },
       "notes": [
         "JRC excludes Greenland, Antarctica and small islands with river basins below 500 km². The distribution README describes global land coverage more broadly. Check native flood depth, permanent-water codes and the project footprint.",
+        "On 26 December 2026, three tile links returned an HTML maintenance notice. If this happens, retry later and verify the GeoTIFF before opening it. A failed transfer leaves depth unknown.",
         "The transfer contains continuous water depths in metres. Retain each raster’s NoData code. The frequency refers to the design flow."
       ],
       "steps": [
@@ -29446,8 +29753,10 @@
         "JRC_FLOODMAP_RP100",
         "JRC_FLOODMAP_SAMPLE",
         "JRC_FLOODMAP_NOTICE",
-        "JRC_FLOODMAP_ODBL"
-      ]
+        "JRC_FLOODMAP_ODBL",
+        "JRC_RP100_ACCESS_20261226"
+      ],
+      "accessNotice": "Three tile links returned a maintenance page on December 26, 2026. If you get HTML, retry later. Verify the GeoTIFF and both masks before interpreting depth."
     },
     "nohrsc_snodas_daily_swe": {
       "kind": "request",
@@ -29460,15 +29769,17 @@
       "temporalDelivery": "One archive per requested day except documented missing or erroneous SWE days. Read the SWE member’s header for its valid time.",
       "verification": {
         "status": "sample-payload-checked",
-        "label": "2024-04-01 original daily archive decoded. The cell containing Brundage Reservoir holds 609 mm at 06:00 UTC. Other dates and sites require their own checks.",
-        "checkedAt": "2026-11-23T19:50:43Z",
+        "label": "Decoded 609 mm at Brundage Reservoir on April 1, 2024 at 06:00 UTC. The December 26, 2026 check verified the SWE header and raster member only. Inspect the requested cell.",
+        "checkedAt": "2026-12-26T22:58:59+00:00",
         "evidenceFiles": [
-          "docs/evidence/snodas/receipt.json"
+          "docs/evidence/snodas/receipt.json",
+          "docs/evidence/review/regional-periods.json"
         ]
       },
       "notes": [
         "Missing dates and the known erroneous all-zero day are excluded using the NSIDC masked-product errata.",
-        "Use the dated raster header, especially across the October 2013 grid shift."
+        "Use the dated raster header, especially across the October 2013 grid shift.",
+        "From 2014-10-09 through 2019-10-10, affected SNODAS cells near water bodies and coasts can show false zero SWE. Check the NSIDC repair mask on the unmasked grid and verify grid alignment before using it with a masked file. Treat affected zeros as missing."
       ],
       "steps": [
         "Review the dated requests before downloading the whole daily archives.",
@@ -29517,7 +29828,8 @@
         "SNODAS_GAPS",
         "SNODAS_FILES",
         "SNODAS_SAMPLE",
-        "SNODAS_NWS_TERMS"
+        "SNODAS_NWS_TERMS",
+        "SNODAS_MASKED_20261226"
       ]
     },
     "noaa_atlas14_precip_frequency": {
@@ -29702,8 +30014,8 @@
       "temporalDelivery": "Daily total for the 24 hours ending at 12 UTC on the labeled day. Compare station observation-day boundaries.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Provider documentation and access route reviewed.",
-        "checkedAt": "2026-11-23"
+        "label": "Inspected the December 25, 2026 daily grid, metadata and seven archive members.",
+        "checkedAt": "2026-12-26"
       },
       "notes": [
         "Station density, terrain and changing input networks affect local estimates and trends.",
@@ -29720,7 +30032,8 @@
         "PRISM_CONUS_DAILY_PPT_ACCESS",
         "PRISM_CONUS_DAILY_PPT_REF1",
         "PRISM_CONUS_DAILY_PPT_TERMS",
-        "PRISM_DAILY_20261123"
+        "PRISM_DAILY_20261123",
+        "PRISM_DAILY_20261225"
       ],
       "requiredSelections": [
         "Daily ppt, 4 km",
@@ -29740,7 +30053,10 @@
       "verification": {
         "status": "metadata-checked",
         "label": "Exact collection and a provider granule link checked; protected data values unverified.",
-        "checkedAt": "2026-11-23"
+        "checkedAt": "2026-11-23",
+        "evidenceFiles": [
+          "docs/evidence/review/file-times.json"
+        ]
       },
       "notes": [
         "Leap-year December 31 is absent. Align calendars before comparing annual totals or daily events."
@@ -29780,8 +30096,8 @@
       "temporalDelivery": "Daily precipitation. The nominal gridMET day runs from 07 UTC to 07 UTC (midnight Mountain Standard Time). Verify the source period before pairing with gauges.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Provider documentation and access route reviewed.",
-        "checkedAt": "2026-11-23"
+        "label": "Checked the time axis and nine values at a Kansas grid cell through December 24, 2026.",
+        "checkedAt": "2026-12-26"
       },
       "notes": [
         "Changing data sources can distort trends in precipitation intensity and frequency. The grid can smooth extremes and sharp gradients across terrain. The latest 60 days are preliminary."
@@ -29796,7 +30112,8 @@
         "GRIDMET_DAILY_PRECIPITATION_DOC",
         "GRIDMET_DAILY_PRECIPITATION_ACCESS",
         "GRIDMET_DAILY_PRECIPITATION_REF1",
-        "GRIDMET_DAILY_20261122"
+        "GRIDMET_DAILY_20261122",
+        "GRIDMET_DAILY_20261224"
       ],
       "requiredSelections": [
         "Year and pr file",
@@ -29815,16 +30132,21 @@
       "temporalDelivery": "File A Rainf is precipitation over the hour ending at each timestamp, in kg m⁻², equivalent to mm of liquid water. Check the native interval bounds and time zone. Sum 24 valid, non-overlapping hourly amounts for each reporting day. Flag incomplete periods. A UTC day uses 01:00–23:00 plus 00:00 on the following date.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and a provider granule link checked; protected data values unverified.",
-        "checkedAt": "2026-11-23"
+        "label": "Checked the hourly listing through December 23 at 12:00 UTC and midnight boundaries on leap day and New Year’s Eve. Inspect the protected files for values.",
+        "checkedAt": "2026-12-26T23:15:14.021937+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/streams.json",
+          "docs/evidence/review/file-times.json"
+        ]
       },
       "notes": [
         "Temporal disaggregation depends on available radar, satellite and other inputs. Methods change across regions and eras.",
-        "The search uses file timestamps. For UTC daily Rainf totals, omit the first 00:00 and include the 00:00 file after the final day. Extend the search by one date if needed. NASA NLDAS-2 tables 3 and 8: https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/NLDAS2_README.pdf"
+        "For UTC daily Rainf totals, omit the first 00:00 and include the 00:00 file after the final day. The inventory requests both boundary files.",
+        "The first NLDAS-2 File A timestamp is 1979-01-01 13:00 UTC. Only 12 of the 24 hourly Rainf amounts for that UTC day are listed, including the hour ending at 00:00 on January 2. A full-day total is unavailable."
       ],
       "steps": [
         "Find hourly File A granules and select total precipitation. Read per-file field names, units and temporal bounds.",
-        "For UTC daily totals, search through the date after the last day. Use the amounts ending at 01:00–23:00 and the following 00:00. For other reporting days, align the intervals to the chosen time zone and cutoff."
+        "Check for 24 distinct hourly endings per UTC day, from 01:00 through the following 00:00. For other reporting days, align the intervals to the chosen time zone and cutoff."
       ],
       "options": [],
       "files": [],
@@ -29832,7 +30154,10 @@
         "NLDAS2_HOURLY_FORCING_PRECIP_DOC",
         "NLDAS2_HOURLY_FORCING_PRECIP_ACCESS",
         "NLDAS2_HOURLY_FORCING_PRECIP_TERMS",
-        "NLDAS2_HOURLY_FORCING_PRECIP_CMR"
+        "NLDAS2_HOURLY_FORCING_PRECIP_CMR",
+        "NLDAS2_FILE_A_20261223",
+        "NLDAS_LEAP_MIDNIGHT",
+        "NLDAS_FILE_A_CELL_METHOD"
       ],
       "collections": [
         {
@@ -29856,8 +30181,11 @@
       "temporalDelivery": "Weekly map valid Tuesday and normally released Thursday. Compare editions by their valid date.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Provider documentation and access route reviewed.",
-        "checkedAt": "2026-11-23"
+        "label": "Checked the weekly listing and December 22 polygon attributes. Inspect class boundaries at your location.",
+        "checkedAt": "2026-12-26T22:59:24+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/regional-periods.json"
+        ]
       },
       "notes": [
         "Use mutually exclusive polygons for class areas. Overlapping threshold files must not be summed across classes."
@@ -29873,7 +30201,8 @@
         "USDM_WEEKLY_DROUGHT_ACCESS",
         "USDM_WEEKLY_DROUGHT_REF1",
         "USDM_WEEKLY_DROUGHT_TERMS",
-        "USDM_ISLAND_ASSESSMENTS"
+        "USDM_ISLAND_ASSESSMENTS",
+        "USDM_20261222"
       ],
       "requiredSelections": [
         "Tuesday map date",
@@ -29892,8 +30221,11 @@
       "temporalDelivery": "Daily granules contain separate AM/PM swath retrievals; dates can lack a valid pass.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and a provider granule link checked; protected data values unverified.",
-        "checkedAt": "2026-11-23"
+        "label": "Collection dates and global granule listings checked. Inspect the selected files for usable values.",
+        "checkedAt": "2026-12-26T23:01:09.025291+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/satellite-periods.json"
+        ]
       },
       "notes": [
         "Apply retrieval-quality, surface, frozen-ground and radio-frequency-interference flags before spatial averaging."
@@ -29910,7 +30242,8 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_TERMS",
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
-        "SMAP_2019_RECOVERY"
+        "SMAP_2019_RECOVERY",
+        "SPL3SMP_E_20261225"
       ],
       "collections": [
         {
@@ -29918,7 +30251,8 @@
           "shortName": "SPL3SMP_E",
           "version": "006",
           "label": "SPL3SMP_E",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2015-03-31"
         }
       ]
     },
@@ -29934,11 +30268,16 @@
       "temporalDelivery": "Three-hourly geophysical fields. Inspect the model time bounds and analysis quality.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and a provider granule link checked; protected data values unverified.",
-        "checkedAt": "2026-11-23"
+        "label": "Collection dates and global granule listings checked. Inspect the selected files for usable values.",
+        "checkedAt": "2026-12-26T23:01:09.043293+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/satellite-periods.json",
+          "docs/evidence/review/file-times.json"
+        ]
       },
       "notes": [
-        "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks."
+        "Modeled root-zone estimates depend on forcing, model dynamics and assimilation. Frozen, snow-covered and poorly observed areas require extra checks.",
+        "The three-hour averages use UTC window starts. A file ending exactly at the first midnight covers the preceding day."
       ],
       "steps": [
         "Find exact-version granules, then choose surface or root-zone soil moisture and the corresponding quality information.",
@@ -29952,7 +30291,9 @@
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_TERMS",
         "SMAP_L4_SURFACE_ROOTZONE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
-        "SMAP_2019_RECOVERY"
+        "SMAP_2019_RECOVERY",
+        "SPL4SMGP_20261224",
+        "SMAP_L4_MIDNIGHT"
       ],
       "collections": [
         {
@@ -29960,7 +30301,8 @@
           "shortName": "SPL4SMGP",
           "version": "008",
           "label": "SPL4SMGP",
-          "authRequired": true
+          "authRequired": true,
+          "start": "2015-03-31"
         }
       ]
     },
@@ -30009,8 +30351,12 @@
       "temporalDelivery": "8-day ET sums. The final composite in a year covers 5 or 6 days; use its actual length when converting to a mean rate.",
       "verification": {
         "status": "metadata-checked",
-        "label": "Exact collection and a provider granule link checked; protected data values unverified.",
-        "checkedAt": "2026-11-23"
+        "label": "The last listed year remains 2025. Inspect the selected tile, composite length and quality flags.",
+        "checkedAt": "2026-12-26T23:06:55.510214+00:00",
+        "evidenceFiles": [
+          "docs/evidence/review/streams.json",
+          "docs/evidence/review/file-times.json"
+        ]
       },
       "notes": [
         "ET and PET have different meanings. Apply QA, scale and fill rules separately to ET; year-end gap filling introduces latency."
@@ -30026,7 +30372,9 @@
         "MODIS_MOD16A2GF_ACTUAL_ET_ACCESS",
         "MODIS_MOD16A2GF_ACTUAL_ET_REF1",
         "MODIS_MOD16A2GF_ACTUAL_ET_TERMS",
-        "MODIS_MOD16A2GF_ACTUAL_ET_CMR"
+        "MODIS_MOD16A2GF_ACTUAL_ET_CMR",
+        "TERRA_EOS_20261201",
+        "MOD16A2GF_2025"
       ],
       "collections": [
         {

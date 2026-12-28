@@ -1,0 +1,221 @@
+{
+  "checked": "2026-12-26",
+  "scope": "Directory snapshots and dated files. The four September GPCC files were read in full. Only native axes and variable metadata were inspected in the three November CHIRPS files. These checks do not verify every precipitation value, later publication or coverage at a site.",
+  "directories": [
+    {
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/netcdf/p05/by_month/",
+      "checkedAt": "2026-12-26T22:29:51.885736+00:00",
+      "sha256": "f0e4079dda6556ea2f90a97927fd3fec3d2dcffd8b449b9e9d9efdeca83e83ec",
+      "files": 551,
+      "first": "1981-01-01",
+      "last": "2026-11-30"
+    },
+    {
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/netcdf/byMonth/",
+      "checkedAt": "2026-12-26T22:29:51.885736+00:00",
+      "sha256": "f174aa5f447e6a04cf28ff06af2d992923972f0cd77ab1ec101d6ef454e6817b",
+      "files": 551,
+      "first": "1981-01-01",
+      "last": "2026-11-30"
+    },
+    {
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/sat/netcdf/byMonth/",
+      "checkedAt": "2026-12-26T22:29:51.811730+00:00",
+      "sha256": "9614188412f86d506e2a2f14dc16e16662dcc3e142cce5af4bf1f773a731f914",
+      "files": 318,
+      "first": "2000-06-01",
+      "last": "2026-11-30"
+    },
+    {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/025_degree/",
+      "checkedAt": "2026-12-26T22:29:54.156557+00:00",
+      "sha256": "46f89fc8c73f094ba8938a59be1c2750e22080f3f81abde98c21aac529877552",
+      "files": 48,
+      "first": "1891-01-01",
+      "last": "2026-09-30"
+    },
+    {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/",
+      "checkedAt": "2026-12-26T22:29:52.448034+00:00",
+      "sha256": "c073134993cedf3d40e93c6f6f6e754813687a9dc6d07e6b13ca88e423ba42a8",
+      "files": 48,
+      "first": "1891-01-01",
+      "last": "2026-09-30"
+    },
+    {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/100_degree/",
+      "checkedAt": "2026-12-26T22:29:53.196528+00:00",
+      "sha256": "51f95703961c54bfb2eb9771d8cbd46948fd0a140ad14aa8513b259418ab4822",
+      "files": 48,
+      "first": "1891-01-01",
+      "last": "2026-09-30"
+    },
+    {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/",
+      "checkedAt": "2026-12-26T22:29:53.758464+00:00",
+      "sha256": "09d64c9ea89e4fabae839df8820930d1075ee0cf377a1e09a00de04dfea3539d",
+      "files": 48,
+      "first": "1891-01-01",
+      "last": "2026-09-30"
+    }
+  ],
+  "CHIRPS": {
+    "chirps_v2_daily": {
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/netcdf/p05/by_month/chirps-v2.0.2026.11.days_p05.nc",
+      "etag": "\"6b22ee7f-7798ad0\"",
+      "fileBytes": 125405904,
+      "rangesRead": 2,
+      "payloadChecked": "HDF5 header, native coordinate axes and precipitation variable metadata only",
+      "precipShape": [
+        30,
+        2000,
+        7200
+      ],
+      "units": "mm/day",
+      "fillValue": -9999.0,
+      "longitudeFirstLast": [
+        -179.97500610351562,
+        179.97500610351562
+      ],
+      "latitudeFirstLast": [
+        -49.974998474121094,
+        49.974998474121094
+      ],
+      "timeUnits": "days since 1980-1-1 0:0:0",
+      "first": "2026-11-01T00:00:00",
+      "last": "2026-11-30T00:00:00"
+    },
+    "chirps_v3_daily_rnl": {
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/netcdf/byMonth/chirps-v3.0.2026.11.days_p05.nc",
+      "etag": "\"6b2306bd-118cdda8\"",
+      "fileBytes": 294444456,
+      "rangesRead": 2,
+      "payloadChecked": "HDF5 header, native coordinate axes and precipitation variable metadata only",
+      "precipShape": [
+        30,
+        2400,
+        7200
+      ],
+      "units": "mm/day",
+      "fillValue": -9999.0,
+      "longitudeFirstLast": [
+        -179.97500610351562,
+        179.97500610351562
+      ],
+      "latitudeFirstLast": [
+        -59.974998474121094,
+        59.97499084472656
+      ],
+      "timeUnits": "days since 1980-1-1 0:0:0",
+      "first": "2026-11-01T00:00:00",
+      "last": "2026-11-30T00:00:00"
+    },
+    "chirps_v3_daily_sat": {
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/sat/netcdf/byMonth/chirps-v3.0.2026.11.days_p05.nc",
+      "etag": "\"6b2306a2-e0e21a3\"",
+      "fileBytes": 235807139,
+      "rangesRead": 2,
+      "payloadChecked": "HDF5 header, native coordinate axes and precipitation variable metadata only",
+      "precipShape": [
+        30,
+        2400,
+        7200
+      ],
+      "units": "mm/day",
+      "fillValue": -9999.0,
+      "longitudeFirstLast": [
+        -179.97500610351562,
+        179.97500610351562
+      ],
+      "latitudeFirstLast": [
+        -59.974998474121094,
+        59.97499084472656
+      ],
+      "timeUnits": "days since 1980-1-1 0:0:0",
+      "first": "2026-11-01T00:00:00",
+      "last": "2026-11-30T00:00:00"
+    }
+  },
+  "GPCC": {
+    "025": {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/025_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_025.nc.gz",
+      "retrievedAt": "2026-12-26T22:40:42.152012+00:00",
+      "bytes": 3897154,
+      "sha256": "0ddb3e11b2cd69c4fc72cceded3e7ae4966888c8723ccb6279dba85dea2bc918",
+      "providerMD5": "e46840bd0f2b8e6cb927a4f878aac6c1",
+      "checksumURL": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/025_degree/readme_md5_2026_09_v2025_025.txt",
+      "shapeTimeLatLon": [
+        1,
+        720,
+        1440
+      ],
+      "time": "2026-09-01",
+      "latitudeOrder": "north to south",
+      "units": "mm/month",
+      "validCellsExcludingFill": {
+        "precip": 291340,
+        "precip_infill": 291340
+      }
+    },
+    "050": {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_050.nc.gz",
+      "retrievedAt": "2026-12-26T22:40:40.349936+00:00",
+      "bytes": 1042175,
+      "sha256": "2eba194855dfee86736ee3f98145af294180dc264051b97c7f5f1b01f8ec9bbf",
+      "providerMD5": "96b122174be37feafca6cd2da27fa967",
+      "checksumURL": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/050_degree/readme_md5_2026_09_v2025_050.txt",
+      "shapeTimeLatLon": [
+        1,
+        360,
+        720
+      ],
+      "time": "2026-09-01",
+      "latitudeOrder": "north to south",
+      "units": "mm/month",
+      "validCellsExcludingFill": {
+        "precip": 69736,
+        "precip_infill": 69736
+      }
+    },
+    "100": {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/100_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_100.nc.gz",
+      "retrievedAt": "2026-12-26T22:40:36.515614+00:00",
+      "bytes": 317789,
+      "sha256": "d6ea0a1a8020cbf0439b927ff599951fb9cf9b7d5b27beb9637eee9d69a36e9b",
+      "providerMD5": "d0926b8f64e342f468f2f929f8048485",
+      "checksumURL": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/100_degree/readme_md5_2026_09_v2025_100.txt",
+      "shapeTimeLatLon": [
+        1,
+        180,
+        360
+      ],
+      "time": "2026-09-01",
+      "latitudeOrder": "north to south",
+      "units": "mm/month",
+      "validCellsExcludingFill": {
+        "precip": 18967,
+        "precip_infill": 18967
+      }
+    },
+    "250": {
+      "url": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/gpcc_precipitation_analysis_monthly_2026_09_v2025_250.nc.gz",
+      "retrievedAt": "2026-12-26T22:40:38.895349+00:00",
+      "bytes": 72024,
+      "sha256": "6b14beb6abc7e22b5c42dcc7b0219b24f879597a962da2bb8003b3b7ff26c400",
+      "providerMD5": "7251c276fb6307597620ba774aa88774",
+      "checksumURL": "https://opendata.dwd.de/climate_environment/GPCC/GPCC_Precipitation_Analysis_Monthly/Version_2025/250_degree/readme_md5_2026_09_v2025_250.txt",
+      "shapeTimeLatLon": [
+        1,
+        72,
+        144
+      ],
+      "time": "2026-09-01",
+      "latitudeOrder": "north to south",
+      "units": "mm/month",
+      "validCellsExcludingFill": {
+        "precip": 3638,
+        "precip_infill": 3638
+      }
+    }
+  }
+}

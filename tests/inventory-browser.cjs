@@ -260,7 +260,11 @@ async function checkDiscoveryFilters(browser) {
     await fresh.waitForURL(shared);
     assert.deepEqual(await cards(fresh),expectedRows);
     await fresh.goto(new URL('#inventory?lifecycle=stream-ended',address).href);
-    assert.deepEqual((await cards(fresh)).sort(),['gfed4_1s_legacy','viirs_375_active_fire']);
+    assert.deepEqual((await cards(fresh)).sort(),['gfed4_1s_legacy','modis_active_fire_standard','viirs_375_active_fire']);
+    await fresh.goto(new URL('#inventory?lifecycle=maintained',address).href);
+    const current=await cards(fresh);
+    assert.ok(current.includes('modis_active_fire_standard'));
+    assert.ok(!current.includes('modis_snow_mod10a1'));
     await fresh.goto(new URL('#inventory?origin=model&frequency=return-period&geography=conus',address).href);
     await fresh.locator('#no-results').waitFor();
     assert.equal(await fresh.locator('#download').isDisabled(),true);
@@ -268,7 +272,7 @@ async function checkDiscoveryFilters(browser) {
     assert.equal((await cards(fresh)).length,products.length);
     await fresh.goto(new URL('#inventory?lifecycle=ended&origin=obsolete',address).href);
     await fresh.locator('#view-status').filter({hasText:/Unavailable selections.*origin/}).waitFor();
-    assert.deepEqual((await cards(fresh)).sort(),['gpm_imerg_final_v07b','isd_global_hourly','trmm_3b42_v7']);
+    assert.deepEqual((await cards(fresh)).sort(),['gpm_imerg_final_v07b','isd_global_hourly','modis_snow_mod10a1','trmm_3b42_v7']);
   } finally { await fresh.close(); await page.close(); }
 }
 
@@ -754,12 +758,20 @@ async function checkFloodDepth(context) {
   try {
     await page.goto(new URL('#inventory?record=jrc_glofas_rp100_depth',address).href);
     await page.getByRole('dialog').getByRole('button',{name:'Check this record at a site'}).click();
+    const notice=page.locator('.sc-access-notice');
+    assert.ok(await notice.isVisible());
+    const text=(await notice.innerText()).replace(/\s+/g,' ');
+    assert.equal(text,require('../data/access.json').profiles.jrc_glofas_rp100_depth.accessNotice);
+    assert.match(text,/maintenance page.*GeoTIFF and both masks/);
     await page.getByRole('button',{name:'Show download files'}).click();
+    for(const mask of ['Permanent-water masks','Spurious-depth masks']){
+      assert.ok(await page.locator('.sc-access-output').getByRole('link',{name:new RegExp(mask)}).isVisible());
+    }
     const row = page.locator('.sc-file-row');
     await row.getByRole('heading',{name:'ID55_N40_W80_RP100_depth.tif'}).waitFor();
     const url = await row.getByRole('link',{name:/Download \/ open data/}).getAttribute('href');
     assert.match(url,/\/RP100\/ID55_N40_W80_RP100_depth\.tif$/);
-    const manifest = JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Save all 1 file links + manifest'})));
+    const manifest = JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Save file link + manifest'})));
     assert.deepEqual(manifest.files.map(f=>f.url),[url]);
   } finally { await page.close(); }
 }
@@ -875,7 +887,7 @@ async function checkComparison(browser) {
     const selected=ids.map(id=>products.find(p=>p.product_id===id));
     await page.goto(new URL('#inventory?group=precipitation',address).href);
     await page.locator('#results [data-id="'+ids[0]+'"] .compare-check').check();
-    await page.locator('#comparison summary').click();
+    await page.locator('#comparison > summary').click();
     assert.equal(await page.locator('#copy-comparison').isDisabled(),true);
     for(const id of ids.slice(1))await page.getByLabel('Add a dataset').selectOption(id);
     const table=page.locator('#compare-table');

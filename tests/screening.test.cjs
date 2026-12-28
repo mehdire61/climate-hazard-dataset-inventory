@@ -11,8 +11,30 @@ const catalog = read('catalog.json');
 const rules = read('screening.json').rules;
 const sourceIds = new Set(read('sources.json').map((source) => source.evidence_id));
 const products = Object.fromEntries(catalog.products.map((product) => [product.product_id, product]));
+const withHorizon = (id,known_through) => ({...rules[id],time:{...rules[id].time,known_through}});
 const base = {lat: 38.9, lon: -77.04, start: '2020-07-01', end: '2020-07-03'};
 const evaluate = (id, query = {}, rule = rules[id]) => screen.evaluate(products[id], rule, {...base, ...query});
+
+test('regional MRMS rollout dates constrain uncertain years, including queries crossing rollout',()=>{
+  for(const id of ['mrms_radaronly_qpe','mrms_mesh']){
+    const early={start:'2014-10-09',end:'2014-10-09',radiusKm:0};
+    const conus=evaluate(id,{...early,lat:35,lon:-97});
+    assert.equal(conus.status,'unresolved');
+    assert.equal(conus.temporalSegments[0].kind,'uncertain');
+    for(const [lat,lon] of [[65,-151],[21.32,-157.8],[13.45,144.78],[18.26,-66.49]]){
+      const local={...early,lat,lon},r=evaluate(id,local);
+      assert.equal(r.status,'excluded');
+      assert.equal(r.temporal,'Outside documented dates for this area');
+      assert.deepEqual(r.temporalSegments.map(s=>s.kind),['outside']);
+      assert.ok(!r.notices.includes('Check documented dates'));
+      assert.doesNotMatch(r.reasons.join(' '),/overlap an explicitly uncertain period/);
+      const span=evaluate(id,{...local,end:'2020-10-15'});
+      assert.deepEqual(span.temporalSegments.map(s=>[s.start,s.end,s.kind]),[
+        ['2014-10-09','2020-10-13','outside'],['2020-10-14','2020-10-15','documented']]);
+      assert.doesNotMatch(span.reasons.join(' '),/overlap: 2015-|include an explicitly uncertain period/);
+    }
+  }
+});
 
 test('SPEI v2 qualifies the first archive year without excluding cells, windows or dates',()=>{
   const receipt=require('../docs/evidence/spei/v2-early-1982.json');
@@ -35,18 +57,69 @@ test('SPEI v2 qualifies the first archive year without excluding cells, windows 
   assert.equal(evaluate('spei_gd_v2',{start:'1981-12-31',end:'1981-12-31'}).status,'excluded');
 });
 test('a historical GFM scene search retains archive-wide date scope separately from acquisitions',()=>{
-  const r=evaluate('cems_gfm',{lat:50.54,lon:7.1,start:'2021-07-18',end:'2021-07-18'});
+  const project={lat:50.54,lon:7.1,start:'2021-07-18',end:'2021-07-18'};
+  const previous=withHorizon('cems_gfm',null);
+  Object.assign(previous.time,{latest_availability:'unchecked',recent_window_days:90});
+  const r=evaluate('cems_gfm',project,previous);
   assert.equal(r.label,'Find a satellite pass');
   assert.match(r.reasons.join(' '),/catalog has no verified latest archive date/);
   assert.match(r.reasons.join(' '),/STAC search dates the acquisitions and assets/);
   assert.doesNotMatch(r.reasons.join(' '),/archive endpoint/i);
+  const updated=evaluate('cems_gfm',project);
+  assert.equal(updated.label,'Find a satellite pass');
+  assert.match(updated.reasons.join(' '),/Global dates do not guarantee a pass/);
+  assert.doesNotMatch(updated.reasons.join(' '),/catalog has no verified latest archive date/);
+});
+test('SWOT Version D retains a commissioning caveat and distinguishes RiverSP-only gaps',()=>{
+  const check=(id,start,end=start)=>screen.evaluate(products[id],rules[id],{...base,start,end},'2026-12-26');
+  for(const id of ['swot_raster_d','swot_riversp_d']){
+    assert.equal(check(id,'2023-03-27').status,'unresolved');
+    assert.match(check(id,'2023-03-28').temporalQualifications.join(' '),/cycle 474/);
+    assert.deepEqual(check(id,'2023-03-30').temporalQualifications,[]);
+    for(const day of ['2023-05-21','2023-07-19','2023-08-16','2023-09-22','2024-10-17'])assert.equal(check(id,day).status,'excluded');
+    assert.deepEqual(check(id,'2026-12-22','2026-12-23').temporalSegments.map(x=>x.kind),['documented','unchecked']);
+  }
+  assert.equal(check('swot_raster_d','2023-12-26').label,'Find a satellite pass');
+  assert.equal(check('swot_riversp_d','2023-12-26').status,'excluded');
+  assert.match(products.swot_riversp_d.variable,/discharge estimates were unavailable/);
+});
+test('the ORNL legacy archive covers early monthly burned area and separate 2016 file families',()=>{
+  const id='gfed4_1s_legacy',check=day=>evaluate(id,{start:day,end:day});
+  assert.equal(check('1995-05-31').status,'excluded');
+  for(const day of ['1995-06-01','1996-12-31']){
+    assert.equal(check(day).status,'possible');assert.match(check(day).temporalQualifications[0],/only monthly GFED4.0 burned area/);
+  }
+  assert.deepEqual(check('1997-01-01').temporalQualifications,[]);
+  assert.match(check('2016-12-31').temporalQualifications[0],/HDF5 files end in 2015/);
 });
 
-test('operational MRMS excludes historical projects and keeps the transition year separate from AWS access',()=>{
-  for (const id of ['mrms_radaronly_qpe','mrms_multisensor_qpe','mrms_mesh']) {
+test('operational radar-only QPE and MESH keep the transition year separate from AWS access',()=>{
+  for (const id of ['mrms_radaronly_qpe','mrms_mesh']) {
     for(const year of ['1700','1965']) assert.equal(evaluate(id,{start:year+'-06-01',end:year+'-06-30'}).status,'excluded');
     assert.equal(evaluate(id,{start:'2014-06-01',end:'2014-06-30'}).status,'unresolved');
     assert.equal(evaluate(id,{start:'2017-06-01',end:'2017-06-30'}).label,'Use another archive');
+  }
+});
+test('operational MultiSensor QPE starts at the v12.0 transition, not the earlier radar service',()=>{
+  const id='mrms_multisensor_qpe';
+  for(const start of ['1700-06-01','1965-06-01','2014-06-01','2017-08-25','2020-10-13']){
+    const r=evaluate(id,{start,end:start});
+    assert.equal(r.status,'excluded');
+    assert.equal(r.temporalSegments[0].kind,'outside');
+    assert.match(r.reasons.join(' '),/2020-10-14.*v12\.0/);
+  }
+  const mixed=evaluate(id,{start:'2020-10-13',end:'2020-10-15'});
+  assert.equal(mixed.temporal,'Dates partly fit');
+  assert.deepEqual(mixed.temporalSegments.map(s=>[s.start,s.end,s.kind]),[
+    ['2020-10-13','2020-10-13','outside'],['2020-10-14','2020-10-15','documented']]);
+  assert.doesNotMatch(mixed.reasons.join(' '),/another provider archive/);
+  assert.equal(evaluate(id,{start:'2020-10-14',end:'2020-10-14'}).status,'possible');
+});
+test('SNODAS warns of false zeros only during the documented mask problem without excluding whole days',()=>{
+  for(const [start,affected] of [['2014-10-08',false],['2014-10-09',true],['2019-10-10',true],['2019-10-11',false]]){
+    const r=evaluate('nohrsc_snodas_daily_swe',{start,end:start});
+    assert.equal(r.status,'possible');
+    assert.equal(r.temporalQualifications.some(s=>/false zero SWE.*unmasked grid/.test(s)),affected);
   }
 });
 test('masked SNODAS checks the country edge while NLDAS retains its cross-border grid',()=>{
@@ -61,6 +134,51 @@ test('SMAP L3 preserves both 2022 gaps and the September 20 granule while L4 ret
   for(const day of ['2022-08-07','2022-09-19','2022-09-21'])assert.equal(evaluate(l3,{start:day,end:day}).status,'excluded');
   assert.equal(evaluate(l3,{start:'2022-08-10',end:'2022-08-20'}).temporal,'Outside documented dates');
   const modeled=evaluate(l4,{start:'2022-08-10',end:'2022-08-20'});assert.equal(modeled.status,'possible');assert.match(modeled.reasons.join(' '),/October 3, 2022/);
+});
+test('December review distinguishes Terra retirement from Aqua coverage and a partial last day',()=>{
+  const check=(id,start,end=start)=>screen.evaluate(products[id],rules[id],{...base,start,end},'2026-12-26');
+  const snow='modis_snow_mod10a1',fire='modis_active_fire_standard';
+  assert.deepEqual(check(snow,'2026-11-30').temporalQualifications,[]);
+  assert.match(check(snow,'2026-12-01').temporalQualifications.join(' '),/199 MOD10A1/);
+  assert.equal(check(snow,'2026-12-02').status,'excluded');
+  assert.deepEqual(check(snow,'2026-11-30','2026-12-02').temporalSegments.map(x=>x.kind),['documented','outside']);
+  assert.match(check(fire,'2026-12-01').temporalQualifications.join(' '),/14:00 UTC/);
+  const aqua=check(fire,'2026-12-02');
+  assert.equal(aqua.status,'unresolved');
+  assert.equal(aqua.label,'Find a satellite pass');
+  assert.equal(aqua.temporalSegments[0].kind,'documented');
+  assert.match(aqua.reasons.join(' '),/Only Aqua/);
+  assert.match(check(fire,'2026-12-26').temporalQualifications.join(' '),/09:50 UTC/);
+});
+test('recent listings support new horizons without filling unrelated gaps or promising later dates',()=>{
+  const check=(id,start,end=start)=>screen.evaluate(products[id],rules[id],{...base,start,end},'2026-12-27');
+  const l3='smap_l3_enhanced_surface_moisture';
+  assert.equal(check(l3,'2026-10-18').status,'excluded');
+  assert.equal(check(l3,'2026-11-19').status,'possible');
+  for(const [id,through,next] of [
+    [l3,'2026-12-25','2026-12-26'],['smap_l4_surface_rootzone_moisture','2026-12-24','2026-12-25'],
+    ['merra2_wind10','2026-12-01','2026-12-02'],['mcd64a1','2026-10-31','2026-11-01'],
+    ['stage_iv','2026-11-30','2026-12-01'],['usdm_weekly_drought','2026-12-22','2026-12-23'],
+    ['nohrsc_snodas_daily_swe','2026-12-26','2026-12-27'],['modis_active_fire_standard','2026-12-26','2026-12-27']
+  ]){
+    assert.equal(rules[id].time.known_through,through,id);
+    const result=check(id,through,next);
+    assert.equal(result.confirmedThrough,through,id);
+    assert.deepEqual(result.temporalSegments.map(b=>b.kind),['documented','unchecked'],id);
+    assert.equal(check(id,next).status,'unresolved',id);
+  }
+  assert.equal(check('mcd64a1','2026-10-01','2026-10-31').status,'possible');
+  assert.equal(check('merra2_wind10','2026-10-10','2026-10-15').status,'possible');
+});
+test('an IMS ASCII outage does not exclude other formats or falsely extend to a second grid',()=>{
+  const id='ims_snow_ice';
+  const both=evaluate(id,{start:'2017-11-03',end:'2017-11-06'});
+  assert.deepEqual(both.temporalSegments.map(x=>x.kind),['documented','uncertain','documented']);
+  assert.match(both.reasons.join(' '),/GeoTIFF and NetCDF/);
+  assert.equal(evaluate(id,{start:'2017-11-04',end:'2017-11-05'}).status,'unresolved');
+  const one=evaluate(id,{start:'2005-11-18',end:'2005-11-18'});
+  assert.equal(one.status,'possible');assert.match(one.temporalQualifications[0],/24 km.*missing.*4 km.*listed/);
+  assert.equal(rules[id].time.known_through,'2026-12-26');
 });
 test('MOD10A1 excludes days without any global granule and preserves partial tile days',()=>{
   const id='modis_snow_mod10a1';
@@ -191,16 +309,47 @@ test('event archives do not become continuous coverage or no-event evidence', ()
   assert.equal(evaluate('nasa_coolr').status,'event');
   assert.equal(evaluate('cems_rapid_mapping').status,'event');
 });
+test('DFO report dates stay uncertain past the stated period and Storm Events horizons remain dated',()=>{
+  const day=(id,date)=>evaluate(id,{start:date,end:date});
+  assert.equal(day('dfo_event_archive','2023-12-31').status,'event');
+  for(const d of ['2024-01-01','2024-01-09']){
+    const r=day('dfo_event_archive',d);
+    assert.equal(r.status,'unresolved');assert.equal(r.label,'Check documented dates');
+  }
+  assert.equal(day('dfo_event_archive','2024-01-10').status,'excluded');
+  for(const type of ['hail','thunderstorm_wind','tornado']){
+    const id='ncei_storm_events_'+type, last=type==='tornado'?'2026-08-27':'2026-08-31';
+    const on=day(id,last),after=day(id,type==='tornado'?'2026-08-28':'2026-09-01');
+    assert.equal(on.status,'event');assert.equal(after.confirmedThrough,last);
+    assert.equal(on.temporalSegments[0].kind,'documented');
+    assert.equal(after.status,'event');assert.ok(after.notices.includes('Check recent files'));
+    assert.equal(after.temporalSegments[0].kind,'unchecked');
+  }
+});
+test('the latest complete NLDAS UTC day precedes the final listed hourly timestamp',()=>{
+  const o=evaluate('nldas2_hourly_forcing_precip',{start:'2026-12-22',end:'2026-12-23'});
+  assert.equal(o.confirmedThrough,'2026-12-22');
+  assert.deepEqual(o.temporalSegments.map(s=>[s.kind,s.end]),[['documented','2026-12-22'],['unchecked','2026-12-23']]);
+  assert.match(o.notices.join(' '),/12 of 24 hourly Rainf/);
+  const earlier=evaluate('nldas2_hourly_forcing_precip',{start:'2026-12-22',end:'2026-12-22'});
+  assert.deepEqual(earlier.temporalQualifications,[]);
+});
 test('a climate-state map does not use daily observation overlap', () => {
   assert.equal(evaluate('fathom_gfm3', {start:'1850-01-01',end:'1850-12-31'}).status,'special');
   assert.match(evaluate('fathom_gfm3').temporal,/Choose a scenario/);
 });
 test('known-through dates are soft, while frozen versions have hard endpoints', () => {
-  for (const id of ['stage_iv','grace_jpl_mascon_cri_rl063_v04']) {
-    const result = evaluate(id,{start:'2026-10-01',end:'2026-10-03'});
+  const grace='grace_jpl_mascon_cri_rl063_v04', previous=structuredClone(rules[grace]);
+  previous.time.solution_calendar.pop();previous.time.known_through='2026-09-30';
+  for (const [id,rule,month] of [['stage_iv',withHorizon('stage_iv','2026-09-30'),'10'],['stage_iv',rules.stage_iv,'12'],[grace,previous,'10'],[grace,rules[grace],'11']]) {
+    const result = evaluate(id,{start:'2026-'+month+'-01',end:'2026-'+month+'-03'},rule);
     assert.equal(result.status,'unresolved',id);
     assert.match(result.reasons.join(' '),/last checked date|Newer files may exist/,id);
   }
+  const october=evaluate(grace,{start:'2026-10-01',end:'2026-10-03'});
+  assert.equal(october.status,'possible');
+  assert.deepEqual(october.monthlySolutions,[{month:'2026-10',timestamp:'2026-10-16',samplingStart:null,samplingEnd:null}]);
+  assert.match(october.reasons.join(' '),/no sampling bounds/);
   assert.equal(evaluate('esa_cci_sm_combined_v09_2',{start:'2025-01-01',end:'2025-01-02'}).status,'excluded');
   assert.equal(evaluate('isd_global_hourly',{start:'2025-08-25',end:'2025-08-26'}).status,'excluded');
 });
@@ -290,7 +439,14 @@ test('retained grid horizons warn about access and never become hard dataset end
   const index=read('grid-access-index.json');
   for(const id of ['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','gpcc_monthly_v2025']){
     const snapshot=screen.deriveIndexSnapshot(index,id);
-    const r=screen.evaluate(products[id],rules[id],{...base,start:'2026-11-01',end:'2026-11-13'},'2026-11-14');
+    const earlier=structuredClone(rules[id]);
+    earlier.time.known_through=id.startsWith('chirps_')?'2026-10-31':'2026-08-31';
+    earlier.time.index_snapshot={...snapshot,checked_on:'2026-11-14',last_file_end:earlier.time.known_through};
+    const old=screen.evaluate(products[id],earlier,{...base,start:'2026-11-01',end:'2026-11-13'},'2026-11-14');
+    assert.equal(old.status,'unresolved',id);assert.equal(old.label,'Check recent files',id);
+    const dated=evaluate(id,{start:snapshot.last_file_end,end:snapshot.last_file_end});
+    assert.equal(dated.status,'possible',id);
+    const r=screen.evaluate(products[id],rules[id],{...base,start:'2026-12-01',end:'2026-12-13'},'2026-12-26');
     assert.equal(r.status,'unresolved',id);assert.equal(r.label,'Check recent files',id);
     assert.match(r.reasons[0],/Files were listed/);assert.ok(r.reasons[0].includes(snapshot.last_file_end));assert.ok(r.reasons[0].includes(snapshot.checked_on));assert.match(r.reasons[0],/Newer files may exist/);
     assert.ok(snapshot.source_urls.every(url=>url.startsWith('https://')));
@@ -350,7 +506,7 @@ test('MERRA-2 monthly release guidance handles month/year transitions and remain
   for(const[today,start,end,expected]of[['2026-11-14','2026-10-01','2026-10-31','unresolved'],['2026-11-22','2026-10-01','2026-10-31','possible'],['2026-11-22','2026-11-01','2026-11-02','unresolved'],['2026-01-15','2025-12-01','2025-12-31','unresolved'],['2024-03-14','2024-02-01','2024-02-29','unresolved']]){
     const r=screen.evaluate(products[id],noListing,{...base,start,end},today);assert.equal(r.status,expected,today);if(expected==='unresolved'){assert.equal(r.label,'Check recent files');assert.match(r.reasons[0],/three weeks after month end/);}
   }
-  const actual=screen.evaluate(products[id],rules[id],{...base,start:'2026-10-10',end:'2026-10-15'},'2026-11-24');
+  const actual=screen.evaluate(products[id],withHorizon(id,'2026-10-01'),{...base,start:'2026-10-10',end:'2026-10-15'},'2026-11-24');
   assert.equal(actual.confirmedThrough,'2026-10-01');assert.equal(actual.label,'Check recent files');
 });
 
@@ -366,14 +522,14 @@ test('MCD64A1 uses its monthly publication guidance when there is no verified fi
     assert.equal(r.status,'possible');assert.match(r.reasons.join(' '),/data presence has not been checked/);
   }
   assert.equal(screen.evaluate(products[id],rules[id],{...base,start:'1999-01-01',end:'1999-01-02'},'2026-11-14').status,'excluded');
-  const later=screen.evaluate(products[id],rules[id],{...base,start:'2026-10-01',end:'2026-10-31'},'2026-11-14');
+  const later=screen.evaluate(products[id],withHorizon(id,'2026-09-30'),{...base,start:'2026-10-01',end:'2026-10-31'},'2026-11-14');
   assert.equal(later.status,'unresolved');assert.equal(later.label,'Check recent files');assert.equal(later.temporal,'Recent dates need checking');
   assert.match(later.reasons.join(' '),/last checked date/);
   assert.equal(rules[id].time.intervals[0].end,null);
 });
 
 test('a verified burned-area endpoint produces one current-file warning and matches the date bar',()=>{
-  const id='mcd64a1',run=(start,end)=>screen.evaluate(products[id],rules[id],{...base,start,end},'2026-11-30');
+  const id='mcd64a1',run=(start,end)=>screen.evaluate(products[id],withHorizon(id,'2026-09-30'),{...base,start,end},'2026-11-30');
   for(const [start,end,warning,kinds] of [
     ['2026-10-15','2026-11-15',/^All 32 requested days are after the checked date 2026-09-30/,['unchecked']],
     ['2026-10-01','2026-10-01',/^The requested day is after the checked date 2026-09-30/,['unchecked']],
@@ -391,4 +547,16 @@ test('a verified burned-area endpoint produces one current-file warning and matc
 test('partial nominal area/time support receives a distinct label without changing the status enum',()=>{
   const time=evaluate('era5_t2m',{start:'1930-01-01',end:'1950-12-31'});assert.equal(time.status,'possible');assert.equal(time.label,'Part of dates fit');
   const area=screen.evaluate(products.chirps_v3_daily_rnl,rules.chirps_v3_daily_rnl,{mode:'area',geometry:geometry.rectangle(-10,55,10,65),bufferKm:0,start:'2020-01-01',end:'2020-12-31'});assert.equal(area.status,'possible');assert.equal(area.label,'Part of area fits');
+});
+test('partial UTC boundary dates keep their actual NLDAS and TRMM interval qualifications',()=>{
+  for(const [id,day,pattern,interior] of [
+    ['nldas2_hourly_forcing_precip','1979-01-01',/13:00 UTC.*12 of the 24 hourly Rainf/,'1979-01-02'],
+    ['trmm_3b42_v7','1997-12-31',/22:30 UTC.*last 90 minutes/,'1998-01-01'],
+    ['trmm_3b42_v7','2019-12-31',/22:30 UTC.*final 90 minutes/,'2019-12-30']
+  ]){
+    const boundary=evaluate(id,{start:day,end:day});
+    assert.notEqual(boundary.status,'excluded');
+    assert.match(boundary.temporalQualifications.join(' '),pattern);
+    assert.deepEqual(evaluate(id,{start:interior,end:interior}).temporalQualifications,[]);
+  }
 });

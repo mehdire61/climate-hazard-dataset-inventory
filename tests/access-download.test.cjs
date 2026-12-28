@@ -67,6 +67,49 @@ test('HTTP200 JSON masquerading as a NetCDF file is rejected and never renamed a
   assert.notEqual(r.run.status,0);assert.equal(fs.existsSync(path.join(r.folder,'data.nc')),false);
   assert.equal(r.receipts.length,1);assert.equal(r.receipts[0].complete,false);assert.equal(r.receipts[0].files.length,0);assert.equal(r.receipts[0].failures.length,1);
 });
+test('service pages and partial HTTP responses never become completed JRC tiles, archives or text',()=>{
+  const service=Buffer.from('\uFEFF \n<!-- service outage -->\n<html>Unavailable, please retry</html>');
+  const cases=['.tif','.zip','.txt','.csv','.json','.nc','.csv.gz'].map((ext,i)=>({name:'outage'+i+ext,url:'https://example.test/outage/'+i,sizeBytes:service.length}));
+  const tiff=Buffer.from([73,73,42,0,8,0,0,0]);
+  cases.push({name:'range.tif',url:'https://example.test/range',sizeBytes:tiff.length});
+  const r=runDownload(cases,[...cases.slice(0,-1).map(()=>response(service)),{...response(tiff),status:206}]);
+  assert.equal(r.run.status,2);assert.equal(r.receipts[0].complete,false);
+  assert.equal(r.receipts[0].failures.length,cases.length);assert.deepEqual(r.receipts[0].files,[]);
+  for(const item of cases)assert(!fs.existsSync(path.join(r.folder,item.name)));
+});
+test('compressed downloads check gzip CRC, ZIP directory and generation-specific GFD MD5',()=>{
+  // Small stored ZIP with a single synthetic test.tif member.
+  const zip=Buffer.from('UEsDBBQAAAAAAAAAIQAhAAKbGAAAABgAAAAIAAAAdGVzdC50aWZzeW50aGV0aWMgYXJjaGl2ZSBtZW1iZXJQSwECFAAUAAAAAAAAACEAIQACmxgAAAAYAAAACAAAAAAAAAAAAAAAgAEAAAAAdGVzdC50aWZQSwUGAAAAAAEAAQA2AAAAPgAAAAAA','base64');
+  const gzip=zlib.gzipSync(Buffer.from('Storm event fixture\n'));
+  const cases=[['ok.zip',zip],['incomplete.zip',zip.subarray(0,-8)],['bad.csv.gz',gzip.subarray(0,-4)],['wrong.zip',zip],['page.csv.gz',zlib.gzipSync(Buffer.from('<html>error</html>'))]];
+  const files=cases.map(([name,bytes])=>({name,url:'https://example.test/'+name,sizeBytes:bytes.length}));
+  files[0].md5Base64=crypto.createHash('md5').update(zip).digest('base64');
+  files[3].md5Base64=profiles.gfd_modis_v1.files[0].md5Base64;
+  const r=runDownload(files,cases.map(([,bytes])=>response(bytes)));
+  assert.equal(r.run.status,2);assert.equal(r.receipts[0].complete,false);
+  assert.deepEqual(r.receipts[0].files.map(f=>f.file),['ok.zip']);
+  assert.match(r.receipts[0].failures.find(f=>f.request.name==='wrong.zip').error,/checksum/);
+  for(const file of files.slice(1))assert(fs.existsSync(path.join(r.folder,file.name+'.part')));
+});
+test('AWDB preserves original daily flags and distinguishes zero returned rows from invalid station, element or day',()=>{
+  const raw=require('../docs/evidence/snotel/brundage-daily-wteq.json');
+  const file=access.prepare('nrcs_snotel_daily_swe',{mode:'point',lat:45.04,lon:-116.132,radiusKm:1,start:'2024-04-01',end:'2024-04-03'},{stationTriplet:'370:ID:SNTL'}).manifest.requests[0];
+  const changed=fn=>{const value=structuredClone(raw);fn(value[0]);return value;};
+  const cases=[raw,[],{error:'service error'},changed(s=>s.stationTriplet='1214:UT:SNTL'),changed(s=>s.data[0].stationElement.elementCode='SNWD'),
+    changed(s=>s.data[0].values[0].date='2023-12-31'),changed(s=>s.data[0].stationElement.durationName='HOURLY')];
+  const files=cases.map((_,i)=>({...file,name:i+'.json',url:file.url+'&case='+i}));
+  const r=runDownload(files,cases.map(v=>response(Buffer.from(JSON.stringify(v)))),['--download','--confirm-transfer']);
+  assert.equal(r.run.status,2);assert.deepEqual(r.receipts[0].files.map(f=>[f.file,f.returnedRows]),[['0.json',3],['1.json',0]]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(r.folder,'0.json'))),raw);
+  assert.equal(r.receipts[0].failures.length,cases.length-2);
+});
+test('GESLA CSV downloads must retain both flags and every requested column',()=>{
+  const file=access.prepare('gesla41',{mode:'point',lat:21.307,lon:-157.869,radiusKm:5,start:'2020-07-01',end:'2020-07-01'}).manifest.requests[0];
+  const columns=profiles.gesla41.variables.join(','),files=['good','bad'].map(key=>({...file,name:key+'.csv',url:file.url+'&case='+key}));
+  const r=runDownload(files,[columns,columns.replace('flag2,','')].map(head=>response(Buffer.from(head+'\n,UTC,degrees_north,degrees_east,m,,,,,,\n'))),['--download','--confirm-transfer']);
+  assert.equal(r.run.status,2);assert.deepEqual(r.receipts[0].files.map(f=>f.file),['good.csv']);
+  assert.match(r.receipts[0].failures[0].error,/GESLA CSV/);
+});
 
 test('a second-file failure retains the first receipt with incomplete status and original requested URLs',()=>{
   const files=[{name:'first.nc',url:'https://example.test/first.nc',sizeBytes:payload.length},{name:'second.nc',url:'https://example.test/second.nc',sizeBytes:payload.length}];

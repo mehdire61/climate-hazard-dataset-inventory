@@ -1,0 +1,139 @@
+{
+  "checkedOn": "2026-12-26",
+  "usdm": {
+    "start": "20000104",
+    "through": "20261222",
+    "count": 1408,
+    "previousHorizon": "20261117",
+    "newListings": 5,
+    "missing": [],
+    "sample": "2026-12-22",
+    "classes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "geometry": "Polygon",
+    "crs": "WGS84"
+  },
+  "maskedSNODAS": {
+    "start": "20261101",
+    "through": "20261226",
+    "count": 56,
+    "previousHorizon": "20261123",
+    "newListings": 33,
+    "missing": [],
+    "maskedSWEErrata": [
+      "2003-10-30",
+      "2004-02-25",
+      "2004-08-31",
+      "2004-09-27",
+      "2005-06-25",
+      "2005-07-31",
+      "2005-08-01",
+      "2005-08-02",
+      "2006-08-26",
+      "2006-08-27",
+      "2006-09-08",
+      "2006-09-30",
+      "2006-10-01",
+      "2007-02-14",
+      "2007-03-26",
+      "2008-03-13",
+      "2008-06-13",
+      "2008-06-18",
+      "2009-08-20",
+      "2012-12-20"
+    ],
+    "sample": "2026-12-26T06:00:00Z",
+    "units": "mm",
+    "validation": "Dated header and raster member only"
+  },
+  "stageIV": {
+    "previousHorizon": "2026-09-30",
+    "doiCollected": "2001-12-31T12:00:01Z/2026-11-30T23:00:00Z",
+    "doiUpdated": "2026-12-17T18:12:36.000Z",
+    "ucarSearchEnd": "2023-08-31T23:00:00Z",
+    "regionalStarts": "Alaska and Puerto Rico added April 2017 in selected archive",
+    "missing": "Not established",
+    "noaaComparison": {
+      "pr": {
+        "nx": 205,
+        "ny": 205,
+        "periodHours": 24,
+        "end": "2026-11-30T12:00:00Z"
+      },
+      "ak": {
+        "nx": 460,
+        "ny": 530,
+        "periodHours": 24,
+        "end": "2026-11-30T12:00:00Z"
+      },
+      "conus": {
+        "nx": 1121,
+        "ny": 881,
+        "periodHours": 24,
+        "end": "2026-11-30T12:00:00Z"
+      }
+    }
+  },
+  "requests": {
+    "usdm.html": {
+      "url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/",
+      "sha256": "6fa51a2b430fe12967b4ab66311b4d225fbb6208e918794bc41107bc68266f0f",
+      "checkedUtc": "2026-12-26T22:58:59+00:00"
+    },
+    "usdm-20261222.zip": {
+      "url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/usdm_20261222_M.zip",
+      "sha256": "f336d2cfb3f5e401836a115f47fc20388932164f8d34123d3da5a22a6e3d0ac3",
+      "checkedUtc": "2026-12-26T22:59:24+00:00"
+    },
+    "snodas-nov.html": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02158/masked/2026/11_Nov/",
+      "sha256": "5dae86a888f87eb7d4aefd09cd0f0dba29cb7a7b9c7a73732ee43ebbd4f06b78",
+      "checkedUtc": "2026-12-26T22:58:59+00:00"
+    },
+    "snodas-dec.html": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02158/masked/2026/12_Dec/",
+      "sha256": "ebd04788126d2fbc42c21a3fe41799a32c16907402aab4a285083ba2e8d65c00",
+      "checkedUtc": "2026-12-26T22:58:59+00:00"
+    },
+    "snodas-errata.txt": {
+      "url": "https://noaadata.apps.nsidc.org/NOAA/G02158/G02158_missing_files.txt",
+      "sha256": "955d43f6ebdab124d841b8ceb173400eb6faf168ce5a5d03cf83311df22091b9",
+      "checkedUtc": "2026-12-26T22:58:59+00:00"
+    },
+    "stage-iv-doi.json": {
+      "url": "https://api.datacite.org/dois/10.5065/D6PG1QDD",
+      "sha256": "7cddcdedb078066e329229e8af752331a33e14a37ddcb507d25bf21b08b4d7ad",
+      "checkedUtc": "2026-12-26T22:59:24+00:00"
+    },
+    "stage-iv-ckan.json": {
+      "url": "https://data.ucar.edu/api/3/action/package_show?id=ncep-emc-4km-gridded-data-grib-stage-iv-data",
+      "sha256": "c8d015e4154de089c4b4e046fe830790ff9314885d5d0da23109a2d555af11a8",
+      "checkedUtc": "2026-12-26T22:59:24+00:00"
+    },
+    "stage-iv-eol.html": {
+      "url": "https://data.eol.ucar.edu/dataset/21.093",
+      "sha256": "948045aa4abb4772794c987e9ca7831efa012e6593af94a743f82713c2a7e144",
+      "checkedUtc": "2026-12-26T22:59:00+00:00"
+    },
+    "noaa-stage4-1.bin": {
+      "url": "https://water.noaa.gov/resources/downloads/precip/stageIV/2026/11/30/ncep_stage_iv_source_files_20261130.tar",
+      "sha256": "4741d3cadeb767290ac9f2f152b02ad40c333e8884a177b6f770e7c4629bc442",
+      "checkedUtc": "2026-12-26T23:02:04+00:00"
+    },
+    "noaa-stage4-2.bin": {
+      "url": "https://water.noaa.gov/resources/downloads/precip/stageIV/2026/11/30/ncep_stage_iv_source_files_20261130.tar",
+      "sha256": "a3ec54a3356400a8a65185cce2f7625fd62370a778a34aeaf687aabe778329a7",
+      "checkedUtc": "2026-12-26T23:02:04+00:00"
+    },
+    "noaa-stage4-20261130.bin": {
+      "url": "https://water.noaa.gov/resources/downloads/precip/stageIV/2026/11/30/ncep_stage_iv_source_files_20261130.tar",
+      "sha256": "246a0fbe5bd67cb9fad4413cd301ddc17266a1b6f37b6b6a5004649bfac206bc",
+      "checkedUtc": "2026-12-26T23:01:39+00:00"
+    }
+  }
+}

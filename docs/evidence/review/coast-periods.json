@@ -1,0 +1,681 @@
+{
+  "receipts": {
+    "gfd-bucket.body": {
+      "url": "https://storage.googleapis.com/storage/v1/b/gfd_v1_4/o?maxResults=1000&fields=items(name,size,generation),nextPageToken",
+      "at": "2026-12-26T22:24:06.163640+00:00",
+      "bytes": 121971,
+      "sha256": "3b48970fb3c955b9743b5191709ca99508198b4cf41733fb4292853be4bb6b1e"
+    },
+    "rlr_monthly.zip": {
+      "url": "https://psmsl.org/data/obtaining/rlr.monthly.data/rlr_monthly.zip",
+      "at": "2026-12-26T23:00:43.843727+00:00",
+      "bytes": 19048146,
+      "sha256": "9be7692d3cc218c8d1af9d65aaf7d869bd9d70ec153bc1f2fd3174b42698e9da",
+      "modified": "Thu, 17 Dec 2026 12:35:57 GMT"
+    },
+    "rlr_annual.zip": {
+      "url": "https://psmsl.org/data/obtaining/rlr.annual.data/rlr_annual.zip",
+      "at": "2026-12-26T23:00:43.974157+00:00",
+      "bytes": 15759210,
+      "sha256": "2bceda6d4de017080a3ad3c9e88c78a206d3c15c24b848f39ef3e239fca81644",
+      "modified": "Thu, 17 Dec 2026 12:36:01 GMT"
+    },
+    "ALL.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.143082+00:00",
+      "bytes": 32768,
+      "sha256": "d05fcae50deb9cc564a482aaadfc4c9343bbdf1a008edafd8058fe503676d40d",
+      "modified": "Thu, 24 Dec 2026 10:02:47 GMT",
+      "range": "bytes 0-32767/333402529",
+      "total": 333402529
+    },
+    "ALL.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.343174+00:00",
+      "bytes": 32768,
+      "sha256": "46e1630ee9e69efa3268ac467d82ea72eb908293b57f32ddee5ebdf4972a6805",
+      "modified": "Thu, 24 Dec 2026 10:02:47 GMT",
+      "range": "bytes 333369761-333402528/333402529",
+      "total": 333402529
+    },
+    "EP.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.EP.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.193613+00:00",
+      "bytes": 32768,
+      "sha256": "4381d41b641aded8ae0359c199a852259fe8c9a9cde84021b546b20edb2f6cf9",
+      "modified": "Thu, 24 Dec 2026 10:02:51 GMT",
+      "range": "bytes 0-32767/47183678",
+      "total": 47183678
+    },
+    "EP.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.EP.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.384702+00:00",
+      "bytes": 32768,
+      "sha256": "dd75458eeb15617b5ad8de457032bf511efc0f1ec5daf5ef19790d74f0f61b93",
+      "modified": "Thu, 24 Dec 2026 10:02:51 GMT",
+      "range": "bytes 47150910-47183677/47183678",
+      "total": 47183678
+    },
+    "NA.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NA.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.565279+00:00",
+      "bytes": 32768,
+      "sha256": "f2a0701c046d001e2251d67d983c4aede480c5f02c184f38d41b78ac77ee76c5",
+      "modified": "Thu, 24 Dec 2026 10:02:56 GMT",
+      "range": "bytes 0-32767/57593315",
+      "total": 57593315
+    },
+    "NA.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NA.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.764567+00:00",
+      "bytes": 32768,
+      "sha256": "04d51821d7147f51029545f8891a423d47a11c35b3c8767012dc5e26057e49c0",
+      "modified": "Thu, 24 Dec 2026 10:02:56 GMT",
+      "range": "bytes 57560547-57593314/57593315",
+      "total": 57593315
+    },
+    "NI.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.598279+00:00",
+      "bytes": 32768,
+      "sha256": "d05fcae50deb9cc564a482aaadfc4c9343bbdf1a008edafd8058fe503676d40d",
+      "modified": "Thu, 24 Dec 2026 10:02:58 GMT",
+      "range": "bytes 0-32767/27959848",
+      "total": 27959848
+    },
+    "NI.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.800565+00:00",
+      "bytes": 32768,
+      "sha256": "be66a5ff9740f73ec822369a1a0a27f6e5ebcbe5aac168c240a50828ac309e83",
+      "modified": "Thu, 24 Dec 2026 10:02:58 GMT",
+      "range": "bytes 27927080-27959847/27959848",
+      "total": 27959848
+    },
+    "SA.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SA.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.045157+00:00",
+      "bytes": 32768,
+      "sha256": "5ce11865fafb2debbf71c07783f401cebb598cb8c5c5797029738bb018515a72",
+      "modified": "Thu, 24 Dec 2026 10:02:58 GMT",
+      "range": "bytes 0-32767/56442",
+      "total": 56442
+    },
+    "SA.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SA.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.208448+00:00",
+      "bytes": 23674,
+      "sha256": "03c322a6fb155c8fb9e0806f6b377a5c79c44217d1e46933a6b0c29009e5e59a",
+      "modified": "Thu, 24 Dec 2026 10:02:58 GMT",
+      "range": "bytes 32768-56441/56442",
+      "total": 56442
+    },
+    "SI.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SI.list.v04r01.csv",
+      "at": "2026-12-26T23:00:44.990141+00:00",
+      "bytes": 32768,
+      "sha256": "d16fc4e114392e47c3f30dff111057f50720dcf8b96b1f16844329bde9f536cb",
+      "modified": "Thu, 24 Dec 2026 10:03:03 GMT",
+      "range": "bytes 0-32767/78057805",
+      "total": 78057805
+    },
+    "SI.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SI.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.146431+00:00",
+      "bytes": 32768,
+      "sha256": "3f92c7cd91df64d1ee6a87a9de62ab465eb9674f60a5d3d0d98f89fd1bb93b5e",
+      "modified": "Thu, 24 Dec 2026 10:03:03 GMT",
+      "range": "bytes 78025037-78057804/78057805",
+      "total": 78057805
+    },
+    "SP.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SP.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.311108+00:00",
+      "bytes": 32768,
+      "sha256": "3f8ebdf3a899ec0c234bce7edb469f970c3c7eb5b7ee73a0620d0b8baf953ead",
+      "modified": "Thu, 24 Dec 2026 10:03:15 GMT",
+      "range": "bytes 0-32767/35811377",
+      "total": 35811377
+    },
+    "SP.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SP.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.482084+00:00",
+      "bytes": 32768,
+      "sha256": "4dd074a166d08eb4be7e2f8b3cb1359b0216d5289a22c63c934cd6c5f5edd249",
+      "modified": "Thu, 24 Dec 2026 10:03:15 GMT",
+      "range": "bytes 35778609-35811376/35811377",
+      "total": 35811377
+    },
+    "WP.head": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.WP.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.389644+00:00",
+      "bytes": 32768,
+      "sha256": "3eaddf17dfd9c9da51b8da7d032a05e4cff23b398116bd4617772cc35112c6e6",
+      "modified": "Thu, 24 Dec 2026 10:03:23 GMT",
+      "range": "bytes 0-32767/114745451",
+      "total": 114745451
+    },
+    "WP.tail": {
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.WP.list.v04r01.csv",
+      "at": "2026-12-26T23:00:45.557623+00:00",
+      "bytes": 32768,
+      "sha256": "917c5c2a25dc25efd77c1fa1dcf208a011d50b782f6335dbb51258a8736dcc72",
+      "modified": "Thu, 24 Dec 2026 10:03:23 GMT",
+      "range": "bytes 114712683-114745450/114745451",
+      "total": 114745451
+    },
+    "psmsl-monthly.txt": {
+      "url": "https://psmsl.org/data/obtaining/rlr.monthly.data/filelist.txt",
+      "at": "2026-12-26T22:27:17.047414+00:00",
+      "bytes": 142167,
+      "sha256": "9540ada6d14c0530a868c871630f06967e55e867ee3eef0108c73f412115b201",
+      "modified": "Thu, 17 Dec 2026 11:54:48 GMT"
+    },
+    "psmsl-annual.txt": {
+      "url": "https://psmsl.org/data/obtaining/rlr.annual.data/filelist.txt",
+      "at": "2026-12-26T22:27:18.466656+00:00",
+      "bytes": 142167,
+      "sha256": "9540ada6d14c0530a868c871630f06967e55e867ee3eef0108c73f412115b201",
+      "modified": "Thu, 17 Dec 2026 11:56:12 GMT"
+    },
+    "hurdat0.txt": {
+      "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt",
+      "at": "2026-12-26T22:27:11.308701+00:00",
+      "bytes": 7071568,
+      "sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "modified": "Wed, 30 Sep 2026 18:37:36 GMT"
+    },
+    "hurdat1.txt": {
+      "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt",
+      "at": "2026-12-26T22:27:12.582062+00:00",
+      "bytes": 4087516,
+      "sha256": "caece626f7038db64a803a73f5985b563693f0130f3ff16b4b0a0a93c7aa0507",
+      "modified": "Wed, 30 Sep 2026 18:37:37 GMT"
+    }
+  },
+  "psmsl": {
+    "monthly": {
+      "extraction": "17 Dec 2026",
+      "members_crc_ok": 10007,
+      "uncompressed_bytes": 40825079,
+      "filelist_matches_ignoring_line_endings": true,
+      "station_ids": 1653,
+      "missing_rlr_png": [
+        2041,
+        2146,
+        2250,
+        2251
+      ],
+      "distinct_lat_lon": 1624,
+      "latitude": [
+        -77.8501,
+        82.49
+      ],
+      "longitude": [
+        -179.366667,
+        179.216667
+      ],
+      "station_flags": {
+        "N": 1554,
+        "Y": 99
+      },
+      "empty_station_ids": [
+        836,
+        866,
+        882,
+        910,
+        911,
+        928,
+        950,
+        1192,
+        1195,
+        1427,
+        1443
+      ],
+      "rows": 830357,
+      "missing_minus99999": 93283,
+      "nonmissing": 737074,
+      "nonmissing_span": [
+        "1807-01",
+        "2026-10"
+      ],
+      "nonmissing_flags": {
+        "010": 6337,
+        "000": 728981,
+        "001": 1744,
+        "011": 12
+      },
+      "interpolated_99": 4509
+    },
+    "annual": {
+      "extraction": "17 Dec 2026",
+      "members_crc_ok": 10007,
+      "uncompressed_bytes": 19727092,
+      "filelist_matches_ignoring_line_endings": true,
+      "station_ids": 1653,
+      "missing_rlr_png": [
+        2041,
+        2146,
+        2250,
+        2251
+      ],
+      "distinct_lat_lon": 1624,
+      "latitude": [
+        -77.8501,
+        82.49
+      ],
+      "longitude": [
+        -179.366667,
+        179.216667
+      ],
+      "station_flags": {
+        "N": 1554,
+        "Y": 99
+      },
+      "empty_station_ids": [
+        654,
+        741,
+        797,
+        836,
+        866,
+        882,
+        910,
+        911,
+        928,
+        950,
+        1192,
+        1195,
+        1282,
+        1427,
+        1443,
+        2188,
+        2470,
+        2483,
+        2484,
+        2491,
+        2492,
+        2498,
+        2500,
+        2501,
+        2503,
+        2506,
+        2508
+      ],
+      "rows": 66144,
+      "missing_minus99999": 9017,
+      "nonmissing": 57127,
+      "nonmissing_span": [
+        "1807",
+        "2025"
+      ],
+      "nonmissing_flags": {
+        "010": 509,
+        "000": 56467,
+        "001": 150,
+        "011": 1
+      },
+      "annual_missing_days_Y": 4221
+    }
+  },
+  "hurdat2": {
+    "Atlantic": {
+      "storms": 1988,
+      "storm_prefix": {
+        "AL": 1988
+      },
+      "fixes": 55524,
+      "fix_span_utc": [
+        "1851-06-25T00:00:00",
+        "2025-11-01T06:00:00"
+      ],
+      "statuses": {
+        "HU": 15779,
+        "TS": 20572,
+        "EX": 6444,
+        "TD": 9388,
+        "LO": 1775,
+        "DB": 315,
+        "SS": 758,
+        "SD": 355,
+        "WV": 138
+      },
+      "special_identifiers": {
+        "L": 1213,
+        "R": 11,
+        "I": 35,
+        "P": 10,
+        "T": 9,
+        "W": 4,
+        "C": 5,
+        "S": 8,
+        "G": 1
+      },
+      "off_synoptic_cycle": 1097,
+      "outside_id_year": 50,
+      "storm_start_order_reversals": 35,
+      "missing_wind": 32,
+      "missing_pressure": 30331,
+      "all_12_wind_radii_missing": 43719,
+      "missing_radius_max_wind": 52554,
+      "segments": 53536,
+      "independent_clipping_agrees": true,
+      "elapsed_minutes": [
+        5,
+        360
+      ],
+      "six_hour_segments": 51400,
+      "antimeridian_segments": 0,
+      "fix_cells": 276,
+      "additional_segment_cells": 15,
+      "union_cells": 291,
+      "checkout": {
+        "listed_cells": 291,
+        "uncovered_fixes": 0,
+        "missing": [],
+        "extra": []
+      }
+    },
+    "Pacific": {
+      "storms": 1262,
+      "storm_prefix": {
+        "EP": 1180,
+        "CP": 82
+      },
+      "fixes": 32060,
+      "fix_span_utc": [
+        "1949-06-11T00:00:00",
+        "2025-10-29T18:00:00"
+      ],
+      "statuses": {
+        "TS": 12272,
+        "HU": 8010,
+        "TD": 7852,
+        "LO": 3407,
+        "EX": 163,
+        "ET": 2,
+        "DB": 332,
+        "SD": 8,
+        "SS": 9,
+        "WV": 5
+      },
+      "special_identifiers": {
+        "L": 140,
+        "I": 7,
+        "S": 3,
+        "T": 5,
+        "P": 1
+      },
+      "off_synoptic_cycle": 121,
+      "outside_id_year": 3,
+      "storm_start_order_reversals": 24,
+      "missing_wind": 0,
+      "missing_pressure": 12814,
+      "all_12_wind_radii_missing": 19778,
+      "missing_radius_max_wind": 29560,
+      "segments": 30798,
+      "independent_clipping_agrees": true,
+      "elapsed_minutes": [
+        20,
+        360
+      ],
+      "six_hour_segments": 30564,
+      "antimeridian_segments": 29,
+      "fix_cells": 219,
+      "additional_segment_cells": 7,
+      "union_cells": 226,
+      "oliwa": {
+        "storm": "CP021997",
+        "name": "OLIWA",
+        "from_utc": "1997-09-11T06:00:00",
+        "to_utc": "1997-09-11T12:00:00",
+        "from_lon_lat": [
+          145.3,
+          19.9
+        ],
+        "to_lon_lat": [
+          144.0,
+          20.3
+        ],
+        "cell": [
+          140,
+          15,
+          145,
+          20
+        ],
+        "fraction": [
+          "3/13",
+          "1/4"
+        ]
+      },
+      "checkout": {
+        "listed_cells": 226,
+        "uncovered_fixes": 0,
+        "missing": [],
+        "extra": []
+      }
+    },
+    "shared_cells": 38
+  },
+  "gfd": {
+    "unique_events": 913,
+    "total_bytes": 17496037463,
+    "size_range": [
+      503272,
+      180676231
+    ],
+    "span": [
+      "2000-02-17",
+      "2018-12-10"
+    ],
+    "checkout": {
+      "mismatched": [],
+      "extra": []
+    }
+  },
+  "ibtracs": {
+    "ALL": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 141,
+      "distinct_SID": 6,
+      "sample_utc": [
+        "1842-10-25 03:00:00",
+        "2026-12-24 00:00:00"
+      ],
+      "BASIN": {
+        "NI": 78,
+        "SP": 63
+      },
+      "TRACK_TYPE": {
+        "main": 70,
+        "PROVISIONAL": 71
+      },
+      "season_differs_from_utc_year": 63,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 141,
+      "blank_WMO_PRES": 141,
+      "example": {
+        "SID": "2026356S10213",
+        "ISO_TIME": "2026-12-24 00:00:00",
+        "SEASON": "2027",
+        "BASIN": "SP",
+        "LON": "-149.1",
+        "TRACK_TYPE": "PROVISIONAL",
+        "WMO_WIND": "",
+        "WMO_PRES": ""
+      }
+    },
+    "EP": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 136,
+      "distinct_SID": 3,
+      "sample_utc": [
+        "1876-09-29 00:00:00",
+        "2026-11-12 12:00:00"
+      ],
+      "BASIN": {
+        "NA": 44,
+        "EP": 92
+      },
+      "TRACK_TYPE": {
+        "main": 66,
+        "PROVISIONAL": 70
+      },
+      "season_differs_from_utc_year": 0,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 103,
+      "blank_WMO_PRES": 136,
+      "example": {
+        "SID": "1876273N14301",
+        "ISO_TIME": "1876-09-29 00:00:00",
+        "SEASON": "1876",
+        "BASIN": "NA",
+        "LON": "-58.8",
+        "TRACK_TYPE": "main",
+        "WMO_WIND": "50",
+        "WMO_PRES": ""
+      }
+    },
+    "NA": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 137,
+      "distinct_SID": 4,
+      "sample_utc": [
+        "1851-06-23 12:00:00",
+        "2026-10-22 18:00:00"
+      ],
+      "BASIN": {
+        "NA": 137
+      },
+      "TRACK_TYPE": {
+        "main": 68,
+        "PROVISIONAL": 69
+      },
+      "season_differs_from_utc_year": 0,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 123,
+      "blank_WMO_PRES": 137
+    },
+    "NI": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 142,
+      "distinct_SID": 6,
+      "sample_utc": [
+        "1842-10-25 03:00:00",
+        "2026-12-11 06:00:00"
+      ],
+      "BASIN": {
+        "NI": 142
+      },
+      "TRACK_TYPE": {
+        "main": 70,
+        "PROVISIONAL": 72
+      },
+      "season_differs_from_utc_year": 0,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 142,
+      "blank_WMO_PRES": 142
+    },
+    "SA": {
+      "complete": true,
+      "columns": 174,
+      "rows_read": 119,
+      "distinct_SID": 3,
+      "sample_utc": [
+        "2004-03-25 18:00:00",
+        "2011-03-16 18:00:00"
+      ],
+      "BASIN": {
+        "SA": 119
+      },
+      "TRACK_TYPE": {
+        "main": 119
+      },
+      "season_differs_from_utc_year": 0,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 58,
+      "blank_WMO_PRES": 58
+    },
+    "SI": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 138,
+      "distinct_SID": 3,
+      "sample_utc": [
+        "1848-01-11 06:00:00",
+        "2026-12-16 18:00:00"
+      ],
+      "BASIN": {
+        "SI": 138
+      },
+      "TRACK_TYPE": {
+        "spur-split": 49,
+        "main": 19,
+        "PROVISIONAL": 70
+      },
+      "season_differs_from_utc_year": 70,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 138,
+      "blank_WMO_PRES": 138
+    },
+    "SP": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 140,
+      "distinct_SID": 5,
+      "sample_utc": [
+        "1897-01-04 12:00:00",
+        "2026-12-24 00:00:00"
+      ],
+      "BASIN": {
+        "SP": 105,
+        "SI": 35
+      },
+      "TRACK_TYPE": {
+        "main": 69,
+        "PROVISIONAL": 71
+      },
+      "season_differs_from_utc_year": 71,
+      "longitude_outside_180": 0,
+      "blank_WMO_WIND": 140,
+      "blank_WMO_PRES": 140
+    },
+    "WP": {
+      "complete": false,
+      "columns": 174,
+      "rows_read": 140,
+      "distinct_SID": 5,
+      "sample_utc": [
+        "1884-06-24 16:00:00",
+        "2026-11-11 12:00:00"
+      ],
+      "BASIN": {
+        "WP": 127,
+        "EP": 13
+      },
+      "TRACK_TYPE": {
+        "main": 69,
+        "PROVISIONAL": 71
+      },
+      "season_differs_from_utc_year": 0,
+      "longitude_outside_180": 13,
+      "blank_WMO_WIND": 140,
+      "blank_WMO_PRES": 140,
+      "example": {
+        "SID": "2026297N14177",
+        "ISO_TIME": "2026-10-27 00:00:00",
+        "SEASON": "2026",
+        "BASIN": "EP",
+        "LON": "183.8",
+        "TRACK_TYPE": "PROVISIONAL",
+        "WMO_WIND": "",
+        "WMO_PRES": ""
+      }
+    }
+  },
+  "checkout_file_sizes_to_review": {},
+  "checkout_grid_and_listing_match": true
+}

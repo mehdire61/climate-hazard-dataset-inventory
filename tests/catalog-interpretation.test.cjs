@@ -27,5 +27,28 @@ test('gridMET discloses input changes and the nominal day while retaining the sa
   assert.match(rules[id].note,/trends in precipitation intensity and frequency.*60 days are preliminary/);
   assert.ok(p.limitations.includes(rules[id].note));
   assert.ok(profiles[id].notes.includes(rules[id].note));
-  assert.equal(rules[id].time.known_through,'2026-11-22');
+  const sample=require('../docs/evidence/review/precipitation-periods.json').gridMET;
+  assert.ok(p.evidence_ids.includes('GRIDMET_DAILY_20261122'));
+  assert.equal(rules[id].time.known_through,'2026-12-24');
+  assert.equal(sample.date,rules[id].time.known_through);
+  assert.equal(sample.lastCellMm,0);assert.notEqual(sample.packedValues.at(-1),sample.fill);
+});
+test('MRMS grid spacing filters match the sampled GRIB2 headers by field and domain',()=>{
+  const headers=require('../docs/evidence/access/mrms-headers.json').records;
+  const records=require('../data/discovery.json').records;
+  assert.equal(headers.length,35);
+  for(const id of ['mrms_radaronly_qpe','mrms_multisensor_qpe','mrms_mesh']){
+    const p=products.get(id);
+    assert.match(p.spatial_support,/0\.005° in Hawaii and Guam.*0\.01° in CONUS, Alaska and the Caribbean/);
+    assert.deepEqual(records[id].spatial,['grid-subkm','grid-1-10km']);
+    for(const [field,code] of Object.entries(profiles[id].parameterMapping.fields)){
+      const samples=headers.filter(s=>s.field.startsWith(field+'_'));
+      assert.deepEqual(new Set(samples.map(s=>s.domain)),new Set(['CONUS','ALASKA','CARIB','HAWAII','GUAM']));
+      for(const sample of samples){
+        const step=['GUAM','HAWAII'].includes(sample.domain)?0.005:0.01;
+        assert.deepEqual(sample.step_degrees,[step,step]);
+        assert.deepEqual(sample.grib2,[code.discipline,code.category,code.parameter]);
+      }
+    }
+  }
 });

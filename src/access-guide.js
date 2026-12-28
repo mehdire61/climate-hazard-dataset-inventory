@@ -19,16 +19,19 @@
     const direct=profile.kind==='files' || snowStation,external=profile.kind==='external';
     const guide={title:external?'Continue with the provider':direct?'Download the provider files':profile.strategy==='mrms'?'Find files, then download':'Get data with Python',
       direct,external,scriptName:script?.name||null,providerUrl:profile.providerUrl,docsUrl:profile.docsUrl,
-      steps:[],requirements:[],commands:[],links:[],result:'',remainingChoices:external?(profile.requiredSelections||[]):[]};
+      steps:[],requirements:[],commands:[],links:[],result:'',notes:[profile.temporalDelivery,...(plan.notes||[])].filter(Boolean),remainingChoices:external?(profile.requiredSelections||[]):[]};
     if(snowStation){
       guide.title='Get daily snow water equivalent from NRCS';
       guide.steps=['Open the dated JSON link for '+plan.manifest.station.name+' ('+plan.manifest.station.id+').','Save the original response and read its WTEQ element, units, reporting dates and flags. A missing value denotes an unknown observation.'];
       guide.links=plan.manifest.requests.map(r=>({label:'Open daily SWE · '+r.start+' to '+r.end,url:r.url}));
-      guide.result='Each link carries the chosen station and dates. NRCS returns the available observations.';
+      guide.result=plan.manifest.station.wteqPeriod
+        ?'Coverage remains unresolved. Station and daily WTEQ dates disagree. Verify the returned dates, values and flags before using or excluding this station.'
+        :'Each link carries the chosen station and dates. NRCS returns the available observations.';
       if(!script)return guide;
     }
     if(external){
       guide.steps=[...(profile.steps||[])];
+      guide.links.push(...(profile.relatedLinks||[]));
       if(id==='ghcnh_hourly')guide.links.push({label:'Browse hourly files at NOAA',url:profile.endpoint});
       if(id==='fathom_gfm3')guide.steps[2]='Use your licensed provider account or contact to request the chosen layer and project area. The saved JSON is for your records; it is not a provider submission format.';
       guide.requirements=[profile.auth];
@@ -36,6 +39,7 @@
       return guide;
     }
     if(direct && !snowStation){
+      guide.links.push(...(profile.relatedLinks||[]));
       guide.steps=['Choose a file below after checking its dates, size and access terms.','Use Download / open data. The provider may download the file, display it in the browser, or ask you to sign in. If displayed, use your browser’s Save as command.','Keep the original file and inspect its metadata and quality flags before using it. Whole archives and tiles still need any project-specific processing.'];
       guide.result='Original provider files in your browser’s download location. No Python or JSON request file is needed for these links.';
       if(profile.strategy==='cmr'||profile.strategy==='stac'){
@@ -51,7 +55,7 @@
         };
       }else{
         const files=plan.files||[];
-        guide.portable={files,notes:plan.notes||[],steps:files.length?[
+        guide.portable={files,steps:files.length?[
           'Check the dates, complete-file sizes and provider access terms in this list, then open the required URLs in your browser.',
           'Keep the original files and inspect their spatial coverage, units and quality flags for the project.'
         ]:['This selection has no prepared file links. Reopen the project in Site check to review its dates and access choices, or consult the provider archive.'],
@@ -105,7 +109,7 @@
     return guide;
   }
   function text(guide,project){
-    const {intro,steps=guide.steps,result=guide.result,files=[],notes=[]}=guide.portable||{};
+    const {intro,steps=guide.steps,result=guide.result,files=[],notes=guide.notes||[]}=guide.portable||{};
     const fileList=files.map(file=>[file.name,[file.start,file.end].filter(Boolean).join(' to '),fileSize(file)].filter(Boolean).join(' · ')+'\n'+file.url);
     return [guide.title,'',project,'',...(intro?[intro,'']:[]),...(!guide.direct?guide.requirements:[]),...steps.map((s,i)=>(i+1)+'. '+s),'',result,
       ...(files.length?['',...fileList]:[]),...(notes.length?['',...notes]:[]),

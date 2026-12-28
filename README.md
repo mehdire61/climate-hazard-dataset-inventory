@@ -1,8 +1,10 @@
-# Climate-Hazard Dataset Inventory v0.4
+# Climate-Hazard Dataset Inventory v0.4.2
 
-Find historical climate and water datasets for a site or watershed. Compare what they measure, when and where they apply, which inputs they share and how to obtain them. Version 0.4 includes **72 records in nine overlapping hazard groups** and 321 linked evidence entries.
+Find historical climate and water datasets for a site or watershed. Compare what they measure, when and where they apply, which inputs they share and how to obtain them. Version 0.4 includes **72 records in nine overlapping hazard groups** and 387 linked evidence entries.
 
 [Open the public inventory](https://mehdire61.github.io/climate-hazard-dataset-inventory/) · [Run this version locally](#run-this-version-locally) · [What changed and how to open v0.3 projects](docs/RELEASE-v0.4.md)
+
+**New in v0.4.2** — The shortlist keeps the main caution in view and groups detailed guidance by source. If you screened a site near a boundary or used a record with gaps, [see which decisions to revisit](docs/RELEASE-v0.4.2.md#when-to-revisit-a-decision).
 
 Mehdi Rezaeianzadeh created and maintains the inventory. Public links open the version on GitHub Pages. Check the version in the page header. [Browse the dataset directory](https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/) · [Sitemap](https://mehdire61.github.io/climate-hazard-dataset-inventory/sitemap.xml)
 
@@ -21,6 +23,8 @@ To share a preview, append the case fragment to the address of a v0.4 page the r
 | Nairobi, Kenya | Why can two daily rainfall products agree on a five-day total but differ by day? | `#site-check?case=nairobi` |
 
 ## Screen a site
+
+In the inventory, press Enter in search to reach the first result. The phone layout has shortcuts above the hazard tiles. On a shortlist, expand the measurement guidance for details by source. A warning about missing files or a partial period can change how you use the results.
 
 1. In **Site check**, set the dates and choose a point, a named boundary or a polygon you upload. Select **Check site**.
 2. Choose a hazard and, where available, the measurement you need. The shortlist explains which datasets may fit and what you still need to verify.

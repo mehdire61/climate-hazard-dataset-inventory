@@ -16,7 +16,9 @@
         requests.push({method:'GET',url:config.archiveRoot+year+'/'+month+'/'+name,name,date:iso,operation:'Original masked CONUS daily archive containing the SWE raster and header; availability requires retrieval.'});
         continue;
       }
-      const name=config.productId==='esa_cci_sm_combined_v09_2'?'ESACCI-SOILMOISTURE-L3S-SSMV-COMBINED-'+iso.replaceAll('-','')+'000000-fv09.2.nc':'ims'+year+doy+'_00UTC_'+config.grid+'_v'+config.minorVersion+'.asc.gz';
+      if(config.missingAsciiDates?.includes(iso))continue;
+      const version=config.imsVersions?.find(v=>v.start<=iso&&(!v.end||iso<=v.end))?.version||config.minorVersion;
+      const name=config.productId==='esa_cci_sm_combined_v09_2'?'ESACCI-SOILMOISTURE-L3S-SSMV-COMBINED-'+iso.replaceAll('-','')+'000000-fv09.2.nc':'ims'+year+doy+'_00UTC_'+config.grid+'_v'+version+'.asc.gz';
       const base=config.productId==='esa_cci_sm_combined_v09_2'?'https://dap.ceda.ac.uk/neodc/esacci/soil_moisture/data/daily_files/COMBINED/v09.2/':'https://noaadata.apps.nsidc.org/NOAA/G02156/'+config.grid+'/';
       requests.push({method:'GET',url:base+year+'/'+name,name,date:iso,operation:'Prepared whole-domain daily file; existence unverified until retrieval.'});
     }
@@ -26,7 +28,7 @@
 """Prepared whole-domain files. Dry-run by default; unknown-size retrieval requires --download --confirm-transfer."""
 import argparse, gzip, hashlib, json, tarfile
 from datetime import date, timedelta, datetime, timezone
-from pathlib import Path
+${moduleFor('SiteProviderRequests','provider-requests.js').pythonPaths}
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -47,11 +49,46 @@ def build_requests():
             name = "ESACCI-SOILMOISTURE-L3S-SSMV-COMBINED-" + day.strftime("%Y%m%d") + "000000-fv09.2.nc"
             base = "https://dap.ceda.ac.uk/neodc/esacci/soil_moisture/data/daily_files/COMBINED/v09.2/"
         else:
-            name = "ims" + day.strftime("%Y%j") + "_00UTC_" + CONFIG["grid"] + "_v" + CONFIG["minorVersion"] + ".asc.gz"
+            if day.isoformat() in CONFIG.get("missingAsciiDates", []):
+                day += timedelta(days=1)
+                continue
+            version = CONFIG["minorVersion"]
+            if version == "by-date":
+                version = next(v["version"] for v in CONFIG["imsVersions"]
+                               if v["start"] <= day.isoformat() and (not v["end"] or day.isoformat() <= v["end"]))
+            name = "ims" + day.strftime("%Y%j") + "_00UTC_" + CONFIG["grid"] + "_v" + version + ".asc.gz"
             base = "https://noaadata.apps.nsidc.org/NOAA/G02156/" + CONFIG["grid"] + "/"
         requests.append({"url":base + str(day.year) + "/" + name, "name":name, "date":day.isoformat()})
         day += timedelta(days=1)
     return requests
+
+def check_snodas(archive, day):
+    # NSIDC G02158, masked SWE. Accept both generations of the text header.
+    members = [m for m in archive if m.isfile() and Path(m.name).name.startswith("us_ssmv11034")]
+    headers = [m for m in members if m.name.endswith((".txt.gz", ".hdr.gz"))]
+    rasters = [m for m in members if m.name.endswith(".dat.gz")]
+    if len(headers) != 1 or len(rasters) != 1:
+        raise ValueError("Expected one masked SNODAS SWE header and raster")
+    header, raster = headers[0], rasters[0]
+    if header.name.rsplit(".", 2)[0] + ".dat.gz" != raster.name or "TS" + day.replace("-", "") not in Path(raster.name).name:
+        raise ValueError("SNODAS SWE filenames do not match each other and the requested day")
+    with archive.extractfile(header) as source, gzip.open(source, "rb") as stream:
+        raw = stream.read(65537)
+    if len(raw) > 65536:
+        raise ValueError("Unexpectedly large SNODAS SWE header")
+    fields = {k.strip(): v.strip() for k, v in (line.split(":", 1) for line in raw.decode("ascii").splitlines() if ":" in line)}
+    start = date(*(int(fields["Start " + part]) for part in ("year", "month", "day")))
+    if start.isoformat() != day or Path(fields["Data file pathname"]).name != Path(raster.name).stem:
+        raise ValueError("SNODAS SWE header refers to a different date or raster")
+    shape = tuple(int(fields[key]) for key in ("Number of columns", "Number of rows", "Data bytes per pixel"))
+    if shape != (6935, 3351, 2):
+        raise ValueError("Unexpected masked SNODAS SWE grid dimensions or sample size")
+    remaining = shape[0] * shape[1] * shape[2]
+    with archive.extractfile(raster) as source, gzip.open(source, "rb") as stream:
+        while remaining >= 0 and (chunk := stream.read(1048576)):
+            remaining -= len(chunk)
+    if remaining:
+        raise ValueError("SNODAS SWE raster length does not match its header")
 
 def download(requests, folder, opener=urlopen, selection=None):
     folder.mkdir(parents=True, exist_ok=True)
@@ -84,8 +121,7 @@ def download(requests, folder, opener=urlopen, selection=None):
                     while stream.read(1048576): pass
             elif item["name"].endswith(".tar"):
                 with tarfile.open(partial, "r:") as archive:
-                    if not any("ssmv11034" in m.name and m.isfile() for m in archive.getmembers()):
-                        raise ValueError("Daily archive lacks the expected SNODAS SWE member")
+                    check_snodas(archive, item["date"])
             partial.rename(target)
             record.update(status="downloaded", bytes=size, sha256=digest.hexdigest(), payloadMeaning="Original whole-domain file; no scientific QA, clipping or unit conversion")
         except HTTPError as error:
@@ -108,6 +144,8 @@ def main(argv=None):
     requests = build_requests()
     for day, reason in CONFIG.get("missingSWEDates", {}).items():
         print("Excluded SWE day", day, reason)
+    for day in CONFIG.get("missingAsciiDates", []):
+        print("No listed IMS ASCII file", CONFIG["grid"], day)
     if args.file and any(i < 1 or i > len(requests) for i in args.file): parser.error("File number is outside the prepared list")
     selected_numbers = sorted(set(args.file)) if args.file else None
     selected = [item for i,item in enumerate(requests,1) if selected_numbers is None or i in selected_numbers]
@@ -122,7 +160,7 @@ def main(argv=None):
     if selected and not args.confirm_transfer:
         parser.error("No payload request sent. Select days with --file N or keep the full plan, then explicitly accept its unknown transfer size with --confirm-transfer.")
     selection = {"fileNumbers":selected_numbers,"mode":"selected" if selected_numbers is not None else "all","transferSummary":summary,"explicitTransferConfirmation":args.confirm_transfer}
-    receipts = download(selected, Path(args.output), selection=selection)
+    receipts = download(selected, OutputPath(args.output), selection=selection)
     print("Downloaded", sum(r["status"] == "downloaded" for r in receipts), "of", len(receipts), "files. Inspect receipt for failures.")
     return 1 if any(r["status"] != "downloaded" for r in receipts) else 0
 
@@ -131,8 +169,8 @@ if __name__ == "__main__": raise SystemExit(main())
   function coolrPython(config){return `#!/usr/bin/env python3
 """COOLR candidate-query request. Dry-run default; --download retrieves public GeoJSON."""
 import argparse, json
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
+${moduleFor('SiteProviderRequests','provider-requests.js').pythonPaths}
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -143,7 +181,8 @@ def get_json(url, opener=urlopen):
         if response.status != 200: raise ValueError("Expected complete HTTP 200 response")
         value = json.loads(response.read().decode("utf-8"))
     if not isinstance(value, dict) or value.get("error"): raise ValueError("Provider error or malformed response")
-    if value.get("exceededTransferLimit"): raise ValueError("Provider transfer limit reached; incomplete response")
+    if value.get("exceededTransferLimit") or (value.get("properties") or {}).get("exceededTransferLimit"):
+        raise ValueError("Provider transfer limit reached; incomplete response")
     return value
 
 def retrieve(folder, opener=urlopen):
@@ -177,7 +216,13 @@ def retrieve(folder, opener=urlopen):
                 if not isinstance(feature,dict) or feature.get("type") != "Feature": raise ValueError("Malformed feature")
                 properties = feature.get("properties") or {}
                 oid = properties.get("objectid")
-                if type(oid) is not int: raise ValueError("Missing objectid")
+                if type(oid) is not int or feature.get("id", oid) != oid: raise ValueError("Missing or conflicting objectid")
+                # ArcGIS dates are UTC epoch milliseconds. IDs can change between the two queries.
+                when = properties["event_date"]
+                if when is not None:
+                    if type(when) is not int: raise ValueError("Invalid event_date")
+                    day = (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=when)).date().isoformat()
+                    if not CONFIG["start"] <= day <= CONFIG["end"]: raise ValueError("COOLR event date outside the requested period")
                 row_ids.append(oid)
             if len(row_ids) != len(set(row_ids)) or set(row_ids) != set(batch) or seen.intersection(row_ids): raise ValueError("Missing, extra or repeated feature IDs; earlier pages retained")
             features.extend(rows); seen.update(row_ids)
@@ -205,7 +250,7 @@ def main(argv=None):
     if not args.download:
         print("Dry run only. Use --download to retrieve public candidates.")
         return 0
-    receipt = retrieve(Path(args.output))
+    receipt = retrieve(OutputPath(args.output))
     print(json.dumps(receipt, indent=2))
     return 0 if receipt["complete"] else 1
 
@@ -237,14 +282,35 @@ if __name__ == "__main__": raise SystemExit(main())
         '1km':{'1.3':['2014-12-03',null]}
       };
       if(!Object.hasOwn(periods,config.grid))result.errors.push('Choose an IMS grid: 24km, 4km or 1km.');
-      if(!['1.1','1.2','1.3'].includes(config.minorVersion))result.errors.push('Choose the historical IMS file minor version explicitly.');
+      if(!['1.1','1.2','1.3','by-date'].includes(config.minorVersion))result.errors.push('Choose the IMS file version explicitly or match filenames to dates.');
       if(!result.errors.length){
-        const period=periods[config.grid][config.minorVersion];
-        const selection='IMS '+config.grid+' v'+config.minorVersion;
+        const versions=periods[config.grid],byDate=config.minorVersion==='by-date';
+        const period=byDate?[Object.values(versions)[0][0],null]:versions[config.minorVersion];
+        const selection='IMS '+config.grid+(byDate?'':' v'+config.minorVersion);
         if(!period)result.errors.push(selection+' has no ASCII files. Choose a minor version available for this grid.');
         else if(query.start<period[0] || (period[1] && query.end>period[1]))
-          result.errors.push(selection+' ASCII files '+(period[1]?'span '+period[0]+' to '+period[1]:'start on '+period[0])+'. Choose dates within this interval or split the request at the version change.');
-        result.notes.push('The YYYYDDD_00UTC filename gives the valid date. The header gives the processing date.');
+          result.errors.push(selection+' ASCII files '+(period[1]?'span '+period[0]+' to '+period[1]:'start on '+period[0])+'. Choose dates within this interval'+(byDate?' or select a grid with earlier files.':' or match versions to dates.'));
+        if(byDate&&!result.errors.length){
+          config.imsVersions=Object.entries(versions).filter(([, [start,end]])=>start<=query.end&&(!end||end>=query.start))
+            .map(([version,[start,end]])=>({version,start,end}));
+          result.notes.push('Using '+config.grid+' throughout. File versions by valid date · '+config.imsVersions.map(v=>'v'+v.version+' from '+(v.start<query.start?query.start:v.start)).join(', ')+'. Check for changes in processing before comparing periods.');
+        }
+        result.notes.push('Use the YYYYDDD_00UTC filename for the valid date. The header can show a different processing date.');
+        if(!result.errors.length){
+          const missing=profile.missingAsciiDates||{};
+          const gaps=(missing[config.grid]||[]).filter(d=>d>=query.start&&d<=query.end);
+          config.missingAsciiDates=gaps;
+          result.uncoveredIntervals=gaps.map(day=>{
+            const others=Object.keys(periods).filter(g=>g!==config.grid&&day>=Object.values(periods[g])[0][0]&&missing[g]&&!missing[g].includes(day));
+            return {start:day,end:day,reason:'No '+config.grid+' ASCII file is listed. '+(others.length?'Files listed at '+others.join(' and ')+'. Select another grid explicitly to change resolution.':'Check other formats separately.')};
+          });
+          if(gaps.length){
+            const message=gaps.length===1?gaps[0]+' · '+result.uncoveredIntervals[0].reason:
+              gaps.length+' dates have no listed '+config.grid+' ASCII file. Check other formats separately.';
+            if(gaps.length===(Date.parse(query.end)-Date.parse(query.start))/DAY+1)result.errors.push(message);
+            else result.notes.push(message+' The request skips these dates. See the manifest for the full list.');
+          }
+        }
       }
     }else{
       const layer=options.layer??'Reports_Points';if(!['Reports_Points','Reports_Polygons','Events_Points','Events_Polygons'].includes(layer))result.errors.push('Choose one reviewed COOLR report/event geometry layer.');

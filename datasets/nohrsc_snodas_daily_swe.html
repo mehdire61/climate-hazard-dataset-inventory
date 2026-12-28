@@ -42,13 +42,15 @@
 <dl><dt>Edition</dt><dd>G02158 Version 1, masked CONUS analysis, variable 11034</dd>
 <dt>Units</dt><dd>Millimetres of water equivalent. The checked raw raster uses −9999 for missing cells and 0 for zero SWE.</dd>
 <dt>Geographic coverage</dt><dd>Conterminous United States (masked grid). Cells can be missing inside the rectangular grid, including over water and across borders.</dd>
-<dt>Period of record</dt><dd>Masked files begin 2003-09-30. NSIDC lists missing days and SWE-specific errors. The latest reviewed monthly directory listed files through 2026-11-23.</dd>
+<dt>Period of record</dt><dd>Masked files start September 30, 2003. The latest directory check reaches December 26, 2026. NSIDC lists missing dates and SWE errors.</dd>
 <dt>Spatial support</dt><dd>Nominal 1 km WGS84 grid at 1/120°. Values represent grid-scale estimates. Use the header for the file date.</dd>
 <dt>Temporal support</dt><dd>Daily state estimate. The checked SWE header gives 06:00 UTC. Use the valid time in each header.</dd></dl>
 <h2>Limitations</h2>
 <ul><li>The model and assimilated observations have elevation and terrain-dependent errors.</li>
 <li>Grid registration changed on 2013-10-01. Read the matching header before comparing dates.</li>
-<li>Check the provider errata. On 2005-07-31 the masked SWE file contains erroneous zeros.</li></ul>
+<li>Check the provider errata. On 2005-07-31 the masked SWE file contains erroneous zeros.</li>
+<li>From 2014-10-09 through 2019-10-10, affected SNODAS cells near water bodies and coasts can show false zero SWE. Check the NSIDC repair mask on the unmasked grid and verify grid alignment before using it with a masked file. Treat affected zeros as missing.</li>
+<li>Some high-elevation cells can accumulate unrealistically high SWE. Check extremes against independent evidence.</li></ul>
 <h3>Shared inputs</h3>
 <p>NOHRSC combines snow modeling with observed meteorology and snow data. SNOTEL and other observations can enter the analysis. Check input overlap before using a station as independent validation.</p>
 <h2>Access and terms</h2>

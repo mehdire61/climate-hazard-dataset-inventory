@@ -28,6 +28,7 @@ module.exports = async function checkLegacyObservationCharts(page, downloadBytes
   check(symbol.active&&symbol.width>=1&&symbol.label==='Provisional','Forced colors retain an outlined provisional marker and a text label');
   await page.emulateMedia({forcedColors:'none'});
   const cases=[
+    {product:'noaa_coops_water_level',button:'CO-OPS water level',file:'coops/key-west-msl-2017-03-01.json',id:'8724580',name:'Key West',lat:24.55,lon:-81.81,start:'2017-03-01',end:'2017-03-01'},
     {product:'usgs_streamflow',button:'USGS streamflow',file:'usgs/buffalo-bayou-daily-2017-08-25_31.json',id:'USGS-08074000',name:'Buffalo Bayou at Houston, TX',lat:29.76,lon:-95.41,start:'2017-08-25',end:'2017-08-31'},
     {product:'ghcn_daily',button:'GHCN-Daily',file:'ghcn-daily/bwi-ghcn-daily-2026-10-18_11-13.json',id:'USW00093721',name:'Baltimore Washington International Airport',lat:39.17329,lon:-76.68408,start:'2026-10-18',end:'2026-11-13'}
   ];
@@ -35,7 +36,7 @@ module.exports = async function checkLegacyObservationCharts(page, downloadBytes
     await page.evaluate(async c=>{
       const example=InventoryApp.data.examples.examples.find(e=>e.productId===c.product);
       const raw=await fetch('tests/fixtures/'+c.file).then(r=>{if(!r.ok)throw Error(r.statusText);return r.text();});
-      example.station={id:c.id,name:c.name,lat:c.lat,lon:c.lon};
+      example.station={id:c.id,name:c.name,lat:c.lat,lon:c.lon,...(c.product==='noaa_coops_water_level'?{greatlakes:false}:{})};
       example.query={mode:'point',lat:c.lat,lon:c.lon,radiusKm:5,start:c.start,end:c.end};
       example.result=await SiteProviders.retrieve(c.product,example.station,example.query,{fetchImpl:async()=>new Response(raw)});
     },c);
@@ -44,6 +45,12 @@ module.exports = async function checkLegacyObservationCharts(page, downloadBytes
     check(await briefButton.isVisible(),'Printable brief is exposed with the selected station');
     const html=(await downloadBytes(page,briefButton)).toString('utf8');
     check(html.includes(c.id)&&html.includes(c.start)&&html.includes(c.end),'Brief contains the selected station and preview window');
+    if(c.product==='noaa_coops_water_level'){
+      const chart=await page.locator('.sc-chart').innerText();
+      check(/0\.28 m.*04:12.*Verified · Inferred/.test(chart)&&chart.includes('240 of 240 numeric heights as inferred'),'Inferred NOAA heights remain visible at the maximum and in the preview count');
+      check(html.includes('0.28 m on 2017-03-01 04:12:00 UTC (Verified, Inferred)')&&html.includes('240 inferred heights'),'Brief retains NOAA inference status and count independently of verification');
+      continue;
+    }
     if(c.product==='usgs_streamflow')check(html.includes('27,600')&&html.includes('Approved, Estimated, Revised')&&html.includes('3 estimated')&&html.includes('1 missing'),'Brief retains peak approval, combined qualifiers, and missing count');
     else check(html.includes('33.4')&&html.includes('27 preliminary NWS CF6 source'),'Brief retains precipitation subtotal and preliminary source status');
     const evidence=JSON.parse(await downloadBytes(page,page.getByRole('button',{name:'Export screening evidence (JSON)',exact:true})));

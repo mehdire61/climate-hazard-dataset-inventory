@@ -1,0 +1,272 @@
+{
+  "DFO": {
+    "release": "0.9.0",
+    "source": "https://doi.org/10.5281/zenodo.19288171",
+    "credit": "DFO – Flood Observatory, Global Flood Records. Aggregate checks and selected identifiers from the four release files. Repository metadata lists CC BY 4.0. The included license text says CC0 1.0. DataCite lists both.",
+    "checks": {
+      "Global_Flood_Records.csv": {
+        "bytes": 428865,
+        "sha256": "9ebcb24b96e06f826a2a18f37e51788f7e8410575258e58f0c4c6310cece7924",
+        "publishedChecksum": "md5:8fe3cd72474abe8d4d83641e2d33266f"
+      },
+      "Global_Flood_Records.gpkg": {
+        "bytes": 4489216,
+        "sha256": "8a85b7971b0165dc6a04333fd337c8dab3d63b6edaf8e4675e8a30eafe99bfca",
+        "publishedChecksum": "md5:96d8ae15108b4314c8238954fd90f2cc"
+      },
+      "CITATION.cff": {
+        "bytes": 619,
+        "sha256": "6eac314e7baaab4549731455cea4add8287818f5252168dace2175c1be7a0123",
+        "publishedChecksum": "md5:c5fe687bf3a41bf18e189678d7530f71"
+      },
+      "LICENSE.txt": {
+        "bytes": 7048,
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "publishedChecksum": "md5:65d3616852dbf7b1a6d4b53b00626032"
+      }
+    },
+    "numberOfMatchingIdStartEndTuples": 5503,
+    "minStart": "1985-01-01",
+    "maxEnd": "2024-01-09",
+    "datesBeyondLabel": [
+      [
+        "5503",
+        "France",
+        "2023-12-30",
+        "2024-01-05"
+      ],
+      [
+        "5504",
+        "United Kingdom of Great Britain and Northern Ireland",
+        "2023-12-28",
+        "2024-01-04"
+      ],
+      [
+        "5505",
+        "Germany",
+        "2024-01-01",
+        "2024-01-05"
+      ],
+      [
+        "5506",
+        "Australia",
+        "2024-01-06",
+        "2024-01-09"
+      ]
+    ],
+    "srsId": 4326,
+    "verticesIncludingRingClosure": 162103,
+    "outsideLongitudeRange": [
+      {
+        "id": "5161",
+        "country": "Thailand",
+        "xmin": 458.519897,
+        "xmax": 459.437256
+      },
+      {
+        "id": "5228",
+        "country": "Cuba",
+        "xmin": -443.741521,
+        "xmax": -439.336012
+      }
+    ]
+  },
+  "NCEI": {
+    "older": {
+      "files": {
+        "details": {
+          "sha256": "53e6118446f19a522abeb7ececca1dfdae3090117bc1297e2a774f21f13ee83a",
+          "bytes": 9233803,
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz"
+        },
+        "locations": {
+          "sha256": "6525caf4737c691c49f6df6a0b2605f8bb015086f3dcfebb31b156c4cc2a8428",
+          "bytes": 1038483,
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz"
+        }
+      },
+      "detailRows": 50488,
+      "lastReportedStart": "2026-07-31",
+      "lastReportedEnd": "2026-07-31",
+      "locationRows": 44824,
+      "eventIdsWithLocations": 30133,
+      "detailsByMonth": {
+        "2026-01": 6714,
+        "2026-02": 3938,
+        "2026-03": 6681,
+        "2026-04": 6234,
+        "2026-05": 5380,
+        "2026-06": 10115,
+        "2026-07": 11426
+      },
+      "locatedIdsByMonth": {
+        "2026-01": 433,
+        "2026-02": 660,
+        "2026-03": 3364,
+        "2026-04": 4269,
+        "2026-05": 3971,
+        "2026-06": 8733,
+        "2026-07": 8703
+      },
+      "types": {
+        "Hail": {
+          "count": 6151,
+          "lastStart": "2026-07-31",
+          "lastEnd": "2026-07-31",
+          "withLocationId": 6031,
+          "withStartCoordinates": 6151,
+          "unmatchedByMonth": {
+            "2026-03": 19,
+            "2026-04": 98,
+            "2026-05": 3
+          }
+        },
+        "Thunderstorm Wind": {
+          "count": 16857,
+          "lastStart": "2026-07-31",
+          "lastEnd": "2026-07-31",
+          "withLocationId": 16581,
+          "withStartCoordinates": 16857,
+          "unmatchedByMonth": {
+            "2026-03": 90,
+            "2026-04": 151,
+            "2026-05": 35
+          }
+        },
+        "Tornado": {
+          "count": 1133,
+          "lastStart": "2026-07-31",
+          "lastEnd": "2026-07-31",
+          "withLocationId": 1099,
+          "withStartCoordinates": 1133,
+          "unmatchedByMonth": {
+            "2026-03": 15,
+            "2026-04": 17,
+            "2026-05": 2
+          }
+        }
+      }
+    },
+    "newer": {
+      "files": {
+        "details": {
+          "sha256": "dc9f5ada3c40a567a3035a01617c400135fbc4fa64ed79ab9f00aeff1169a237",
+          "bytes": 11624261,
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz"
+        },
+        "locations": {
+          "sha256": "94dc4c2822ebe4d5384c0cadce4af4d90952bb9844a8aabb09bd62f8a16c7b43",
+          "bytes": 321726,
+          "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz"
+        }
+      },
+      "detailRows": 63151,
+      "lastReportedStart": "2026-08-31",
+      "lastReportedEnd": "2026-08-31",
+      "locationRows": 13988,
+      "eventIdsWithLocations": 8566,
+      "detailsByMonth": {
+        "2026-01": 6974,
+        "2026-02": 4159,
+        "2026-03": 7440,
+        "2026-04": 7100,
+        "2026-05": 6015,
+        "2026-06": 11090,
+        "2026-07": 11884,
+        "2026-08": 8489
+      },
+      "locatedIdsByMonth": {
+        "2026-01": 391,
+        "2026-02": 415,
+        "2026-03": 301,
+        "2026-04": 18,
+        "2026-07": 268,
+        "2026-08": 7173
+      },
+      "types": {
+        "Hail": {
+          "count": 7512,
+          "lastStart": "2026-08-31",
+          "lastEnd": "2026-08-31",
+          "withLocationId": 977,
+          "withStartCoordinates": 7512,
+          "unmatchedByMonth": {
+            "2026-01": 4,
+            "2026-02": 96,
+            "2026-03": 896,
+            "2026-04": 2372,
+            "2026-05": 1128,
+            "2026-06": 1398,
+            "2026-07": 641
+          }
+        },
+        "Thunderstorm Wind": {
+          "count": 22419,
+          "lastStart": "2026-08-31",
+          "lastEnd": "2026-08-31",
+          "withLocationId": 5102,
+          "withStartCoordinates": 22419,
+          "unmatchedByMonth": {
+            "2026-01": 29,
+            "2026-02": 63,
+            "2026-03": 1894,
+            "2026-04": 1721,
+            "2026-05": 2196,
+            "2026-06": 5961,
+            "2026-07": 5453
+          }
+        },
+        "Tornado": {
+          "count": 1394,
+          "lastStart": "2026-08-27",
+          "lastEnd": "2026-08-27",
+          "withLocationId": 141,
+          "withStartCoordinates": 1394,
+          "unmatchedByMonth": {
+            "2026-01": 6,
+            "2026-02": 31,
+            "2026-03": 239,
+            "2026-04": 333,
+            "2026-05": 148,
+            "2026-06": 359,
+            "2026-07": 137
+          }
+        }
+      }
+    },
+    "sameIdBeforeAndAfter": 50488,
+    "oldLocationsMissingFromNewIdStillInDetails": 28740
+  },
+  "GRACE": {
+    "source": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3195527175-POCLOUD&page_size=1000&sort_key=start_date",
+    "timeSeries": {
+      "file": "grace-time.json",
+      "url": "https://grace-onearth.jpl.nasa.gov/nexus/timeSeriesSpark?ds=TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4_LAND&b=-120%2C36%2C-119%2C37&startTime=2002-04-01T00%3A00%3A00Z&endTime=2026-12-26T23%3A59%3A59Z&output=JSON",
+      "resolved": "https://grace-onearth.jpl.nasa.gov/nexus/timeSeriesSpark?ds=TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4_LAND&b=-120%2C36%2C-119%2C37&startTime=2002-04-01T00%3A00%3A00Z&endTime=2026-12-26T23%3A59%3A59Z&output=JSON",
+      "at": "2026-12-26T22:27:14.147993+00:00",
+      "http": 200,
+      "bytes": 132108,
+      "sha256": "6ba52466001010a27a273e4692068d958447a5da3659cc1978547566ae4fdfde",
+      "lastModified": null
+    },
+    "processingDays": {
+      "file": "grace-months.csv",
+      "url": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_Months_RL06.csv",
+      "redirectNote": "The temporary download URL was omitted. Use the NASA archive URL above to request the file.",
+      "at": "2026-12-26T22:27:12.061742+00:00",
+      "http": 200,
+      "bytes": 11028,
+      "sha256": "85766a89f66ae6ed2a7f99a3df81f200d4734f3bfb2e6e356f41939e74db9233",
+      "lastModified": "Tue, 11 Aug 2026 16:16:04 GMT"
+    },
+    "file": "GRCTellus.JPL.200204_202610.GLO.RL06.3M.MSCNv04CRI",
+    "nominalMonths": 262,
+    "lastTimestamp": "2026-10-16",
+    "monthlyBoundsCheckedThrough": "2026-05",
+    "boxes": [
+      "-89.75 0.25 89.75 180",
+      "-89.75 -180 89.75 -0.25"
+    ],
+    "cmrSha256": "37214cbf8580a0b8f4811b989a8c0067ca8c1548877f99a7c437b835ba5021eb"
+  }
+}

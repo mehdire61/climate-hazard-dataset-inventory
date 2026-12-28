@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global Fire Emissions Database 5.1 · Climate-Hazard Dataset Inventory</title>
-<meta name="description" content="Global Fire Emissions Database 5.1 from GFED science team. monthly burned area; species-specific emissions. Global gridded fire data">
+<meta name="description" content="Global Fire Emissions Database 5.1 from GFED science team. Monthly burned area in the ecosystem archive and species-specific emissions in the monthly and daily archives. Global gridded fire data">
 <link rel="canonical" href="https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/gfed_5_1.html">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="catalog.css">
@@ -15,8 +15,8 @@
   "@id": "https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/gfed_5_1.html#dataset",
   "url": "https://mehdire61.github.io/climate-hazard-dataset-inventory/datasets/gfed_5_1.html",
   "name": "Global Fire Emissions Database 5.1",
-  "description": "Global Fire Emissions Database 5.1 from GFED science team. monthly burned area; species-specific emissions. Global gridded fire data",
-  "variableMeasured": "monthly burned area; species-specific emissions",
+  "description": "Global Fire Emissions Database 5.1 from GFED science team. Monthly burned area in the ecosystem archive and species-specific emissions in the monthly and daily archives. Global gridded fire data",
+  "variableMeasured": "Monthly burned area in the ecosystem archive and species-specific emissions in the monthly and daily archives",
   "creditText": "GFED science team",
   "includedInDataCatalog": {
     "@type": "DataCatalog",
@@ -36,19 +36,19 @@
 <main id="content">
 <h1>Global Fire Emissions Database 5.1</h1>
 <p class="byline">Data provider · GFED science team</p>
-<p>monthly burned area; species-specific emissions</p>
+<p>Monthly burned area in the ecosystem archive and species-specific emissions in the monthly and daily archives</p>
 <p><a class="action" href="../index.html#inventory?record=gfed_5_1">Open full inventory record</a></p>
 <h2>Measurement and coverage</h2>
 <dl><dt>Edition</dt><dd>5.1; Zenodo record 16794692 v1 (2025-10-01)</dd>
-<dt>Units</dt><dd>variable-specific; confirm NetCDF attributes, do not assume fraction/km2</dd>
+<dt>Units</dt><dd>Selected files report burned_area in m² per month, carbon_emissions in g C per month and C in g C per month or day. Check species and reporting period before conversion.</dd>
 <dt>Geographic coverage</dt><dd>Global gridded fire data</dd>
-<dt>Period of record</dt><dd>1997-2022 in DOI snapshot; fire-type core 2002-2022; recent extension separate from frozen release</dd>
-<dt>Spatial support</dt><dd>0.25 degrees core MODIS-era data; earlier extension coarser (1 degree)</dd>
-<dt>Temporal support</dt><dd>monthly burned area; monthly and daily emissions; temporal disaggregation is modeled</dd></dl>
+<dt>Period of record</dt><dd>Emissions, 1997–2022. Ecosystem archive including monthly burned area, 2002–2022. Recent updates are separate from this fixed release.</dd>
+<dt>Spatial support</dt><dd>Monthly and daily emissions grids change from 1° through 2000 to 0.25° in 2001. Ecosystem files start in 2002 on the 0.25° grid.</dd>
+<dt>Temporal support</dt><dd>Monthly burned area and carbon emissions in the ecosystem archive. Monthly and model-disaggregated daily emissions in separate archives.</dd></dl>
 <h2>Limitations</h2>
-<ul><li>Monthly burned area and modeled daily emissions have different semantics.</li>
-<li>Pre-MODIS and MODIS-era support differ.</li>
-<li>Data license and variable units remain unverified at file level.</li></ul>
+<ul><li>Use GFED5.1_ecosystem.zip for monthly burned area (2002–2022). The Zenodo description also lists burned area in GFED5.1_monthly.zip, but the 1997, 2001 and 2022 files checked there contain emissions and no burned-area field.</li>
+<li>The change in grid spacing affects spatial comparisons across 2000 and 2001.</li>
+<li>Daily emissions cannot establish daily burned area or the date of an individual fire.</li></ul>
 <h3>Shared inputs</h3>
 <p>MODIS-derived burned area with omission/commission adjustments and cropland burned-area data; CASA fuel consumption; emission factors; active-fire temporal scaling</p>
 <h2>Access and terms</h2>

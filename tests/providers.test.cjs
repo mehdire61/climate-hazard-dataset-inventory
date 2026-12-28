@@ -187,6 +187,15 @@ test('wrong stations, duplicate daily dates and out-of-window dates fail closed'
     assert.throws(() => P._test.parseGHCN(rows, weather.station, weather.query), failure('SCHEMA'));
   }
 });
+test('NCEI missing observation-time text and malformed quality fields cannot masquerade as measurements',()=>{
+  const row={STATION:'USW00093721',DATE:'1953-10-13',PRCP:'0.0',PRCP_ATTRIBUTES:',,X,null'};
+  const parse=r=>P._test.parseGHCN([r],{id:row.STATION},{start:row.DATE,end:row.DATE})[2].points[0];
+  assert.deepEqual(parse(row).flags,{attributes:',,X,null',measurementFlag:'',qualityFlag:'',sourceFlag:'X',observationTime:null});
+  const padded=parse({...row,PRCP_ATTRIBUTES:' T , ,N,0700'});
+  assert.equal(padded.flags.measurementFlag,'T');assert.equal(padded.flags.observationTime,'0700');
+  assert.equal(padded.flags.attributes,' T , ,N,0700');
+  for(const key of ['PRCP','MDPR','DAPR'])assert.throws(()=>parse({...row,[key+'_ATTRIBUTES']:['','G','S']}),failure('SCHEMA'));
+});
 test('CO-OPS invalid 24:00, wrong station, duplicate times and null rows fail closed', () => {
   for (const mutate of [r => { r.data[0].t = '2012-10-29 24:00'; }, r => { r.metadata.id = '0000000'; }, r => r.data.push(r.data[0]), r => r.data.push(null)]) {
     const data = JSON.parse(coastal.result.rawText); mutate(data);
@@ -204,6 +213,15 @@ test('USGS units/series remain distinct and missing values/qualifiers remain pre
   const groups = P._test.parseUSGS(data, river.station, river.query);
   assert.equal(groups.length, 2); assert.notEqual(groups[0].key, groups[1].key);
   assert.equal(groups[1].points[0].value, null); assert.equal(groups[1].points[0].flags.qualifier, 'Ice');
+});
+test('USGS daily observation identity and optional total count cannot silently collapse a partial series',()=>{
+  const data=JSON.parse(river.result.rawText),parse=payload=>P._test.parseUSGS(payload,river.station,river.query);
+  assert.equal(parse({...data,numberMatched:data.features.length})[0].points.length,data.features.length);
+  assert.throws(()=>parse({...data,numberMatched:data.features.length+1}),failure('PAGINATION'));
+  for(const [key,value] of [['unit_of_measure',{}],['unit_of_measure','  '],['time_series_id',['abc']],['time_series_id','  ']]){
+    const bad=clone(data);bad.features[0].properties[key]=value;
+    assert.throws(()=>parse(bad),failure('SCHEMA'));
+  }
 });
 test('USGS rejects wrong parameter/statistic/station, duplicate series dates, malformed rows and incomplete pages', () => {
   for (const mutate of [r => { r.features[0].properties.parameter_code = '00065'; }, r => { r.features[0].properties.statistic_id = '00001'; }, r => { r.features[0].properties.monitoring_location_id = 'USGS-00000000'; }, r => r.features.push(r.features[0]), r => r.features.push(null)]) {
@@ -259,6 +277,39 @@ const ghcnItem = (n, lat = 38.9, lon = -77.04) => ({ id: 'record-' + n, location
 const usgsFeature = (n, lat = 38.9, lon = -77.04) => ({ id: 'series-' + n, properties: { id: 'series-' + n, monitoring_location_id: 'USGS-' + String(n).padStart(8, '0'), parameter_code: '00060', statistic_id: '00003', begin: '1950-01-01', end: '2026-01-01', unit_of_measure: 'ft^3/s' }, geometry: { type: 'Point', coordinates: [lon, lat] } });
 const rectangle = (w, s, e, n) => ({ type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
 const areaQuery = geometry => ({ mode: 'area', geometry, areaName: 'Test geometry', areaSource: { kind: 'test-fixture', vintage: 'test-only' }, bufferKm: 0, start: '2020-07-01', end: '2020-07-03' });
+
+test('NOAA and USGS query nondegenerate metadata boxes while retaining exact point and perimeter rules',async()=>{
+  const point=(lat,lon)=>({mode:'point',lat,lon,radiusKm:0,start:'2024-02-29',end:'2024-02-29'});
+  const cases=[
+    [point(39.17329,-76.68408),[39.17329,-76.68408],[39.17329,-76.68408005]],
+    [point(38.949777777777776,-77.12763888888888),[38.949777777777776,-77.12763888888888],[38.9497777777778,-77.1276388888889]],
+    [areaQuery(rectangle(-76.68408,39.17329,-76.68398,39.17339)),[39.17329,-76.68408],[39.17329,-76.68408005]],
+    [point(0,180),[0,-180],[0,179.99999995]],
+    [point(0,-180),[0,180],[0,-179.99999995]],
+    [point(90,75),[90,-55],[89.99999995,75]],
+    [point(-90,-75),[-90,55],[-89.99999995,-75]]
+  ];
+  for(const id of ['ghcn_daily','usgs_streamflow'])for(const [q,exact,off] of cases){
+    const noaa=id==='ghcn_daily',seen=[];
+    const result=await P.discover(id,q,{fetchImpl:async url=>{
+      if(url.includes('monitoring-locations'))return response({type:'FeatureCollection',features:[],links:[]});
+      const b=new URL(url).searchParams.get('bbox').split(',').map(Number);
+      const [w,s,e,n]=noaa?[b[1],b[2],b[3],b[0]]:b;
+      seen.push([w,s,e,n]);
+      // A provider may exclude its west or south edge, even for a published station coordinate.
+      const rows=[exact,off].flatMap(([lat,lon],i)=>(lon>w||w===-180)&&lon<=e&&(lat>s||s===-90)&&lat<=n?
+        [(noaa?ghcnItem:usgsFeature)(i+1,lat,lon)]:[]);
+      return response(noaa?{count:rows.length,results:rows}:{type:'FeatureCollection',features:rows,links:[]});
+    }});
+    assert.ok(seen.every(([w,s,e,n])=>w>=-180&&e<=180&&s>=-90&&n<=90&&w<e&&s<n));
+    assert.equal(seen.length,Math.abs(q.lon)===180?2:1);
+    assert.deepEqual(result.stations.map(s=>s.id),[noaa?'USW00000001':'USGS-00000001']);
+    assert.equal(result.stations[0].distanceKm,0);
+    assert.equal(result.requests[0].metadataPaddingDegrees,1e-7);
+    assert.match(result.notes.join(' '),/0\.0000001°/);
+    assert.equal(q.mode==='area'?result.bufferKm:result.radiusKm,0);
+  }
+});
 
 test('station requests reject unsolicited partial responses even when the body parses',async()=>{
   const id='ghcn_daily',station={id:'USW90000000'},q={...weather.query,start:'2020-07-01',end:'2020-07-01'};
@@ -760,6 +811,38 @@ test('USGS continuation keeps fixed spatial/parameter filters and uses only the 
   assert.equal(last.complete, true); assert.equal(last.stations[0].id, 'USGS-00000002');
   assert.equal(requests[1].searchParams.get('parameter_code'), '00060'); assert.equal(requests[1].searchParams.get('bbox'), requests[0].searchParams.get('bbox'));
 });
+
+test('USGS replayed metadata under a new cursor and missing final pages retain the last verified continuation',async()=>{
+  const id='usgs_streamflow',q=weather.query;
+  const search=(cursor,ids,next,total)=>P.discover(id,q,{cursor,pageBudget:1,fetchImpl:async url=>{
+    const series=url.includes('time-series-metadata');
+    return response({type:'FeatureCollection',features:series?ids.map(n=>usgsFeature(n)):[],
+      ...(series&&total!==undefined?{numberMatched:total}:{}),
+      links:series&&next?[{rel:'next',href:url.split('?')[0]+'?cursor='+next}]:[]});
+  }});
+  for(const count of [undefined,3]){
+    const first=await search(null,[1,2],'two',count);
+    assert.equal(first.complete,false);assert.equal(first.stations.length,2);
+    const repeated=await search(first.continuation,[2],'three',count);
+    assert.equal(repeated.complete,false);assert.equal(repeated.error.code,'PAGINATION');
+    assert.deepEqual(repeated.continuation,first.continuation);
+    if(count)for(const [ids,total] of [[[],undefined],[[3],4],[[3,4],3]]){
+      const bad=await search(first.continuation,ids,null,total);
+      assert.equal(bad.complete,false);assert.equal(bad.error.code,'PAGINATION');
+      assert.deepEqual(bad.continuation,first.continuation);
+    }
+    const last=await search(first.continuation,[3],null,count);
+    assert.equal(last.complete,true);assert.equal(last.searchedRecordsTotal,3);
+  }
+});
+
+test('malformed USGS station identifiers leave metadata completeness open while preserving valid neighbors',async()=>{
+  const bad=usgsFeature(4);delete bad.properties.monitoring_location_id;
+  const result=await P.discover('usgs_streamflow',weather.query,{fetchImpl:async u=>response({type:'FeatureCollection',
+    features:u.includes('time-series-metadata')?[bad,usgsFeature(5)]:[],links:[]})});
+  assert.equal(result.complete,false);assert.equal(result.malformedRecordsTotal,1);
+  assert.deepEqual(result.stations.map(s=>s.id),['USGS-00000005']);
+});
 test('CO-OPS list count mismatch retains candidates but requires retry', async () => {
   const r = await P.discover('noaa_coops_water_level', weather.query, { fetchImpl: async () => response({ count: 2, stations: [{ id: '1234567', lat: 38.9, lng: -77.04 }] }) });
   assert.equal(r.stations.length, 1); assert.equal(r.complete, false); assert.equal(r.error.code, 'INCOMPLETE_LIST'); assert.ok(r.continuation);
@@ -816,6 +899,32 @@ test('CO-OPS includes active IDs absent from historicwl without duplicate candid
   const s=id=>({id,name:id,lat:38.9,lng:-77.04,greatlakes:false});let types=[];
   const r=await P.discover('noaa_coops_water_level',weather.query,{fetchImpl:async u=>{const type=new URL(u).searchParams.get('type');types.push(type);return response({count:2,stations:type==='historicwl'?[s('1234567'),s('1234568')]:[s('1234568'),s('9752621')]});}});
   assert.deepEqual(types,['historicwl','waterlevels']);assert.equal(r.stations.length,3);assert.equal(r.complete,true);assert.deepEqual(r.stations.find(s=>s.id==='1234568').listTypes,['historicwl','waterlevels']);
+});
+
+test('an empty worldwide CO-OPS list stays unresolved and resumes at that list',async()=>{
+  const id='noaa_coops_water_level',q=weather.query,shortlist=require('../src/shortlist.js'),calls=[];
+  const search=(empty,cursor)=>P.discover(id,q,{cursor,fetchImpl:async u=>{
+    const type=new URL(u).searchParams.get('type');calls.push(type);
+    const stations=type===empty?[]:[{id:type==='historicwl'?'1234567':'9752621',lat:q.lat,lng:q.lon}];
+    return response({count:stations.length,stations});
+  }});
+  const first=await search('historicwl'),second=await search('waterlevels',first.continuation);
+  for(const r of [first,second]){
+    assert.equal(r.complete,false);assert.equal(r.paginationComplete,false);assert.ok(r.continuation);
+    assert.equal(r.error.code,'INCOMPLETE_LIST');assert.match(r.error.message,/empty global/i);
+    assert.equal(shortlist.stationEvidence(id,'flood',r,q).level,0);
+  }
+  assert.equal(first.stations.length,0);assert.equal(second.stations[0].id,'1234567');
+  const last=await search(null,second.continuation);
+  assert.deepEqual(calls,['historicwl','historicwl','waterlevels','waterlevels']);
+  assert.equal(last.complete,true);assert.equal(last.continuation,null);
+  assert.equal(last.stations[0].id,'9752621');assert.equal(last.searchedRecordsTotal,2);
+});
+
+test('populated worldwide CO-OPS lists can have no stations in the project',async()=>{
+  const r=await P.discover('noaa_coops_water_level',weather.query,{fetchImpl:async()=>response({count:1,stations:[{id:'9414290',lat:37.8063,lng:-122.4659}]})});
+  assert.equal(r.stations.length,0);assert.equal(r.searchedRecordsTotal,2);
+  assert.equal(r.complete,true);assert.equal(r.paginationComplete,true);assert.equal(r.continuation,null);
 });
 
 test('second CO-OPS list failure preserves earlier candidates and resumes that list',async()=>{

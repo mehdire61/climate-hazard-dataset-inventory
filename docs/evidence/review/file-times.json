@@ -1,0 +1,167 @@
+{
+  "scope": "Metadata from 18 NASA CMR searches at 38.90 N, 77.04 W. Counts describe granule records. A time boundary, a neighboring tile or nominal file date can change which files to use. No protected payloads were opened.",
+  "checks": [
+    {
+      "id": "daymet_v4r1_daily_prcp",
+      "day": "2024-12-31",
+      "observedAt": "2026-12-26T23:39:20.069465+00:00",
+      "providerGranules": 0,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2532426483-ORNL_CLOUD&readable_granule_name=*prcp*&options%5Breadable_granule_name%5D%5Bpattern%5D=true&temporal=2024-12-31T00%3A00%3A00Z%2C2024-12-31T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "72cd3acc716237319760eddeed68da11c56c927148e44be96e90e683a179b1b2"
+    },
+    {
+      "id": "gpm_imerg_final_v07b",
+      "day": "2020-02-29",
+      "observedAt": "2026-12-26T23:39:16.712022+00:00",
+      "providerGranules": 48,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2723754847-GES_DISC&temporal=2020-02-29T00%3A00%3A00Z%2C2020-02-29T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "06e27d693c643c88f03e4779fd027281b256dab4309710f952f1bdbd12884d08"
+    },
+    {
+      "id": "lhasa_model",
+      "day": "2020-02-29",
+      "observedAt": "2026-12-26T23:39:20.599268+00:00",
+      "providerGranules": 2,
+      "annotated": 1,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2654319036-GES_DISC&temporal=2020-02-29T00%3A00%3A00Z%2C2020-02-29T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "c92739d4440d82c16e5364a6850cf6cf80743b3dc58b44bc4e6bc0baf68edc88"
+    },
+    {
+      "id": "mcd64a1",
+      "day": "2020-02-29",
+      "observedAt": "2026-12-26T23:39:21.129761+00:00",
+      "providerGranules": 2,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565786756-LPCLOUD&temporal=2020-02-29T00%3A00%3A00Z%2C2020-02-29T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "6c62a27edf6eb1317dc72fc03874ad776b6e46b0bf99cc8adc0efd0802ed2ec6"
+    },
+    {
+      "id": "merra2_wind10",
+      "day": "1980-01-01",
+      "observedAt": "2026-12-26T23:39:17.239436+00:00",
+      "providerGranules": 1,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1276812820-GES_DISC&temporal=1980-01-01T00%3A00%3A00Z%2C1980-01-01T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "e19d563e1f9e07d0f225fd10edaffe5e2da879277205fb0beb7670c77af86098"
+    },
+    {
+      "id": "merra2_wind10",
+      "day": "2026-12-01",
+      "observedAt": "2026-12-26T23:39:17.748800+00:00",
+      "providerGranules": 1,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1276812820-GES_DISC&temporal=2026-12-01T00%3A00%3A00Z%2C2026-12-01T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "2954a72f897b5f71a9af50fb8fca6a62e15ec87b845a37ac3111f061d29c4666"
+    },
+    {
+      "id": "modis_mod16a2gf_actual_et",
+      "day": "2020-12-30",
+      "observedAt": "2026-12-26T23:39:18.302861+00:00",
+      "providerGranules": 2,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565791021-LPCLOUD&temporal=2020-12-30T00%3A00%3A00Z%2C2020-12-30T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "b12d774ddcbdf0d8313e163f06efaea7493c8746ff562be26f2c018053c52a02"
+    },
+    {
+      "id": "modis_mod16a2gf_actual_et",
+      "day": "2021-01-01",
+      "observedAt": "2026-12-26T23:39:18.837907+00:00",
+      "providerGranules": 2,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565791021-LPCLOUD&temporal=2021-01-01T00%3A00%3A00Z%2C2021-01-01T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "a305a5951907b1cf0dc1f8d2b45a2628e721f654d82d7a9438f19e206ca4c49a"
+    },
+    {
+      "id": "modis_snow_mod10a1",
+      "day": "2026-12-01",
+      "observedAt": "2026-12-26T23:39:21.731804+00:00",
+      "providerGranules": 2,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565093311-NSIDC_CPRD&temporal=2026-12-01T00%3A00%3A00Z%2C2026-12-01T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "4cf80b5bdb56355edada8764501b09c26a1310056daaa632211bff895d61a6f5"
+    },
+    {
+      "id": "smap_l4_surface_rootzone_moisture",
+      "day": "2015-03-31",
+      "observedAt": "2026-12-26T23:39:15.072748+00:00",
+      "providerGranules": 8,
+      "annotated": 0,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3480440870-NSIDC_CPRD&temporal=2015-03-31T00%3A00%3A00Z%2C2015-03-31T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "a351b208e4df5c3c1d429baae4b0c1d05bb894264fdca9e3959eece37c79d831"
+    },
+    {
+      "id": "smap_l4_surface_rootzone_moisture",
+      "day": "2022-08-21",
+      "observedAt": "2026-12-26T23:39:15.617407+00:00",
+      "providerGranules": 9,
+      "annotated": 1,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3480440870-NSIDC_CPRD&temporal=2022-08-21T00%3A00%3A00Z%2C2022-08-21T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "5a641c5ff36865fe2ec017c2463ea5e852ff566e1b88c89b3e442ed408409b23"
+    },
+    {
+      "id": "smap_l4_surface_rootzone_moisture",
+      "day": "2026-12-24",
+      "observedAt": "2026-12-26T23:39:16.149090+00:00",
+      "providerGranules": 9,
+      "annotated": 1,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3480440870-NSIDC_CPRD&temporal=2026-12-24T00%3A00%3A00Z%2C2026-12-24T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "7d44520c30018b5b6ca34cadd929b9dfd700765820597210c8b3afd7901a90d6"
+    },
+    {
+      "id": "trmm_3b42_v7",
+      "day": "1997-12-31",
+      "observedAt": "2026-12-26T23:39:13.442904+00:00",
+      "providerGranules": 1,
+      "annotated": 1,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&temporal=1997-12-31T00%3A00%3A00Z%2C1997-12-31T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "dbe34a0337c23e9cd3d49a7f341816b2c9330229914c148b61a3e6b24285ef42"
+    },
+    {
+      "id": "trmm_3b42_v7",
+      "day": "2016-02-29",
+      "observedAt": "2026-12-26T23:39:13.978343+00:00",
+      "providerGranules": 9,
+      "annotated": 2,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&temporal=2016-02-29T00%3A00%3A00Z%2C2016-02-29T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "9b1a6a8115c734c3c09faf93d368c09d5e15b28aecb73744fe1dbebb8556fbe1"
+    },
+    {
+      "id": "trmm_3b42_v7",
+      "day": "2019-12-31",
+      "observedAt": "2026-12-26T23:39:14.522178+00:00",
+      "providerGranules": 8,
+      "annotated": 1,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&temporal=2019-12-31T00%3A00%3A00Z%2C2019-12-31T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "013ccbf0aa56d34cb9dfc8491038794705d21fbcbb918be13cf04586b8af2228"
+    },
+    {
+      "id": "nldas2_hourly_forcing_precip",
+      "day": "1979-01-01",
+      "observedAt": "2026-12-26T23:15:13.962935+00:00",
+      "providerGranules": 12,
+      "annotated": 1,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=1979-01-01T00%3A00%3A00Z%2C1979-01-02T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "84315fd14ac3b5c374722baece8b8b6f026895bc4acc57f542ed30809afbf862"
+    },
+    {
+      "id": "nldas2_hourly_forcing_precip",
+      "day": "2020-02-29",
+      "observedAt": "2026-12-26T23:15:14.003933+00:00",
+      "providerGranules": 25,
+      "annotated": 2,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=2020-02-29T00%3A00%3A00Z%2C2020-03-01T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "942c7b394c953ed957f193ae2a69645a67b8a3c7f69882c6e99a3863e0e09de3"
+    },
+    {
+      "id": "nldas2_hourly_forcing_precip",
+      "day": "2020-12-31",
+      "observedAt": "2026-12-26T23:15:14.021937+00:00",
+      "providerGranules": 25,
+      "annotated": 2,
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=2020-12-31T00%3A00%3A00Z%2C2021-01-01T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "responseSha256": "7c39e220d848f260066fae2fc0d5b872c618ece870771ca98ed547e3da4b7967"
+    }
+  ]
+}

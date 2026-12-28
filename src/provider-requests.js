@@ -74,6 +74,23 @@
     }
     return requests;
   }
+  // Shared by the standalone Python scripts. Only the system call needs the
+  // Windows long-path form. Keep original relative names in plans and receipts.
+  const pythonPaths = String.raw`import os
+from pathlib import Path, WindowsPath
+
+OutputPath = Path
+if os.name == 'nt':
+    class OutputPath(WindowsPath):
+        def __fspath__(self):
+            path = str(self)
+            full = os.path.abspath(path)
+            # Some Windows directory calls reserve 12 of the 260 UTF-16 units.
+            if full.startswith(('\\\\?\\', '\\\\.\\')) or len(full.encode('utf-16-le', 'surrogatepass')) < 2 * (260 - 12):
+                return path
+            if full.startswith('\\\\'):
+                return '\\\\?\\UNC\\' + full[2:]
+            return '\\\\?\\' + full`;
   function scriptHeader(config) {return '# Prepared by Climate-Hazard Dataset Inventory. Review before --execute.\nimport json\nCONFIG = json.loads(' + JSON.stringify(JSON.stringify(config)) + ')\n';}
   function cdsScript(config) {
     return scriptHeader(config) + String.raw`
@@ -81,9 +98,8 @@ import argparse
 import calendar
 import datetime as dt
 import hashlib
-import os
 import re
-from pathlib import Path
+${pythonPaths}
 
 def safe_diagnostic(error, client=None):
     message = str(error).replace('\\/', '/')[:8192]
@@ -108,7 +124,7 @@ def main():
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--confirm-transfer', action='store_true', help='Explicitly accept the unknown total transfer size after reviewing the selected requests.')
     parser.add_argument('--request', type=int, action='append', help='Choose a prepared request by number, starting at 1. Repeat to select several. The default includes all prepared requests.')
-    parser.add_argument('--output', type=Path, default=Path(CONFIG['productId'] + '_data'))
+    parser.add_argument('--output', type=OutputPath, default=OutputPath(CONFIG['productId'] + '_data'))
     args = parser.parse_args()
     available = list(planned_requests())
     if args.request and any(number < 1 or number > len(available) for number in args.request):
@@ -123,32 +139,45 @@ def main():
         return 0
     if plans and not args.confirm_transfer:
         parser.error('No CDS client or network request started. Selected request count: ' + str(len(plans)) + '; total transfer size is unknown. Review the dry run, narrow with --request N if needed, and explicitly accept with --confirm-transfer.')
-    if (args.output / 'retrieval-manifest.json').exists() or any((args.output / plan['target']).exists() for plan in plans):
+    staging = args.output / '.incomplete'
+    if staging.exists() or (args.output / 'retrieval-manifest.json').exists() or any((args.output / plan['target']).exists() for plan in plans):
         raise FileExistsError('Use a new output folder; existing data or a manifest will not be overwritten.')
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = {'configuration': CONFIG, 'requests': plans, 'selectedRequestNumbers':selected_numbers, 'availableRequestCount':len(available),
                 'transferSummary':summary, 'explicitTransferConfirmation':args.confirm_transfer, 'files': [], 'complete': False,
                 'qualification': 'Downloaded bytes only; scientific metadata and suitability still require inspection.'}
     status = 0
-    client = None
+    client, partial = None, None
     try:
         import cdsapi
         client = cdsapi.Client(quiet=True, debug=False, progress=False)
+        staging.mkdir()
         for plan in plans:
             target = args.output / plan['target']
-            client.retrieve(plan['dataset'], plan['request'], str(target))
-            if not target.is_file() or target.stat().st_size == 0:
+            partial = staging / plan['target']
+            client.retrieve(plan['dataset'], plan['request'], os.fspath(partial))
+            if not partial.is_file() or partial.stat().st_size == 0:
                 raise RuntimeError('CDS retrieval returned without a nonempty target file')
             digest = hashlib.sha256()
-            with target.open('rb') as source:
+            with partial.open('rb') as source:
+                header = source.read(256)
+                if plan['request'].get('data_format') == 'grib' and not header.startswith(b'GRIB'):
+                    raise ValueError('Expected unarchived GRIB bytes. Inspect the retained partial file.')
+                if header.lstrip().lower().startswith((b'<!doctype html', b'<html')):
+                    raise ValueError('CDS returned an HTML page. Inspect the retained partial file.')
+                digest.update(header)
                 for chunk in iter(lambda: source.read(1024 * 1024), b''):
                     digest.update(chunk)
+            if target.exists(): raise FileExistsError('Existing file will not be overwritten')
+            partial.rename(target)
             manifest['files'].append({'path': str(target), 'bytes': target.stat().st_size,
                                       'sha256': digest.hexdigest(), 'retrievedAt': dt.datetime.now(dt.timezone.utc).isoformat()})
             (args.output / 'retrieval-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        staging.rmdir()
         manifest['complete'] = True
     except (Exception, KeyboardInterrupt) as error:
         manifest['error'] = safe_diagnostic(error, client)
+        if partial and partial.exists(): manifest['partialFile'] = str(partial)
         status = 2
     finally:
         (args.output / 'retrieval-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
@@ -173,7 +202,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from pathlib import Path
+${pythonPaths}
 
 def days():
     day, end = dt.date.fromisoformat(CONFIG['start']), dt.date.fromisoformat(CONFIG['end'])
@@ -234,7 +263,11 @@ def download_files(manifest, args, persist):
                 raise FileExistsError('Target or partial already exists, or filename is invalid; nothing overwritten')
             digest, size = hashlib.sha256(), 0
             with urllib.request.urlopen(urllib.request.Request(item['url'], headers={'User-Agent':'Climate-Hazard-Inventory/0.4'}), timeout=90) as response:
-                if response.status != 200: raise ValueError('Expected complete HTTP 200 response')
+                if response.status != 200 or response.headers.get('Content-Range') is not None:
+                    raise ValueError('Expected complete HTTP 200 response')
+                etag = response.headers.get('ETag')
+                if item.get('providerETag') and etag is not None and etag != item['providerETag']:
+                    raise ValueError('MRMS object ETag changed since the listing. Retrieve a fresh listing.')
                 expected = response.headers.get('Content-Length')
                 if expected is not None and int(expected) != item['bytes']: raise ValueError('Response size differs from the observed object listing')
                 first = response.read(min(65536, item['bytes'] + 1))
@@ -253,7 +286,7 @@ def download_files(manifest, args, persist):
                 while compressed.read(1048576): pass
             partial.rename(target)
             report['files'].append({'fileNumber':number, 'file':name, 'path':str(target), 'url':item['url'], 'bytes':size,
-                                    'sha256':digest.hexdigest(), 'providerETag':item.get('providerETag'), 'retrievedAt':dt.datetime.now(dt.timezone.utc).isoformat()})
+                                    'sha256':digest.hexdigest(), 'providerETag':item.get('providerETag'), 'responseETag':etag, 'retrievedAt':dt.datetime.now(dt.timezone.utc).isoformat()})
             print('Saved', name, size, 'bytes', file=sys.stderr)
         except KeyboardInterrupt:
             report['cancelled'] = True
@@ -303,11 +336,11 @@ def main():
     parser.add_argument('--download', action='store_true', help='Discover files and download the selected original gzip GRIB2 payloads; implies --execute.')
     parser.add_argument('--file', type=int, action='append', help='One-based file number from the listing; repeat to select. Download default is all listed files.')
     parser.add_argument('--confirm-transfer', action='store_true', help='Explicitly accept at least 1 GB or more than 100 files after reviewing the transfer summary.')
-    parser.add_argument('--download-dir', type=Path, default=Path(CONFIG['productId'] + '_provider_files'))
-    parser.add_argument('--output', type=Path, default=None, help='JSON manifest path; an HTML file-link page is written beside it.')
+    parser.add_argument('--download-dir', type=OutputPath, default=OutputPath(CONFIG['productId'] + '_provider_files'))
+    parser.add_argument('--output', type=OutputPath, default=None, help='JSON manifest path; an HTML file-link page is written beside it.')
     args = parser.parse_args()
-    html_path = args.output.with_suffix('.html') if args.output is not None else Path(CONFIG['productId'] + '_file-links.html')
-    args.output = args.output or Path(CONFIG['productId'] + '_file-manifest.json')
+    html_path = args.output.with_suffix('.html') if args.output is not None else OutputPath(CONFIG['productId'] + '_file-links.html')
+    args.output = args.output or OutputPath(CONFIG['productId'] + '_file-manifest.json')
     if html_path == args.output:
         parser.error('--output must name a JSON manifest, not the companion .html page')
     start, end = dt.date.fromisoformat(CONFIG['start']), dt.date.fromisoformat(CONFIG['end'])
@@ -340,11 +373,15 @@ def main():
                 while True:
                     url = listing_url(prefix, token)
                     with urllib.request.urlopen(urllib.request.Request(url, headers={'Accept': 'application/xml'}), timeout=45) as response:
+                        if response.status != 200 or response.headers.get('Content-Range') is not None:
+                            raise ValueError('Expected a complete HTTP 200 listing')
                         raw = response.read(8 * 1024 * 1024 + 1)
                         if len(raw) > 8 * 1024 * 1024:
                             raise ValueError('Provider listing exceeds the response-size bound')
+                        if int(response.headers.get('Content-Length',len(raw))) != len(raw):
+                            raise ValueError('Incomplete HTTP listing')
                     document = ET.fromstring(raw)
-                    if document.tag.rsplit('}', 1)[-1] != 'ListBucketResult' or document.findtext('{*}Prefix') != prefix:
+                    if document.tag.rsplit('}', 1)[-1] != 'ListBucketResult' or document.findtext('{*}Prefix') != prefix or document.findtext('{*}Name') not in (None, 'noaa-mrms-pds'):
                         raise ValueError('Unexpected object-list response or prefix')
                     truncated = document.findtext('{*}IsTruncated')
                     if truncated not in ('true', 'false'):
@@ -474,10 +511,13 @@ if __name__ == '__main__':
       const archiveReview = {firstObservedDate:'2020-10-14', checkedAt:dailyField?'2026-12-10':'2026-11-24',
         listingUrl:endpoint+'?'+new URLSearchParams({'list-type':'2',prefix,delimiter:'/', 'max-keys':'1'}),
         documentationUrl:'https://registry.opendata.aws/noaa-mrms-pds/', qualification:'Earliest current date prefix observed for this field in a dated S3 directory lookup; not a guarantee of complete holdings or absence in other archives.'};
-      if(query.end<archiveReview.firstObservedDate) return {requests,artifacts,notes,errors:['This AWS archive starts '+archiveReview.firstObservedDate+'. Use another archive for earlier operational dates. No AWS listings cover this request.']};
+      const beforeArchive=id==='mrms_multisensor_qpe'
+        ? 'Operational MultiSensor QPE Pass 1 and Pass 2 began on 2020-10-14 with MRMS v12.0. Earlier locally gauge-corrected radar QPE is a different product.'
+        : 'This AWS archive starts '+archiveReview.firstObservedDate+'. Use another archive for earlier operational dates.';
+      if(query.end<archiveReview.firstObservedDate) return {requests,artifacts,notes,errors:[beforeArchive+' No AWS listings cover this request.']};
       const start=query.start<archiveReview.firstObservedDate?archiveReview.firstObservedDate:query.start;
       const days=(Date.parse(query.end)-Date.parse(start))/86400000+1;
-      const archiveWarnings = start!==query.start ? ['AWS listings begin '+start+'. Earlier project dates require another archive. This does not establish absence of MRMS observations elsewhere. The manifest retains the original project. Source: '+archiveReview.listingUrl] : [];
+      const archiveWarnings = start!==query.start ? [beforeArchive+' This does not establish absence of other MRMS observations elsewhere. The manifest retains the original project. Source: '+archiveReview.listingUrl] : [];
       notes.push(...archiveWarnings,
         '--execute performs unsigned S3 discovery and saves file links only. Optional --download additionally transfers selected original gzip GRIB2 files with byte counts, SHA-256 and failure receipts.',
         'This request lists the '+prefix.split('/')[0]+' grid. Repeat for any other intersecting domain. Files retain their full native grid.',
@@ -495,7 +535,7 @@ if __name__ == '__main__':
     artifacts.push({name: id + '_request.py', mime: 'text/x-python', text: script, role: 'request'}, {name: id + '_request-config.json', mime: 'application/json', text: JSON.stringify(config, null, 2) + '\n', role: 'request'}, {name: id + '_instructions.txt', mime: 'text/plain', text: instructions + '\n' + notes.join('\n') + '\n', role: 'instructions'});
     return {productId: id, query: copy(query), requests, artifacts, notes, errors, transferSummary};
   }
-  const api = {supported, describeOptions, prepare};
+  const api = {supported, describeOptions, prepare, pythonPaths};
   root.SiteProviderRequests = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

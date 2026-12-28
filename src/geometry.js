@@ -70,10 +70,14 @@
     return Math.abs(cross) <= EPS * Math.max(1,Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])) &&
       p[0] >= Math.min(a[0],b[0])-EPS && p[0] <= Math.max(a[0],b[0])+EPS && p[1] >= Math.min(a[1],b[1])-EPS && p[1] <= Math.max(a[1],b[1])+EPS;
   }
-  function cross(a,b,c) {return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+  function orientation(a,b,c) {
+    const det=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    // A small determinant can describe a proper crossing on a short edge.
+    if(Math.abs(det)>EPS||!jsts)return Math.sign(det);
+    return jsts.algorithm.Orientation.index({x:a[0],y:a[1]},{x:b[0],y:b[1]},{x:c[0],y:c[1]});
+  }
   function segmentHit(a,b,c,d) {
-    const abC=cross(a,b,c),abD=cross(a,b,d),cdA=cross(c,d,a),cdB=cross(c,d,b);
-    if ((abC > EPS && abD < -EPS || abC < -EPS && abD > EPS) && (cdA > EPS && cdB < -EPS || cdA < -EPS && cdB > EPS)) return 'cross';
+    if (orientation(a,b,c)*orientation(a,b,d)<0 && orientation(c,d,a)*orientation(c,d,b)<0) return 'cross';
     if (onSegment(a,c,d) || onSegment(b,c,d) || onSegment(c,a,b) || onSegment(d,a,b)) return 'touch';
     return null;
   }
@@ -253,8 +257,11 @@
   function wrap(lon) {const value=((lon+180)%360+360)%360-180;return value===-180 && lon>0 ? 180:value;}
   function angularDistance(a,b) {
     const dlat=(a[1]-b[1])*RAD,dlon=(a[0]-b[0])*RAD;
-    const h=Math.sin(dlat/2)**2+Math.cos(a[1]*RAD)*Math.cos(b[1]*RAD)*Math.sin(dlon/2)**2;
-    return 2*Math.atan2(Math.sqrt(Math.min(1,h)),Math.sqrt(Math.max(0,1-h)));
+    const cosProduct=Math.cos(a[1]*RAD)*Math.cos(b[1]*RAD);
+    const h=Math.sin(dlat/2)**2+cosProduct*Math.sin(dlon/2)**2;
+    // Evaluate 1-h directly near antipodes, where subtracting can lose the entire residual.
+    const complement=h>0.5 ? Math.sin((a[1]+b[1])*RAD/2)**2+cosProduct*Math.cos(dlon/2)**2 : 1-h;
+    return 2*Math.atan2(Math.sqrt(h),Math.sqrt(complement));
   }
   function distance(a,b) {return EARTH_KM*angularDistance(a,b);}
   function boxDistanceLower(point,box) {
@@ -276,15 +283,15 @@
   }
   function expandBox(west,south,east,north,radius) {
     const angular=radius/EARTH_KM,pad=angular/RAD;
-    const s=Math.max(-90,south-pad),n=Math.min(90,north+pad);
+    const margin=radius===0?0:EPS;
+    const s=Math.max(-90,south-pad-margin),n=Math.min(90,north+pad+margin);
     const width=west<=east?east-west:360-west+east;
     if(s<=-90 || n>=90 || width>=360-EPS) return [[-180,s,180,n]];
     if(radius===0)return west<=east?[[west,south,east,north]]:[[west,south,180,north],[-180,south,east,north]];
     const lonPad=Math.asin(Math.min(1,Math.sin(angular)/Math.cos(Math.max(Math.abs(south),Math.abs(north))*RAD)))/RAD;
     if(width+2*lonPad>=360-EPS)return [[-180,s,180,n]];
     const w=wrap(west-lonPad-EPS),e=wrap(east+lonPad+EPS);
-    const paddedSouth=Math.max(-90,s-EPS),paddedNorth=Math.min(90,n+EPS);
-    return w<=e?[[w,paddedSouth,e,paddedNorth]]:[[w,paddedSouth,180,paddedNorth],[-180,paddedSouth,e,paddedNorth]];
+    return w<=e?[[w,s,e,n]]:[[w,s,180,n],[-180,s,e,n]];
   }
   function searchBoxes(query) {
     check(query);
@@ -319,7 +326,11 @@
       for(const lon of [point[0]-360,point[0],point[0]+360])value=Math.min(value,distance(point,[Math.max(Math.min(a[0],b[0]),Math.min(Math.max(a[0],b[0]),lon)),a[1]]));
       return value;
     }
-    if(dx===0) return turf.pointToLineDistance(point,turf.lineString([a,b]),{method:'geodesic',units:'kilometers'});
+    if(dx===0) {
+      // Maximize the spherical dot product along this fixed longitude.
+      const phi=point[1]*RAD, optimum=Math.atan2(Math.sin(phi),Math.cos(phi)*Math.cos((point[0]-a[0])*RAD))/RAD;
+      return optimum>=minLat&&optimum<=maxLat?distance(point,[a[0],optimum]):Math.min(distance(point,a),distance(point,b));
+    }
     const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy)));
     const at=t=>distance(point,[a[0]+dx*t,a[1]+dy*t]);
     const lat0=a[1]*RAD,lon0=(a[0]-point[0])*RAD,blat=dy*RAD,blon=dx*RAD,sp=Math.sin(point[1]*RAD),cp=Math.cos(point[1]*RAD);
@@ -354,10 +365,14 @@
     }
     return result;
   }
+  function stationPoint(station) {
+    const point=[station?.lon,station?.lat];
+    if(!position(point))fail('Station coordinates must be finite WGS84 longitude/latitude values.');
+    return point;
+  }
   function classify(query,station) {
     check(query);
-    if(!station || !position([station.lon,station.lat]))fail('Station coordinates must be finite WGS84 longitude/latitude values.');
-    const point=[station.lon,station.lat];
+    const point=stationPoint(station);
     if(mode(query)==='point') {
       const coincident=query.lat===station.lat&&(query.lon===station.lon||Math.abs(query.lon)===180&&Math.abs(station.lon)===180||Math.abs(query.lat)===90);
       const distanceKm=coincident?0:distance(point,[query.lon,query.lat]),included=size(query)===0?coincident:distanceKm<=size(query)+1e-7;
@@ -380,7 +395,7 @@
   function includesStation(query,station) {
     // An unbuffered polygon needs only containment, not the distance to its
     // nearest edge for each outside station in an index.
-    if(mode(query)==='area'&&size(query)===0)return inside([station.lon,station.lat],prepare(query.geometry));
+    if(mode(query)==='area'&&size(query)===0)return inside(stationPoint(station),prepare(query.geometry));
     return classify(query,station).included;
   }
   function validBounds(bounds) {return Array.isArray(bounds)&&bounds.length===4&&bounds.every(Number.isFinite)&&Math.abs(bounds[0])<=180&&Math.abs(bounds[2])<=180&&bounds[1]>=-90&&bounds[3]<=90&&bounds[1]<=bounds[3];}
@@ -396,7 +411,16 @@
     }
     const prepared=prepare(query.geometry);
     if(prepared.boxes.every(p=>boxes.some(b=>p[0]>=b[0]&&p[2]<=b[2]&&p[1]>=b[1]&&p[3]<=b[3])))return 'within';
+    // The poles and the two longitude spellings of a dateline edge are shared
+    // geographic boundaries even when their planar envelopes are disjoint.
+    if(prepared.boxes.some(p=>south===-90&&p[1]===-90||north===90&&p[3]===90))return 'partial';
     for(let i=0;i<prepared.parts.length;i++)for(const box of boxes) {
+      const part=prepared.boxes[i];
+      const meridian=box[0]===-180&&part[2]===180?180:box[2]===180&&part[0]===-180?-180:null;
+      if(meridian!==null&&south<=part[3]&&north>=part[1]) {
+        const edge=south===north?turf.point([meridian,south]):turf.lineString([[meridian,south],[meridian,north]]);
+        if(intersects(turf.polygon(prepared.parts[i]),edge))return 'partial';
+      }
       if(!intersectsBox(prepared.boxes[i],box))continue;
       if(intersects(turf.polygon(prepared.parts[i]),turf.bboxPolygon(box)))return 'partial';
     }

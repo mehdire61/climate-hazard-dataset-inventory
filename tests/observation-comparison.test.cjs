@@ -204,3 +204,40 @@ test('water levels need compatible stations, datums and epochs',()=>{
   assert.equal(shared.paired,1);
   assert.match(shared.warnings.join(' '),/realization/);
 });
+test('invalid calendar labels and date-only water levels cannot fabricate a paired timestamp',()=>{
+  const d='2024-03-01',a=weather([{time:'2024-02-30',value:1}]),b=weather([{time:d,value:2}]);
+  a.window=b.window={start:d,end:d};
+  sideBySide(compare(a,b),/No quantified/);
+  const x=water(),y=water();
+  x.series.points[0].time='2020-07-01';
+  sideBySide(compare(x,y),/No quantified/);
+  x.series.points[0].time='2020-06-30T20:00:00-04:00';
+  assert.equal(compare(x,y).paired,1);
+  x.series.points[0].time='2020-06-30T24:00:00Z';
+  sideBySide(compare(x,y),/No quantified/);
+  x.series.points[0].time='2020-07-01T00:00:00.0001Z';
+  sideBySide(compare(x,y),/No quantified/);
+});
+test('matching unknown units or internally contradictory products and datums cannot establish compatibility',()=>{
+  for(const unit of [' ', 'unknown','N/A']){
+    const record=weather([point(1,3)],'PRCP',unit);
+    sideBySide(compare(record,record),/units/);
+  }
+  const a=water(),b=water();
+  b.window.datum='MLLW';sideBySide(compare(a,b),/datum/);
+  delete b.window.datum;b.series.cadenceMs=a.series.cadenceMs=3600000;
+  sideBySide(compare(a,b),/intervals/);
+  const daily=weather([point(1,0)]);daily.series.cadenceMs=3600000;
+  sideBySide(compare(daily,daily),/daily reporting/);
+  const river=weather([point(1,4)],'station-a|ft^3/s','m^3/s');
+  river.item.productId='usgs_streamflow';sideBySide(compare(river,river),/units/);
+});
+test('a true small residual survives cancellation and a finite mean survives subtotal overflow',()=>{
+  const series=values=>weather(values.map((value,i)=>point(i+1,value)));
+  const a=series([0,0,1e15]),b=series([1e15,0.01,0]);
+  assert.equal(compare(a,b).stats.mean,0.01/3);
+  assert.equal(compare(b,a).stats.mean,-0.01/3);
+  const huge=series([1e308,1e308]),zero=series([0,0]);
+  assert.equal(compare(zero,huge).stats.mean,1e308);assert.equal(compare(huge,zero).stats.mean,-1e308);
+  sideBySide(compare(huge,series([-1e308,-1e308])),/numeric range/);
+});

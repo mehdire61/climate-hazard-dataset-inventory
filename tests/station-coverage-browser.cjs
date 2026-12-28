@@ -208,6 +208,26 @@ module.exports=async function checkStationCoverage(browser,base,download){
     assert(await page.locator('#sc-prepare-access').isDisabled());
     const snow=JSON.parse(await download(page,button('Export screening evidence (JSON)')));
     assert.equal(snow.candidateSearch.metadataScreening.outsidePeriod,1);
+    // Real NRCS metadata. WTEQ readings exist at Bevans Cabin before its listed operating period.
+    await open('nrcs_snotel_daily_swe','snow',{mode:'point',lat:40.46182,lon:-112.25233,radiusKm:1,start:'2012-09-28',end:'2012-09-30'},'measured-swe');
+    const stationSelect=page.locator('#sc-access-option-stationTriplet');
+    await stationSelect.selectOption('1214:UT:SNTL');
+    assert(await page.locator('#sc-prepare-access').isEnabled());
+    assert.match(await page.locator('#sc-detail').innerText(),/Station dates and daily WTEQ dates disagree for 1 site/);
+    const conflict=JSON.parse(await download(page,button('Export screening evidence (JSON)')));
+    const dates=conflict.candidateSearch.metadataScreening;
+    assert.deepEqual([dates.matching,dates.unresolved,dates.outsidePeriod],[0,1,0]);
+    assert.equal(dates.wteqConflicts[0].wteqPeriod.start,'2012-05-09');
+    assert.equal(dates.wteqConflicts[0].start,'2012-10-01');
+    assert.match(dates.wteqSource.sourceUrl,/returnStationElements=true/);
+    assert(conflict.shortlist.includes('nrcs_snotel_daily_swe'));
+    assert.match(String(await download(page,button('Download screening brief (HTML)'))),/daily WTEQ dates disagree/);
+    await page.locator('#sc-prepare-access').click();
+    assert.match(await page.locator('#sc-detail').innerText(),/Coverage remains unresolved/);
+    const steps=String(await download(page,button('Save these steps')));
+    assert.match(steps,/Coverage remains unresolved/);
+    assert.match(steps,/station operating dates \(2012-10-01 to open\).*daily WTEQ period \(2012-05-09 to open\)/);
+    assert.match(steps,/returnStationElements=true/);
     await open('grdc_discharge','flood',point);
     const csv='station_no;station_name;station_latitude;station_longitude;d_start;d_end\n007;Test;38.9;-77.04;1981;2004\n008;Test B;38.91;-77.03;1940;1970';
     await page.locator('#sc-grdc-file').setInputFiles({name:'test.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});

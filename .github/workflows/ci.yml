@@ -59,3 +59,5 @@ jobs:
           node tests/measurement-browser.cjs http://127.0.0.1:8765/ chromium search
           node tests/availability-browser.cjs http://127.0.0.1:8765/ chromium
           node tests/practitioner-browser.cjs http://127.0.0.1:8765/ chromium
+          node tests/reading-browser.cjs http://127.0.0.1:8765/ chromium
+          node tests/project-map-browser.cjs http://127.0.0.1:8765/ chromium

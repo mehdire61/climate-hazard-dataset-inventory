@@ -156,6 +156,28 @@ test('timeout and cancellation-aware queue spacing remain unresolved and never c
  const result=await C.checkCoopsStations([station(),station('8593005')],query,{signal:abort.signal,requestSpacingMs:1000,fetchImpl:async url=>response(metadata(url.match(/stations\/(\d+)/)[1]))});assert.equal(result.cancelled,true);assert.ok(Date.now()-start<500);assert.equal(result.stations.length,2);
 });
 
+test('a partial HTTP response cannot establish a station datum or inventory match',async()=>{
+ const full=await checked();
+ assert.equal(full.coopsAvailability.state,'match');
+ for(const source of ['metadata','inventory'])for(const [status,range] of [[206,false],[206,true],[200,true]]){
+  const result=await C.checkCoopsStations([station()],query,{requestSpacingMs:0,fetchImpl:async url=>{
+   const inventory=url.includes('datainventory');
+   if(source!==(inventory?'inventory':'metadata'))return response(inventory?xml():metadata());
+   const body=inventory?xml():JSON.stringify(metadata());
+   return new Response(body,{status,headers:range?{'Content-Range':'bytes 0-'+(body.length-1)+'/'+(body.length+1)}:{}});
+  }});
+  const s=result.stations[0],a=s.coopsAvailability;
+  assert.equal(a.state,'unresolved');
+  assert.equal(a[source+'Status'],'unresolved');
+  assert.equal(a[source==='inventory'?'metadataStatus':'inventoryStatus'],'ok');
+  assert.equal(C.previewWindow(s,query).available,false);
+  assert.equal(a.requests.length,2);
+  assert.equal(a.requests.find(r=>r.source===source).outcome,'failed');
+  assert.equal(a.errors[0].code,'SCHEMA');
+  assert.equal(a.errors[0].retryScheduled,false);
+ }
+});
+
 test('one bounded retry recovers HTTP503 while retaining each attempt',async()=>{
  let metadataCalls=0;
  const result=await C.checkCoopsStations([station()],query,{requestSpacingMs:0,retryDelayMs:0,fetchImpl:async url=>{

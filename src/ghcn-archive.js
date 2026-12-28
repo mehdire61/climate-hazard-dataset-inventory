@@ -13,6 +13,13 @@
     if (!stationIdPattern.test(id)) fail('Invalid NOAA station ID.', 'INPUT');
     return bucket + 'csv.gz/by_station/' + id + '.csv.gz';
   }
+  async function requireWhole(response) {
+    // A truncated multi-member gzip can end at a valid CRC and still omit observations.
+    if (response.status!==200 || response.headers.has('content-range')) {
+      await response.body?.cancel();
+      fail('NOAA returned a partial archive response. Retry the preview.','ARCHIVE_ACCESS');
+    }
+  }
   async function readBytes(stream, limit) {
     const reader = stream.getReader(), parts = [];
     let size = 0;
@@ -92,6 +99,7 @@
       let response;
       try {response = await fetchFile(fileUrl);} catch (e) {if (e.name==='AbortError') throw e;}
       if (response?.ok) {
+        await requireWhole(response);
         const entry = receipt(fileUrl,response);
         requests.push(entry);
         const modified = Date.parse(entry.lastModified);
@@ -143,6 +151,7 @@
         if (token) url.searchParams.set('continuation-token',token);
         const response = await fetchFile(url.href);
         if (!response.ok) fail('NOAA annual archive listing is unavailable (HTTP '+response.status+').','ARCHIVE_ACCESS');
+        await requireWhole(response);
         const doc = await response.text();
         const value = (xml,key) => xml.match(new RegExp('<'+key+'>([^<]*)</'+key+'>'))?.[1].replaceAll('&quot;','"').replaceAll('&amp;','&');
         const items = Array.from(doc.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g),m=>m[1]);
@@ -171,6 +180,13 @@
     async function bytesFor(file,start,end) {
       const whole = start===0 && end===file.size;
       const response = await fetchFile(file.url,whole?{}:{Range:'bytes='+start+'-'+(end-1)});
+      if (whole && response.ok) await requireWhole(response);
+      // S3 does not always expose Content-Range to browser JavaScript. Check
+      // it when visible, in addition to status, entity tag and exact byte count.
+      const range=response.headers.get('content-range');
+      if (!whole && range!==null && range.toLowerCase()!=='bytes '+start+'-'+(end-1)+'/'+file.size) {
+        await response.body?.cancel(); fail('NOAA returned a different archive byte range. Retry the preview.','ARCHIVE_ACCESS');
+      }
       if ((whole ? response.status!==200 : response.status!==206) || response.headers.get('etag')!==file.etag) {
         await response.body?.cancel(); fail('NOAA annual archive changed or could not be read. Retry the preview.','ARCHIVE_ACCESS');
       }

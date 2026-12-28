@@ -188,6 +188,27 @@ test('multi-member NOAA gzip records include later members and reject a damaged 
   assert.deepEqual(result.series.find(s=>s.key==='PRCP').points.map(p=>p.value),[0,0.8]);
   assert.equal(result.provenance.rawSha256,hash(bytes));
   for(const broken of [damaged,bytes.subarray(0,-4)]) await assert.rejects(read(broken),e=>e.code==='ARCHIVE_SCHEMA');
+  // The first member on its own still has a valid end-of-stream marker and CRC.
+  for(const status of [206,200]) {
+    const headers={'last-modified':'Wed, 18 Nov 2026 02:26:26 GMT','content-range':'bytes 0-'+(first.length-1)+'/'+bytes.length};
+    await assert.rejects(retrieve(fairfax,november,[empty,()=>new Response('',{status:503}),
+      ()=>new Response(first,{status,headers})]),e=>e.code==='ARCHIVE_ACCESS'&&/partial/i.test(e.message));
+  }
+});
+
+test('NOAA annual archives require whole listings and original files, and verify exposed footer ranges',async()=>{
+  const bytes=fixture('2026-11-PRCP-test.parquet'),station={id:'USW00093721'};
+  const prefix='parquet/by_year/YEAR=2026/',etag='"frozen"',down=()=>new Response('',{status:404});
+  const list=size=>'<ListBucketResult><Name>noaa-ghcn-pds</Name><Prefix>'+prefix+'</Prefix><KeyCount>1</KeyCount><IsTruncated>false</IsTruncated><Contents><Key>'+prefix+'ELEMENT=PRCP/sample.parquet</Key><Size>'+size+'</Size><ETag>'+etag+'</ETag></Contents></ListBucketResult>';
+  const check=(...steps)=>retrieve(station,november,[empty,down,down,...steps]);
+  const headers={'content-range':'bytes 0-100/200',etag};
+  for(const status of [206,200])await assert.rejects(check(()=>new Response(list(bytes.length),{status,headers})),e=>e.code==='ARCHIVE_ACCESS'&&/partial/i.test(e.message));
+  await assert.rejects(check(()=>new Response(list(bytes.length)),()=>new Response(bytes,{headers})),e=>e.code==='ARCHIVE_ACCESS');
+  // Pad before the footer only in this test to exercise an initial byte-range request.
+  const footer=Buffer.concat([Buffer.alloc(4096-bytes.length),bytes]);
+  const ranged=range=>()=>new Response(footer,{status:206,headers:{etag,'content-range':range}});
+  await assert.rejects(check(()=>new Response(list(6000)),ranged('bytes 0-4095/6000')),e=>e.code==='ARCHIVE_ACCESS'&&/range/i.test(e.message));
+  await assert.rejects(check(()=>new Response(list(6000)),ranged('bytes 1904-5999/6500')),e=>e.code==='ARCHIVE_ACCESS'&&/range/i.test(e.message));
 });
 
 test('NOAA archive recovery preserves trace, failed QC, missing sentinel, snowfall and accumulation duration across New Year',async()=>{

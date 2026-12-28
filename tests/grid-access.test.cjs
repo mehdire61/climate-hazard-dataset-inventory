@@ -6,12 +6,26 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const q = {mode: 'point', lat: 38.9, lon: -77.04, radiusKm: 100, start: '2020-07-01', end: '2020-07-03'};
 const fails = code => error => error.code === code;
 
-test('observed archive index contains all 550 CHIRPS months and 47 files at each GPCC resolution', () => {
-  assert.equal(G.describe('chirps_v2_daily').indexedFileCount, 550);
-  assert.equal(G.describe('gpcc_monthly_v2025').indexedFileCount, 188);
+test('December snapshot retains earlier packages and adds one month per GPCC resolution and CHIRPS edition', () => {
+  assert.equal(G.describe('chirps_v2_daily').indexedFileCount, 551);
+  assert.equal(G.describe('gpcc_monthly_v2025').indexedFileCount, 192);
   for (const resolution of ['0.25', '0.5', '1', '2.5']) {
     const r = G.plan('gpcc_monthly_v2025', {...q, start: '1891-01-01', end: '2026-08-31'}, {resolution});
     assert.equal(r.files.length, 47); assert.equal(r.uncoveredIntervals.length, 0);
+    const extended=G.plan('gpcc_monthly_v2025', {...q,start:'1891-01-01',end:'2026-09-30'},{resolution});
+    assert.equal(extended.files.length,48); assert.deepEqual(extended.uncoveredIntervals,[]);
+    const newest=extended.files.at(-1);
+    assert.equal(newest.start,'2026-09-01');assert.equal(newest.end,'2026-09-30');
+    assert.match(newest.payloadSha256,/^[0-9a-f]{64}$/);assert.ok(newest.payloadVerifiedAt);
+    assert.ok(extended.verification.payloadVerifications.some(p=>p.url===newest.url&&p.sha256===newest.payloadSha256&&p.bytes===newest.bytes));
+  }
+  for(const id of ['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat']){
+    const r=G.plan(id,{...q,start:'2026-10-31',end:'2026-12-01'});
+    assert.deepEqual(r.files.map(f=>f.start),['2026-10-01','2026-11-01']);
+    const nov=r.files[1];
+    assert.equal(nov.end,'2026-11-30');assert.equal(nov.payloadVerifiedAt,null);
+    assert.match(nov.verificationStatus,/time coordinates and units.*values were not checked/);
+    assert.deepEqual(r.uncoveredIntervals,[{start:'2026-12-01',end:'2026-12-01'}]);
   }
 });
 
@@ -47,7 +61,7 @@ test('all selected files remain in the plan without a UI-sized cap', () => {
 
 test('unindexed dates are explicit gaps, not guessed URLs or claims of absent provider data', () => {
   const r = G.plan('gpcc_monthly_v2025', {...q, start: '2026-08-15', end: '2026-10-31'});
-  assert.equal(r.files.length, 1); assert.deepEqual(r.uncoveredIntervals, [{start: '2026-09-01', end: '2026-10-31'}]);
+  assert.equal(r.files.length, 2); assert.deepEqual(r.uncoveredIntervals, [{start: '2026-10-01', end: '2026-10-31'}]);
   assert.equal(r.verification.dateCoverage, 'partially_indexed'); assert.match(r.notes.join(' '), /not that the provider has no data/);
   const old = G.plan('chirps_v2_daily', {...q, start: '1980-01-01', end: '1980-12-31'});
   assert.equal(old.files.length, 0); assert.equal(old.verification.dateCoverage, 'none_indexed');
@@ -112,8 +126,8 @@ test('v3 variants use separate observed URLs even when their filenames match', (
 });
 
 test('sat monthly route starts June 2000 without erasing the older documentation conflict', () => {
-  assert.equal(G.describe('chirps_v3_daily_rnl').indexedFileCount, 550);
-  assert.equal(G.describe('chirps_v3_daily_sat').indexedFileCount, 317);
+  assert.equal(G.describe('chirps_v3_daily_rnl').indexedFileCount, 551);
+  assert.equal(G.describe('chirps_v3_daily_sat').indexedFileCount, 318);
   const r = G.plan('chirps_v3_daily_sat', {...q, start:'1998-01-01', end:'2000-06-02'});
   assert.equal(r.files.length, 1); assert.equal(r.files[0].start, '2000-06-01');
   assert.deepEqual(r.uncoveredIntervals, [{start:'1998-01-01',end:'2000-05-31'}]);

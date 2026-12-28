@@ -41,8 +41,8 @@ test('scenario, event, track and acquisition timelines do not promise daily site
 });
 test('monthly publication guidance retains a soft horizon without obsolete start uncertainty',()=>{
   const m=T.model({start:'2026-11-11',end:'2026-11-13'},rules.mcd64a1);
-  assert.match(m.notes.join(' '),/calendar-month product/);assert.match(m.notes.join(' '),/Catalog time support: monthly/);assert.equal(m.markers.length,1);assert.equal(m.markers[0].date,'2026-09-30');assert.equal(m.markers[0].kind,'known-through');assert.equal(m.markers[0].offscreen,'before');assert.match(m.notes.join(' '),/checked 2026-11-14/);assert.equal(row(m,'uncertainty'),undefined);
-  assert.equal(row(m,'catalog').segments[0].end,'2026-09-30');
+  assert.match(m.notes.join(' '),/calendar-month product/);assert.match(m.notes.join(' '),/Catalog time support: monthly/);assert.equal(m.markers.length,1);assert.equal(m.markers[0].date,'2026-10-31');assert.equal(m.markers[0].kind,'known-through');assert.equal(m.markers[0].offscreen,'before');assert.match(m.notes.join(' '),/checked 2026-12-26/);assert.equal(row(m,'uncertainty'),undefined);
+  assert.equal(row(m,'catalog').segments[0].end,'2026-10-31');
   assert.equal(row(m,'catalog').segments[1].kind,'uncertain');
 });
 test('station elements retain individual intervals and never reuse full-record coverage as requested-period completeness',()=>{
@@ -53,8 +53,9 @@ test('station elements retain individual intervals and never reuse full-record c
 });
 
 test('project detail draws historical PRISM and ERA5 solid up to the same horizon shown in Compare',()=>{
-  for (const [id,date] of [['prism_conus_daily_ppt','2026-11-23'],['era5_t2m','2026-07-31']]){
-    const rule=rules[id],today='2026-11-24',history=T.model(q,rule,null,{today});
+  for (const [id,date,today='2026-12-26'] of [['prism_conus_daily_ppt','2026-12-25'],['gridmet_daily_precipitation','2026-12-24'],
+    ['nldas2_hourly_forcing_precip','2026-12-22'],['era5_t2m','2026-07-31','2026-11-24'],['era5_t2m','2026-08-31']]){
+    const rule=rules[id],history=T.model(q,rule,null,{today});
     const visible=row(history,'catalog').segments.filter(s=>s.startFraction!==null);
     assert.equal(visible.length,1);assert.equal(visible[0].kind,'nominal');assert.equal(visible[0].openEnd,false);
     const [nominal,tail]=row(T.model({start:date,end:today},rule,null,{today}),'catalog').segments;
@@ -127,14 +128,17 @@ test('comparison preserves missing SWE and GRACE intervals, and gives static and
   assert.equal(forIds('jrc_glofas_rp100_depth','nrcs_snotel_daily_swe').axis,null);
 });
 test('Compare and project timelines distinguish an unchecked archive end date from scene access and native coverage',()=>{
-  const ids=['cems_gfm','spei_gd_v2'];
+  const ids=['cems_rapid_mapping','spei_gd_v2'];
   const {rows}=T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-12-10');
   assert.match(rows[0].caption,/latest archive date unverified in the catalog/);
   assert.match(rows[1].periods.join(' '),/1982-01-01 → 1982-12-31.*two sampled land cells/);
   assert.equal(rows[1].bands.length,1);assert.equal(rows[1].bands[0].style,'nominal');
   const dated={start:'1982-06-30',end:'1982-06-30'};
   assert.match(T.model(dated,rules.spei_gd_v2).notes.join(' '),/180-day.*360 days/);
-  assert.match(T.model({start:'2021-07-18',end:'2021-07-18'},rules.cems_gfm).notes.join(' '),/latest archive date/);
+  assert.match(T.model({start:'2021-07-18',end:'2021-07-18'},rules.cems_rapid_mapping).notes.join(' '),/latest archive date/);
+  const gfm=T.comparison([{id:'cems_gfm',rule:rules.cems_gfm}],'2026-12-26');
+  assert.match(gfm.rows[0].caption,/2026-12-26/);
+  assert.deepEqual(gfm.blocked,['cems_gfm']);
 });
 
 test('shared dates exclude uncertain edges, internal gap days and unverified open spans',()=>{
@@ -161,8 +165,10 @@ test('only records without a comparable period block shared dates',()=>{
 
 test('forcing comparisons show dated precipitation endpoints, shared dates and the early Daymet region',()=>{
   const ids=['prism_conus_daily_ppt','gridmet_daily_precipitation','daymet_v4r1_daily_prcp','nldas2_hourly_forcing_precip'];
-  const {rows,shared}=T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-11-24');
-  assert.deepEqual(rows.slice(0,2).map(r=>[r.bands[0].style,r.horizon.date]),[['nominal','2026-11-23'],['nominal','2026-11-22']]);
+  const {rows,shared}=T.comparison(ids.map(id=>({id,rule:rules[id]})),'2026-12-26');
+  assert.deepEqual(rows.slice(0,2).map(r=>[r.bands[0].style,r.horizon.date]),[['nominal','2026-12-25'],['nominal','2026-12-24']]);
+  assert.equal(rows[3].horizon.date,'2026-12-22');
+  assert.ok(rows[3].periods.some(text=>text.includes('12 of 24 hourly Rainf')));
   assert.match(rows[2].caption,/1950–1979 covers Puerto Rico only/);
   assert.equal(shared[0].start,'1981-01-01');
   assert.ok(shared.some(w=>w.end==='2020-12-30') && shared.some(w=>w.start==='2021-01-01'));

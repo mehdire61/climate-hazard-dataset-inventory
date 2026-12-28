@@ -37,9 +37,12 @@ module.exports = async function checkGfmScenes(browser, base) {
   const context = await browser.newContext(), reopened = await browser.newContext();
   try {
     const page = await context.newPage(), other = await reopened.newPage(), requests = [];
+    let releaseFirst;
+    const pendingFirst=new Promise(resolve=>{releaseFirst=resolve;});
     await page.route(url => url.origin + url.pathname === endpoint, async route => {
       const params = new URL(route.request().url()).searchParams, token = params.get('token');
       requests.push({token, bbox: params.get('bbox')});
+      if(requests.length===1)await pendingFirst;
       const stale = item('2021-07-21T17:08:27Z');
       const last = requests.length === 2 ? stale : partial;
       const features = token === 'next-ahr' ? [...earlier, last] : [first];
@@ -52,16 +55,21 @@ module.exports = async function checkGfmScenes(browser, base) {
     await page.getByRole('button', {name: 'Find matching provider files'}).waitFor();
     await other.locator('#sc-start').waitFor();
     await reopened.setOffline(true);
-    // Firefox rejects fetch before a mock can answer in offline mode. During
-    // the three page-level STAC fixtures, deny all other network requests.
-    const firefox = browser.browserType().name() === 'firefox';
-    if (firefox) await context.route('**/*', route => route.abort('internetdisconnected'));
+    // Firefox and WebKit reject fetch before a mock can answer in offline mode.
+    // Allow only the page-level STAC fixture and deny every other request.
+    const offlineAfterMocks = browser.browserType().name() !== 'chromium';
+    if (offlineAfterMocks) await context.route('**/*', route => route.abort('internetdisconnected'));
     else await context.setOffline(true);
 
     const listing = page.locator('.sc-provider-files'), search = listing.getByRole('searchbox');
     const scene = record => listing.locator('[data-scene-id="' + record.id + '"]');
     const refRow = record => scene(record).locator('[data-file-id="' + record.id + '|reference_water_mask"]');
     await page.getByRole('button', {name: 'Find matching provider files'}).click();
+    try {
+      await page.locator('#sc-detail .sc-loading').filter({hasText:'Searching provider file metadata'}).waitFor();
+      assert.equal(await listing.count(),0,'A pending first request must not show zero loaded files');
+      assert.ok(await page.locator('#sc-prepare-access').isDisabled());
+    } finally {releaseFirst();}
     await scene(first).locator(':scope > summary').click();
     assert.match(await scene(first).innerText(), /60-pixel/);
     await refRow(first).getByRole('checkbox').click();
@@ -73,7 +81,7 @@ module.exports = async function checkGfmScenes(browser, base) {
     await listing.getByRole('button', {name: 'Retry / continue file search'}).click();
     await page.locator('#sc-file-page-status').getByText('21 scenes · display page 1 / 2').waitFor();
     assert.deepEqual(requests, [null, 'next-ahr', 'next-ahr'].map(token => ({token, bbox: '7.112,50.544,7.112,50.544'})));
-    if (firefox) await context.setOffline(true);
+    if (offlineAfterMocks) await context.setOffline(true);
     assert.equal(await page.evaluate(() => navigator.onLine), false);
     assert.equal(await other.evaluate(() => navigator.onLine), false);
     assert.equal(await scene(first).count(), 0);
@@ -96,6 +104,21 @@ module.exports = async function checkGfmScenes(browser, base) {
     assert.equal(manifest.transferSummary.fileCount, 100);
     assert.equal(manifest.uiContext.fileDiscovery.paginationComplete, true);
     assert.equal(manifest.fileListingComplete, false);
+
+    assert.match(await listing.locator('.sc-file-selection').innerText(),/1 selected outside this filter/);
+    await listing.getByRole('button',{name:'Add layers from matching scenes (4)'}).click();
+    const combined=JSON.parse(await download(page, 'Save all 119 file links + manifest'));
+    const chosen=combined.uiContext.selectedFileNumbers.map(n=>combined.files[n-1]);
+    assert.equal(chosen.length,6);
+    assert.equal(chosen.filter(f=>f.id.startsWith(partial.id+'|')).length,5);
+    assert.ok(chosen.some(f=>f.id===first.id+'|reference_water_mask'));
+    await listing.getByRole('button',{name:'Clear selection'}).click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'sc-select-loaded');
+    await search.fill('no-matching-scene-xyz');
+    await listing.getByRole('button',{name:'Clear filter'}).click();
+    assert.equal(await search.inputValue(),'');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'sc-file-search');
+    await search.fill('17:08:27');
 
     await refRow(partial).getByRole('button', {name: 'Keep file reference'}).click();
     await page.getByRole('heading', {name: 'Kept results (1)'}).waitFor();
@@ -138,8 +161,19 @@ module.exports = async function checkGfmScenes(browser, base) {
     assert.equal(emptyFacts['Missing companion layers'], 'Observed flood extent, Observed water extent, Ensemble likelihood, Reference water, Exclusion mask, Advisory flags');
     assert.ok(keptEmpty.sources.includes(endpoint + '/' + empty.id));
     assert.ok(!keptEmpty.sources.some(url => new URL(url).hostname === 'data.eodc.eu'));
+    // WebKit's offline switch also disables local Blob reads. Intercept and
+    // reject all network requests while it reads the saved project.
+    const webkit=browser.browserType().name()==='webkit';
+    const external=[];
+    if(webkit){
+      await reopened.route(/^https?:/i,route=>{external.push(route.request().url());return route.abort('internetdisconnected');});
+      await reopened.setOffline(false);
+    }
     await other.locator('#sc-project-file').setInputFiles({name: 'ahr-project.json', mimeType: 'application/json', buffer: saved});
     await other.getByRole('heading', {name: 'Kept results (3)'}).waitFor();
+    if(webkit)await reopened.setOffline(true);
+    assert.deepEqual(external,[]);
+    assert.equal(await other.evaluate(()=>navigator.onLine),false);
     const restored = JSON.parse(await download(other, 'Export screening evidence (JSON)'));
     assert.deepEqual(restored.keptResults, [kept, keptScene, keptEmpty]);
     const brief = (await download(other, 'Download screening brief (HTML)')).toString('utf8');

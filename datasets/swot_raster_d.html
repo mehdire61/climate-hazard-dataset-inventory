@@ -42,16 +42,16 @@
 <dl><dt>Edition</dt><dd>D; Verified selectable collection, not an asserted latest release for every granule</dd>
 <dt>Units</dt><dd>Read selected variable units and geophysical corrections; WSE in m is not flood depth</dd>
 <dt>Geographic coverage</dt><dd>Science-orbit domain approximately 78 degrees south to 78 degrees north; actual KaRIn swaths, acquisition plan and valid retrievals determine coverage.</dd>
-<dt>Period of record</dt><dd>Coverage depends on satellite passes and valid retrievals. Check the dated Raster granules for the project period. The catalog has no verified latest archive date.</dd>
+<dt>Period of record</dt><dd>Version D files were listed from March 28, 2023 through December 22, 2026, with 5 global gaps. Check the pass and retrieval at your location.</dd>
 <dt>Spatial support</dt><dd>Standard 100 m and 250 m UTM grids; select one explicitly; nominal 128 x 128 km granules</dd>
 <dt>Temporal support</dt><dd>Single-pass acquisition; 21-day science-orbit repeat, locally variable sampling</dd>
 <dt>Vertical reference</dt><dd>For Raster D wse, pixel water-surface elevation is in metres relative to the supplied EGM2008 geoid in the mean-tide system. Solid Earth, ocean-load and pole tide corrections are applied. Verify the file’s wse and geoid attributes.</dd></dl>
 <h2>Limitations</h2>
 <ul><li>Selected variable datum, geoid/tide and other corrections, uncertainty and quality bits require full PDD and actual-file verification.</li>
-<li>The linked product description documents could not be retrieved; collection metadata were reviewed.</li>
+<li>Check processing IDs in the filenames. For the same pass, the mission recommends PGD0 over PID0. Use the latest file counter within a processing release.</li>
 <li>21-day science-orbit repeat does not imply one fixed local revisit or observation of the flood peak.</li></ul>
 <h3>Shared inputs</h3>
-<p>Raster and RiverSP use shared SWOT retrievals/PIXC. RiverSP discharge is derived and can include gauge constraints. Keep node, reach, grid and field identities separate.</p>
+<p>Raster and RiverSP share SWOT pixel-cloud retrievals. Keep the pass, node, reach, grid and field identities separate.</p>
 <h2>Access and terms</h2>
 <p>The dataset provider explicitly declares CC BY 4.0 in Dataset JSON-LD on its PO.DAAC page, checked 2026-11-15. Retain attribution and any product-specific notices.</p>
 <ul><li><a href="https://podaac.jpl.nasa.gov/dataset/SWOT_L2_HR_Raster_D">Provider documentation</a></li>

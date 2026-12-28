@@ -47,7 +47,9 @@
 <dt>Temporal support</dt><dd>Nominal 3-hourly including interpolation from mostly 6-hour reports; extra fixes possible</dd></dl>
 <h2>Limitations</h2>
 <ul><li>Agency differences, interpolation, provisional data, spurs and duplicate early storms.</li>
-<li>WMO wind/pressure fields are not all interpolated.</li></ul>
+<li>WMO wind/pressure fields are not all interpolated.</li>
+<li>A basin file can contain parts of tracks outside that basin. Keep NA as the North Atlantic code. Preserve the original longitude when normalizing values above 180°.</li>
+<li>Select dates by ISO_TIME in UTC. A Southern Hemisphere season can differ from the calendar year.</li></ul>
 <h3>Shared inputs</h3>
 <p>Agency best tracks are shared with HURDAT2 and can overlap storms used for model calibration; snapshot and source agency matter.</p>
 <h2>Access and terms</h2>

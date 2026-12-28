@@ -1,0 +1,775 @@
+{
+  "scope": "Bytes 0 through 2047 of each compressed NOAA GRIB2 file were requested. One Guam MESH object was only 193 bytes. No cell values were decoded. Sections 0, 3 (template 3.0) and 4 provide the discipline, grid dimensions and spacing, category and parameter. The checked dates describe these files only.",
+  "records": [
+    {
+      "domain": "CONUS",
+      "field": "RadarOnly_QPE_24H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        6
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/RadarOnly_QPE_24H_00.00/20240701/MRMS_RadarOnly_QPE_24H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.623949+00:00",
+      "contentRange": "bytes 0-2047/6301375",
+      "rangeSha256": "57ea34505ca89fbc7f71d99a340ffc714bf9de1add31e1ad008654d65c38131c"
+    },
+    {
+      "domain": "CONUS",
+      "field": "MultiSensor_QPE_24H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        34
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/MultiSensor_QPE_24H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.621950+00:00",
+      "contentRange": "bytes 0-2047/6445830",
+      "rangeSha256": "917bdc061002d0ba7e5487b3a2dba43df5722c72885ebca5911de6509caf6f94"
+    },
+    {
+      "domain": "CONUS",
+      "field": "MultiSensor_QPE_24H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        41
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/MultiSensor_QPE_24H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.605953+00:00",
+      "contentRange": "bytes 0-2047/6133790",
+      "rangeSha256": "465f781290593240e9f1cda3cb91cbb16765d2d10a93fac58f9257e18f05755f"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "RadarOnly_QPE_24H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        6
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/RadarOnly_QPE_24H_00.00/20240701/MRMS_RadarOnly_QPE_24H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.721045+00:00",
+      "contentRange": "bytes 0-2047/568957",
+      "rangeSha256": "5131dc44bb0d2885e1b161bb4d62aa0e2b70fdccacd030132d333f5e9783dce9"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "MultiSensor_QPE_24H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        34
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/MultiSensor_QPE_24H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.822694+00:00",
+      "contentRange": "bytes 0-2047/2491312",
+      "rangeSha256": "580bb07c5d5ad4c7a0b2bc7f812efe4f5279ddd0298150114eb48876b878a59f"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "MultiSensor_QPE_24H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        41
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/MultiSensor_QPE_24H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.748610+00:00",
+      "contentRange": "bytes 0-2047/2479665",
+      "rangeSha256": "bc0fb60da015fe1d841526f15bd481beacd6dbd52aed7fcda6bee17c1f308c03"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "RadarOnly_QPE_24H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        6
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/RadarOnly_QPE_24H_00.00/20240701/MRMS_RadarOnly_QPE_24H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.852242+00:00",
+      "contentRange": "bytes 0-2047/389583",
+      "rangeSha256": "e35889e7b2fee25b753ff22481c2103e360da60a8de200f67d2bdbc4ef241088"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "MultiSensor_QPE_24H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        34
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/MultiSensor_QPE_24H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.850217+00:00",
+      "contentRange": "bytes 0-2047/280503",
+      "rangeSha256": "f2797b3ef3aea61e2bac959c3f84623364f6bb31d981ffd98a7bbb80bdc07798"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "MultiSensor_QPE_24H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        41
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/MultiSensor_QPE_24H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:21.955306+00:00",
+      "contentRange": "bytes 0-2047/286497",
+      "rangeSha256": "852e11b863aedbd381e93616d82379a7a3b15786dcc683ae67110fe4d223c2ee"
+    },
+    {
+      "domain": "GUAM",
+      "field": "RadarOnly_QPE_24H_00.00",
+      "sample": "20201014",
+      "grib2": [
+        209,
+        6,
+        6
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/RadarOnly_QPE_24H_00.00/20201014/MRMS_RadarOnly_QPE_24H_00.00_20201014-220000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:22.009837+00:00",
+      "contentRange": "bytes 0-2047/884135",
+      "rangeSha256": "46e549cc2c3210efafad8931cf72c02b31a8a9a0642eaef08efe284e0ef9e610"
+    },
+    {
+      "domain": "GUAM",
+      "field": "MultiSensor_QPE_24H_Pass1_00.00",
+      "sample": "20201014",
+      "grib2": [
+        209,
+        6,
+        34
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/MultiSensor_QPE_24H_Pass1_00.00/20201014/MRMS_MultiSensor_QPE_24H_Pass1_00.00_20201014-210000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:22.044845+00:00",
+      "contentRange": "bytes 0-2047/676830",
+      "rangeSha256": "f408a3b8036a60a6bbf6a11935dea0bcbdf86fd2dbe794ae3d0da4f9ee4dbd90"
+    },
+    {
+      "domain": "GUAM",
+      "field": "MultiSensor_QPE_24H_Pass2_00.00",
+      "sample": "20201014",
+      "grib2": [
+        209,
+        6,
+        41
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/MultiSensor_QPE_24H_Pass2_00.00/20201014/MRMS_MultiSensor_QPE_24H_Pass2_00.00_20201014-200000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:22.100912+00:00",
+      "contentRange": "bytes 0-2047/675869",
+      "rangeSha256": "abc26b3bd21db016eafff5c63f3a18cd17c7593b9fea8c141f8e9b15c5b68a6f"
+    },
+    {
+      "domain": "CARIB",
+      "field": "RadarOnly_QPE_24H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        6
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/RadarOnly_QPE_24H_00.00/20240701/MRMS_RadarOnly_QPE_24H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:22.159463+00:00",
+      "contentRange": "bytes 0-2047/263964",
+      "rangeSha256": "a403bb7da615bf4198bcd6d6368adb0cba3996c366bb0616c78ec5e0bf1ad312"
+    },
+    {
+      "domain": "CARIB",
+      "field": "MultiSensor_QPE_24H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        34
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/MultiSensor_QPE_24H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:22.189486+00:00",
+      "contentRange": "bytes 0-2047/243277",
+      "rangeSha256": "26554e76121e68c4753d0c2167113b2ddf6bf2204407fb0e91c6204e6fae9560"
+    },
+    {
+      "domain": "CARIB",
+      "field": "MultiSensor_QPE_24H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        41
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/MultiSensor_QPE_24H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_24H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:16:22.241496+00:00",
+      "contentRange": "bytes 0-2047/244164",
+      "rangeSha256": "b385d762904ba32ac5ffa75971f33263ff05047aa0b3624fbc79825d0940943d"
+    },
+    {
+      "domain": "CONUS",
+      "field": "RadarOnly_QPE_01H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        2
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/RadarOnly_QPE_01H_00.00/20240701/MRMS_RadarOnly_QPE_01H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:15.629328+00:00",
+      "contentRange": "bytes 0-2047/1206050",
+      "rangeSha256": "9a1889735929678c3e1212147f68b5ff00faa3afd2e018ad4dfed9c5f291a922"
+    },
+    {
+      "domain": "CONUS",
+      "field": "MultiSensor_QPE_01H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        30
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/MultiSensor_QPE_01H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:15.658863+00:00",
+      "contentRange": "bytes 0-2047/1129181",
+      "rangeSha256": "45461b94372b5c4112e1545065687b7a5995c647f75be1a643e44d719b598543"
+    },
+    {
+      "domain": "CONUS",
+      "field": "MultiSensor_QPE_01H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        37
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/MultiSensor_QPE_01H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:15.670864+00:00",
+      "contentRange": "bytes 0-2047/1039520",
+      "rangeSha256": "0ddcfb3d87a31c613d8c2e8ce4c8e2576a6a4d935e2c4c0ff8742c09d9dae5b0"
+    },
+    {
+      "domain": "CONUS",
+      "field": "MESH_00.50",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        3,
+        28
+      ],
+      "shape_xy": [
+        7000,
+        3500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CONUS/MESH_00.50/20240701/MRMS_MESH_00.50_20240701-000039.grib2.gz",
+      "retrieved": "2026-12-26T20:17:15.875043+00:00",
+      "contentRange": "bytes 0-2047/73818",
+      "rangeSha256": "b577073ddbb0db9f1017014db0e1e8383e245a9ff9512e75062f69cbb80d93e9"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "RadarOnly_QPE_01H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        2
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/RadarOnly_QPE_01H_00.00/20240701/MRMS_RadarOnly_QPE_01H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:15.861044+00:00",
+      "contentRange": "bytes 0-2047/123367",
+      "rangeSha256": "b93a1e286e0e9aab7c73ff9f288b0df440e435e28b797134d6e626395fbdf0b2"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "MultiSensor_QPE_01H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        30
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/MultiSensor_QPE_01H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:15.957563+00:00",
+      "contentRange": "bytes 0-2047/412971",
+      "rangeSha256": "60c26c321ac9c831530200b80cdc7462e6425068b0fb1b82ed620127d4159d92"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "MultiSensor_QPE_01H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        37
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/MultiSensor_QPE_01H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.104077+00:00",
+      "contentRange": "bytes 0-2047/407387",
+      "rangeSha256": "74db36e7da36e6af2194ff175c9c918f9fa5125f10fa8ee1fa29910f6dc68b37"
+    },
+    {
+      "domain": "ALASKA",
+      "field": "MESH_00.50",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        3,
+        28
+      ],
+      "shape_xy": [
+        5000,
+        2200
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/ALASKA/MESH_00.50/20240701/MRMS_MESH_00.50_20240701-000055.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.079075+00:00",
+      "contentRange": "bytes 0-2047/24651",
+      "rangeSha256": "39700105bde23edf88f6943a0330ec3cdee08b480c15506f291f92f76e25c842"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "RadarOnly_QPE_01H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        2
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/RadarOnly_QPE_01H_00.00/20240701/MRMS_RadarOnly_QPE_01H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.172625+00:00",
+      "contentRange": "bytes 0-2047/45993",
+      "rangeSha256": "e853751f2ed0b90cbd93d7b2dc7586e54aeeda37f3ccc5124b4280a4215cca77"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "MultiSensor_QPE_01H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        30
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/MultiSensor_QPE_01H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.352010+00:00",
+      "contentRange": "bytes 0-2047/34463",
+      "rangeSha256": "7a814ffa7ab49b30e53ebbca1f371d26dab8d29a8d3a099ecde617c2f71d3551"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "MultiSensor_QPE_01H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        37
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/MultiSensor_QPE_01H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.383010+00:00",
+      "contentRange": "bytes 0-2047/35493",
+      "rangeSha256": "5e128067f2b3ad1b2eed124fdbe072f9c1b77657a3aef19fba860ab801cb485f"
+    },
+    {
+      "domain": "HAWAII",
+      "field": "MESH_00.50",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        3,
+        28
+      ],
+      "shape_xy": [
+        2600,
+        2200
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/HAWAII/MESH_00.50/20240701/MRMS_MESH_00.50_20240701-000054.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.404007+00:00",
+      "contentRange": "bytes 0-2047/16237",
+      "rangeSha256": "dafd8769b4153932ea5dc853a51e550f873a239eec250c1a59a887c2094d3e56"
+    },
+    {
+      "domain": "CARIB",
+      "field": "RadarOnly_QPE_01H_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        2
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/RadarOnly_QPE_01H_00.00/20240701/MRMS_RadarOnly_QPE_01H_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.587230+00:00",
+      "contentRange": "bytes 0-2047/46645",
+      "rangeSha256": "8a4ef580fd66bd965434b24433794800a83e88af22253a12a461a622bf358607"
+    },
+    {
+      "domain": "CARIB",
+      "field": "MultiSensor_QPE_01H_Pass1_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        30
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/MultiSensor_QPE_01H_Pass1_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass1_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.589234+00:00",
+      "contentRange": "bytes 0-2047/41609",
+      "rangeSha256": "54320bea79e1e5838b4c30a4d82475f34bee5067e93155010341dd3c6d03f23e"
+    },
+    {
+      "domain": "CARIB",
+      "field": "MultiSensor_QPE_01H_Pass2_00.00",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        6,
+        37
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/MultiSensor_QPE_01H_Pass2_00.00/20240701/MRMS_MultiSensor_QPE_01H_Pass2_00.00_20240701-000000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.596235+00:00",
+      "contentRange": "bytes 0-2047/41709",
+      "rangeSha256": "de0e66dc7c9d017af0858857939f07c6cd998f58ced44daceb58b22380d99bf5"
+    },
+    {
+      "domain": "CARIB",
+      "field": "MESH_00.50",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        3,
+        28
+      ],
+      "shape_xy": [
+        3000,
+        1500
+      ],
+      "step_degrees": [
+        0.01,
+        0.01
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/CARIB/MESH_00.50/20240701/MRMS_MESH_00.50_20240701-000054.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.791301+00:00",
+      "contentRange": "bytes 0-2047/9341",
+      "rangeSha256": "ab764cf2e7b70f196f8e9c2f59bf377bde688c437b220266df79f567ae9b3672"
+    },
+    {
+      "domain": "GUAM",
+      "field": "RadarOnly_QPE_01H_00.00",
+      "sample": "20201014",
+      "grib2": [
+        209,
+        6,
+        2
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/RadarOnly_QPE_01H_00.00/20201014/MRMS_RadarOnly_QPE_01H_00.00_20201014-211400.grib2.gz",
+      "retrieved": "2026-12-26T20:17:17.022878+00:00",
+      "contentRange": "bytes 0-2047/118682",
+      "rangeSha256": "6d51275d3ba15bc1331efd08fa0765f17f2fde06b5dee0208e2bd3a9accaa56a"
+    },
+    {
+      "domain": "GUAM",
+      "field": "MultiSensor_QPE_01H_Pass1_00.00",
+      "sample": "20201014",
+      "grib2": [
+        209,
+        6,
+        30
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/MultiSensor_QPE_01H_Pass1_00.00/20201014/MRMS_MultiSensor_QPE_01H_Pass1_00.00_20201014-210000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:16.934847+00:00",
+      "contentRange": "bytes 0-2047/82111",
+      "rangeSha256": "cb60f6ec80f44804c064c05bce9c1d420967826c0594878f146e2a66ab33ab0b"
+    },
+    {
+      "domain": "GUAM",
+      "field": "MultiSensor_QPE_01H_Pass2_00.00",
+      "sample": "20201014",
+      "grib2": [
+        209,
+        6,
+        37
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/MultiSensor_QPE_01H_Pass2_00.00/20201014/MRMS_MultiSensor_QPE_01H_Pass2_00.00_20201014-200000.grib2.gz",
+      "retrieved": "2026-12-26T20:17:17.128429+00:00",
+      "contentRange": "bytes 0-2047/84584",
+      "rangeSha256": "971a2afa2a09a318ac6c698e5cddb6e3d8235e637ecdb873473bdc760fca3418"
+    },
+    {
+      "domain": "GUAM",
+      "field": "MESH_00.50",
+      "sample": "20240701",
+      "grib2": [
+        209,
+        3,
+        28
+      ],
+      "shape_xy": [
+        2000,
+        1800
+      ],
+      "step_degrees": [
+        0.005,
+        0.005
+      ],
+      "url": "https://noaa-mrms-pds.s3.amazonaws.com/GUAM/MESH_00.50/20240701/MRMS_MESH_00.50_20240701-000054.grib2.gz",
+      "retrieved": "2026-12-26T20:17:17.152485+00:00",
+      "contentRange": "bytes 0-192/193",
+      "rangeSha256": "29ebab8be0050456fe94d134a1f0011895297c487c229d35ca704f08980e0920"
+    }
+  ]
+}

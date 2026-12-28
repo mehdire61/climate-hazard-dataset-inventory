@@ -107,6 +107,12 @@
   const screening=()=>root.SiteScreening||(typeof require==='function'?require('./screening.js'):null);
   const copy=value=>JSON.parse(JSON.stringify(value));
   function scopes(query) {return geometry().searchBoxes({...query,radiusKm:0,bufferKm:0});}
+  function nearDateLine(query) {
+    // GFM uses 300 km EQUI7 T3 tiles. One tile diagonal is a warning margin only.
+    // A dateline-crossing scene can be indexed on the opposite side of the world.
+    const margin=Math.hypot(300,300);
+    return geometry().searchBoxes({...query,radiusKm:margin,bufferKm:margin}).some(b=>b[0]===-180||b[2]===180);
+  }
   function overlapsSearchBox(bbox,box) {
     if(!Array.isArray(bbox)||![4,6].includes(bbox.length)||!bbox.every(Number.isFinite))return false;
     const half=bbox.length/2,west=bbox[0],south=bbox[1],east=bbox[half],north=bbox[half+1];
@@ -123,17 +129,24 @@
   function fail(message) {throw new Error(message);}
   async function discover(profile,query,options={}) {
     const errors=screening().validate(query);if(errors.length)fail(errors.join(' '));
-    if(profile.productId!=='cems_gfm'||!Array.isArray(profile.assetKeys))fail('Unknown GFM access profile.');
+    if(profile?.productId!=='cems_gfm'||!Array.isArray(profile.assetKeys)||!profile.assetKeys.length||
+      !profile.assetKeys.every(key=>Object.hasOwn(layerNames,key))||new Set(profile.assetKeys).size!==profile.assetKeys.length)fail('Unknown GFM access profile.');
+    query=copy(query);
     const boxes=scopes(query),key=JSON.stringify({query,assetKeys:profile.assetKeys});
     let state=options.cursor?copy(options.cursor):{version:1,key,scopeIndex:0,token:null,seenTokens:[],seenIds:[],priorScopeIds:[],expected:null,missingAssets:0};
     state.priorScopeIds??=[];
+    state.uncertainFootprints??=0;
+    if(!Number.isSafeInteger(state.uncertainFootprints)||state.uncertainFootprints<0)fail('Invalid GFM footprint count. Start a new search.');
     if(state.version!==1||state.key!==key||!Number.isInteger(state.scopeIndex)||state.scopeIndex<0||state.scopeIndex>=boxes.length||
       !(state.token===null||typeof state.token==='string'&&state.token.length<8192&&!/[\u0000-\u001f]/.test(state.token))||
-      !Array.isArray(state.seenTokens)||!state.seenTokens.every(v=>typeof v==='string')||!Array.isArray(state.seenIds)||!state.seenIds.every(v=>typeof v==='string')||
-      !Array.isArray(state.priorScopeIds)||!state.priorScopeIds.every(v=>typeof v==='string')||
+      ![state.seenTokens,state.seenIds,state.priorScopeIds].every(list=>Array.isArray(list)&&list.every(v=>typeof v==='string'&&v.length>0)&&new Set(list).size===list.length)||
       !(state.expected===null||Number.isSafeInteger(state.expected)&&state.expected>=0)||!Number.isSafeInteger(state.missingAssets)||state.missingAssets<0)fail('This continuation does not belong to the current GFM query. Start a new search.');
-    const files=[],scenes=[],requests=[],notes=['GFM metadata match project envelopes and acquisition dates. Files retain their full tile extent. Check the native masks and valid observations at the project location.'];
-    const result={files,scenes,requests,notes,complete:false,paginationComplete:false,missingAssets:state.missingAssets,cursor:state};
+    if((state.scopeIndex===0&&state.priorScopeIds.length)||
+      (state.token===null?state.expected!==null||state.seenTokens.length||state.seenIds.length:
+        state.seenTokens.at(-1)!==state.token||state.seenTokens.length>state.seenIds.length||state.seenIds.length>=state.expected))
+      fail('The GFM continuation counts or page state are inconsistent. Start a new search.');
+    const files=[],scenes=[],requests=[],notes=['GFM uses project envelopes and acquisition dates. Files retain their full tile extent. Check the native masks and valid observations at the project location.'];
+    const result={files,scenes,requests,notes,unresolvedScenes:[],complete:false,paginationComplete:false,missingAssets:state.missingAssets,cursor:state};
     const controller=new AbortController(),abort=()=>controller.abort();let timedOut=false;
     const timer=setTimeout(()=>{timedOut=true;controller.abort();},options.timeoutMs||25000);
     options.signal?.addEventListener('abort',abort,{once:true});
@@ -141,7 +154,7 @@
       if(options.signal?.aborted){const e=new Error('File search cancelled.');e.name='AbortError';throw e;}
       async function readPage(url){
         const response=await(options.fetchImpl||root.fetch)(url,{signal:controller.signal,credentials:'omit',redirect:'error',headers:{Accept:'application/geo+json, application/json'}});
-        if(!response.ok)fail('GFM returned HTTP '+response.status+'. The search did not complete.');
+        if(!response.ok||response.status!==200)fail('GFM returned HTTP '+response.status+'. The search did not complete.');
         let body;try{body=JSON.parse(await response.text());}catch(_){fail('GFM returned a non-JSON response.');}
         if(body.type!=='FeatureCollection'||!Array.isArray(body.features)||!Array.isArray(body.links)||!Number.isSafeInteger(body.numberMatched)||body.numberMatched<0)fail('GFM metadata have an unexpected structure.');
         if(body.numberReturned!==undefined&&body.numberReturned!==body.features.length)fail('GFM returned-item counts disagree. Completeness is unverified.');
@@ -158,7 +171,7 @@
         body={...retry,features:retry.features.filter(f=>!seen.has(f.id))};
         notes.push('Recovered a short final page by checking the complete set of item IDs against a larger provider response.');
       }
-      const accepted=[],acceptedScenes=[],ids=[],seen=new Set(state.seenIds),priorScopes=new Set(state.priorScopeIds);
+      const accepted=[],acceptedScenes=[],unresolved=[],ids=[],seen=new Set(state.seenIds),priorScopes=new Set(state.priorScopeIds);
       let missingAssets=state.missingAssets;
       for(const item of body.features) {
         const acquiredAt=utcTime(item.properties?.datetime);
@@ -170,6 +183,12 @@
         if(seen.has(item.id))fail('GFM repeated an item across pages. Completeness is unverified.');
         ids.push(item.id);seen.add(item.id);
         if(priorScopes.has(item.id))continue;
+        // Some STAC tiles have a near-global unsplit bbox. It cannot confirm a
+        // local match. Keep the provider record for review, without its files.
+        if(item.bbox[item.bbox.length/2]-item.bbox[0]>180){
+          unresolved.push({itemId:item.id,itemUrl,acquiredAt,bbox:item.bbox});
+          continue;
+        }
         const tile=typeof item.properties.Equi7Tile==='string' && item.properties.Equi7Tile.trim() || null;
         const parentProcessingVersion=typeof item.properties['processing:version']==='string' && item.properties['processing:version'].trim() || null;
         const missingAssetKeys=[];
@@ -177,7 +196,7 @@
         for(const assetKey of profile.assetKeys) {
           const asset=item.assets[assetKey];if(!asset){missingAssets++;missingAssetKeys.push(assetKey);continue;}
           let target;try{target=new URL(asset.href);}catch(_){fail('GFM returned an invalid asset link.');}
-          if(target.protocol!=='https:'||target.hostname!=='data.eodc.eu'||target.username||target.password||!Array.isArray(asset.roles)||!asset.roles.includes('data'))fail('GFM returned an unexpected data asset.');
+          if(target.origin!=='https://data.eodc.eu'||target.username||target.password||!Array.isArray(asset.roles)||!asset.roles.includes('data'))fail('GFM returned an unexpected data asset.');
           accepted.push({id:item.id+'|'+assetKey,name:decodeURIComponent(target.pathname.split('/').pop()),url:target.href,...assetSupport(asset,assetKey,target),
             associatedAcquisitionTime:acquiredAt,parentProcessingVersion,tile,sizeBytes:null,
             checkedAt:new Date().toISOString(),authRequired:false,verificationLabel:'Live STAC metadata link; data pixels have not been inspected.',
@@ -189,19 +208,27 @@
       let nextToken=null;
       if(nextLinks.length) {
         const next=new URL(nextLinks[0].href);
-        if(next.origin+next.pathname!==endpoint||!next.searchParams.has('token')||(nextLinks[0].method&&nextLinks[0].method!=='GET'))fail('GFM returned an unsafe or unsupported continuation.');
+        if(next.origin+next.pathname!==endpoint||next.username||next.password||next.searchParams.getAll('token').length!==1||(nextLinks[0].method&&nextLinks[0].method!=='GET'))fail('GFM returned an unsafe or unsupported continuation.');
         nextToken=next.searchParams.get('token');
         if(!nextToken||nextToken.length>=8192||/[\u0000-\u001f]/.test(nextToken)||state.seenTokens.includes(nextToken)||!ids.length)fail('GFM continuation did not progress.');
       }
       const total=state.seenIds.length+ids.length;
       if(total>body.numberMatched||(!nextToken&&total!==body.numberMatched)||(nextToken&&total>=body.numberMatched))fail('GFM page counts do not establish complete results.');
       files.push(...accepted);scenes.push(...acceptedScenes);
+      result.unresolvedScenes=unresolved;
+      state.uncertainFootprints+=unresolved.length;
+      if(state.uncertainFootprints){
+        result.footprintWarning=state.uncertainFootprints+(state.uncertainFootprints===1?' scene has':' scenes have')+' a bounding box wider than 180°. Check the native tile at the date line. These files are excluded from the download list.';
+      }else if(!body.numberMatched&&!priorScopes.size&&state.scopeIndex===boxes.length-1&&nearDateLine(query)){
+        result.footprintWarning='The GFM index can miss tiles crossing the date line. This empty search cannot rule out scenes here. Check the provider’s native tile index.';
+      }
+      if(result.footprintWarning)notes.push(result.footprintWarning);
       if(acceptedScenes.length&&!accepted.length)notes.push('Matching metadata had no supported final-layer files. This does not establish usable data.');
       result.missingAssets=missingAssets;
       if(missingAssets)notes.push(missingAssets+' requested final-layer asset link(s) were absent from matched STAC items. Listed files are retained; the requested layer set is incomplete even when all metadata pages have been read.');
       if(nextToken)state={...state,token:nextToken,seenTokens:[...state.seenTokens,nextToken],seenIds:[...state.seenIds,...ids],expected:body.numberMatched,missingAssets};
       else if(state.scopeIndex+1<boxes.length)state={...state,scopeIndex:state.scopeIndex+1,token:null,seenTokens:[],seenIds:[],priorScopeIds:[...new Set([...priorScopes,...seen])],expected:null,missingAssets};
-      else {state=null;result.complete=missingAssets===0;result.paginationComplete=true;}
+      else {state=null;result.complete=missingAssets===0&&!result.footprintWarning;result.paginationComplete=true;}
       result.cursor=state;return result;
     } catch(error) {
       result.error={message:timedOut?'GFM file search timed out. Retry this page.':error.message};

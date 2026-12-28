@@ -39,21 +39,23 @@
 <p>Reported event metadata and affected region</p>
 <p><a class="action" href="../index.html#inventory?record=dfo_event_archive">Open full inventory record</a></p>
 <h2>Measurement and coverage</h2>
-<dl><dt>Edition</dt><dd>v0.9.0, January 1985–December 2023, as listed on the current page</dd>
+<dl><dt>Edition</dt><dd>v0.9.0 · Zenodo 19288171</dd>
 <dt>Units</dt><dd>Event-specific attributes</dd>
 <dt>Geographic coverage</dt><dd>Reported flood events worldwide, described by broad affected regions</dd>
-<dt>Period of record</dt><dd>January 1985-December 2023 in the documented v0.9.0 event inventory</dd>
-<dt>Spatial support</dt><dd>Broad affected regions, rather than classified wet pixels</dd>
+<dt>Period of record</dt><dd>The release label covers January 1985 through December 2023. Four records in both files extend into 1–9 January 2024. Check the individual events.</dd>
+<dt>Spatial support</dt><dd>Reported affected regions. A polygon does not identify observed wet or dry pixels.</dd>
 <dt>Temporal support</dt><dd>Event</dd></dl>
 <h2>Limitations</h2>
 <ul><li>Reporting selection and spatial imprecision matter. DFO satellite-derived inundation products are separate products and must be identified individually.</li>
-<li>The live web count includes a 2024 event while the pinned v0.9.0 download is labeled January 1985 through December 2023. Do not transfer the web count to an uninspected download.</li></ul>
+<li>Both the CSV and GeoPackage contain 5,503 matching report IDs and date pairs. Reports 5503–5506 overlap 1–9 January 2024 despite the December 2023 release label. These records do not establish coverage of the rest of January.</li>
+<li>Two EPSG:4326 records have longitudes outside −180° to 180°. Inspect Thailand 5161 and Cuba 5228 before spatial filtering. Do not treat a failed intersection as evidence of no flood.</li></ul>
 <h3>Shared inputs</h3>
 <p>GFD uses DFO event selection. The DFO inventory is not an independent second validation of GFD flood extent.</p>
 <h2>Access and terms</h2>
-<p>CC0 applies to the specifically documented event inventory, not automatically to separate DFO maps.</p>
+<p>The included LICENSE.txt and CITATION.cff identify CC0. Zenodo metadata lists CC BY 4.0 and DataCite lists both. Retain the release citation and verify applicable terms before reuse. Separate flood maps have their own terms.</p>
 <ul><li><a href="https://floodobservatory.colorado.edu/wiki/FloodRecords">Provider documentation</a></li>
-<li><a href="https://doi.org/10.5281/zenodo.19288170">Provider data access</a></li></ul>
+<li><a href="https://doi.org/10.5281/zenodo.19288171">Provider data access</a></li>
+<li><a href="https://api.datacite.org/dois/10.5281/zenodo.19288171">Provider terms</a></li></ul>
 </main>
 <footer>Catalog curated by <a href="https://github.com/mehdire61">Mehdi Rezaeianzadeh</a>. <a href="https://github.com/mehdire61/climate-hazard-dataset-inventory/issues/new?template=case-feedback.yml">Share a use case on GitHub</a></footer>
 </body>

@@ -236,6 +236,10 @@
           try {await retainFailureBody(response,receipt);} catch (error) {if (options.signal?.aborted || error.name === 'AbortError') throw error; receipt.failureBodyUnavailable = true;}
           fail(response.status === 429 ? 'NOAA rate limited metadata checks; remaining candidates were not requested.' : 'NOAA ' + source + ' request failed (HTTP ' + response.status + ').','HTTP_' + response.status);
         }
+        if (response.status !== 200 || response.headers?.get('content-range')) {
+          await response.body?.cancel();
+          fail('NOAA did not return a full ' + source + ' response. No partial metadata were accepted.');
+        }
         const size = response.headers?.get('content-length'); if (size && Number(size) > LIMIT) fail('NOAA metadata response exceeds the size bound.');
         const text = await response.text(); if (text.length > LIMIT) fail('NOAA metadata response exceeds the size bound.');
         aborted(); receipt.textLength = text.length; receipt.outcome = 'received'; return {text,receipt};

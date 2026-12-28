@@ -15,7 +15,7 @@
     if(known)return {areaName:known.properties.name+' (generalized country boundary)',areaSource:{...countries.source,id:known.properties.id,kind:'country',generalized:true,processing:'Geometry matches this build’s bundled country boundary; source attribution restored from the bundle.'}};
     const source = query.areaSource || {};
     const census=source.censusKind||source.kind;
-    if(['county','place'].includes(census)&&typeof source.id==='string'&&/^\d{5}(?:\d{2})?$/.test(source.id)){
+    if(typeof source.id==='string'&&(census==='county'&&/^\d{5}$/.test(source.id)||census==='place'&&/^\d{7}$/.test(source.id))){
       const hash=source.geometrySha256||source.reportedGeometrySha256;
       return {areaName:query.areaName,areaSource:{kind:'project-link',censusKind:census,id:source.id,layer:source.layer,
         reportedGeometrySha256:/^[a-f0-9]{64}$/.test(hash)?hash:null,
@@ -55,8 +55,8 @@
   function validate(value,products,hazards=[]){
     if(!value||value.schema!=='climate-inventory-project/1'||!value.query)throw Error('This is not a supported inventory project file.');
     const raw=value.query,q={mode:raw.mode,start:raw.start,end:raw.end};
-    if(raw.mode==='point')Object.assign(q,{lat:raw.lat,lon:raw.lon,radiusKm:raw.radiusKm});
-    else if(raw.mode==='area')Object.assign(q,{geometry:raw.geometry,areaName:String(raw.areaName||'Project area').slice(0,200),areaSource:raw.areaSource||null,bufferKm:raw.bufferKm});
+    if(raw.mode==='point')Object.assign(q,{lat:raw.lat,lon:raw.lon,radiusKm:raw.radiusKm??100});
+    else if(raw.mode==='area')Object.assign(q,{geometry:raw.geometry,areaName:String(raw.areaName||'Project area').slice(0,200),areaSource:raw.areaSource||null,bufferKm:raw.bufferKm??0});
     else throw Error('Project location type must be point or area.');
     const errors=root.SiteScreening.validate(q);if(errors.length)throw Error(errors.join(' '));
     if(q.mode==='area'){q.geometry=root.SiteGeometry.normalize(q.geometry);Object.assign(q,boundary(q));}

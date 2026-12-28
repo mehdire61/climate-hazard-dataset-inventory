@@ -1,0 +1,902 @@
+{
+  "source": "NASA CMR public metadata",
+  "observed_utc": [
+    "2026-12-26T23:06:54.086342+00:00",
+    "2026-12-26T23:11:30.511714+00:00"
+  ],
+  "successful_receipts": 57,
+  "excluded_413_probes": [
+    "VNP14IMG-hours",
+    "VJ114IMG-hours",
+    "VJ214IMG-hours"
+  ],
+  "streams": {
+    "VNP14IMG": {
+      "id": "C2734202914-LPCLOUD",
+      "version": "002",
+      "platform": [
+        "Suomi-NPP"
+      ],
+      "collection": [
+        "2012-01-17T00:00:00.000Z",
+        "2026-11-02T14:00:00.000Z"
+      ],
+      "earliest_start_granule": [
+        "2012-01-19T02:48:00.000Z",
+        "2012-01-19T02:54:00.000Z"
+      ],
+      "latest_start_granule": [
+        "2026-11-02T13:54:00.000Z",
+        "2026-11-02T14:00:00.000Z"
+      ],
+      "first_example": "VNP14IMG.A2012019.0248.002.2024002130141",
+      "latest_example": "VNP14IMG.A2026306.1354.002.2026307133456",
+      "cmr_records": 1278925,
+      "global_empty_days_inclusive": [
+        [
+          "2012-03-25",
+          "2012-03-25"
+        ],
+        [
+          "2022-07-27",
+          "2022-08-10"
+        ],
+        [
+          "2024-05-31",
+          "2024-06-03"
+        ],
+        [
+          "2024-07-11",
+          "2024-07-15"
+        ],
+        [
+          "2024-07-25",
+          "2024-07-28"
+        ],
+        [
+          "2024-11-04",
+          "2024-11-05"
+        ],
+        [
+          "2026-03-10",
+          "2026-03-12"
+        ],
+        [
+          "2026-04-29",
+          "2026-04-30"
+        ],
+        [
+          "2026-06-02",
+          "2026-06-02"
+        ],
+        [
+          "2026-07-11",
+          "2026-07-16"
+        ],
+        [
+          "2026-08-04",
+          "2026-08-05"
+        ]
+      ]
+    },
+    "VJ114IMG": {
+      "id": "C2734197957-LPCLOUD",
+      "version": "002",
+      "platform": [
+        "NOAA-20"
+      ],
+      "collection": [
+        "2018-01-01T00:00:00.000Z",
+        null
+      ],
+      "earliest_start_granule": [
+        "2018-01-15T10:06:00.000Z",
+        "2018-01-15T10:12:00.000Z"
+      ],
+      "latest_start_granule": [
+        "2026-12-26T17:42:00.000Z",
+        "2026-12-26T17:48:00.000Z"
+      ],
+      "first_example": "VJ114IMG.A2018015.1006.002.2024003093337",
+      "latest_example": "VJ114IMG.A2026360.1742.002.2026360223621",
+      "cmr_records": 762155,
+      "global_empty_days_inclusive": [
+        [
+          "2018-02-22",
+          "2018-02-24"
+        ],
+        [
+          "2018-03-07",
+          "2018-03-07"
+        ],
+        [
+          "2018-03-11",
+          "2018-03-13"
+        ],
+        [
+          "2018-03-28",
+          "2018-03-28"
+        ],
+        [
+          "2018-04-01",
+          "2018-04-02"
+        ],
+        [
+          "2018-04-12",
+          "2018-05-05"
+        ],
+        [
+          "2018-05-07",
+          "2018-06-04"
+        ],
+        [
+          "2023-09-30",
+          "2023-09-30"
+        ],
+        [
+          "2024-02-04",
+          "2024-02-04"
+        ]
+      ]
+    },
+    "VJ214IMG": {
+      "id": "C2831626262-LPCLOUD",
+      "version": "002",
+      "platform": [
+        "NOAA-21"
+      ],
+      "collection": [
+        "2023-02-10T00:00:00.000Z",
+        null
+      ],
+      "earliest_start_granule": [
+        "2023-02-10T00:00:00.000Z",
+        "2023-02-10T00:06:00.000Z"
+      ],
+      "latest_start_granule": [
+        "2026-12-26T17:42:00.000Z",
+        "2026-12-26T17:48:00.000Z"
+      ],
+      "first_example": "VJ214IMG.A2023041.0000.002.2025247171458",
+      "latest_example": "VJ214IMG.A2026360.1742.002.2026360220523",
+      "cmr_records": 382652,
+      "global_empty_days_inclusive": [
+        [
+          "2023-02-24",
+          "2023-02-24"
+        ],
+        [
+          "2024-02-27",
+          "2024-02-28"
+        ],
+        [
+          "2026-01-11",
+          "2026-01-14"
+        ]
+      ]
+    },
+    "SWOT_L2_HR_Raster_D": {
+      "id": "C3233944993-POCLOUD",
+      "version": "D",
+      "platform": [
+        "SWOT"
+      ],
+      "collection": [
+        "2022-12-16T00:00:00.000Z",
+        null
+      ],
+      "earliest_start_granule": [
+        "2023-03-28T22:37:29.608Z",
+        "2023-03-28T22:37:36.990Z"
+      ],
+      "latest_start_granule": [
+        "2026-12-22T23:11:32.430Z",
+        "2026-12-22T23:11:50.148Z"
+      ],
+      "first_example": "SWOT_L2_HR_Raster_100m_UTM35S_N_x_x_x_474_001_107F_20230328T223729_20230328T223736_PGD0_01",
+      "latest_example": "SWOT_L2_HR_Raster_100m_UTM24C_N_x_x_x_060_552_153F_20261222T231132_20261222T231150_PID2_01",
+      "cmr_records": 3021614,
+      "global_empty_days_inclusive": [
+        [
+          "2023-05-20",
+          "2023-05-21"
+        ],
+        [
+          "2023-07-11",
+          "2023-07-25"
+        ],
+        [
+          "2023-08-16",
+          "2023-08-16"
+        ],
+        [
+          "2023-09-22",
+          "2023-09-26"
+        ],
+        [
+          "2024-10-17",
+          "2024-10-17"
+        ]
+      ]
+    },
+    "SWOT_L2_HR_RiverSP_D": {
+      "id": "C3233944997-POCLOUD",
+      "version": "D",
+      "platform": [
+        "SWOT"
+      ],
+      "collection": [
+        "2022-12-16T00:00:00.000Z",
+        null
+      ],
+      "earliest_start_granule": [
+        "2023-03-28T22:37:55.753Z",
+        "2023-03-28T22:38:18.781Z"
+      ],
+      "latest_start_granule": [
+        "2026-12-22T22:28:47.917Z",
+        "2026-12-22T22:36:48.171Z"
+      ],
+      "first_example": "SWOT_L2_HR_RiverSP_Node_474_001_EU_20230328T223755_20230328T223818_PGD0_01",
+      "latest_example": "SWOT_L2_HR_RiverSP_Reach_060_552_NA_20261222T222847_20261222T223648_PID2_01",
+      "cmr_records": 172218,
+      "global_empty_days_inclusive": [
+        [
+          "2023-05-20",
+          "2023-05-21"
+        ],
+        [
+          "2023-07-11",
+          "2023-07-25"
+        ],
+        [
+          "2023-08-16",
+          "2023-08-16"
+        ],
+        [
+          "2023-09-22",
+          "2023-09-26"
+        ],
+        [
+          "2023-12-25",
+          "2023-12-27"
+        ],
+        [
+          "2024-10-17",
+          "2024-10-17"
+        ]
+      ]
+    },
+    "MOD16A2GF": {
+      "id": "C2565791021-LPCLOUD",
+      "version": "061",
+      "platform": [
+        "Terra"
+      ],
+      "collection": [
+        "2000-01-01T00:00:00.000Z",
+        null
+      ],
+      "earliest_start_granule": [
+        "2000-01-01T00:00:00.000Z",
+        "2000-01-08T23:59:59.000Z"
+      ],
+      "latest_start_granule": [
+        "2025-12-27T00:00:00.000Z",
+        "2025-12-31T23:59:59.000Z"
+      ],
+      "first_example": "MOD16A2GF.A2000001.h27v11.061.2020256103439",
+      "latest_example": "MOD16A2GF.A2025361.h27v03.061.2026036031605",
+      "cmr_records": 341596,
+      "global_empty_days_inclusive": []
+    },
+    "Daymet_Daily_V4R1_2129": {
+      "id": "C2532426483-ORNL_CLOUD",
+      "version": "4.1",
+      "platform": [
+        "MODELS"
+      ],
+      "collection": [
+        "1950-01-01T00:00:00.000Z",
+        "2025-12-31T23:59:59.999Z"
+      ],
+      "earliest_start_granule": [
+        "1950-01-01T00:00:00.000Z",
+        "1950-12-31T23:59:59.000Z"
+      ],
+      "latest_start_granule": [
+        "2025-01-01T00:00:00.000Z",
+        "2025-12-31T23:59:59.000Z"
+      ],
+      "first_example": "Daymet_Daily_V4R1.daymet_v4_daily_pr_prcp_1950.nc",
+      "latest_example": "Daymet_Daily_V4R1.daymet_v4_daily_hi_prcp_2025.nc",
+      "cmr_records": 168,
+      "global_empty_days_inclusive": [
+        [
+          "1952-12-31",
+          "1952-12-31"
+        ],
+        [
+          "1956-12-31",
+          "1956-12-31"
+        ],
+        [
+          "1960-12-31",
+          "1960-12-31"
+        ],
+        [
+          "1964-12-31",
+          "1964-12-31"
+        ],
+        [
+          "1968-12-31",
+          "1968-12-31"
+        ],
+        [
+          "1972-12-31",
+          "1972-12-31"
+        ],
+        [
+          "1976-12-31",
+          "1976-12-31"
+        ],
+        [
+          "1980-12-31",
+          "1980-12-31"
+        ],
+        [
+          "1984-12-31",
+          "1984-12-31"
+        ],
+        [
+          "1988-12-31",
+          "1988-12-31"
+        ],
+        [
+          "1992-12-31",
+          "1992-12-31"
+        ],
+        [
+          "1996-12-31",
+          "1996-12-31"
+        ],
+        [
+          "2000-12-31",
+          "2000-12-31"
+        ],
+        [
+          "2004-12-31",
+          "2004-12-31"
+        ],
+        [
+          "2008-12-31",
+          "2008-12-31"
+        ],
+        [
+          "2012-12-31",
+          "2012-12-31"
+        ],
+        [
+          "2016-12-31",
+          "2016-12-31"
+        ],
+        [
+          "2020-12-31",
+          "2020-12-31"
+        ],
+        [
+          "2024-12-31",
+          "2024-12-31"
+        ]
+      ]
+    },
+    "GPM_3IMERGHH": {
+      "id": "C2723754847-GES_DISC",
+      "version": "07",
+      "platform": [
+        "IMERG"
+      ],
+      "collection": [
+        "1998-01-01T00:00:00.000Z",
+        "2025-09-30T23:59:59.999Z"
+      ],
+      "earliest_start_granule": [
+        "1998-01-01T00:00:00.000Z",
+        "1998-01-01T00:29:59.999Z"
+      ],
+      "latest_start_granule": [
+        "2025-09-30T23:30:00.000Z",
+        "2025-09-30T23:59:59.999Z"
+      ],
+      "first_example": "GPM_3IMERGHH.07:3B-HHR.MS.MRG.3IMERG.19980101-S000000-E002959.0000.V07B.HDF5",
+      "latest_example": "GPM_3IMERGHH.07:3B-HHR.MS.MRG.3IMERG.20250930-S233000-E235959.1410.V07B.HDF5",
+      "cmr_records": 486480,
+      "global_empty_days_inclusive": []
+    },
+    "TRMM_3B42": {
+      "id": "C1281704371-GES_DISC",
+      "version": "7",
+      "platform": [
+        "TMPA"
+      ],
+      "collection": [
+        "1997-12-31T00:00:00.000Z",
+        "2019-12-31T23:59:59.000Z"
+      ],
+      "earliest_start_granule": [
+        "1997-12-31T22:30:00.000Z",
+        "1998-01-01T01:29:59.999Z"
+      ],
+      "latest_start_granule": [
+        "2019-12-31T19:30:00.000Z",
+        "2019-12-31T22:29:59.999Z"
+      ],
+      "first_example": "TRMM_3B42.7:3B42.19980101.00.7.HDF",
+      "latest_example": "TRMM_3B42.7:3B42.20191231.21.7.HDF",
+      "cmr_records": 64280,
+      "global_empty_days_inclusive": []
+    },
+    "Global_Landslide_Nowcast": {
+      "id": "C2654319036-GES_DISC",
+      "version": "2.0.0",
+      "platform": [
+        "MODELS"
+      ],
+      "collection": [
+        "2015-04-03T00:00:00.000Z",
+        "2021-02-10T23:59:59.999Z"
+      ],
+      "earliest_start_granule": [
+        "2015-04-03T00:00:00.000Z",
+        "2015-04-04T23:59:59.000Z"
+      ],
+      "latest_start_granule": [
+        "2021-02-09T00:00:00.000Z",
+        "2021-02-10T23:59:59.000Z"
+      ],
+      "first_example": "Global_Landslide_Nowcast.2.0.0:Global_Landslide_Nowcast_v2.0.0_20150403.nc4",
+      "latest_example": "Global_Landslide_Nowcast.2.0.0:Global_Landslide_Nowcast_v2.0.0_20210209.nc4",
+      "cmr_records": 2140,
+      "global_empty_days_inclusive": []
+    },
+    "fire_emissions_v4_R1_1293": {
+      "id": "C2763353619-ORNL_CLOUD",
+      "version": "4.1",
+      "platform": [
+        "MODELS",
+        "TRMM",
+        "Terra",
+        "ERS-1"
+      ],
+      "collection": [
+        "1995-06-01T00:00:00.000Z",
+        "2016-12-31T23:59:59.999Z"
+      ],
+      "earliest_start_granule": [
+        "1995-06-01T00:00:00.000Z",
+        "2016-12-31T00:00:00.000Z"
+      ],
+      "latest_start_granule": [
+        "2016-12-01T00:00:00.000Z",
+        "2016-12-31T00:00:00.000Z"
+      ],
+      "first_example": "fire_emissions_v4_R1.GFED4_Emission_Factors.csv",
+      "latest_example": "fire_emissions_v4_R1.GFED4.0_MQ_201612_BA.hdf",
+      "cmr_records": 5952,
+      "global_empty_days_inclusive": []
+    }
+  },
+  "viirs": {
+    "combined_missing_days": [
+      [
+        "2012-03-25",
+        "2012-03-25"
+      ]
+    ],
+    "VJ214IMG_same_swath_two_production_times": [
+      "VJ214IMG.A2023049.0000.002.2025247183024",
+      "VJ214IMG.A2023049.0000.002.2025338213531"
+    ],
+    "prior_swath_ending_at_query_start": [
+      "2023-08-07T23:54:00.000Z",
+      "2023-08-08T00:00:00.000Z"
+    ]
+  },
+  "river_processing_samples": {
+    "PGD0": {
+      "hits": 88591,
+      "first": "SWOT_L2_HR_RiverSP_Node_474_001_EU_20230328T223755_20230328T223818_PGD0_01"
+    },
+    "PID0": {
+      "hits": 78369,
+      "first": "SWOT_L2_HR_RiverSP_Reach_032_223_AF_20250505T233927_20250505T234233_PID0_02"
+    },
+    "PID2": {
+      "hits": 4890,
+      "first": "SWOT_L2_HR_RiverSP_Reach_059_130_AR_20261116T234642_20261116T235211_PID2_01"
+    }
+  },
+  "other_RiverSP_records_unclassified": 368,
+  "gpm_cmr_versions": [
+    "07"
+  ],
+  "gfed": {
+    "GFED-MQ-first": {
+      "hits": 259,
+      "first_returned": "fire_emissions_v4_R1.GFED4.0_MQ_199506_BA.hdf",
+      "interval": [
+        "1995-06-01T00:00:00.000Z",
+        "1995-06-30T00:00:00.000Z"
+      ]
+    },
+    "GFED-MQ-last": {
+      "hits": 259,
+      "first_returned": "fire_emissions_v4_R1.GFED4.0_MQ_201612_BA.hdf",
+      "interval": [
+        "2016-12-01T00:00:00.000Z",
+        "2016-12-31T00:00:00.000Z"
+      ]
+    },
+    "GFED-DQ-first": {
+      "hits": 5631,
+      "first_returned": "fire_emissions_v4_R1.GFED4.0_DQ_2000214_BA.hdf",
+      "interval": [
+        "2000-08-01T00:00:00.000Z",
+        "2000-08-01T00:00:00.000Z"
+      ]
+    },
+    "GFED-DQ-last": {
+      "hits": 5631,
+      "first_returned": "fire_emissions_v4_R1.GFED4.0_DQ_2015365_BA.hdf",
+      "interval": [
+        "2015-12-31T00:00:00.000Z",
+        "2015-12-31T00:00:00.000Z"
+      ]
+    },
+    "GFED-annual": {
+      "hits": 19,
+      "first_returned": "fire_emissions_v4_R1.GFED4.1s_1997.hdf5",
+      "interval": [
+        "1997-01-01T00:00:00.000Z",
+        "1997-12-31T00:00:00.000Z"
+      ]
+    },
+    "GFED-tables": {
+      "hits": 41,
+      "first_returned": "fire_emissions_v4_R1.GFED4.1s_CH4.txt",
+      "interval": [
+        "1997-01-01T00:00:00.000Z",
+        "2015-12-31T00:00:00.000Z"
+      ]
+    },
+    "unfiltered_2016": [
+      "fire_emissions_v4_R1.GFED4_Emission_Factors.csv",
+      "fire_emissions_v4_R1.GFED4_Emission_Factors_Summary.csv",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201601_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201602_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201603_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201604_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201605_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201606_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201607_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201608_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201609_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201610_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201611_BA.hdf",
+      "fire_emissions_v4_R1.GFED4.0_MQ_201612_BA.hdf"
+    ]
+  },
+  "limits": "Granule metadata only. Global daily presence may be partial, repeated, a closing bound or a support file. No local validity or measurement completeness inferred.",
+  "requests": {
+    "collections": {
+      "url": "https://cmr.earthdata.nasa.gov/search/collections.json?page_size=20&concept_id%5B%5D=C2734202914-LPCLOUD&concept_id%5B%5D=C2734197957-LPCLOUD&concept_id%5B%5D=C2831626262-LPCLOUD&concept_id%5B%5D=C3233944993-POCLOUD&concept_id%5B%5D=C3233944997-POCLOUD&concept_id%5B%5D=C2565791021-LPCLOUD&concept_id%5B%5D=C2532426483-ORNL_CLOUD&concept_id%5B%5D=C2723754847-GES_DISC&concept_id%5B%5D=C1281704371-GES_DISC&concept_id%5B%5D=C2654319036-GES_DISC&concept_id%5B%5D=C2763353619-ORNL_CLOUD",
+      "sha256": "d30de37b90cf9482181994aef3133e13d9fdb8c55aa4fe2d3ecc1acbf33417b1",
+      "observedAt": "2026-12-26T23:06:54.086342+00:00"
+    },
+    "Daymet-1980": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2532426483-ORNL_CLOUD&readable_granule_name=%2Aprcp%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true&page_size=4&sort_key=start_date&temporal=1980-01-01T00%3A00%3A00Z%2C1980-01-01T23%3A59%3A59.999Z",
+      "sha256": "657b7e66e8254b0a10bbd2322ef9df68497e162bc722aa3e72dd5243e083a390",
+      "observedAt": "2026-12-26T23:08:47.826381+00:00"
+    },
+    "Daymet_Daily_V4R1_2129-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2532426483-ORNL_CLOUD&readable_granule_name=%2Aprcp%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true&page_size=4&sort_key=start_date",
+      "sha256": "02640c4ede4ee1c2073c79db408016cf40f58fb97b6c2e4f1d8c0d0aac6f701f",
+      "observedAt": "2026-12-26T23:06:56.504479+00:00"
+    },
+    "Daymet_Daily_V4R1_2129-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2532426483-ORNL_CLOUD&readable_granule_name=%2Aprcp%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true&page_size=4&sort_key=-start_date",
+      "sha256": "afe53dc60d503277735f90e46dd46ee3ee9b0e51d0b8890405223fc9e96b3653",
+      "observedAt": "2026-12-26T23:06:56.640853+00:00"
+    },
+    "Daymet_Daily_V4R1_2129-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2532426483-ORNL_CLOUD&readable_granule_name=%2Aprcp%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true&start_date=1950-01-01T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "d22ae57366483ef7fb87eb72b569df517fc0b2b6e86c71574efd56cf75226c05",
+      "observedAt": "2026-12-26T23:06:57.569411+00:00"
+    },
+    "fire_emissions_v4_R1_1293-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=4&sort_key=start_date",
+      "sha256": "54d094442c3bab612b91add2fe75f18b7c666f40e7ee1e2f7ab7f60e2cecf656",
+      "observedAt": "2026-12-26T23:06:57.755984+00:00"
+    },
+    "fire_emissions_v4_R1_1293-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=4&sort_key=-start_date",
+      "sha256": "35a7d47a78141e1a459f036f7f4bfd33fa08a97949b04912f06aae101df25b40",
+      "observedAt": "2026-12-26T23:06:57.848586+00:00"
+    },
+    "fire_emissions_v4_R1_1293-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2763353619-ORNL_CLOUD&start_date=1997-01-01T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "a16d25e6347763f5d541c222dfb62bc90397be10cbd828e4ff1b02f37c514849",
+      "observedAt": "2026-12-26T23:06:57.918670+00:00"
+    },
+    "GFED-2016": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=16&sort_key=start_date&temporal=2016-01-01T00%3A00%3A00Z%2C2016-12-31T23%3A59%3A59.999Z",
+      "sha256": "29351d34abf990a9e299bb396084a55baca3bd7901e0b86ac89e704216c37487",
+      "observedAt": "2026-12-26T23:10:34.327061+00:00"
+    },
+    "GFED-annual": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=25&sort_key=start_date&readable_granule_name=%2AGFED4.1s%2A.hdf5&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "fc35feaf29575e18aade1e20cd9de94cd737d8f9652a2934519797bdab2a863f",
+      "observedAt": "2026-12-26T23:08:45.633116+00:00"
+    },
+    "GFED-DQ-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=1&sort_key=start_date&readable_granule_name=%2AGFED4.0_DQ%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "b86c6ef316ed2d710b1258eb4549bff6a2326b6af4d7384c5bc95fc972ade40e",
+      "observedAt": "2026-12-26T23:08:46.981827+00:00"
+    },
+    "GFED-DQ-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=1&sort_key=-start_date&readable_granule_name=%2AGFED4.0_DQ%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "e49a46fb0681a290069053cee4c26a5661bddf8e68fb6a4d5a52569b6e48c4a6",
+      "observedAt": "2026-12-26T23:08:47.650670+00:00"
+    },
+    "GFED-early": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=22&sort_key=start_date&temporal=1995-06-01T00%3A00%3A00Z%2C1996-12-31T23%3A59%3A59.999Z",
+      "sha256": "3b40dc3c3a9d4b082d0bd17b9baa7818914b4068cb30497dccaa2e5c95f4c859",
+      "observedAt": "2026-12-26T23:08:47.081536+00:00"
+    },
+    "GFED-MQ-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=1&sort_key=start_date&readable_granule_name=%2AGFED4.0_MQ%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "97d08cca5a9e1a28e8faa5ca6693a0351382434489cd240067b03b55b5d1e3a6",
+      "observedAt": "2026-12-26T23:08:46.086053+00:00"
+    },
+    "GFED-MQ-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=1&sort_key=-start_date&readable_granule_name=%2AGFED4.0_MQ%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "d829f7a0e18ff565ca2d2133922ac8258afdd23e37493815fe791670bfc7fd26",
+      "observedAt": "2026-12-26T23:08:46.507040+00:00"
+    },
+    "GFED-tables": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=2&sort_key=start_date&readable_granule_name=%2AGFED4.1s%2A.txt&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "f85a462793214f870e66664aa4df2924d7e9c28b0f91b6ba3de0b27a02844247",
+      "observedAt": "2026-12-26T23:10:07.490516+00:00"
+    },
+    "Global_Landslide_Nowcast-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2654319036-GES_DISC&page_size=1&sort_key=start_date",
+      "sha256": "de996f96798b0f9c1b639912fffc108277a64228559d5d7614f410eb44256715",
+      "observedAt": "2026-12-26T23:06:57.620447+00:00"
+    },
+    "Global_Landslide_Nowcast-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2654319036-GES_DISC&page_size=1&sort_key=-start_date",
+      "sha256": "e20d704ee31d5ca02ae1f15e1799c8c3d8457d5cee6c00a266ef7e413f546c03",
+      "observedAt": "2026-12-26T23:06:57.668518+00:00"
+    },
+    "Global_Landslide_Nowcast-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2654319036-GES_DISC&start_date=2015-04-03T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "5f51d1a19d18bd526139db319d559f3fefe35b126fecfb66aca61f504542c392",
+      "observedAt": "2026-12-26T23:06:57.752033+00:00"
+    },
+    "GPM-versions": {
+      "url": "https://cmr.earthdata.nasa.gov/search/collections.json?short_name=GPM_3IMERGHH&page_size=10",
+      "sha256": "308e46dc676d3194f2746f4d2a442ab2b3b61c7b2feb5ac79e9ccfd54f059889",
+      "observedAt": "2026-12-26T23:11:30.511714+00:00"
+    },
+    "GPM_3IMERGHH-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2723754847-GES_DISC&page_size=1&sort_key=start_date",
+      "sha256": "9592e7e6db022e254867dbdd6c9d9d5979c101da400dbade21a6dea0ef7137cb",
+      "observedAt": "2026-12-26T23:06:56.748710+00:00"
+    },
+    "GPM_3IMERGHH-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2723754847-GES_DISC&page_size=1&sort_key=-start_date",
+      "sha256": "15d1e8ab4003eda34e6c92e9fbd34ca928cdc0c5a96c59e36ece773ad86d923f",
+      "observedAt": "2026-12-26T23:06:56.876337+00:00"
+    },
+    "GPM_3IMERGHH-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2723754847-GES_DISC&start_date=1998-01-01T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "64ccaeb9c5a529ef64e56a9e098fc4a27141c2b84270dc827b01262be2455773",
+      "observedAt": "2026-12-26T23:06:57.115000+00:00"
+    },
+    "MOD16A2GF-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565791021-LPCLOUD&page_size=1&sort_key=start_date",
+      "sha256": "0da066c478f754bf4a2df6e4281ddadde591819312566d5c6e1cd1dba0bebd41",
+      "observedAt": "2026-12-26T23:06:55.461152+00:00"
+    },
+    "MOD16A2GF-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565791021-LPCLOUD&page_size=1&sort_key=-start_date",
+      "sha256": "4afafed90dc3cf6983570f18f7c444dca96798c1fa8ee3b11131fbc6b9965310",
+      "observedAt": "2026-12-26T23:06:55.510214+00:00"
+    },
+    "MOD16A2GF-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2565791021-LPCLOUD&start_date=2000-01-01T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "3f95a588122918e07a7d9e2ef709be8ddeada9f3a3bcbe44ec085ff923d33b7d",
+      "observedAt": "2026-12-26T23:06:55.617655+00:00"
+    },
+    "Raster-early": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944993-POCLOUD&page_size=1&sort_key=start_date&temporal=2022-12-16T00%3A00%3A00Z%2C2023-03-27T23%3A59%3A59.999Z",
+      "sha256": "22316aeb3336433d9c4db4e25ef9df567af2bdf50e5f335caa55f278a1356beb",
+      "observedAt": "2026-12-26T23:08:48.049643+00:00"
+    },
+    "Raster-xmas": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944993-POCLOUD&page_size=1&sort_key=start_date&temporal=2023-12-25T00%3A00%3A00Z%2C2023-12-27T23%3A59%3A59.999Z",
+      "sha256": "6a63579aab93033b6b4ee45a11b007d070ab68ce579a8d88b7aaec2f1802202c",
+      "observedAt": "2026-12-26T23:08:48.012105+00:00"
+    },
+    "RiverSP-early": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=1&sort_key=start_date&temporal=2022-12-16T00%3A00%3A00Z%2C2023-03-27T23%3A59%3A59.999Z",
+      "sha256": "7d60a42c0e1fbf911e099b8b300204a13c7ec5e1dfaa32341f8745e85e70520c",
+      "observedAt": "2026-12-26T23:08:48.135193+00:00"
+    },
+    "RiverSP-PGD0": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=2&sort_key=start_date&readable_granule_name=%2A_PGD0_%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "c31659a4029ff9f1915e494c0955277057f691fc2926fb06648c30050b7c6485",
+      "observedAt": "2026-12-26T23:09:01.584766+00:00"
+    },
+    "RiverSP-PID0": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=2&sort_key=start_date&readable_granule_name=%2A_PID0_%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "39745dbe6d4c81252de84a211f584d42d309c70c16670f2c1fd3dffedddd941b",
+      "observedAt": "2026-12-26T23:08:58.145253+00:00"
+    },
+    "RiverSP-PID2": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=2&sort_key=start_date&readable_granule_name=%2A_PID2_%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+      "sha256": "1db0ca15c3774781c5680a682a868e9d8793ad60f07f2d0ffada9057ea0fc374",
+      "observedAt": "2026-12-26T23:09:10.731662+00:00"
+    },
+    "RiverSP-xmas": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=1&sort_key=start_date&temporal=2023-12-25T00%3A00%3A00Z%2C2023-12-27T23%3A59%3A59.999Z",
+      "sha256": "2bb7cdfc11f2ec72f087a3cbcc68504c0ce133578c78caa69876abca45fcb30a",
+      "observedAt": "2026-12-26T23:08:48.240839+00:00"
+    },
+    "SWOT_L2_HR_Raster_D-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944993-POCLOUD&page_size=4&sort_key=start_date",
+      "sha256": "19f53297108ab8c8ea929323a14d6ef11364a1916ff031839df5cf4ca1615e3e",
+      "observedAt": "2026-12-26T23:06:55.065843+00:00"
+    },
+    "SWOT_L2_HR_Raster_D-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944993-POCLOUD&page_size=4&sort_key=-start_date",
+      "sha256": "5a2a84ef4a14c860feae4ae78e21082051efe2f8136e1a5dcaf72fccd365dc68",
+      "observedAt": "2026-12-26T23:06:55.123470+00:00"
+    },
+    "SWOT_L2_HR_Raster_D-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C3233944993-POCLOUD&start_date=2022-12-16T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "b7a4ec81b459ec81f26c3c11cc4b0e0c07bd0f72d5d19c8735287422ab8f67e8",
+      "observedAt": "2026-12-26T23:06:55.297121+00:00"
+    },
+    "SWOT_L2_HR_RiverSP_D-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=4&sort_key=start_date",
+      "sha256": "2667a371e8b42becb153934284e29b3e2bc0397060fef7ebe6403d6fcee54fe0",
+      "observedAt": "2026-12-26T23:06:55.245592+00:00"
+    },
+    "SWOT_L2_HR_RiverSP_D-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3233944997-POCLOUD&page_size=4&sort_key=-start_date",
+      "sha256": "25c5dbc238caa1305482dd3f36e1f44d19395620db81f49909352e96384d4068",
+      "observedAt": "2026-12-26T23:06:55.351130+00:00"
+    },
+    "SWOT_L2_HR_RiverSP_D-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C3233944997-POCLOUD&start_date=2022-12-16T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "00b763023c3523eb9f220e721f25a67e2e152e3772445b29d2157ebda22bba3b",
+      "observedAt": "2026-12-26T23:06:55.406660+00:00"
+    },
+    "TRMM_3B42-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&page_size=1&sort_key=start_date",
+      "sha256": "49aa7ce292e9f4d46456722d1639e86de0c11956bebe5e24c0982699fe1cba07",
+      "observedAt": "2026-12-26T23:06:57.229043+00:00"
+    },
+    "TRMM_3B42-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&page_size=1&sort_key=-start_date",
+      "sha256": "3b187a3821e202b96c1349ceb6af7c33ae99f2dec72ec8491d716094fc161de7",
+      "observedAt": "2026-12-26T23:06:57.339360+00:00"
+    },
+    "TRMM_3B42-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C1281704371-GES_DISC&start_date=1997-12-31T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "2a80649ab1a04b8a3f591699dacc205f38b83493d99a0016beec5e93fe1fc0c3",
+      "observedAt": "2026-12-26T23:06:57.534257+00:00"
+    },
+    "VJ114IMG-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734197957-LPCLOUD&page_size=1&sort_key=start_date",
+      "sha256": "2545b6b2021576172fc716e432e8131e02ca2e252da610fdd4173f9a5ecc324f",
+      "observedAt": "2026-12-26T23:06:54.451821+00:00"
+    },
+    "VJ114IMG-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734197957-LPCLOUD&page_size=1&sort_key=-start_date",
+      "sha256": "fa1c6ae9e6aaaf86f422781bfeed59c587e8380f545e008542e8eabe78a69c04",
+      "observedAt": "2026-12-26T23:06:54.565400+00:00"
+    },
+    "VJ114IMG-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2734197957-LPCLOUD&start_date=2018-01-15T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "c12ee63c4a9bdea88ff2394cd792692ebcc5f89a7d9e1f3a0a5e0394c39c8cb0",
+      "observedAt": "2026-12-26T23:06:54.827589+00:00"
+    },
+    "VJ2-control": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&page_size=6&sort_key=start_date&temporal=2023-02-18T00%3A00%3A00Z%2C2023-02-18T23%3A59%3A59.999Z",
+      "sha256": "135e490b3fa4b9ff56d94b598a38078dffae9b108ce2b40075dd0d0e75cbd4f0",
+      "observedAt": "2026-12-26T23:10:06.959160+00:00"
+    },
+    "VJ2-control2": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&page_size=6&sort_key=start_date&temporal=2023-08-08T00%3A00%3A00Z%2C2023-08-08T23%3A59%3A59.999Z",
+      "sha256": "af701344a2bc759174b44da59200c7f668801884ad388e2fb73deab0e162f556",
+      "observedAt": "2026-12-26T23:10:07.072606+00:00"
+    },
+    "VJ2-sample": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&page_size=6&sort_key=start_date&temporal=2023-02-10T00%3A00%3A00Z%2C2023-02-10T23%3A59%3A59.999Z",
+      "sha256": "f23c565370cbe65793d252fcf8c8a71f4e9ce6b72bddea4c38b1b2bb8572f932",
+      "observedAt": "2026-12-26T23:08:47.917460+00:00"
+    },
+    "VJ214IMG-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&page_size=1&sort_key=start_date",
+      "sha256": "3ade1dc52ed5b2a2186ab00f70d2f4b06def9b84195f42459b692099868f3584",
+      "observedAt": "2026-12-26T23:06:54.851609+00:00"
+    },
+    "VJ214IMG-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&page_size=1&sort_key=-start_date",
+      "sha256": "fdc553e9fbb00827237a5c8a61926714229f67d7e6acf4b10762f9b6f747e73d",
+      "observedAt": "2026-12-26T23:06:54.972316+00:00"
+    },
+    "VJ214IMG-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2831626262-LPCLOUD&start_date=2023-02-10T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "980e5a092517d4fe3f6a5a85c19c60bbcc798a1ca198ffb26df83290bba051b2",
+      "observedAt": "2026-12-26T23:06:55.006834+00:00"
+    },
+    "VNP-after": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&page_size=1&sort_key=start_date&temporal=2026-11-03T00%3A00%3A00Z%2C2026-12-26T23%3A59%3A59.999Z",
+      "sha256": "75c6d2accf484673deaa1657c15050d7db656b60837bb0fec0be0be4053054a6",
+      "observedAt": "2026-12-26T23:08:47.847906+00:00"
+    },
+    "VNP-gap-hours": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2734202914-LPCLOUD&start_date=2012-03-23T00%3A00%3A00Z&end_date=2012-03-28T00%3A00%3A00Z&interval=hour",
+      "sha256": "f5f5731f56a3f94da3c67aa4f7a616e89e5f660ad39c7a4241828c4cb956532f",
+      "observedAt": "2026-12-26T23:10:51.432243+00:00"
+    },
+    "VNP-gap": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&page_size=1&sort_key=start_date&temporal=2012-03-25T00%3A00%3A00Z%2C2012-03-25T23%3A59%3A59.999Z",
+      "sha256": "8e1422ab8f8cd2f298a8ca2d29acbdfc58eef044cebc2f4e0c9fd31af3643ed8",
+      "observedAt": "2026-12-26T23:08:47.755291+00:00"
+    },
+    "VNP14IMG-first": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&page_size=1&sort_key=start_date",
+      "sha256": "43014eef8d5f4a30eeb4c86c0c9c68ea214e061186b7a64658a3b76edd5a9de3",
+      "observedAt": "2026-12-26T23:06:54.232223+00:00"
+    },
+    "VNP14IMG-last": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&page_size=1&sort_key=-start_date",
+      "sha256": "d93f8a2be9c2dd50a2b8613ec3410af9ebc6d54698ed93e9207ed1714e1b3e90",
+      "observedAt": "2026-12-26T23:06:54.284776+00:00"
+    },
+    "VNP14IMG-timeline": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2734202914-LPCLOUD&start_date=2012-01-19T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+      "sha256": "dee65df13668fb41236622bf8698d93c86f885b173067138add0628e66dc6ddc",
+      "observedAt": "2026-12-26T23:06:54.739014+00:00"
+    },
+    "gfed": {
+      "url": "https://data.ornldaac.earthdata.nasa.gov/public/global_vegetation/fire_emissions_v4_R1/comp/fire_emissions_v4_R1.pdf",
+      "sha256": "74532649cf7f1a3c1db3b14ac17481bc5230cd345927cfdfe147c698c2d93ae4",
+      "observedAt": "2026-12-26T23:15:15.398352+00:00"
+    },
+    "nldas-1979-01-01": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=1979-01-01T00%3A00%3A00Z%2C1979-01-02T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "sha256": "84315fd14ac3b5c374722baece8b8b6f026895bc4acc57f542ed30809afbf862",
+      "observedAt": "2026-12-26T23:15:13.962935+00:00"
+    },
+    "nldas-2020-02-29": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=2020-02-29T00%3A00%3A00Z%2C2020-03-01T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "sha256": "942c7b394c953ed957f193ae2a69645a67b8a3c7f69882c6e99a3863e0e09de3",
+      "observedAt": "2026-12-26T23:15:14.003933+00:00"
+    },
+    "nldas-2020-12-31": {
+      "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=2020-12-31T00%3A00%3A00Z%2C2021-01-01T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+      "sha256": "7c39e220d848f260066fae2fc0d5b872c618ece870771ca98ed547e3da4b7967",
+      "observedAt": "2026-12-26T23:15:14.021937+00:00"
+    },
+    "swot": {
+      "url": "https://www.aviso.altimetry.fr/fileadmin/documents/data/tools/SWOT_VersionD2_KaRIn_Products_Release_Note_20261120.pdf",
+      "sha256": "3f483b06324ebb8e947a1a818de93d90dbcc1b8757357df6b0fcb27cc81fc38a",
+      "observedAt": "2026-12-26T23:15:15.962121+00:00"
+    }
+  }
+}

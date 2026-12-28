@@ -67,6 +67,7 @@ module.exports=async function compareKept(browser,base,download){
     await panel.locator('path[data-curve=b]').waitFor({state:'attached'});
     assert.equal(await panel.locator('path[data-curve]').count(),2);
     assert.match(await panel.locator('.kc-report').innerText(),/480 paired UTC timestamps.*0\.783 m/s);
+    assert.match(await panel.locator('table').innerText(),/Inferred heights\s+6\s+6/);
     assert.match(await panel.locator('output').innerText(),/2012-10-30 01:24 UTC.*3\.501 m.*4\.284 m/s);
     await panel.locator('summary').click();
     assert.equal(await btn('Side by side').evaluate(el=>{

@@ -144,6 +144,21 @@
     return geometryApi;
   }
   function boxes(q) { return geometry().searchBoxes(q); }
+  // Both remote indexes can return zero for a zero-width box. NCEI can also
+  // omit stations exactly on an edge. Only widen the directory request, never
+  // the local point distance or polygon tests in choose().
+  const metadataPaddingDegrees = 1e-7;
+  function directoryBoxes(q) {
+    const pad=metadataPaddingDegrees, bounds=boxes(q);
+    const requests=bounds.map(([w,s,e,n])=>[Math.max(-180,w-pad),Math.max(-90,s-pad),Math.min(180,e+pad),Math.min(90,n+pad)]);
+    // A box ending at the antimeridian must also find the equivalent sign.
+    if(bounds.length===1){
+      const [w,,e]=bounds[0], [,s,,n]=requests[0];
+      if(w===-180 && e<180)requests.push([180-pad,s,180,n]);
+      if(e===180 && w>-180)requests.push([-180,s,-180+pad,n]);
+    }
+    return requests;
+  }
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function canonical(value) {
     if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
@@ -213,6 +228,7 @@
       let rawText;
       try {rawText=new TextDecoder('utf-8',{fatal:true}).decode(rawBytes);} catch (_) {fail('Provider response contains invalid UTF-8. No observations were accepted or silently repaired.','SCHEMA');}
       const receipt = { url: requestUrl, retrievedAt: new Date().toISOString(), httpStatus: response.status, contentType: response.headers.get('content-type') || (stationFile ? 'text/plain' : 'application/json') };
+      if (expectedBase===ENDPOINTS.ghcnSearch || expectedBase===ENDPOINTS.usgsSeries) receipt.metadataPaddingDegrees=metadataPaddingDegrees;
       if (stationFile) {receipts.push(receipt); return {rawText, rawBytes, receipt};}
       let data;
       try { data = JSON.parse(rawText); } catch (_) { fail('Provider returned an unreadable response instead of JSON. No data were accepted.', 'SCHEMA'); }
@@ -320,7 +336,7 @@
       !Array.isArray(s.seenTokens) || !s.seenTokens.every(t => typeof t === 'string') ||
       !Array.isArray(s.seenRecords) || !s.seenRecords.every(t => typeof t === 'string') ||
       new Set(s.seenRecords).size !== s.seenRecords.length || s.seenRecords.length !== s.offset ||
-      !(s.expectedCount === null ? s.offset === 0 : Number.isSafeInteger(s.expectedCount) && s.expectedCount >= s.offset)) fail('The continuation belongs to a different query/provider or is invalid. Start a new station lookup.', 'CURSOR');
+      !(s.expectedCount === null ? s.offset === 0 || productId === 'usgs_streamflow' && s.token !== null : Number.isSafeInteger(s.expectedCount) && s.expectedCount >= s.offset)) fail('The continuation belongs to a different query/provider or is invalid. Start a new station lookup.', 'CURSOR');
     return s;
   }
   function advanceBox(state) { state.boxIndex++; state.offset = 0; state.token = null; state.seenRecords = []; state.expectedCount = null; }
@@ -423,6 +439,8 @@
       fail('Expected a USGS FeatureCollection with features and links arrays; completeness is unresolved.', 'SCHEMA');
     if (Object.hasOwn(data, 'numberReturned') && (!Number.isSafeInteger(data.numberReturned) || data.numberReturned !== data.features.length))
       fail('USGS numberReturned differs from the feature count.', 'SCHEMA');
+    if (Object.hasOwn(data,'numberMatched') && (!Number.isSafeInteger(data.numberMatched) || data.numberMatched < 0))
+      fail('USGS returned an invalid numberMatched count.', 'SCHEMA');
     if (data.features.some(f => !f || typeof f !== 'object' || Array.isArray(f)) ||
         data.links.some(l => !l || typeof l.rel !== 'string' || typeof l.href !== 'string' || !l.href))
       fail('USGS returned an invalid feature or pagination link.', 'SCHEMA');
@@ -456,11 +474,13 @@
   }
   function usgsCandidates(data) {
     validateUSGSCollection(data);
-    const stations = []; let unlocatedRecords = 0;
+    const stations = []; let unlocatedRecords = 0, malformedRecords = 0;
     for (const f of data.features) {
       if (!f || !f.properties) fail('USGS returned malformed time-series metadata.', 'SCHEMA');
       const p = f.properties, c = f.geometry?.coordinates;
-      if (p.parameter_code !== '00060' || p.statistic_id !== '00003' || !/^USGS-\d{8,15}$/.test(p.monitoring_location_id)) continue;
+      if (![p.parameter_code,p.statistic_id,p.monitoring_location_id].every(v=>typeof v==='string' && v.trim())) { malformedRecords++; continue; }
+      if (p.parameter_code !== '00060' || p.statistic_id !== '00003') continue;
+      if (!/^USGS-\d{8,15}$/.test(p.monitoring_location_id)) { malformedRecords++; continue; }
       if (p.computation_period_identifier && p.computation_period_identifier !== 'Daily') continue;
       if (!coordinates(c)) { unlocatedRecords++; continue; }
       const start = usgsDailyDate(p.begin), end = usgsDailyDate(p.end);
@@ -469,7 +489,7 @@
         unit:p.unit_of_measure||null,primary:p.primary||null};
       stations.push({ id: p.monitoring_location_id, name: p.monitoring_location_id, lat: Number(c[1]), lon: Number(c[0]), start, end, seriesMetadata:[series], note: start && end ? '' : 'Incomplete USGS record dates. Check the series for overlap.' });
     }
-    return { stations, unlocatedRecords };
+    return { stations, unlocatedRecords, malformedRecords };
   }
   // A successful metadata response can have neither a station name nor an area.
   function needsUSGSDetails(station) { return !station.detailsLoaded && station.name === station.id; }
@@ -521,8 +541,9 @@
     validate(productId, submittedQuery);
     const query = copy(submittedQuery);
     if (query.mode === 'area') query.geometry = geometry().normalize(query.geometry);
-    const queryKey = await fingerprint({ productId, query, directory: 'all-dates' });
-    const searchBoxes = productId === 'noaa_coops_water_level' ? COOPS_TYPES.map(() => [-180, -90, 180, 90]) : boxes(query);
+    const globalList = productId === 'noaa_coops_water_level';
+    const searchBoxes = globalList ? COOPS_TYPES.map(() => [-180, -90, 180, 90]) : directoryBoxes(query);
+    const queryKey = await fingerprint({ productId, query, directory: 'all-dates', ...(globalList?{}:{metadataPaddingDegrees}) });
     const state = readState(options.cursor, productId, queryKey, searchBoxes);
     const tiles = searchTiles(searchBoxes,state.splitPaths,productId);
     // Count only accepted final boxes. Capped parent rows count toward traffic,
@@ -531,6 +552,7 @@
     const budget = options.pageBudget === undefined ? PAGE_BUDGET : options.pageBudget;
     if (!Number.isInteger(budget) || budget < 1 || budget > 20) fail('A station lookup batch must contain 1 to 20 provider pages.', 'INPUT');
     const requests = [], candidates = [], notes = [...discoveryNotes[productId]];
+    if(!globalList)notes.push('Provider metadata boxes extend up to '+metadataPaddingDegrees.toFixed(7)+'° beyond the search envelope to retrieve boundary stations. Local screening uses the original geometry and distance.');
     if (productId==='ghcn_daily' && root.InventoryApp?.loadReference && !stationReference().elevationsM) {
       try { stationReference().elevationsM=await root.InventoryApp.loadReference('station-elevations'); }
       catch { notes.push('The station elevation reference could not be loaded. Elevations are unavailable for this lookup.'); }
@@ -551,8 +573,11 @@
           const missing = list.filter(s => !coordinates([s.lon, s.lat])).length;
           unlocatedRecords += missing; state.unlocatedRecordsTotal += missing;
           pagesAccepted++; searchedRecords += list.length; state.searchedRecordsTotal += list.length;
-          if (r.data.count !== r.data.stations.length) {
-            error = { code: 'INCOMPLETE_LIST', message: 'CO-OPS returned a list length different from its reported count. Located candidates are retained; retry before treating the listing as complete.' };
+          // These directories are global. Only a populated list can support a local zero after filtering.
+          if (!list.length || r.data.count !== list.length) {
+            error = { code: 'INCOMPLETE_LIST', message: !list.length
+              ? 'CO-OPS returned an empty global ' + type + ' station list. Local coverage remains unresolved. Retry this list.'
+              : 'CO-OPS returned a list length different from its reported count. Located candidates are retained; retry before treating the listing as complete.' };
             break;
           }
           advanceBox(state);
@@ -612,9 +637,19 @@
             if (nextToken === state.token || state.seenTokens.includes(state.boxIndex + ':' + nextToken)) fail('USGS repeated a pagination cursor; lookup is incomplete.', 'PAGINATION');
           }
           if (!r.data.features.length && nextToken) fail('USGS returned an empty page with another page pending; lookup is incomplete.', 'PAGINATION');
+          // The service usually omits numberMatched. Track series identities
+          // within each box even then, as a new cursor can replay an old page.
+          const ids = r.data.features.map(f=>canonical(f.properties.id || f.id || f.properties));
+          const expected = r.data.numberMatched ?? state.expectedCount, total = state.offset + ids.length;
+          if (new Set([...state.seenRecords,...ids]).size !== total)
+            fail('USGS repeated a time-series metadata record. Lookup remains incomplete.', 'PAGINATION');
+          if (expected !== null && (state.expectedCount !== null && expected !== state.expectedCount || total > expected || !nextToken && total < expected))
+            fail('USGS metadata pages disagree with the reported numberMatched count. Lookup remains incomplete.', 'PAGINATION');
           candidates.push(...await choose(parsed.stations, query, options));
           unlocatedRecords += parsed.unlocatedRecords; state.unlocatedRecordsTotal += parsed.unlocatedRecords;
+          state.malformedRecordsTotal += parsed.malformedRecords;
           pagesAccepted++; searchedRecords += r.data.features.length; state.searchedRecordsTotal += r.data.features.length;
+          state.seenRecords.push(...ids); state.offset=total; state.expectedCount=expected;
           if (nextToken) { state.seenTokens.push(state.boxIndex + ':' + nextToken); state.token = nextToken; }
           else advanceBox(state);
         }
@@ -695,6 +730,10 @@
     for (const row of data) {
       if (!row || typeof row !== 'object' || Array.isArray(row)) fail('NCEI returned an invalid observation record.', 'SCHEMA');
       if (row.STATION !== station.id) fail('NCEI returned observations for an unexpected station.', 'SCHEMA');
+      for (const key of ghcnElements) {
+        const attr=row[key+'_ATTRIBUTES'];
+        if (attr!=null && typeof attr!=='string') fail('NCEI returned unreadable observation flags. Quality status is unresolved.', 'SCHEMA');
+      }
       assertDate(row.DATE, w);
       if (seen.has(row.DATE)) fail('NCEI returned duplicate daily dates; no preview was accepted.', 'SCHEMA');
       seen.add(row.DATE);
@@ -702,12 +741,14 @@
     const elements=[['TMAX', 'Daily maximum temperature', '°C'], ['TMIN', 'Daily minimum temperature', '°C'], ['PRCP', 'Daily precipitation', 'mm']];
     if(data.some(r=>['SNOW','MDSF'].some(k=>numeric(r[k])!==null&&numeric(r[k])!==-9999)))elements.push(['SNOW','Daily snowfall','mm']);
     return elements.map(([key, label, unit]) => ({ key, label, unit, cadenceMs: DAY, points: sorted(data.map(r => {
-      const attr = r[key + '_ATTRIBUTES'] ?? null, parts = typeof attr === 'string' ? attr.split(',') : [];
+      const attr = r[key + '_ATTRIBUTES'] ?? null, parts = attr?.split(',').map(v=>v.trim()) ?? [];
+      // Some historical Daily Summaries rows serialize a missing time as the word "null".
+      const observationTime = parts[3] && parts[3]!=='null' ? parts[3] : null;
       const value = numeric(r[key]);
       const totalKey=key==='PRCP'?'MDPR':key==='SNOW'?'MDSF':null,daysKey=key==='PRCP'?'DAPR':'DASF';
       const total=totalKey?numeric(r[totalKey]):null,days=totalKey?numeric(r[daysKey]):null;
       const multiDay=total!==null&&total!==-9999?{element:totalKey,value:total,days:Number.isInteger(days)&&days>0?days:null,attributes:r[totalKey+'_ATTRIBUTES']??null,daysAttributes:r[daysKey+'_ATTRIBUTES']??null}:null;
-      return { time: r.DATE, value: value === -9999 ? null : value, ...(multiDay?{multiDay}:{}), flags: { attributes: attr, measurementFlag: parts[0] ?? null, qualityFlag: parts[1] ?? null, sourceFlag: parts[2] ?? null, observationTime: parts[3] ?? null, ...(value === -9999 ? { missingSentinel: '-9999' } : {}) } };
+      return { time: r.DATE, value: value === -9999 ? null : value, ...(multiDay?{multiDay}:{}), flags: { attributes: attr, measurementFlag: parts[0] ?? null, qualityFlag: parts[1] ?? null, sourceFlag: parts[2] ?? null, observationTime, ...(value === -9999 ? { missingSentinel: '-9999' } : {}) } };
     })) }));
   }
   function parseCOOPS(data, station, w, datum = coopsDatum(station)) {
@@ -728,11 +769,14 @@
   function parseUSGS(data, station, w) {
     validateUSGSCollection(data);
     if ((data.links || []).some(l => l.rel === 'next')) fail('USGS returned more than one page of observations. This bounded preview refuses an incomplete export; use the provider request.', 'PAGINATION');
+    if (data.numberMatched !== undefined && data.numberMatched !== data.features.length)
+      fail('USGS observation count differs from numberMatched. The preview may be incomplete.', 'PAGINATION');
     const groups = new Map(), seen = new Set();
     for (const f of data.features) {
       if (!f || typeof f !== 'object' || Array.isArray(f)) fail('USGS returned an invalid observation record.', 'SCHEMA');
       const p = f.properties || {};
-      if (p.monitoring_location_id !== station.id || p.parameter_code !== '00060' || p.statistic_id !== '00003' || !p.time_series_id || !p.unit_of_measure) fail('USGS returned an unexpected location, parameter, statistic, unit or series.', 'SCHEMA');
+      if (p.monitoring_location_id !== station.id || p.parameter_code !== '00060' || p.statistic_id !== '00003' ||
+          ![p.time_series_id,p.unit_of_measure].every(v=>typeof v==='string' && v.trim())) fail('USGS returned an unexpected location, parameter, statistic, unit or series.', 'SCHEMA');
       assertDate(p.time, w);
       const key = p.time_series_id + '|' + p.unit_of_measure;
       if (seen.has(key + '|' + p.time)) fail('USGS returned duplicate dates within one series; no preview was accepted.', 'SCHEMA');

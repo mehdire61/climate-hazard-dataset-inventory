@@ -42,6 +42,10 @@ class BuildChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(before, (self.folder / "index.html").read_bytes())
 
+    def test_invalid_wteq_period_cannot_silently_change_station_screening(self):
+        self.edit_json("snotel-stations.json", lambda data: data["wteqPeriods"]["exceptions"]["1214:UT:SNTL"].update(end="2011-01-01"))
+        self.assert_rejected_unchanged()
+
     def test_failed_page_replacement_preserves_the_working_shell(self):
         page = self.folder / "index.html"
         original = page.read_bytes()
@@ -185,7 +189,10 @@ class BuildChecks(unittest.TestCase):
         self.assertEqual((self.folder / "index.html").read_bytes(), before)
 
     def test_open_interval_requires_explicit_availability_basis(self):
-        self.edit_json("screening.json", lambda data: data["rules"]["ims_snow_ice"]["time"].pop("latest_availability"))
+        self.edit_json("screening.json", lambda data: data["rules"]["cems_rapid_mapping"]["time"].pop("latest_availability"))
+        self.assert_rejected_unchanged()
+        self.edit_json("screening.json", lambda data: data["rules"]["cems_rapid_mapping"]["time"].update(latest_availability="unchecked"))
+        self.edit_json("screening.json", lambda data: data["rules"]["ims_snow_ice"]["time"].pop("known_through"))
         self.assert_rejected_unchanged()
 
     def test_build_id_changes_when_application_source_changes(self):
@@ -209,6 +216,19 @@ class BuildChecks(unittest.TestCase):
 
     def test_unpinned_collection_rejected(self):
         self.edit_json("access.json", lambda data: data["profiles"]["mcd64a1"]["collections"][0].update(id="latest"))
+        self.assert_rejected_unchanged()
+
+    def test_reversed_collection_dates_rejected(self):
+        self.edit_json("access.json", lambda data: data["profiles"]["mcd64a1"]["collections"][0].update(
+            start="2024-01-02", end="2024-01-01"))
+        self.assert_rejected_unchanged()
+
+    def test_invalid_ims_gap_rejected(self):
+        self.edit_json("access.json", lambda data: data["profiles"]["ims_snow_ice"]["missingAsciiDates"]["1km"].insert(0, "2014-12-02"))
+        self.assert_rejected_unchanged()
+
+    def test_unsafe_portal_link_rejected(self):
+        self.edit_json("access.json", lambda data: data["profiles"]["cems_rapid_mapping"]["relatedLinks"][0].update(url="javascript:alert(1)"))
         self.assert_rejected_unchanged()
 
     def test_untraceable_screening_rule_rejected(self):

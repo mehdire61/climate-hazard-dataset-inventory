@@ -30,6 +30,21 @@ test('named discovery preserves the full cross-border Mekong footprint',async()=
   assert.equal((await basin.search({layer:'mrb',country:'ISL',text:'Mekong'})).total,0);
   assert((await basin.load('mrb','4123')).source.note.includes('60°N'));
 });
+test('search results cannot rewrite the verified country index or basin reference',async()=>{
+  const query={layer:'mrb',text:'Amazon',country:'BOL'};
+  const first=await basin.search(query),row=first.items.find(item=>item.id==='3203');
+  const expected=row.countries.slice(),count=first.countryCounts.BOL;
+  row.countries.length=0;
+  first.countryCounts.BOL=0;
+  const area=await basin.load('mrb','3203'),second=await basin.search(query);
+  assert.deepEqual(area.source.countries,expected);
+  assert.deepEqual(basin.countriesFor(area.geometry),expected);
+  assert.deepEqual(second.items.find(item=>item.id==='3203').countries,expected);
+  assert.equal(second.countryCounts.BOL,count);
+  const ref=basin.verifiedReference(area.geometry);
+  assert.equal(Reflect.set(ref,'id','2421'),false);
+  assert.deepEqual(basin.verifiedReference(area.geometry),basin.reference(area.source));
+});
 test('location and Pfafstetter lookup agree with the independent BasinATLAS units',async()=>{
   for(const [lon,lat,id] of [[102.6331,17.9757,'4061075640'],[7.5886,47.5596,'2060441280']]){
     const result=await basin.search({layer:'l6',point:{lon,lat}});

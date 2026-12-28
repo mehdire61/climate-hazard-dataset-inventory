@@ -677,7 +677,7 @@
     "evidence_id": "F21",
     "title": "DFO Flood Records",
     "url": "https://floodobservatory.colorado.edu/wiki/FloodRecords",
-    "claims": "The page reports 5,513 records and includes a 2024 event, while linked release v0.9.0 is labeled January 1985 through December 2023. It states a CC0 dedication for the event inventory. Broad affected-region outlines are not pixel-level water classifications. Download contents were not inspected.",
+    "claims": "The page reports 5,513 records and includes a 2024 event, while linked release v0.9.0 is labeled January 1985 through December 2023. It states a CC0 dedication for the event inventory. Broad affected-region outlines are not pixel-level water classifications. The web count is separate from the versioned files.",
     "checked_date": "2026-11-03",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
@@ -818,9 +818,9 @@
     "title": "GFED5.1 fixed data/code release",
     "url": "https://zenodo.org/records/16794692",
     "doi": "10.5281/zenodo.16794692",
-    "claims": "Pinned version v1, dated 1 October 2025, with monthly area and emissions, daily emissions and an ecosystem breakdown. The rendered record shows no rights statement.",
-    "checked_date": "2026-11-03",
-    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+    "claims": "Use GFED5.1_ecosystem.zip for monthly burned area (2002–2022). The Zenodo description also lists burned area in GFED5.1_monthly.zip, but the 1997, 2001 and 2022 files checked there contain emissions and no burned-area field. The 2002 and 2022 ecosystem files include burned_area in m² per month. The January 1997 daily file reports carbon emissions in g C per day.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
   },
   {
     "evidence_id": "FIRE08",
@@ -1488,11 +1488,11 @@
   },
   {
     "evidence_id": "R26_STORM",
-    "title": "NOAA Storm Events 2026 file",
+    "title": "NOAA Storm Events · October 2026 details",
     "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261026.csv.gz",
-    "claims": "Direct CSV inspection found the latest event date 2026-07-31; the regional scope is the United States and adjacent waters.",
-    "checked_date": "2026-11-15",
-    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+    "claims": "The 26 October 2026 release contains 50,488 reports through July. The November release adds August and revises the location table.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
   },
   {
     "evidence_id": "R26_MTBS",
@@ -1522,7 +1522,7 @@
     "evidence_id": "R26_HURDAT",
     "title": "NHC HURDAT2 basin archives",
     "url": "https://www.nhc.noaa.gov/data/",
-    "claims": "HURDAT2 covers the North Atlantic and northeast/central Pacific basins; the encoded box is a broad screening envelope rather than an observed-track footprint.",
+    "claims": "The Atlantic and northeast/central Pacific archives cover different basins and eras. A track cell does not show the extent of the storm.",
     "checked_date": "2026-11-15",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
@@ -1665,10 +1665,10 @@
   {
     "evidence_id": "R26_GRACE_CURRENT_GRANULE",
     "title": "Current JPL GRACE/GRACE-FO v04 CMR granule metadata",
-    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3195527175-POCLOUD&page_size=1&sort_key=-start_date",
-    "claims": "The listed GRCTellus.JPL.200204_202609.GLO.RL06.3M.MSCNv04CRI granule spans 2002-04-16 through 2026-09-16 in CMR metadata. Payload time coordinates and valid observations were not inspected; this is a soft metadata horizon.",
-    "checked_date": "2026-11-16",
-    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3195527175-POCLOUD&page_size=1000&sort_key=start_date",
+    "claims": "CMR lists one global file GRCTellus.JPL.200204_202610.GLO.RL06.3M.MSCNv04CRI from 16 April 2002 to 16 October 2026. Its listed boxes omit longitudes within 0.25° of Greenwich and latitudes above 89.75° in magnitude. Query the global collection by month, then check the native grid and masks.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
   },
   {
     "evidence_id": "PRO26_SPEI_ACCESS",
@@ -1707,16 +1707,16 @@
     "title": "JPL RL06 monthly solution and processing-day table",
     "url": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/gracefo/open/docs/GRACE_GRACE-FO_Months_RL06.csv",
     "claims": "The nominal month serial and record index distinguish missing monthly solutions and shifted sampling bounds. The checked table reaches May 2026.",
-    "checked_date": "2026-11-17",
+    "checked_date": "2026-12-26",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
     "evidence_id": "JPL_CRI_V4_TIME_AXIS",
     "title": "JPL land time series for the CRI RL06.3 v4 product",
-    "url": "https://grace-onearth.jpl.nasa.gov/nexus/timeSeriesSpark?ds=TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4_LAND&b=-120%2C36%2C-119%2C37&startTime=2002-04-01T00%3A00%3A00Z&endTime=2026-09-30T23%3A59%3A59Z&output=JSON",
-    "claims": "The public JPL service returned 261 timestamps for a Fresno-area land box through 2026-09-16. Solution timestamps are distinct from sampling bounds or spatial coverage.",
-    "checked_date": "2026-11-17",
-    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+    "url": "https://grace-onearth.jpl.nasa.gov/nexus/timeSeriesSpark?ds=TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4_LAND&b=-120%2C36%2C-119%2C37&startTime=2002-04-01T00%3A00%3A00Z&endTime=2026-12-26T23%3A59%3A59Z&output=JSON",
+    "claims": "The JPL service returned 262 distinct solution timestamps through 16 October 2026 for a Fresno-area land box. These identify nominal months only. Local support and exact sampling periods require separate checks.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
   },
   {
     "evidence_id": "LHASA_V2_ARCHIVE_GUIDE",
@@ -1947,9 +1947,9 @@
   {
     "evidence_id": "SNODAS_GUIDE",
     "title": "NSIDC SNODAS user guide",
-    "url": "https://nsidc.org/data/documentation/snow-data-assimilation-system-snodas-data-products-nsidc-version-1-user-guide",
-    "claims": "Snow model, meteorological forcing, observations, daily variables and product limitations.",
-    "checked_date": "2026-11-23",
+    "url": "https://nsidc.org/sites/default/files/g02158-v001-userguide_2_1.pdf",
+    "claims": "Section 1.2 and Table 2 document false SWE zeros at affected cells from October 9, 2014 through October 10, 2019. The repair mask refers to the unmasked grid. Section 1.9.1 describes spuriously high SWE in some high-elevation areas.",
+    "checked_date": "2026-12-26",
     "verification": "PROVIDER_DOCUMENTATION"
   },
   {
@@ -2508,8 +2508,8 @@
     "evidence_id": "V03_MRMS_OPERATIONS",
     "title": "NOAA NSSL operational MRMS build timeline",
     "url": "https://inside.nssl.noaa.gov/mrms/build_timeline/",
-    "claims": "Initial operating capability in September 2014. MultiSensor QPE appeared with v12.0 in October 2020. Version 12.1 reduced the two nominal pass delays to 20 and 60 minutes on February 24, 2021. Check individual fields, archives and dates.",
-    "checked_date": "2026-12-13",
+    "claims": "Initial operating capability in September 2014. MultiSensor QPE Pass 1 and Pass 2 replaced locally gauge-corrected radar QPE on October 14, 2020 with v12.0. Version 12.1 reduced the two nominal pass delays to 20 and 60 minutes on February 24, 2021. Check individual fields, archives and dates.",
+    "checked_date": "2026-12-26",
     "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
   },
   {
@@ -2656,5 +2656,533 @@
     "claims": "The parent item records GFM v3.1.0 and links ensemble flood/water extent, likelihood, reference water, exclusion and advisory assets. This inspection concerns item metadata. No site-specific class was decoded.",
     "checked_date": "2026-12-08",
     "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MRMS_GRID_HEADERS",
+    "title": "NOAA MRMS archive · native GRIB2 grid definitions",
+    "url": "https://noaa-mrms-pds.s3.amazonaws.com/?list-type=2&prefix=HAWAII%2FMultiSensor_QPE_24H_Pass2_00.00%2F20240701%2F&max-keys=1",
+    "claims": "Section 3 of 35 sampled GRIB2 messages covers seven fields in five domains. Grid spacing was 0.005° in Hawaii and Guam and 0.01° in CONUS, Alaska and the Caribbean. The samples are from July 1, 2024 except Guam QPE from October 14, 2020. The link shows one listing. See docs/evidence/access/mrms-headers.json for all URLs and range hashes. Cell validity and effective resolution were not tested.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "NRCS_SNOTEL_WTEQ_PERIODS",
+    "title": "NRCS daily WTEQ and station operating dates",
+    "url": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/stations?stationTriplets=%2A%3A%2A%3ASNTL&elements=WTEQ&durations=DAILY&activeOnly=false&returnStationElements=true",
+    "claims": "Across 897 sites, daily WTEQ metadata start before the station at 116 sites. Six other sites list an open WTEQ end after station closure. Check the actual daily records before excluding a site or claiming a value.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "NLDAS2_FIRST_HOUR",
+    "title": "NASA CMR · first NLDAS-2 forcing granule",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&sort_key=start_date&page_size=1",
+    "claims": "The first NLDAS-2 File A timestamp is 1979-01-01 13:00 UTC. Only 12 of the 24 hourly Rainf amounts for that UTC day are listed, including the hour ending at 00:00 on January 2. A full-day total is unavailable.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "TRMM_FIRST_INTERVAL",
+    "title": "NASA CMR · first TRMM 3B42 V7 granule",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&sort_key=start_date&page_size=1",
+    "claims": "The first TRMM 3B42 V7 interval begins at 22:30 UTC on 1997-12-31. Only the last 90 minutes of that UTC day overlap the record.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "TRMM_LAST_INTERVAL",
+    "title": "NASA CMR · last TRMM 3B42 V7 granule",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&sort_key=-start_date&page_size=1",
+    "claims": "The last TRMM 3B42 V7 interval ends just before 22:30 UTC on 2019-12-31. The final 90 minutes of that UTC day fall outside the record.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "USGS_SEPARATE_PEAKS",
+    "title": "USGS discharge peaks at station 01650190",
+    "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/peaks/items?f=json&monitoring_location_id=USGS-01650190&parameter_code=00060&limit=10000",
+    "claims": "The USGS peaks collection returned 10 discharge peaks for water years 1967–1976. A separate query for daily mean discharge metadata at this station returned no series on December 26, 2026. A daily directory alone cannot exclude annual peaks.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "DFO_RECORDS_090",
+    "title": "DFO Global Flood Records v0.9.0 · CSV and GeoPackage",
+    "url": "https://zenodo.org/records/19288171",
+    "claims": "Both the CSV and GeoPackage contain 5,503 matching report IDs and date pairs. Reports 5503–5506 overlap 1–9 January 2024 despite the December 2023 release label. These records do not establish coverage of the rest of January. Two EPSG:4326 records have longitudes outside −180° to 180°. Inspect Thailand 5161 and Cuba 5228 before spatial filtering. Do not treat a failed intersection as evidence of no flood.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "DFO_TERMS_090",
+    "title": "DFO v0.9.0 · included license text",
+    "url": "https://zenodo.org/api/records/19288171/files/LICENSE.txt/content",
+    "claims": "The included license text says CC0 1.0 Universal. CITATION.cff also refers to CC0. Check these together with the repository and DOI records.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "DFO_DOI_TERMS_090",
+    "title": "DataCite · Global Flood Records version 0.9.0",
+    "url": "https://api.datacite.org/dois/10.5281/zenodo.19288171",
+    "claims": "The included LICENSE.txt and CITATION.cff identify CC0. Zenodo metadata lists CC BY 4.0 and DataCite lists both. Retain the release citation and verify applicable terms before reuse. Separate flood maps have their own terms.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_DISTRIBUTION_METADATA_REVIEWED"
+  },
+  {
+    "evidence_id": "NCEI_STORM_20261119",
+    "title": "NOAA Storm Events · November 2026 revision",
+    "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+    "claims": "The 19 November 2026 release has 63,151 details rows for January–August. The last reported starts are 31 August for hail and thunderstorm wind and 27 August for tornadoes. The latest report cannot establish complete coverage.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "NCEI_LOCATION_PAIR",
+    "title": "NOAA Storm Events · 2026 location revisions",
+    "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261119.csv.gz",
+    "claims": "Locations cover 8,566 detail IDs in the November pair. Of the IDs still in the new details file, 28,740 had location rows in the October pair only. Match tables within each release and preserve unmatched reports.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "NCEI_LOCATION_OCT",
+    "title": "NOAA Storm Events · October 2026 locations",
+    "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2026_c20261026.csv.gz",
+    "claims": "The October 2026 location file has 44,824 rows. It retains May and June entries absent in the November 2026 locations. An event may have multiple location rows.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "PRISM_DAILY_20261225",
+    "title": "PRISM daily precipitation · CONUS 4 km, 25 December 2026",
+    "url": "https://ftp.prism.oregonstate.edu/time_series/us/an/4km/ppt/daily/2026/prism_ppt_us_25m_20261225.zip",
+    "claims": "The D2 release 1 package includes seven dated members. The 2.5 arc-minute NAD83 grid has 1,405 columns and 621 rows. Of these cells, 481,631 differ from the −9999 fill value. Precipitation is in millimetres.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "GRIDMET_DAILY_20261224",
+    "title": "gridMET daily precipitation · time axis and Kansas sample",
+    "url": "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.ascii?precipitation_amount%5B17516:1:17524%5D%5B240%5D%5B650%5D",
+    "claims": "The daily axis ends on December 24, 2026. At 39.4° N, 97.68333° W the packed values for December 22–24 are 77, 0 and 0. The scale is 0.1 mm and the fill value is 32767. These two zeros are valid in the file.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "NLDAS2_FILE_A_20261223",
+    "title": "NASA CMR · NLDAS-2 File A timestamps in December 2026",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&page_size=49&sort_key=-start_date",
+    "claims": "The 49 consecutive hourly timestamps end at 12:00 UTC on December 23. The 24 hourly endings for December 22 UTC include midnight on December 23. Twelve endings cover the next UTC day. Protected file contents were not inspected.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "TERRA_EOS_20261201",
+    "title": "NASA · End of Terra MODIS science observations",
+    "url": "https://mcst.gsfc.nasa.gov/news/terra-modis-end-science",
+    "claims": "Terra stopped collecting MODIS science data on December 1, 2026. Aqua is a separate platform. The instrument shutdown time does not set the last timestamp for every processed product.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "MOD10A1_FINAL_061",
+    "title": "NSIDC via CMR · Last day of MOD10A1 Collection 6.1",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565093311-NSIDC_CPRD&sort_key=start_date&page_size=1&temporal=2026-12-01T00%3A00%3A00.001Z%2C2026-12-01T23%3A59%3A59.999Z",
+    "claims": "CMR recorded 199 global granules on December 1, down from 298 the day before. The daily envelope ends December 1. Terra observations ended during that day.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MOD14_FINAL_061",
+    "title": "NASA LP DAAC via CMR · Final Terra MOD14 swath",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2271754179-LPCLOUD&sort_key=-start_date&page_size=1",
+    "claims": "The last five-minute Terra fire swath ends at 14:00 UTC on December 1, 2026. CMR lists 168 Terra granules for that day.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MYD14_20261226",
+    "title": "NASA LP DAAC via CMR · Aqua MYD14 after Terra",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2278858993-LPCLOUD&sort_key=-start_date&page_size=1",
+    "claims": "Aqua listed 288 swaths on December 1 and 118 on December 26 through 09:50 UTC at review. Global day counts can include incomplete hours and do not imply local overpasses.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MCD64A1_202610",
+    "title": "NASA LP DAAC via CMR · October 2026 burned area",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565786756-LPCLOUD&sort_key=start_date&page_size=1&temporal=2026-10-01T00%3A00%3A00.001Z%2C2026-10-01T23%3A59%3A59.999Z",
+    "claims": "CMR listed 268 October monthly granules through October 31. Check burn dates, uncertainty and usable observation windows in the specific tile. Later production is unconfirmed.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MERRA2_20261201",
+    "title": "NASA GES DISC via CMR · M2I1NXASM daily timestamp range",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1276812820-GES_DISC&sort_key=-start_date&page_size=1",
+    "claims": "The latest listed file spans 00:00 to 23:00 UTC on December 1, 2026. Its presence does not establish the rest of December or the quality of individual wind components.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "SPL3SMP_E_20261225",
+    "title": "NSIDC via CMR · Updated enhanced SMAP Level 3 listing",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C2938664763-NSIDC_CPRD&start_date=2026-11-19T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+    "claims": "Version 6 includes the November 19, 2026 file missing from the older check. October 18 remains absent. Daily global listings extend through December 25. Inspect the retrieval flags at the site.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "SPL4SMGP_20261224",
+    "title": "NSIDC via CMR · SMAP Level 4 three-hour intervals",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?concept_id=C3480440870-NSIDC_CPRD&start_date=2026-11-22T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=hour",
+    "claims": "Version 8 has eight three-hour windows per day from November 22 through December 24, 2026. The interval ending at midnight covers the preceding three hours. Level 4 is modeled, with observation input that can vary.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "USDM_20261222",
+    "title": "U.S. Drought Monitor · December 22, 2026 merged polygons",
+    "url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/usdm_20261222_M.zip",
+    "claims": "The archive listed 1,408 Tuesday editions from January 4, 2000 through December 22, 2026. The December 22 ZIP passed member checks. Its polygon attributes contain classes D0 through D4. Local coverage requires spatial inspection.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "SNODAS_MASKED_20261226",
+    "title": "NSIDC · December 2026 masked SNODAS directory",
+    "url": "https://noaadata.apps.nsidc.org/NOAA/G02158/masked/2026/12_Dec/",
+    "claims": "The November and December directories list 33 additional dated archives through December 26. The last SWE header specifies millimetres at 06:00 UTC. The raster member was identified without decoding its cell values. Provider SWE errata still apply.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "STAGE_IV_DOI_20261217",
+    "title": "NSF NCAR EOL · Stage IV collection dates registered with DataCite",
+    "url": "https://api.datacite.org/dois/10.5065/D6PG1QDD",
+    "claims": "The December 17 metadata update for archive 21.093, version 1.0, gives a collection interval from December 31, 2001 at 12:00:01 UTC to November 30, 2026 at 23:00 UTC. These are archive bounds. They do not verify regional fields or individual hours.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "STAGE_IV_CKAN_20261209",
+    "title": "UCAR · Stage IV search record with a conflicting end date",
+    "url": "https://data.ucar.edu/api/3/action/package_show?id=ncep-emc-4km-gridded-data-grib-stage-iv-data",
+    "claims": "The UCAR search record still ends August 31, 2023. Check the requested accumulation and region in the NCAR archive. Other NOAA archives have distinct file histories.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "NHC_2025_ATLANTIC",
+    "title": "NHC · HURDAT2 Atlantic storm tracks through 2025",
+    "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt",
+    "claims": "1,988 storms and 55,524 fixes checked. The 5° screening cells include segments between fixes.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "NHC_2025_PACIFIC",
+    "title": "NHC · HURDAT2 Pacific storm tracks through 2025",
+    "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt",
+    "claims": "1,262 storms and 32,060 fixes checked. The 5° screening cells include segments between fixes. The CP021997 segment between 06:00 and 12:00 UTC on September 11, 1997 crosses 140–145°E, 15–20°N.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "PSMSL_20261217_MONTHLY",
+    "title": "PSMSL · Revised Local Reference monthly archive",
+    "url": "https://psmsl.org/data/obtaining/rlr.monthly.data/rlr_monthly.zip",
+    "claims": "December 17, 2026 extraction. Verified the ZIP and read 830,357 rows. 11 station files are empty. File size may change. 737,074 values differ from the missing code −99999. The station file list matches the public directory.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "PSMSL_20261217_ANNUAL",
+    "title": "PSMSL · Revised Local Reference annual archive",
+    "url": "https://psmsl.org/data/obtaining/rlr.annual.data/rlr_annual.zip",
+    "claims": "December 17, 2026 extraction. Verified the ZIP and read 66,144 rows. 27 station files are empty. File size may change. 57,127 values differ from the missing code −99999. The station file list matches the public directory.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "IBTRACS_20261226_EP",
+    "title": "NOAA NCEI · IBTrACS Eastern Pacific CSV",
+    "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.EP.list.v04r01.csv",
+    "claims": "A sample of the Eastern Pacific file includes North Atlantic fixes. Preserve the literal basin code NA. Individual basins may overlap in the same storm history.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "IBTRACS_20261226_SP",
+    "title": "NOAA NCEI · IBTrACS South Pacific CSV",
+    "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.SP.list.v04r01.csv",
+    "claims": "The sampled provisional track 2026356S10213 includes a December 24, 2026 fix labeled season 2027. Select dates with ISO_TIME and inspect TRACK_TYPE.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "GFD_20261226_OBJECTS",
+    "title": "Global Flood Database · Event archive objects",
+    "url": "https://storage.googleapis.com/storage/v1/b/gfd_v1_4/o?maxResults=1000&fields=items(name,size,generation),nextPageToken",
+    "claims": "All 913 object names, sizes, generations and event dates match the dated inventory. A listing alone cannot establish the local raster footprint or quality.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "NLDAS_LEAP_MIDNIGHT",
+    "title": "NASA CMR · NLDAS File A across February 29, 2020",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2033151148-GES_DISC&temporal=2020-02-29T00%3A00%3A00Z%2C2020-03-01T00%3A00%3A00Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+    "claims": "Inclusive UTC midnight boundaries list 25 point timestamps for leap day. The 24 hourly amounts for that day end at 01:00 through the following 00:00. A December 31 control gave the same count. January 1, 1979 had only 12 amounts.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "VIIRS_VNP14IMG_LAST",
+    "title": "NASA LP DAAC · Last Suomi NPP fire swath in Collection 2",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734202914-LPCLOUD&page_size=1&sort_key=-start_date",
+    "claims": "The last VNP14IMG.002 granule ends at 14:00 UTC on November 2, 2026. NOAA distribution ended separately at 15:40 UTC. These timestamps do not determine other FIRMS editions.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "VIIRS_VJ1_20261226",
+    "title": "NASA LP DAAC · NOAA-20 fire swaths",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2734197957-LPCLOUD&page_size=1&sort_key=-start_date",
+    "claims": "The latest VJ114IMG.002 swath listed at review ends December 26, 2026 at 17:48 UTC. Actual overpasses vary by location.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "VIIRS_VJ2_20261226",
+    "title": "NASA LP DAAC · NOAA-21 fire swaths",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2831626262-LPCLOUD&page_size=1&sort_key=-start_date",
+    "claims": "VJ214IMG.002 listings reach December 26, 2026 at 17:48 UTC. The archive can list several processing versions for the same acquisition.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "VIIRS_C2_TIMELINE",
+    "title": "NASA CMR · Suomi NPP fire archive timeline",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C2734202914-LPCLOUD&start_date=2012-01-19T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+    "claims": "No swath is listed on March 25, 2012. This predates NOAA-20 and NOAA-21. A listed day may still lack full coverage.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "SWOT_D2_NOTE_20261120",
+    "title": "SWOT mission · Version D2 KaRIn product release note, November 20, 2026",
+    "url": "https://www.aviso.altimetry.fr/fileadmin/documents/data/tools/SWOT_VersionD2_KaRIn_Products_Release_Note_20261120.pdf",
+    "claims": "Pages 6–7 and 18–19 distinguish processing versions, duplicate passes and instrument phases. RiverSP discharge estimates were unavailable at this release. PGD0 and PID0 lack these estimates.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "SWOT_RASTER_20261222",
+    "title": "NASA PO.DAAC via CMR · Version D Raster file dates",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C3233944993-POCLOUD&start_date=2022-12-16T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+    "claims": "Version D files were listed from March 28, 2023 through December 22, 2026, with 5 global gaps. Check the pass and retrieval at your location.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "SWOT_RIVERSP_20261222",
+    "title": "NASA PO.DAAC via CMR · Version D RiverSP file dates",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules/timeline?collection_concept_id=C3233944997-POCLOUD&start_date=2022-12-16T00%3A00%3A00Z&end_date=2026-12-27T00%3A00%3A00Z&interval=day",
+    "claims": "Version D files were listed from March 28, 2023 through December 22, 2026, with 6 global gaps. Check the pass and retrieval at your location.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "ORNL_R1_FILE_GUIDE",
+    "title": "ORNL DAAC · GFED4 and GFED4.1s file guide, revision 1",
+    "url": "https://data.ornldaac.earthdata.nasa.gov/public/global_vegetation/fire_emissions_v4_R1/comp/fire_emissions_v4_R1.pdf",
+    "claims": "Pages 3–5 distinguish monthly and daily GFED4.0 burned area without small fires, GFED4.1s annual HDF5 files including small fires and 2003–2015 allocation fractions. The text-file description extends beyond its CMR dates.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "GFED_MQ_199506",
+    "title": "NASA CMR · First monthly GFED4.0 burned area",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=1&sort_key=start_date&readable_granule_name=%2AGFED4.0_MQ%2A&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+    "claims": "The 259 monthly burned-area files begin in June 1995 and extend through December 2016. This start applies only to the monthly burned-area files.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "GFED4_1S_ANNUAL",
+    "title": "NASA CMR · GFED4.1s annual HDF5 files",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2763353619-ORNL_CLOUD&page_size=25&sort_key=start_date&readable_granule_name=%2AGFED4.1s%2A.hdf5&options%5Breadable_granule_name%5D%5Bpattern%5D=true",
+    "claims": "Nineteen annual HDF5 files span 1997–2015. The 2016-only query returns twelve monthly burned-area files and two emission-factor tables.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MOD16A2GF_2025",
+    "title": "NASA LP DAAC via CMR · Gap-filled ET last listed year",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2565791021-LPCLOUD&page_size=1&sort_key=-start_date",
+    "claims": "The latest listed granule ends on December 31, 2025. The CMR collection has no explicit end. The Terra observation end does not fix the processed product end.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "IMS_ASCII_EXCEPTIONS_20261226",
+    "title": "NSIDC · Missing IMS files by format and resolution",
+    "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/metadata/G02156_missing_files.txt",
+    "claims": "The ASCII exception list matches 54 missing grid-days in 66 directory indexes. On 29 dates there are no listed ASCII files at any resolution then available. On 5 other dates one grid is missing. Check other formats separately.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "IMS_ASCII_20261226",
+    "title": "NSIDC · IMS daily ASCII grid directories",
+    "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/",
+    "claims": "Checked all 66 grid/year listings. Current filenames span February 5, 1997 through December 26, 2026 with 23,611 files on three grids. The 24 km v1.2 series starts February 24, 2004. The 4 km series starts the next day. Version 1.3 begins December 3, 2014.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_FILES_INSPECTED"
+  },
+  {
+    "evidence_id": "GFM_STAC_RANGE_20261226",
+    "title": "EODC · Global Flood Monitoring collection dates",
+    "url": "https://stac.eodc.eu/api/v1/collections/GFM",
+    "claims": "The collection time range begins January 1, 2015 and extends into December 26, 2026. These bounds do not imply any particular pass or pixel coverage.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "GFM_STAC_DATELINE",
+    "title": "EODC · Date-line tile returned for an inland African query",
+    "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=28.3%2C-15.4%2C28.3%2C-15.4&datetime=2020-12-18T00%3A00%3A00Z%2F2020-12-18T23%3A59%3A59.999999Z&limit=250",
+    "claims": "The December 18, 2020 search at 28.3°E, 15.4°S returned an Oceania tile with a longitude span near 358°. Its projected bounds exclude the point. Treat the geographic footprint as unresolved.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "GFM_STAC_FIJI",
+    "title": "EODC · Empty response inside the same projected tile",
+    "url": "https://stac.eodc.eu/api/v1/collections/GFM/items?bbox=-179.9%2C-16.68%2C-179.9%2C-16.68&datetime=2020-12-18T00%3A00%3A00Z%2F2020-12-18T23%3A59%3A59.999999Z&limit=250",
+    "claims": "The search at 179.9°W, 16.68°S returned no scene despite the point lying inside the projected bounds of E120N072T3. This demonstrates a search limitation, not a valid water or flood classification.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "GFM_EQUI7_T3",
+    "title": "European Commission JRC · GFM tile extent",
+    "url": "https://publications.jrc.ec.europa.eu/repository/bitstream/JRC135249/JRC135249_01.pdf#page=37",
+    "claims": "Table 11 identifies the 300 km T3 extent. The app flags empty searches within one tile diagonal of the date line. This is a warning margin only and is never added to the provider request.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "CEMS_RAPID_PAGE_20261226",
+    "title": "CEMS · Full activation summary response",
+    "url": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations-info/?limit=300&offset=0",
+    "claims": "The paged public summary returned 274 entries beginning March 24, 2023 by activation date. Older public activations exist. Event, activation, image and delivery dates can differ.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "CEMS_EMSR517_2021",
+    "title": "CEMS · July 2021 flood activation EMSR517",
+    "url": "https://mapping.emergency.copernicus.eu/activations/EMSR517/",
+    "claims": "This July 2021 activation has public products despite being absent from the complete summary response checked on December 26, 2026.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "COOLR_REPORTS_POLYGONS_DATES",
+    "title": "NASA Earthdata · COOLR report polygons dated records",
+    "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Polygons/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+    "claims": "Of 48 features, 4 lack an event date. The earliest non-null date in this layer was 1897-04-03. Do not equate feature counts with unique landslides.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "COOLR_REPORTS_POINTS_DATES",
+    "title": "NASA Earthdata · COOLR report points dated records",
+    "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+    "claims": "Of 14,750 features, 1,637 lack an event date. The earliest non-null date in this layer was 1915-12-15. Do not equate feature counts with unique landslides.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "COOLR_EVENTS_POLYGONS_DATES",
+    "title": "NASA Earthdata · COOLR event polygons dated records",
+    "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Polygons/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+    "claims": "Of 22,421 features, 1,900 lack an event date. The earliest non-null date in this layer was 2012-08-18. Do not equate feature counts with unique landslides.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "COOLR_EVENTS_POINTS_DATES",
+    "title": "NASA Earthdata · COOLR event points dated records",
+    "url": "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Events_Points/FeatureServer/0/query?f=json&where=1%3D1&returnGeometry=false&outStatistics=%5B%7B%22statisticType%22%3A%22min%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22earliest%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22latest%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22event_date%22%2C%22outStatisticFieldName%22%3A%22dated%22%7D%2C%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22total%22%7D%5D",
+    "claims": "Of 40,154 features, 16 lack an event date. The earliest non-null date in this layer was 2011-03-30. Do not equate feature counts with unique landslides.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "LHASA_V2_TRAINING",
+    "title": "Stanley and colleagues · LHASA version 2 predictors and inventories",
+    "url": "https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2021.640043/full",
+    "claims": "The study describes IMERG rainfall, SMAP Level 4 profile wetness and snow mass, and inventories including the Global Landslide Catalog and Landslide Reporter Catalog. Training and evaluation roles differ. Linkage of a particular record or processing edition needs verification.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "MERRA2_FILE_SPEC",
+    "title": "NASA GMAO · MERRA-2 file specification",
+    "url": "https://gmao.gsfc.nasa.gov/pubs/docs/Bosilovich785.pdf#page=23",
+    "claims": "M2I1NXASM (inst1_2d_asm_Nx) contains hourly snapshots beginning at 00 UTC. U10M and V10M are eastward and northward wind components in m/s. This agrees with NASA’s collection record C1276812820-GES_DISC.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "MERRA2_DOI_TITLE",
+    "title": "DataCite · M2I1NXASM registry title",
+    "url": "https://api.datacite.org/dois/10.5067/3Z173KIE2TPD",
+    "claims": "The V5.12.4 registry title says three-hourly for inst1_2d_asm_Nx. Use the NASA file specification and collection description for the expected cadence, then verify the time axis. No wind values were inspected here.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "NLDAS_FILE_A_CELL_METHOD",
+    "title": "NASA GES DISC · NLDAS-2 README, File A and cell methods",
+    "url": "https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/NLDAS2_README.pdf#page=22",
+    "claims": "File A Rainf is an hourly backward accumulation. For an entire UTC day use the 24 hourly endings from 01:00 through the following 00:00. Check the precipitation grid for fill and quality.",
+    "checked_date": "2026-12-26",
+    "verification": "DOCUMENTATION_OR_PUBLICATION_REVIEWED"
+  },
+  {
+    "evidence_id": "SMAP_L4_MIDNIGHT",
+    "title": "SMAP L4 · UTC window starts at a point",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C3480440870-NSIDC_CPRD&temporal=2022-08-21T00%3A00%3A00Z%2C2022-08-21T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+    "claims": "CMR returns nine metadata rows for the test day. The preceding interval ends at the opening midnight. Eight three-hour averages start on the requested date. File presence during the outage does not mean new SMAP observations were assimilated.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "TRMM_LEAP_WINDOWS",
+    "title": "TRMM 3B42 · overlapping UTC intervals on leap day",
+    "url": "https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C1281704371-GES_DISC&temporal=2016-02-29T00%3A00%3A00Z%2C2016-02-29T23%3A59%3A59.999Z&point=-77.04%2C38.9&page_size=1000&sort_key=start_date",
+    "claims": "Nine three-hour rainfall-rate windows overlap the test day. The first and last cross midnight. Counting windows does not allocate a fraction of precipitation to the day.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "JRC_RP100_ACCESS_20261226",
+    "title": "JRC · temporary service interruption",
+    "url": "https://joint-research-centre.ec.europa.eu/temporary-unavailability-services_en",
+    "claims": "On December 26, 2026 three GeoTIFF requests redirected to HTML at this page. The server returned partial-content status 206. A successful HTTP code alone does not establish a valid raster or a missing flood hazard.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_RESPONSE_INSPECTED"
+  },
+  {
+    "evidence_id": "MTBS_APRIL_2025",
+    "title": "USGS data catalog · MTBS version 12.0",
+    "url": "https://data.usgs.gov/datacatalog/data/USGS%3A5e541969e4b0ff554f753113",
+    "claims": "The parent release identifies the April 2025 edition and DOI 10.5066/P9IED7RZ. Verify the edition before using alternate links. An item record does not verify the bytes or continued availability of a ZIP archive.",
+    "checked_date": "2026-12-26",
+    "verification": "PROVIDER_DISTRIBUTION_METADATA_REVIEWED"
   }
 ]

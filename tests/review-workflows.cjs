@@ -141,6 +141,19 @@ module.exports = async function checkReviewWorkflows(context,address,downloadByt
         assert.equal(await page.getByRole('button',{name:'Download Python script',exact:true}).count(),0);
       }
     }
+    await openProject('snow','ims_snow_ice',46.87,-113.99,'2017-11-03','2017-11-06');
+    await page.locator('#sc-access-option-grid').selectOption('4km');
+    await page.locator('#sc-access-option-minorVersion').selectOption('by-date');
+    await page.locator('#sc-prepare-access').click();
+    const skipped=page.locator('#sc-detail .sc-request-gaps');
+    assert.match(await skipped.locator('summary').innerText(),/2 dates skipped/);
+    await skipped.locator('summary').click();
+    assert.deepEqual(await skipped.locator('li strong').allTextContents(),['2017-11-04','2017-11-05']);
+    const imsScript=await screeningExport('Download Python script');
+    const dryRun=execFileSync('python',['-B','-X','utf8','-'],{input:imsScript,encoding:'utf8'});
+    assert.match(dryRun,/ims2017307_00UTC_4km_v1\.3/);
+    assert.match(dryRun,/ims2017310_00UTC_4km_v1\.3/);
+    assert.doesNotMatch(dryRun,/ims201730[89]_00UTC/);
     await page.getByRole('button',{name:'CO-OPS water level',exact:true}).click();
     const preview=page.locator('.sc-sample');
     const rowDisclosure=preview.locator('details').filter({has:page.locator('summary').filter({hasText:/^Inspect .* returned rows and flags$/})});

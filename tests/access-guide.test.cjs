@@ -50,6 +50,17 @@ test('The saved ESA CCI guide identifies the direct GET URLs in its exported dai
  assert.ok(saved.includes(g.scriptName));
  assert.doesNotMatch(G.text(guide('gesla41'),'project'),/whole daily NetCDF/);
 });
+test('portable guides carry the interval convention, known daily gaps and partial station periods',()=>{
+ for(const [id,start,end,extra,options,expected] of [
+  ['nldas2_hourly_forcing_precip','1979-01-01','1979-01-02',{},{},/12 of the 24 hourly Rainf/],
+  ['nohrsc_snodas_daily_swe','2005-07-30','2005-08-03',{},{},/2005-07-31 excluded/],
+  ['nrcs_snotel_daily_swe','1985-09-30','1985-10-01',{lat:45.04315,lon:-116.13253},{stationTriplet:'370:ID:SNTL'},/outside this station’s listed operating dates/]]){
+  const q={...query,...extra,start,end},plan=A.prepare(id,q,options);
+  assert.deepEqual(plan.errors,[]);
+  const text=G.text(G.forPlan(A.describe(id,q),plan),'Project');
+  assert.match(text,expected);assert.ok(text.includes(profiles[id].temporalDelivery));
+ }
+});
 test('CDS supplies prerequisites, exact self-contained script commands and expected output',()=>{
  const g=guide('era5_t2m'),requirements=g.requirements.join(' ');
  assert.match(requirements,/CDS account/);assert.match(requirements,/accept(?:ed|ance of the dataset) terms/);assert.match(requirements,/local CDS personal access token/);assert.match(g.scriptResult,/era5_t2m_data/);

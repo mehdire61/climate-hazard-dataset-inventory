@@ -125,7 +125,9 @@
       found.push({row,matchNote});
     }
     const start=Math.max(0,page)*12;
-    return {total:found.length,countryCounts,items:found.slice(start,start+12).map(({row,matchNote})=>({id:row.id,name:label(layer,row),countries:row.countries,areaKm2:row.areaKm2,layer,matchNote}))};
+    // A consumer editing a result must not alter the checksum-verified index.
+    return {total:found.length,countryCounts:Object.assign(Object.create(null),countryCounts),
+      items:found.slice(start,start+12).map(({row,matchNote})=>({id:row.id,name:label(layer,row),countries:row.countries.slice(),areaKm2:row.areaKm2,layer,matchNote}))};
   }
   function reference(source) {
     if(!source||!Object.hasOwn(layers,source.layer)||source.revision!==revision||source.edition!==layers[source.layer].edition||
@@ -195,7 +197,7 @@
       fields:{...fields},providerAreaKm2:row.areaKm2,screeningAreaKm2:geo().areaKm2(geometry),
       countries:row.countries.slice(),geometrySha256:row.sha256,processing:row.processing,vintage:config.edition,
       note:warnings.join(' '),qualifications:warnings};
-    verified.set(geometry,reference(source));
+    verified.set(geometry,Object.freeze(reference(source)));
     indexedCountries.set(geometry,Object.freeze(row.countries.slice()));
     return {name:label(layer,row)+(major?' · GRDC major basin':' · '+id),geometry,source};
   }

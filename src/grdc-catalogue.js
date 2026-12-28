@@ -70,7 +70,9 @@
     invalid('The workbook has no station sheet with a GRDC number, latitude and longitude.');
   }
   function csvRows(text) {
-    const line=text.split(/\r?\n/,1)[0], separator=['\t',';',','].sort((a,b)=>line.split(b).length-line.split(a).length)[0];
+    // A title or export note can precede the station header.
+    const line=text.split(/\r\n?|\n/,50).find(v=>/lat(?:itude)?\b/i.test(v)&&/lon(?:g(?:itude)?)?\b/i.test(v))||'';
+    const separator=['\t',';',','].sort((a,b)=>line.split(b).length-line.split(a).length)[0];
     const rows=[];let row=[],value='',quoted=false;
     for(let i=0;i<text.length;i++){
       const c=text[i];
@@ -93,21 +95,25 @@
       if(indices.id>=0&&indices.lat>=0&&indices.lon>=0){header=i;break;}
     }
     if(header<0)return null;
-    const stations=[], seen=new Set();let skipped=0;
+    const stations=new Map();let skipped=0;
     for(const values of rows.slice(header+1)){
       if(!values.some(v=>clean(v)))continue;
       const get=key=>clean(values[indices[key]]),id=get('id'),lat=coordinate(get('lat'),90),lon=coordinate(get('lon'),180);
       if(!/^\d+$/.test(id)||lat===null||lon===null){skipped++;continue;}
-      if(seen.has(id))continue;seen.add(id);
+      const existing=stations.get(id);
+      if(existing&&(existing.lat!==lat||existing.lon!==lon))invalid('GRDC station '+id+' has conflicting coordinates. Check the catalogue before matching locations.');
       const periods=[];
       for(const [kind,a,b] of [['Daily','d0','d1'],['Monthly','m0','m1'],['Record','t0','t1']]){
         if(kind==='Record'&&periods.length)break;
         const start=year(get(a)),end=year(get(b));
         if((start||end)&&!(start&&end&&end<start))periods.push({kind,start,end});
       }
-      stations.push({id,lat,lon,name:get('name'),river:get('river'),periods});
+      if(!existing)stations.set(id,{id,lat,lon,name:get('name'),river:get('river'),periods});
+      else for(const p of periods){
+        if(!existing.periods.some(v=>v.kind===p.kind&&v.start===p.start&&v.end===p.end))existing.periods.push(p);
+      }
     }
-    return {stations,skipped};
+    return {stations:[...stations.values()],skipped};
   }
   function stationMap(text) {
     // Match only inert JSON. Never insert provider HTML or its scripts into the DOM.

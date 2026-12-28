@@ -528,6 +528,8 @@ def access_problems(access, grid, products):
             problems.append(f"{label}: missing dated verification")
         if any(not https(profile.get(k)) for k in ("providerUrl", "docsUrl")):
             problems.append(f"{label}: unsafe provider/documentation URL")
+        if any(not https(link.get("url")) or not link.get("label") for link in profile.get("relatedLinks", [])):
+            problems.append(f"{label}: unsafe or unnamed provider link")
         options = profile.get("options", [])
         if len({o.get("key") for o in options}) != len(options):
             problems.append(f"{label}: duplicate option key")
@@ -550,6 +552,23 @@ def access_problems(access, grid, products):
                 problems.append(f"{label}: invalid provider checksum")
         if profile.get("strategy") == "cmr" and (not profile.get("collections") or any(not re.fullmatch(r"C\d+-[A-Za-z0-9_]+", c.get("id", "")) or not c.get("shortName") or not c.get("version") for c in profile["collections"])):
             problems.append(f"{label}: invalid exact CMR collection")
+        if profile.get("strategy") == "cmr":
+            for c in profile.get("collections") or []:
+                if (any(key in c and not is_iso_date(c[key]) for key in ("start", "end"))
+                        or c.get("start", "") > c.get("end", "9999-12-31")):
+                    problems.append(f"{label}: invalid CMR collection dates")
+        if pid == "ims_snow_ice":
+            first = {"24km": "1997-02-05", "4km": "2004-02-25", "1km": "2014-12-03"}
+            last = str(verification.get("checkedAt", ""))[:10]
+            gaps = profile.get("missingAsciiDates")
+            if not isinstance(gaps, dict) or gaps.keys() != first.keys():
+                problems.append(f"{label}: missing IMS grid history")
+            else:
+                for grid_name, dates in gaps.items():
+                    if (not isinstance(dates, list)
+                            or any(not is_iso_date(d) or not first[grid_name] <= d <= last for d in dates)
+                            or dates != sorted(set(dates))):
+                        problems.append(f"{label}: invalid IMS gap dates for {grid_name}")
     grid_ids = {pid for pid, p in profiles.items() if p.get("strategy") == "grid"}
     if grid.get("schemaVersion") != 1 or set(grid.get("products", {})) != grid_ids:
         problems.append("grid-access-index.json does not match the reviewed grid routes")
@@ -668,6 +687,12 @@ main{margin:2.5rem 0;max-width:52rem}h1,h2,h3{line-height:1.22;text-wrap:balance
 h1{font:600 clamp(1.9rem,4vw,3rem)/1.12 Georgia,serif;margin:.5rem 0}h2{margin:2rem 0 .65rem;font-size:1.4rem}
 h3{margin:1.4rem 0 .4rem;font-size:1.09rem}.byline,small,footer{color:#455e58}
 dl{margin:0}dt{font-weight:650}dd{margin:0 0 .75rem}ul{padding-left:1.4rem}
+main :is(p,dd,li){max-width:72ch;text-wrap:pretty}main li+li{margin-top:.45rem}
+main li::marker{color:#157565}dt{color:#15554d}dd{max-width:68ch}
+@media(min-width:43rem){dl{display:grid;grid-template-columns:minmax(10rem,27%) minmax(0,1fr)}
+dt,dd{border-top:1px solid #dbe4df;padding:.72rem 0;margin:0}dt{padding-right:1rem}}
+@media(max-width:42.99rem){dt{border-top:1px solid #dbe4df;padding-top:.75rem}dd{margin-top:.25rem}}
+@media print{h2,h3,dt{break-after:avoid}li,dd{break-inside:avoid}}
 .action{font-weight:650}.groups{margin:1.5rem 0}.records{list-style:none;padding:0;margin:0}
 .records li{padding:.55rem 0;border-bottom:1px solid #dbe4df}.records small{display:block}
 footer{border-top:1px solid #cbd9d2}
@@ -726,6 +751,18 @@ def main():
         or any(s.get(key) is not None and not is_iso_date(s[key]) for key in ("start", "end")) for s in stations
     ):
         problems.append("snotel-stations.json contains an invalid station directory")
+    periods = snotel.get("wteqPeriods", {})
+    exceptions = periods.get("exceptions") if isinstance(periods, dict) else None
+    station_ids = {s.get("id") for s in stations}
+    if (not isinstance(exceptions, dict) or not exceptions
+            or periods.get("sourceUrl") != sources_by_id.get("NRCS_SNOTEL_WTEQ_PERIODS", {}).get("url")
+            or not re.fullmatch(r"[a-f0-9]{64}", str(periods.get("sourceSha256")))
+            or not is_iso_date(str(periods.get("checkedAt"))[:10])
+            or any(key not in station_ids or not isinstance(span, dict) or not is_iso_date(span.get("start"))
+                   or "end" not in span or (span["end"] is not None and
+                   (not is_iso_date(span["end"]) or span["end"] < span["start"]))
+                   for key, span in exceptions.items())):
+        problems.append("snotel-stations.json contains invalid daily WTEQ dates or provenance")
     if len(sources_by_id) != len(source_list):
         problems.append("sources.json contains a duplicate evidence_id")
 

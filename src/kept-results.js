@@ -3,7 +3,7 @@
   'use strict';
   const schema='climate-inventory-kept-result/1';
   const kinds=['Catalog screening','Station directory','Station observations','Station observation check','Provider check unresolved','Saved observation example','Provider file listing','Prepared request','Listed file','Prepared file link'];
-  const digest=/^[0-9a-f]{64}$/;
+  const digest=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   function sourceUrl(value){
     try{
       const u=new URL(value);
@@ -50,6 +50,16 @@
       // A legacy zero-candidate summary cannot establish what NOAA returned.
       return rows.map(([key,value])=>[key,key==='Directory'?'Saved empty search · Coverage unresolved':
         key==='Directory screening'?'No candidates were saved. Check the NOAA station file or a known station ID before excluding GHCN-Daily.':value]);
+    }
+    if(item.productId==='noaa_coops_water_level'&&item.observations){
+      // Use each row's own status. Marginal flag counts cannot distinguish mixed preliminary and verified series.
+      const codec=root.SiteKeptSeries||(typeof require==='function'&&require('./kept-series.js'));
+      const chart=root.SiteObservationChart||(typeof require==='function'&&require('./observation-chart.js'));
+      const {series,window}=codec.unpack(item.observations,item);
+      const m=chart.model(series,window,item.productId);
+      if(m.inferredCount)rows.push(['Inferred heights',String(m.inferredCount)]);
+      const status=m.peak&&chart.waterStatus(series.key,m.peak.flags);
+      if(status?.length)rows.push(['Status at displayed maximum',status.join(' · ')]);
     }
     if(item.productId!=='usgs_streamflow')return rows;
     if(!/^Daily mean discharge(?: · series .+)?$/.test(fields['Variable / statistic']))return rows;
@@ -135,8 +145,8 @@
       ['Provider flag counts',[...flags].map(([label,count])=>label+' ('+count+')').join(', ')]]));
   }
   function footprint(q,hash){
-    if(q.mode==='point')return {mode:'point',lat:q.lat,lon:q.lon,radiusKm:q.radiusKm,start:q.start,end:q.end};
-    if(!digest.test(hash))throw Error('A verified boundary fingerprint is required. Open this build locally or through HTTPS and retry.');
+    if(q.mode==='point')return {mode:'point',lat:q.lat,lon:q.lon,radiusKm:q.radiusKm??100,start:q.start,end:q.end};
+    if(!digest(hash))throw Error('A verified boundary fingerprint is required. Open this build locally or through HTTPS and retry.');
     const basin=root.SiteGlobalBasins?.verifiedReference(q.geometry);
     return {mode:'area',areaName:q.areaName||'Project area',boundaryId:String(q.areaSource?.id||''),geometrySha256:hash,bufferKm:q.bufferKm||0,start:q.start,end:q.end,...(basin?{basin}:{})};
   }
@@ -145,15 +155,19 @@
   }
   function validate(value,products){
     const text=v=>typeof v==='string'&&v.length<=32768;
+    const date=d=>typeof d==='string'&&/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+    const maxKm=(root.SiteGeometry||(typeof require==='function'&&require('./geometry.js'))).limits.maxRadiusKm;
+    const distance=v=>Number.isFinite(v)&&v>=0&&v<=maxKm;
     const invalid=()=>{throw Error('This project contains an invalid kept result or footprint.');};
     const v=value,s=v?.scope;
     if(v?.schema!==schema||!products.includes(v.productId)||!kinds.includes(v.kind)||![v.productName,v.edition,v.build,v.note].every(text)||
-      !Number.isFinite(Date.parse(v.keptAt))||!s||!Array.isArray(v.facts)||!v.facts.every(f=>Array.isArray(f)&&f.length===2&&f.every(text))||
+      !text(v.keptAt)||!date(v.keptAt.slice(0,10))||!Number.isFinite(Date.parse(v.keptAt))||!s||
+      !Array.isArray(v.facts)||!v.facts.every(f=>Array.isArray(f)&&f.length===2&&f.every(text))||
       !Array.isArray(v.sources)||!v.sources.every(url=>typeof url==='string'&&url===sourceUrl(url)&&!!url))invalid();
-    if(![s.start,s.end].every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)||s.start>s.end)invalid();
+    if(!date(s.start)||!date(s.end)||s.start>s.end)invalid();
     let scope;
-    if(s.mode==='point'&&Number.isFinite(s.lat)&&Math.abs(s.lat)<=90&&Number.isFinite(s.lon)&&Math.abs(s.lon)<=180&&Number.isFinite(s.radiusKm)&&s.radiusKm>=0)scope=footprint(s);
-    else if(s.mode==='area'&&text(s.areaName)&&text(s.boundaryId)&&digest.test(s.geometrySha256)&&Number.isFinite(s.bufferKm)&&s.bufferKm>=0)scope={mode:'area',start:s.start,end:s.end,areaName:s.areaName,boundaryId:s.boundaryId,geometrySha256:s.geometrySha256,bufferKm:s.bufferKm};
+    if(s.mode==='point'&&Number.isFinite(s.lat)&&Math.abs(s.lat)<=90&&Number.isFinite(s.lon)&&Math.abs(s.lon)<=180&&distance(s.radiusKm))scope=footprint(s);
+    else if(s.mode==='area'&&text(s.areaName)&&text(s.boundaryId)&&digest(s.geometrySha256)&&distance(s.bufferKm))scope={mode:'area',start:s.start,end:s.end,areaName:s.areaName,boundaryId:s.boundaryId,geometrySha256:s.geometrySha256,bufferKm:s.bufferKm};
     else invalid();
     if(s.basin){
       const b=s.basin;
@@ -162,7 +176,7 @@
     }
     const item={schema,productId:v.productId,productName:v.productName,edition:v.edition,build:v.build,keptAt:v.keptAt,kind:v.kind,scope,facts:v.facts.map(f=>[...f]),sources:[...v.sources],note:v.note};
     if(Object.hasOwn(v,'observations')||Object.hasOwn(v,'observationsSha256')){
-      if(!['Station observations','Saved observation example'].includes(item.kind)||!digest.test(v.observationsSha256))invalid();
+      if(!['Station observations','Saved observation example'].includes(item.kind)||!digest(v.observationsSha256))invalid();
       const codec=root.SiteKeptSeries||(typeof require==='function'&&require('./kept-series.js'));
       codec.unpack(v.observations,item);
       item.observationsSha256=v.observationsSha256;
@@ -341,6 +355,27 @@
       text:'Sea-level archives can contain observations from the same original tide gauge. Match station, period, datum and aggregation before treating records as independent.'
     },
     {
+      left:['nasa_coolr','lhasa_model'],
+      variable:'Landslide inventories',period:'The LHASA v2 study used 2015–2018 inventories in model development and held out 2019–2020 inventories for evaluation.',
+      basis:'Possible overlap with model development or evaluation data',
+      sources:['https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2021.640043/full'],
+      text:'COOLR includes the Global Landslide Catalog and Landslide Reporter Catalog used in the LHASA v2 study. Check the inventory, date and event ID before claiming independent validation.'
+    },
+    {
+      left:['gpm_imerg_final_v07b','lhasa_model'],
+      variable:'Rainfall forcing',period:'Match the nowcast issue date, forcing window, processing run and IMERG version.',
+      basis:'Common precipitation product family',
+      sources:['https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2021.640043/full'],
+      text:'The LHASA v2 study used IMERG precipitation. This does not establish that the archived nowcasts used the selected Final V07B files. Check the forcing run and version.'
+    },
+    {
+      left:['smap_l4_surface_rootzone_moisture','lhasa_model'],
+      variable:'Antecedent soil wetness and snow mass',period:'Match the preceding model state, assimilation dates and SMAP release.',
+      basis:'Common land model inputs',
+      sources:['https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2021.640043/full'],
+      text:'The LHASA v2 study used SMAP Level 4 profile wetness and snow mass. Profile wetness differs from volumetric root-zone moisture. Confirm the field and release before comparing.'
+    },
+    {
       left:['swot_raster_d','swot_riversp_d'],
       variable:'Water-surface observations', period:'During overlapping SWOT coverage for the applicable cycle, pass and acquisition.',
       basis:'Shared pixel-cloud retrievals',
@@ -349,8 +384,8 @@
     {
       left:['dfo_event_archive','gfd_modis_v1'],
       variable:'Flood-event sampling', period:'Events present in both archives during the period of the MODIS mapping study.',
-      basis:'Event-selection input',
-      text:'The Global Flood Database used Dartmouth Flood Observatory events to select floods for MODIS mapping. Their event coverage is linked.'
+      basis:'Event-selection input', sources:['https://doi.org/10.5281/zenodo.19288171'],
+      text:'The Global Flood Database used Dartmouth Flood Observatory events to select floods for MODIS mapping. Check event identifiers and dates against the 2026 archive release before treating individual records as matches.'
     },
     {
       left:['ibtracs_v04r01','hurdat2'],
@@ -457,7 +492,7 @@
     chirps_v3_daily_rnl:'3.0 Final, daily rnl',
     chirps_v3_daily_sat:'3.0 Final, daily sat',
     daymet_v4r1_daily_prcp:'Daymet V4 R1, ORNL DAAC 2129 · prcp',
-    dfo_event_archive:'v0.9.0, January 1985–December 2023, as listed on the current page',
+    dfo_event_archive:'v0.9.0 · Zenodo 19288171',
     era5_land_water_balance:'ERA5-Land hourly historical reanalysis, CDS regular grid',
     era5_single_level_water_balance:'ERA5 hourly historical reanalysis, CDS regular grid',
     era5_t2m:'ERA5; pin retrieval snapshot and final versus ERA5T',
@@ -481,8 +516,10 @@
     hurdat2:'Snapshot; Atlantic and NE/NC Pacific files separately versioned',
     ibtracs_v04r01:'v04r01; pin snapshot',
     isd_global_hourly:'Legacy ISD snapshot; superseded by GHCN-hourly',
+    lhasa_model:'Global_Landslide_Nowcast 2.0.0 (GES DISC)',
     mcd64a1:'Collection 6.1 (061)',
     modis_active_fire_standard:'Collection 6.1 (061)',
+    nasa_coolr:'Snapshot and individual source inventory',
     modis_mod16a2gf_actual_et:'MOD16A2GF Collection 6.1 (061), Terra',
     mrms_multisensor_qpe:'Pin required: operational algorithm, Pass1/Pass2, field, archive date and input sources',
     mrms_mesh:'Selected operational field MESH; pin algorithm, domain, archive and timestamp. The reviewed field table describes v12.2, not necessarily the current deployed algorithm.',
@@ -709,7 +746,7 @@
     async function verifiedDigest(data){
       let hash;
       try{hash=await areas.sha256(JSON.stringify(data));}catch(_){/* Unavailable verification must stop the import. */}
-      if(!digest.test(hash))throw Error('SHA-256 verification is unavailable. Open the inventory with preview.py on 127.0.0.1 or over HTTPS, then reopen the project.');
+      if(!digest(hash))throw Error('SHA-256 verification is unavailable. Open the inventory with preview.py on 127.0.0.1 or over HTTPS, then reopen the project.');
       return hash;
     }
     for(const item of keptResults){
@@ -719,7 +756,9 @@
     const current=hashes.size&&query.mode==='area'?await verifiedDigest(query.geometry):null;
     for(const hash of hashes){
       if(hash===current){keptFootprints[hash]=query.geometry;continue;}
-      const raw=value.keptFootprints?.[hash];
+      // A project can omit a separate footprint for its active polygon. The
+      // stored JSON can differ from the normalized query even in key order.
+      const raw=value.keptFootprints?.[hash]??(query.mode==='area'?value.query?.geometry:null);
       if(!raw||await verifiedDigest(raw)!==hash)throw Error('A kept result’s boundary is missing or does not match its SHA-256.');
       const ref=keptResults.find(r=>r.scope.geometrySha256===hash&&r.scope.basin)?.scope.basin;
       if(ref&&root.SiteGlobalBasins?.reference({...ref,geometrySha256:hash})){
@@ -727,7 +766,9 @@
           if(bundled.source.geometrySha256===hash){keptFootprints[hash]=bundled.geometry;continue;}
         }catch(_){ /* The original embedded geometry can still be validated offline. */ }
       }
-      keptFootprints[hash]=root.SiteGeometry.normalize(raw);
+      // Validate topology, then preserve exactly what was hashed for later saves.
+      root.SiteGeometry.normalize(raw);
+      keptFootprints[hash]=raw;
     }
     const keptLineage=openLineage(value,keptResults),recorded=keptLineage[0].records;
     return {keptResults,keptFootprints,keptLineage,...(recorded===null?{}:{sharedInputs:recorded.map(r=>r.text)})};

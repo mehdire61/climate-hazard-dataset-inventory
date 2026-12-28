@@ -157,7 +157,12 @@ test('daily and recent drought choices respect rainfall method, checked dates, a
   assert.match(shortlist('drought',point(-1.28,36.82),'daily-rain')[0],/^chirps_v3_/);
   const recent={...point(38.89,-77.03),start:'2026-11-20',end:'2026-11-24'};
   const ranked=shortlist('drought',recent);assert(ranked.includes('usdm_weekly_drought'));assert(ranked.some(id=>id.startsWith('smap_')));
-  assert(!ranked.includes('daymet_v4r1_daily_prcp'));assert.equal(run('usdm_weekly_drought',recent).status,'unresolved');
+  assert(!ranked.includes('daymet_v4r1_daily_prcp'));
+  const id='usdm_weekly_drought',prior=structuredClone(rules[id]);
+  prior.time.known_through='2026-11-17';
+  assert.equal(screen.evaluate(byId.get(id),prior,recent,'2026-11-24').status,'unresolved');
+  assert.equal(run(id,recent).status,'possible');
+  assert.equal(run(id,{...recent,start:'2026-12-23',end:'2026-12-26'}).status,'unresolved');
   const recentRain=shortlist('drought',recent,'daily-rain');
   assert(recentRain.some(id=>['prism_conus_daily_ppt','gridmet_daily_precipitation'].includes(id)));assert(!recentRain.includes('daymet_v4r1_daily_prcp'));
   const mackenzie=await basins.load('mrb','4123');assert(shortlist('precipitation',area(mackenzie.geometry)).includes('era5_single_level_water_balance'));

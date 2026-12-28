@@ -42,7 +42,7 @@
 <dl><dt>Edition</dt><dd>Collection 2 (002); platform-specific</dd>
 <dt>Units</dt><dd>class; MW</dd>
 <dt>Geographic coverage</dt><dd>Global satellite detections during VIIRS overpasses; observation conditions vary</dd>
-<dt>Period of record</dt><dd>Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Platform-specific historical records. NOAA confirms S-NPP distribution ceased 2026-11-02 at 15:40 UTC. Final NASA/FIRMS archive observation time unverified; NOAA-20/21 are separate streams.</dd>
+<dt>Period of record</dt><dd>Suomi NPP spans January 19, 2012 to November 2, 2026. NASA recommends January 20, 2012 as the science start. NOAA-20 starts January 15, 2018 and NOAA-21 starts February 10, 2023. Both continued through December 26, 2026.</dd>
 <dt>Spatial support</dt><dd>nominal 375m detection pixels; FRP uses hybrid 375m/750m inputs</dd>
 <dt>Temporal support</dt><dd>Native VIIRS 6-minute swath granules; actual local sampling depends on platform and overpass. Monthly-location files are a separate distribution.</dd></dl>
 <h2>Limitations</h2>
@@ -50,7 +50,7 @@
 <li>Confidence is a retrieval quality category, not calibrated annual burn probability.</li>
 <li>Detection-only files do not support automatic negatives.</li>
 <li>Thermal anomalies can include volcanoes, industrial sources and offshore flares. Preserve inferred type or apply a documented static-source filter; confidence alone does not identify wildfire.</li>
-<li>NOAA confirms that S-NPP data distribution ceased on 2 November 2026 at 15:40 UTC, with HRD transmission disabled at the same time. Historical S-NPP archives are a separate access pathway; the final observation time in each NASA/FIRMS collection has not been verified here. NOAA-20 and NOAA-21 are separate alternative platform streams.</li>
+<li>The last Suomi NPP Collection 2 swath ends at 14:00 UTC on November 2, 2026. NOAA ended distribution at 15:40 UTC. Check other FIRMS streams separately.</li>
 <li>For the Collection-2 monthly Vxx14IMGML fire-location files, verify the within-collection product version before using the Type attribute. Versions 1 and 2 had inconsistent Type assignments; the provider reports correction and reprocessing to version 3 in May 2025. Collection number 002 and monthly-file product version 03 are different identifiers.</li></ul>
 <h3>Shared inputs</h3>
 <p>Lineage must be assessed for any model being evaluated.</p>

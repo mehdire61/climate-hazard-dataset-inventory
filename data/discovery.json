@@ -352,7 +352,8 @@
         "satellite"
       ],
       "lifecycle": [
-        "maintained"
+        "maintained",
+        "stream-ended"
       ],
       "spatial": [
         "grid-1-10km"
@@ -742,7 +743,7 @@
         "satellite"
       ],
       "lifecycle": [
-        "maintained"
+        "ended"
       ],
       "spatial": [
         "grid-subkm"
@@ -891,6 +892,7 @@
         "maintained"
       ],
       "spatial": [
+        "grid-subkm",
         "grid-1-10km"
       ],
       "frequency": [
@@ -913,6 +915,7 @@
         "maintained"
       ],
       "spatial": [
+        "grid-subkm",
         "grid-1-10km"
       ],
       "frequency": [
@@ -1024,6 +1027,7 @@
         "maintained"
       ],
       "spatial": [
+        "grid-subkm",
         "grid-1-10km"
       ],
       "frequency": [
@@ -1410,7 +1414,7 @@
     }
   },
   "notes": {
-    "viirs_375_active_fire": "NOAA ended S-NPP distribution on November 2, 2026. Final NASA/FIRMS holdings and the status of each platform must be checked separately.",
+    "viirs_375_active_fire": "The final Suomi NPP VNP14IMG.002 swath ends November 2, 2026 at 14:00 UTC. NOAA-20 and NOAA-21 continued.",
     "gfed4_1s_legacy": "The selected ORNL archive ends in 2016. Producer GFED4s extensions reach 2025 with a changed emissions method.",
     "chirps_v2_daily": "UCSB schedules the end of v2 production after December 2026.",
     "gpm_imerg_final_v07b": "NASA documents the V07 Final endpoint in September 2025. Early and Late runs have separate schedules.",
@@ -1420,6 +1424,7 @@
     "era5_t2m_interval_extrema": "The HRES and EDA streams summarize different forecast intervals.",
     "cems_rapid_mapping": "Activation products vary. A modeled depth extension is one possible product type.",
     "nohrsc_snodas_daily_swe": "The model assimilates snow observations. Its masked CONUS grid is distributed daily, with provider-documented exceptions.",
-    "c3s_lake_water_level": "Copernicus documents annual updates for v5.0. Observations and the latest usable date vary by lake."
+    "c3s_lake_water_level": "Copernicus documents annual updates for v5.0. Observations and the latest usable date vary by lake.",
+    "modis_active_fire_standard": "Terra MOD14 ended on December 1, 2026. Aqua MYD14 continued. Check the platform for each overpass."
   }
 }

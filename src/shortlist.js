@@ -15,9 +15,36 @@
   function key(id,hazard,measurementId) {
     return id+'/'+(hazard||'all')+(id==='ghcn_daily'&&hazard==='drought'&&measurementId==='daily-rain'?'/precipitation':'');
   }
+  // Use the same text for the on-screen guide, the printable brief and the plain-text handoff.
+  const dailyNotes=[
+    ['GHCN-Daily','Use PRCP for the station’s observation day. Check flags and missing days.'],
+    ['IMERG','Integrate valid half-hourly rates over their intervals. Check retrieval support at high latitudes.'],
+    ['ERA5 and ERA5-Land','Use each product’s accumulation convention and convert metres to millimetres.'],
+    ['MRMS','Choose one 24-hour field per day at a common ending hour and retain the selected pass. Hourly updates of that field overlap.'],
+    ['NLDAS-2','Sum 24 non-overlapping hourly amounts and flag incomplete days. Rainf covers the previous hour. For a UTC day, use 01:00 through the next 00:00 UTC. The search includes midnight on the following date.']
+  ];
+  function rainGuide(hazard,id){
+    if(id==='daily-rain'&&['drought','precipitation'].includes(hazard)){
+      const notes=hazard==='precipitation'?[...dailyNotes,['Stage IV','For 24-hour totals, check the regional archive and ending hour.']]:dailyNotes;
+      return {lead:'Match the start and end of each rainfall day. Overlapping 24-hour totals can double-count rain.',notes};
+    }
+    if(id==='subdaily-rain'&&hazard==='precipitation')return {
+      lead:'Match the interval and end time before combining rates or totals.',
+      notes:[
+        ['Station reports','Check whether a total spans several reporting intervals.'],
+        ['MRMS','Retain the selected MultiSensor pass.'],
+        ['Satellite rates','Integrate over each interval. Historical TRMM 3B42 uses three-hour intervals.'],
+        ['ERA5','Each hourly precipitation amount covers the preceding hour.'],
+        ['ERA5-Land','On the hourly CDS grid, use 01 UTC directly. Difference successive steps through the next 00 UTC, which holds the 24-hour total.']
+      ]};
+    return null;
+  }
+  function rainText(hazard,id){
+    const guide=rainGuide(hazard,id);
+    return [guide.lead,...guide.notes.map(([name,text])=>name+' · '+text)].join(' ');
+  }
   const dailyRain=['daily-rain','Daily precipitation',['chirps_v2_daily','chirps_v3_daily_rnl','chirps_v3_daily_sat','prism_conus_daily_ppt','daymet_v4r1_daily_prcp','gridmet_daily_precipitation','ghcn_daily','gpm_imerg_final_v07b','era5_single_level_water_balance','era5_land_water_balance','mrms_radaronly_qpe','mrms_multisensor_qpe','nldas2_hourly_forcing_precip'],
-    'GHCN-Daily reports station PRCP for the observation day. Check flags and missing days. For gridded daily totals, check the accumulation day. Integrate valid IMERG half-hourly rates over their intervals. For ERA5 and ERA5-Land use the product-specific accumulated precipitation convention and convert metres to millimetres. Check high-latitude retrieval support. '+
-    'For MRMS, choose one 24-hour field per day at a common ending hour and retain the selected pass. Hourly updates of that field overlap. For NLDAS-2, sum 24 non-overlapping hourly amounts and flag incomplete days. Rainf covers the previous hour. For a UTC day, use 01:00 through the next 00:00 UTC. Include the following date in the file search.'];
+    rainText('drought','daily-rain')];
   const designRain=['design-rain','Design rainfall (IDF)',['noaa_atlas14_precip_frequency','noaa_atlas15_montana_v1_pilot'],'Select a published precipitation-frequency depth or intensity, duration and annual exceedance probability. The Atlas 15 Montana pilot is a preliminary comparison product.'];
   const dailyFlow=['daily-flow','Observed daily mean river discharge',['usgs_streamflow','grdc_discharge'],
     'Select a gauge and compare daily means over the period returned. Check units, gaps, regulation and drainage area. A 7Q10 estimate needs an adequate long record and a separate low-flow frequency analysis.',{
@@ -61,10 +88,9 @@
     }];
   const measurements={
     precipitation:[
-      [dailyRain[0],dailyRain[1],['stage_iv',...dailyRain[2]],dailyRain[3]+' Stage IV also supplies 24-hour totals. Check the regional archive and ending hour.'],
+      [dailyRain[0],dailyRain[1],['stage_iv',...dailyRain[2]],rainText('precipitation','daily-rain')],
       ['subdaily-rain','Subdaily precipitation',['stage_iv','gpm_imerg_final_v07b','mrms_radaronly_qpe','mrms_multisensor_qpe','nldas2_hourly_forcing_precip','trmm_3b42_v7','ghcnh_hourly','isd_global_hourly','era5_single_level_water_balance','era5_land_water_balance'],
-        'Match the interval and end time. Keep the MRMS MultiSensor pass. Integrate satellite rates over each interval (three hours for historical TRMM 3B42). Station totals can span reports. '+
-        'For modeled grid-cell precipitation, ERA5 gives the preceding hour. On the ERA5-Land hourly CDS grid, use 01 UTC directly, then difference successive steps through the next 00 UTC (the 24-hour total).'],
+        rainText('precipitation','subdaily-rain')],
       designRain
     ],
     temperature:[
@@ -74,7 +100,9 @@
     ],
     flood:[
       [dailyFlow[0],'Daily mean river discharge',dailyFlow[2],'Check the station’s daily series, statistic and flags.'],
-      ['annual-peak','Annual instantaneous peak discharge',['usgs_streamflow'],'Choose a USGS station and open its annual peak record. The station preview shows daily means. Check the water year, date and any peak qualifiers.'],
+      ['annual-peak','Annual instantaneous peak discharge',['usgs_streamflow'],'Check the USGS annual peak record, including the water year, date and qualifiers. The station preview shows daily means.',{
+        usgs_streamflow:[['Peak record','The station search covers daily mean discharge. It can miss gauges with annual peaks. Check USGS peak records separately even if the daily search returns no stations.']]
+      }],
       ['high-water','Surveyed high-water mark elevation',['usgs_hwm_harvey_2017'],'The catalog includes the Harvey high-water mark survey. Check the mark, elevation datum and survey quality.'],
       ['flood-extent','Observed flood extent',['cems_gfm','gfd_modis_v1','cems_rapid_mapping'],'Use the observed delineation layer. Check acquisition time, observation masks and event activation.'],
       ['design-depth','Modelled 100-year river flood depth',['jrc_glofas_rp100_depth','fathom_gfm3'],'Select the fluvial depth layer for 1% annual exceedance probability. Check the native cell and scenario.'],
@@ -213,9 +241,11 @@
     return {level:0,label:coverage.total?'Stations listed · Coverage unresolved':'Station coverage unresolved',detail,coverage};
   }
   function fileEvidence(profile,response,query) {
+    if(response.footprintWarning&&!response.files?.length)
+      return {level:0,label:'Check scene location',detail:response.footprintWarning};
     if (response.files?.length) {
       const scope=profile.spatialMode==='global'?'global files':query.mode==='area'?'area envelope':'project point';
-      return {level:2,label:'Files listed · '+scope,detail:'Provider file metadata overlap the request. Check the cell, variable and observation dates in the files.'};
+      return {level:2,label:'Files listed · '+scope,detail:'Provider file metadata overlap the request. Check the cell, variable and observation dates in the files.'+(response.footprintWarning?' '+response.footprintWarning:'')};
     }
     if (response.complete && !response.error && !response.cancelled)
       return {level:-1,label:'No matching files listed',detail:'The provider returned a complete empty listing for this request.'};
@@ -369,7 +399,7 @@
     return {ids:new Set(candidates.filter(r=>picked.has(r)).map(r=>r.productId)),eligibleCount:candidates.length,catalogCount};
   }
   function rank(scoped,options){return rankDetails(scoped,options).ids;}
-  const api={publisher,key,stationPeriod,stationSummary,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,rankDetails,measurements,measurement,measurementFacts,isObservationLookup};
+  const api={publisher,key,stationPeriod,stationSummary,stationEvidence,fileEvidence,previewEvidence,ghcnHint,elements,rank,rankDetails,measurements,measurement,rainGuide,measurementFacts,isObservationLookup};
   root.SiteShortlist=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

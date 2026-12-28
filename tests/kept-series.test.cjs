@@ -174,3 +174,25 @@ test('invalid or excessive data fail before charting and cannot smuggle arbitrar
   assert.equal(pack({...sample,window:{...sample.window,datum:'MHHW'}},series,coops),undefined);
   assert.equal(pack(sample,{...series,points:new Array(6721)},coops),undefined);
 });
+test('kept rows reject conflicting source flags, numeric missing sentinels and inconsistent series identifiers',()=>{
+  const station=example(ghcn),rain=station.series.find(s=>s.key==='PRCP');
+  const item=record(station,rain,ghcn),original=pack(station,rain,ghcn);
+  for(const change of [f=>f.attributes='T,,W,2400',f=>f.attributes=',X,W,2400',f=>f.missingSentinel='-9999']){
+    const edit=structuredClone(original);change(edit.flags[edit.rows[0][2]]);
+    assert.throws(()=>unpack(edit,item),/Invalid kept observation series/);
+  }
+  const altered=structuredClone(rain);altered.points[0].value=-9999;
+  assert.equal(pack(station,altered,ghcn),undefined);
+  const sample=example(usgs),source=sample.series[0];
+  assert.equal(pack(sample,{...source,key:source.key+'|'+source.unit},usgs),undefined);
+});
+test('saved water levels cannot supply competing or reversed NOAA tidal epochs',()=>{
+  const sample=example(coops),series=sample.series[0],snapshot=pack(sample,series,coops);
+  const item=record(sample,series,coops);
+  const tagged=(...epochs)=>({...item,facts:[...item.facts.filter(([key])=>key!=='NOAA datum-table epoch'),...epochs.map(e=>['NOAA datum-table epoch',e])]});
+  assert.doesNotThrow(()=>unpack(snapshot,item));
+  assert.doesNotThrow(()=>unpack(snapshot,tagged('1983–2001')));
+  for(const bad of [tagged('1983-2001','2002-2020'),tagged('invalid'),tagged('2001-1983')]){
+    assert.throws(()=>unpack(snapshot,bad),/datum-table epoch/);
+  }
+});

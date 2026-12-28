@@ -1,6 +1,6 @@
 {
   "schema_version": "1.4.0",
-  "catalog_revision": "v0.4 | 2026-12-13 | Scientific and technical review",
+  "catalog_revision": "v0.4 | 2026-12-26 | Maintenance review of station and grid records",
   "scope": "Climate-hazard dataset inventory: product metadata, documented uses, limitations and source links.",
   "verification_scope": "The catalog summarizes provider documentation and scientific publications. It includes selected public-file and station-response inspections, scoped by product, access method, version and date in the access evidence. These checks do not establish full archive coverage, measurement accuracy or scientific suitability.",
   "status_definitions": {
@@ -34,7 +34,8 @@
         "Treating a gauge used in model assimilation as held-out evidence"
       ],
       "limitations": [
-        "Rating shifts, peak extrapolation, backwater, regulation, and provisional or revised records. Rating-derived discharge is not error-free."
+        "Rating shifts, peak extrapolation, backwater, regulation, and provisional or revised records. Rating-derived discharge is not error-free.",
+        "The daily mean station directory can omit sites with annual peaks. A separate USGS peak search is needed even if no daily station is listed."
       ],
       "dependence_notes": "Check station and time overlap with model forcing, calibration, assimilation, tuning, and evaluation. Stage and discharge derived from that stage are not fully independent.",
       "evidence_ids": [
@@ -43,7 +44,8 @@
         "F06",
         "F34",
         "R26_USGS",
-        "R26_USGS_OKINAWA"
+        "R26_USGS_OKINAWA",
+        "USGS_SEPARATE_PEAKS"
       ],
       "documentation_url": "https://api.waterdata.usgs.gov/docs/ogcapi/migration/",
       "access_url": "https://api.waterdata.usgs.gov/download/",
@@ -60,7 +62,7 @@
         "Which requested days have a daily mean discharge at the chosen gauge (USGS parameter 00060, statistic 00003)? Check returned units, approval status, estimated values and gaps.",
         "Do the gauge drainage area, upstream connectivity and regulation support its use for the project polygon?"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-26",
       "vertical_reference": "The cataloged daily discharge has no elevation datum. For a separate gage-height series, identify the gauge datum and any documented changes.",
       "vertical_reference_sources": [
         "F04",
@@ -433,7 +435,7 @@
       "data_nature": "in_situ_observation_aggregate",
       "spatial_support": "Tide-gauge station",
       "temporal_support": "Monthly and annual",
-      "temporal_coverage": "Station-specific monthly/annual historical periods; archive includes records beginning in the nineteenth century",
+      "temporal_coverage": "Station periods vary. Across the December 17, 2026 archive, monthly values span January 1807 to October 2026 and annual values span 1807 to 2025.",
       "geographic_coverage": "Tide-gauge stations worldwide; coverage varies by station and period",
       "supported_use_cases": [
         "Relative sea-level change",
@@ -445,13 +447,16 @@
         "Assuming a common geoid reference"
       ],
       "limitations": [
-        "RLR is a local datum conventionally about 7,000 mm below mean sea level. Missing values, interpolation, attention flags, and mean-tide-level values require review. Metric-only records are generally unsuitable for trend analysis without further datum evidence."
+        "RLR is a local datum conventionally about 7,000 mm below mean sea level. Missing values, interpolation, attention flags, and mean-tide-level values require review. Metric-only records are generally unsuitable for trend analysis without further datum evidence.",
+        "Match stations by ID and check the datum history. Some stations share coordinates. RLR offsets are already applied and are specific to each station."
       ],
       "dependence_notes": "PSMSL may share original gauges with GESLA and NOAA. Relative sea-level trends include effects of vertical land motion.",
       "evidence_ids": [
         "F16",
         "F17",
-        "F18"
+        "F18",
+        "PSMSL_20261217_MONTHLY",
+        "PSMSL_20261217_ANNUAL"
       ],
       "documentation_url": "https://psmsl.org/data/obtaining/rlr.php",
       "access_url": "https://psmsl.org/data/obtaining/complete.php",
@@ -467,7 +472,7 @@
       "unresolved_questions": [
         "Explicit data-reuse and commercial-use terms"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-26",
       "vertical_reference": "Millimetres above the station-specific Revised Local Reference, conventionally about 7,000 mm below local mean sea level. A cross-station elevation comparison requires each station’s benchmark connection.",
       "vertical_reference_sources": [
         "F16",
@@ -509,7 +514,8 @@
       "dependence_notes": "The product depends on DFO event selection, MODIS observations, and JRC permanent-water information. Check overlap with the training data of any model being evaluated.",
       "evidence_ids": [
         "F19",
-        "F20"
+        "F20",
+        "GFD_20261226_OBJECTS"
       ],
       "documentation_url": "https://developers.google.com/earth-engine/datasets/catalog/GLOBAL_FLOOD_DB_MODIS_EVENTS_V1",
       "access_url": "https://developers.google.com/earth-engine/datasets/catalog/GLOBAL_FLOOD_DB_MODIS_EVENTS_V1",
@@ -528,22 +534,22 @@
         "Event-specific observation quality",
         "Permission for commercial use"
       ],
-      "last_checked_date": "2026-11-17"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "dfo_event_archive",
       "product_name": "DFO flood-event archive",
       "provider": "Dartmouth Flood Observatory",
-      "version": "v0.9.0, January 1985–December 2023, as listed on the current page",
+      "version": "v0.9.0 · Zenodo 19288171",
       "hazard_family": [
         "flood"
       ],
       "variable": "Reported event metadata and affected region",
       "units": "Event-specific attributes",
       "data_nature": "event_inventory",
-      "spatial_support": "Broad affected regions, rather than classified wet pixels",
+      "spatial_support": "Reported affected regions. A polygon does not identify observed wet or dry pixels.",
       "temporal_support": "Event",
-      "temporal_coverage": "January 1985-December 2023 in the documented v0.9.0 event inventory",
+      "temporal_coverage": "The release label covers January 1985 through December 2023. Four records in both files extend into 1–9 January 2024. Check the individual events.",
       "geographic_coverage": "Reported flood events worldwide, described by broad affected regions",
       "supported_use_cases": [
         "Event discovery",
@@ -557,28 +563,34 @@
       ],
       "limitations": [
         "Reporting selection and spatial imprecision matter. DFO satellite-derived inundation products are separate products and must be identified individually.",
-        "The live web count includes a 2024 event while the pinned v0.9.0 download is labeled January 1985 through December 2023. Do not transfer the web count to an uninspected download."
+        "Both the CSV and GeoPackage contain 5,503 matching report IDs and date pairs. Reports 5503–5506 overlap 1–9 January 2024 despite the December 2023 release label. These records do not establish coverage of the rest of January.",
+        "Two EPSG:4326 records have longitudes outside −180° to 180°. Inspect Thailand 5161 and Cuba 5228 before spatial filtering. Do not treat a failed intersection as evidence of no flood."
       ],
       "dependence_notes": "GFD uses DFO event selection. The DFO inventory is not an independent second validation of GFD flood extent.",
       "evidence_ids": [
         "F21",
-        "F22"
+        "F22",
+        "DFO_RECORDS_090",
+        "DFO_TERMS_090",
+        "DFO_DOI_TERMS_090"
       ],
       "documentation_url": "https://floodobservatory.colorado.edu/wiki/FloodRecords",
-      "access_url": "https://doi.org/10.5281/zenodo.19288170",
+      "access_url": "https://doi.org/10.5281/zenodo.19288171",
       "access_method": "Archive download",
-      "license_id": "CC0-1.0",
-      "license_notes": "CC0 applies to the specifically documented event inventory, not automatically to separate DFO maps.",
-      "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
-      "redistribution_status": "PERMITTED_WITH_CONDITIONS",
+      "license_id": "PROVIDER_LICENSE_TEXT_CONFLICT",
+      "license_notes": "The included LICENSE.txt and CITATION.cff identify CC0. Zenodo metadata lists CC BY 4.0 and DataCite lists both. Retain the release citation and verify applicable terms before reuse. Separate flood maps have their own terms.",
+      "commercial_use_status": "UNKNOWN",
+      "redistribution_status": "UNKNOWN",
       "formats": [
-        "Release-specific"
+        "CSV",
+        "GeoPackage"
       ],
       "unresolved_questions": [
-        "Exact file format in the selected release",
-        "Meaning of each record's geometry"
+        "Which release terms apply to the intended use?",
+        "Check each reported region and the coordinate convention before spatial analysis."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-12-26",
+      "license_url": "https://api.datacite.org/dois/10.5281/zenodo.19288171"
     },
     {
       "product_id": "fathom_gfm3",
@@ -903,7 +915,7 @@
       "data_nature": "satellite gravimetry inverse estimate with geophysical corrections and regularization",
       "spatial_support": "0.5° reporting grid; native 3° equal-area mascons (several hundred km)",
       "temporal_support": "Approximately monthly terrestrial storage anomaly estimates with irregular sampling bounds and missing solutions. JPL describes the January 2004–December 2009 mean as its anomaly reference. Verify the reference in the selected file and record any rebaselining.",
-      "temporal_coverage": "April 2002–September 2026 includes 261 monthly solutions and 33 missing months. Latest solution timestamp: 2026-09-16.",
+      "temporal_coverage": "April 2002–October 2026 includes 262 nominal monthly solutions and 33 missing months. The latest verified timestamp is 16 October 2026.",
       "geographic_coverage": "Global gridded product",
       "supported_use_cases": [
         "large-basin terrestrial storage anomaly evaluation",
@@ -951,7 +963,7 @@
         "whether gain factors appropriate and applied",
         "temporal covariance and uncertainty aggregation"
       ],
-      "last_checked_date": "2026-12-08",
+      "last_checked_date": "2026-12-26",
       "license_url_label": "Creative Commons Attribution 4.0"
     },
     {
@@ -967,7 +979,7 @@
       "data_nature": "satellite retrieval",
       "spatial_support": "nominal 1 km at nadir, actual scan/track footprint varies",
       "temporal_support": "Native 5-minute swath granules; detections at satellite overpass. FIRMS table cadence and NRT/standard stream depend on selection.",
-      "temporal_coverage": "Terra MOD14 Collection 6.1 starts February 24, 2000. Aqua MYD14 starts July 4, 2002. Four early gaps in the combined global file record appear in the coverage timeline. Local overpass coverage varies. NASA lists both standard-science Collection 6.1 swath collections as active.",
+      "temporal_coverage": "Terra MOD14 ran from February 24, 2000 to December 1, 2026. Aqua MYD14 starts July 4, 2002 and was listed through December 26, 2026. The combined record has four early global gaps.",
       "geographic_coverage": "Global satellite detections during MODIS overpasses; observation conditions vary",
       "supported_use_cases": [
         "active-fire detection comparison at matched overpass and footprint",
@@ -980,6 +992,7 @@
         "automatic annual probability calibration"
       ],
       "limitations": [
+        "After December 1, 2026 only Aqua contributes. A change in overpass frequency can change the number of detections even if fire activity stays the same.",
         "Cloud/smoke, sensor size, fire temperature, time and viewing geometry affect detection.",
         "Detection-only tables do not provide valid non-fire observation opportunities.",
         "Thermal anomalies can include volcanoes, industrial sources and offshore flares. Preserve inferred type or apply a documented static-source filter; confidence alone does not identify wildfire.",
@@ -998,7 +1011,10 @@
         "R26_MOD14",
         "CMR_MYD14_STATUS",
         "V03_MOD14_DAYS",
-        "V03_MYD14_DAYS"
+        "V03_MYD14_DAYS",
+        "TERRA_EOS_20261201",
+        "MOD14_FINAL_061",
+        "MYD14_20261226"
       ],
       "documentation_url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/MOD14",
       "access_url": "https://firms.modaps.eosdis.nasa.gov/download/",
@@ -1015,7 +1031,7 @@
       "unresolved_questions": [
         "CMR listed representative MOD14 and MYD14 granules. At the Terra or Aqua overpass, which pixels were observed clearly, cloud-obscured or flagged as fire, and at what confidence?"
       ],
-      "last_checked_date": "2026-11-30"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "viirs_375_active_fire",
@@ -1030,7 +1046,7 @@
       "data_nature": "satellite retrieval",
       "spatial_support": "nominal 375m detection pixels; FRP uses hybrid 375m/750m inputs",
       "temporal_support": "Native VIIRS 6-minute swath granules; actual local sampling depends on platform and overpass. Monthly-location files are a separate distribution.",
-      "temporal_coverage": "Standard Collection 2 files begin on 2012-01-19 for Suomi NPP, 2018-01-15 for NOAA-20 and 2023-02-10 for NOAA-21. Suomi NPP began at 02:48 UTC on a calibration day. NASA recommends 2012-01-20 as its effective start. Platform-specific historical records. NOAA confirms S-NPP distribution ceased 2026-11-02 at 15:40 UTC. Final NASA/FIRMS archive observation time unverified; NOAA-20/21 are separate streams.",
+      "temporal_coverage": "Suomi NPP spans January 19, 2012 to November 2, 2026. NASA recommends January 20, 2012 as the science start. NOAA-20 starts January 15, 2018 and NOAA-21 starts February 10, 2023. Both continued through December 26, 2026.",
       "geographic_coverage": "Global satellite detections during VIIRS overpasses; observation conditions vary",
       "supported_use_cases": [
         "active-fire location/time detection evaluation at matched observation support"
@@ -1045,7 +1061,7 @@
         "Confidence is a retrieval quality category, not calibrated annual burn probability.",
         "Detection-only files do not support automatic negatives.",
         "Thermal anomalies can include volcanoes, industrial sources and offshore flares. Preserve inferred type or apply a documented static-source filter; confidence alone does not identify wildfire.",
-        "NOAA confirms that S-NPP data distribution ceased on 2 November 2026 at 15:40 UTC, with HRD transmission disabled at the same time. Historical S-NPP archives are a separate access pathway; the final observation time in each NASA/FIRMS collection has not been verified here. NOAA-20 and NOAA-21 are separate alternative platform streams.",
+        "The last Suomi NPP Collection 2 swath ends at 14:00 UTC on November 2, 2026. NOAA ended distribution at 15:40 UTC. Check other FIRMS streams separately.",
         "For the Collection-2 monthly Vxx14IMGML fire-location files, verify the within-collection product version before using the Type attribute. Versions 1 and 2 had inconsistent Type assignments; the provider reports correction and reprocessing to version 3 in May 2025. Collection number 002 and monthly-file product version 03 are different identifiers."
       ],
       "dependence_notes": "Lineage must be assessed for any model being evaluated.",
@@ -1063,7 +1079,11 @@
         "ATLAS_FIRE_LAADS_ARCHIVE_RETENTION_PLAN",
         "ATLAS_FIRE_VIIRS_GUIDE_1_2",
         "ATLAS_FIRE_FIRMS_TYPE_FIX",
-        "R26_VIIRS"
+        "R26_VIIRS",
+        "VIIRS_VNP14IMG_LAST",
+        "VIIRS_VJ1_20261226",
+        "VIIRS_VJ2_20261226",
+        "VIIRS_C2_TIMELINE"
       ],
       "documentation_url": "https://ladsweb.modaps.eosdis.nasa.gov/archive/Document%20Archive/Science%20Data%20Product%20Documentation/VIIRS_C2_AF-375m_User_Guide_1.2.pdf",
       "access_url": "https://firms.modaps.eosdis.nasa.gov/download/",
@@ -1081,7 +1101,7 @@
         "CMR listed representative VIIRS granules. Which platform and processing stream cover the overpass, and do its confidence and cloud flags support a detection at the site?",
         "The FIRMS policy forum URL returned 404 in the 2026-11-03 direct review. Its text remains indexed, but selected-file formal terms and a durable policy source still require confirmation."
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "mcd64a1",
@@ -1096,7 +1116,7 @@
       "data_nature": "satellite retrieval",
       "spatial_support": "nominal 500m sinusoidal grid",
       "temporal_support": "monthly files; estimated per-pixel burn day within the product",
-      "temporal_coverage": "Global; MCD64A1 Collection 061 metadata begin 2000-11-01. Query the selected monthly granules and per-pixel usable dates.",
+      "temporal_coverage": "Monthly since November 2000. CMR listed October 2026 files. Check the latest release and each pixel’s usable dates.",
       "geographic_coverage": "Global gridded product; cells can be unmapped where data are insufficient",
       "supported_use_cases": [
         "burned-area and burn-date comparisons at defensible aggregate support"
@@ -1115,7 +1135,9 @@
         "FIRE10",
         "FIRE11",
         "A05",
-        "R26_MCD64A1"
+        "R26_MCD64A1",
+        "TERRA_EOS_20261201",
+        "MCD64A1_202610"
       ],
       "documentation_url": "https://www.earthdata.nasa.gov/s3fs-public/2025-04/MCD64_User_Guide_V61.pdf",
       "access_url": "https://doi.org/10.5067/MODIS/MCD64A1.061",
@@ -1132,7 +1154,7 @@
       "unresolved_questions": [
         "A representative MCD64A1 granule was listed. For the requested month, inspect BurnDate, QA and the valid observation interval before assigning a burn date or an unburned class."
       ],
-      "last_checked_date": "2026-11-16"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "mtbs",
@@ -1169,7 +1191,8 @@
         "FIRE14",
         "FIRE15",
         "FIRE16",
-        "R26_MTBS"
+        "R26_MTBS",
+        "MTBS_APRIL_2025"
       ],
       "documentation_url": "https://mtbs.gov/mapping-methods",
       "access_url": "https://www.usgs.gov/data/monitoring-trends-burn-severity-ver-120-april-2025",
@@ -1186,7 +1209,7 @@
       "unresolved_questions": [
         "The v12 fire-occurrence point ZIP passed CRC and provider-MD5 checks. Does the selected fire have a mapped perimeter and a usable thematic burn-severity class at the project?"
       ],
-      "last_checked_date": "2026-11-01"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "gfed_5_1",
@@ -1196,12 +1219,12 @@
       "hazard_family": [
         "wildfire"
       ],
-      "variable": "monthly burned area; species-specific emissions",
-      "units": "variable-specific; confirm NetCDF attributes, do not assume fraction/km2",
+      "variable": "Monthly burned area in the ecosystem archive and species-specific emissions in the monthly and daily archives",
+      "units": "Selected files report burned_area in m² per month, carbon_emissions in g C per month and C in g C per month or day. Check species and reporting period before conversion.",
       "data_nature": "satellite-derived burned-area synthesis and biogeochemical emissions model",
-      "spatial_support": "0.25 degrees core MODIS-era data; earlier extension coarser (1 degree)",
-      "temporal_support": "monthly burned area; monthly and daily emissions; temporal disaggregation is modeled",
-      "temporal_coverage": "1997-2022 in DOI snapshot; fire-type core 2002-2022; recent extension separate from frozen release",
+      "spatial_support": "Monthly and daily emissions grids change from 1° through 2000 to 0.25° in 2001. Ecosystem files start in 2002 on the 0.25° grid.",
+      "temporal_support": "Monthly burned area and carbon emissions in the ecosystem archive. Monthly and model-disaggregated daily emissions in separate archives.",
+      "temporal_coverage": "Emissions, 1997–2022. Ecosystem archive including monthly burned area, 2002–2022. Recent updates are separate from this fixed release.",
       "geographic_coverage": "Global gridded fire data",
       "supported_use_cases": [
         "regional/global aggregate fire area/emissions intercomparison"
@@ -1212,9 +1235,9 @@
         "independent corroboration of shared MODIS input"
       ],
       "limitations": [
-        "Monthly burned area and modeled daily emissions have different semantics.",
-        "Pre-MODIS and MODIS-era support differ.",
-        "Data license and variable units remain unverified at file level."
+        "Use GFED5.1_ecosystem.zip for monthly burned area (2002–2022). The Zenodo description also lists burned area in GFED5.1_monthly.zip, but the 1997, 2001 and 2022 files checked there contain emissions and no burned-area field.",
+        "The change in grid spacing affects spatial comparisons across 2000 and 2001.",
+        "Daily emissions cannot establish daily burned area or the date of an individual fire."
       ],
       "dependence_notes": "MODIS-derived burned area with omission/commission adjustments and cropland burned-area data; CASA fuel consumption; emission factors; active-fire temporal scaling",
       "evidence_ids": [
@@ -1226,7 +1249,7 @@
       ],
       "documentation_url": "https://www.nature.com/articles/s41597-025-06127-w",
       "access_url": "https://zenodo.org/records/16794692",
-      "access_method": "Provider download; authentication depends on distribution",
+      "access_method": "Public whole-archive downloads from the fixed Zenodo record.",
       "license_id": "CC-BY-4.0",
       "license_notes": "The dataset provider explicitly declares CC BY 4.0 in Zenodo record API metadata, checked 2026-11-15. Retain attribution and any product-specific notices.",
       "commercial_use_status": "PERMITTED_WITH_CONDITIONS",
@@ -1235,9 +1258,9 @@
         "NetCDF4 within ZIP"
       ],
       "unresolved_questions": [
-        "The provider supplied archive names and MD5s. Anonymous sample access returned HTTP 403 during the archived check. Which file, quantities and time intervals are needed for monthly burned area or modeled emissions?"
+        "For an earlier burned-area analysis, which provider release and variable supply the required dates? Inspect your selected NetCDF variables and quality information."
       ],
-      "last_checked_date": "2026-11-01",
+      "last_checked_date": "2026-12-26",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "license_url_label": "Creative Commons Attribution 4.0"
     },
@@ -1315,7 +1338,7 @@
       "data_nature": "multisatellite precipitation analysis",
       "spatial_support": "0.25 degree; 50S to 50N",
       "temporal_support": "3-hourly",
-      "temporal_coverage": "1998 to December 2019; file boundary timestamps may include 1997-12-31",
+      "temporal_coverage": "Three-hour intervals from 1997-12-31 22:30 UTC to 2019-12-31 22:30 UTC (exclusive). Both boundary dates have partial UTC coverage.",
       "geographic_coverage": "50S to 50N",
       "supported_use_cases": [
         "Replication of legacy precipitation studies"
@@ -1332,7 +1355,10 @@
         "A06",
         "A04",
         "A05",
-        "V021_LINEAGE_02"
+        "V021_LINEAGE_02",
+        "TRMM_FIRST_INTERVAL",
+        "TRMM_LAST_INTERVAL",
+        "TRMM_LEAP_WINDOWS"
       ],
       "documentation_url": "https://data.nasa.gov/dataset/trmm-tmpa-rainfall-estimate-l3-3-hour-0-25-degree-x-0-25-degree-v7-trmm-3b42-at-ges-disc-f41fb",
       "access_url": "https://doi.org/10.5067/TRMM/TMPA/3H/7",
@@ -1349,7 +1375,7 @@
       "unresolved_questions": [
         "CMR listed a 3B42 V7 granule. Which three-hour rate intervals and valid cells cover the storm, and how should they be integrated across the intended reporting day?"
       ],
-      "last_checked_date": "2026-11-01"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "chirps_v2_daily",
@@ -1946,7 +1972,9 @@
       ],
       "limitations": [
         "Agency differences, interpolation, provisional data, spurs and duplicate early storms.",
-        "WMO wind/pressure fields are not all interpolated."
+        "WMO wind/pressure fields are not all interpolated.",
+        "A basin file can contain parts of tracks outside that basin. Keep NA as the North Atlantic code. Preserve the original longitude when normalizing values above 180°.",
+        "Select dates by ISO_TIME in UTC. A Southern Hemisphere season can differ from the calendar year."
       ],
       "dependence_notes": "Agency best tracks are shared with HURDAT2 and can overlap storms used for model calibration; snapshot and source agency matter.",
       "evidence_ids": [
@@ -1955,7 +1983,9 @@
         "A23",
         "A25",
         "V021_LINEAGE_07",
-        "R26_IBTRACS"
+        "R26_IBTRACS",
+        "IBTRACS_20261226_EP",
+        "IBTRACS_20261226_SP"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/products/international-best-track-archive",
       "access_url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/",
@@ -1972,7 +2002,7 @@
       "unresolved_questions": [
         "The v04r01 file list was checked. Which agency field, wind-averaging convention and observing times describe this storm, and which positions or intensities were interpolated?"
       ],
-      "last_checked_date": "2026-11-01"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "hurdat2",
@@ -2006,7 +2036,9 @@
         "A18",
         "ATLAS_ATM_S35",
         "R26_HURDAT",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NHC_2025_ATLANTIC",
+        "NHC_2025_PACIFIC"
       ],
       "documentation_url": "https://www.nhc.noaa.gov/data/",
       "access_url": "https://www.nhc.noaa.gov/data/",
@@ -2021,7 +2053,7 @@
       "unresolved_questions": [
         "The provider archive links were checked. Which basin, archive revision and best-track entries cover the event, including off-cycle landfall or intensity records?"
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-26",
       "license_url": "https://www.weather.gov/disclaimer",
       "license_url_label": "NWS use of data and products"
     },
@@ -2038,7 +2070,7 @@
       "data_nature": "reanalysis",
       "spatial_support": "Global 0.625 degree longitude x 0.5 degree latitude",
       "temporal_support": "Hourly instantaneous",
-      "temporal_coverage": "1980 onward. Latest listed M2I1NXASM timestamp checked November 24, 2026 was October 1 at 23:00 UTC.",
+      "temporal_coverage": "Since 1980. Listed M2I1NXASM timestamps extend through December 1, 2026 at 23:00 UTC.",
       "geographic_coverage": "Global gridded reanalysis",
       "supported_use_cases": [
         "Synoptic wind context and reanalysis intercomparison"
@@ -2049,6 +2081,7 @@
       ],
       "limitations": [
         "Coarse model support and evolving observing system.",
+        "NASA specifies hourly snapshots (00–23 UTC). The DOI registry says three-hourly. Verify the file time coordinate before calculating wind statistics.",
         "The selected NASA catalog record explicitly supplies https://www.usa.gov/government-works as its license URL. This is stronger evidence than the generic NASA mission-data default, which alone does not establish reanalysis rights."
       ],
       "dependence_notes": "Assimilated observations and model physics; possible overlap with the inputs of a model being evaluated.",
@@ -2056,7 +2089,10 @@
         "A20",
         "A05",
         "ATLAS_ATM_S13",
-        "V03_MERRA_LISTING"
+        "V03_MERRA_LISTING",
+        "MERRA2_20261201",
+        "MERRA2_FILE_SPEC",
+        "MERRA2_DOI_TITLE"
       ],
       "documentation_url": "https://doi.org/10.5067/3Z173KIE2TPD",
       "access_url": "https://doi.org/10.5067/3Z173KIE2TPD",
@@ -2073,7 +2109,7 @@
         "MERRA-2 collection and granule metadata were checked. In the selected M2I1NXASM file, confirm the processing revision, timestamps, units and fill values for both hourly 10 m wind components (U10M and V10M).",
         "Does the comparison use observations assimilated by MERRA-2 during the selected period?"
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "gfed4_1s_legacy",
@@ -2084,11 +2120,11 @@
         "wildfire"
       ],
       "variable": "Burned fraction/area and emissions; temporal scalars in separate fields",
-      "units": "Variable-specific; burned fraction is dimensionless; inspect area/emission units",
+      "units": "GFED4.0 burned area in hectares. Burned fraction and allocation fractions are dimensionless. Read units for each emissions field.",
       "data_nature": "satellite synthesis and emissions modeling",
       "spatial_support": "0.25 degree aggregate grid for main release",
       "temporal_support": "Monthly burned area/emissions; daily or 3-hour emissions scaling and separate daily BA files where documented",
-      "temporal_coverage": "1997 onward in historical releases; exact endpoint and resolution vary by file family",
+      "temporal_coverage": "GFED4.0 burned area spans June 1995 to December 2016 monthly and August 2000 to December 2015 daily. GFED4.1s annual HDF5 spans 1997–2015.",
       "geographic_coverage": "Global gridded fire data",
       "supported_use_cases": [
         "Replication of aggregate historical area/emissions studies"
@@ -2099,14 +2135,18 @@
         "Local event perimeter truth"
       ],
       "limitations": [
-        "Small-fire corrections and pre-MODIS inputs differ; file families have distinct temporal coverage."
+        "Small-fire corrections and pre-MODIS inputs differ; file families have distinct temporal coverage.",
+        "GFED4.0 area files omit the small-fire correction. GFED4.1s includes it. Daily and three-hour emissions allocation fractions cover 2003–2015."
       ],
       "dependence_notes": "MODIS burned area and active-fire lineage plus modeled fuel/emission factors.",
       "evidence_ids": [
         "FIRE09",
-        "V021_LINEAGE_06"
+        "V021_LINEAGE_06",
+        "ORNL_R1_FILE_GUIDE",
+        "GFED_MQ_199506",
+        "GFED4_1S_ANNUAL"
       ],
-      "documentation_url": "https://daac.ornl.gov/VEGETATION/guides/fire_emissions_v4.html",
+      "documentation_url": "https://data.ornldaac.earthdata.nasa.gov/public/global_vegetation/fire_emissions_v4_R1/comp/fire_emissions_v4_R1.pdf",
       "access_url": "https://doi.org/10.3334/ORNLDAAC/1293",
       "access_method": "Provider download or API",
       "license_id": "UNKNOWN",
@@ -2120,7 +2160,7 @@
       "unresolved_questions": [
         "CMR listed a legacy GFED4.1s granule. Which fields describe burned area or modeled emissions, which units and time support apply, and how does the archive treat small fires in the selected era?"
       ],
-      "last_checked_date": "2026-11-01"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "modis_snow_mod10a1",
@@ -2135,7 +2175,7 @@
       "data_nature": "optical satellite retrieval",
       "spatial_support": "Global nominal 500 m sinusoidal grid",
       "temporal_support": "Daily product subject to observation and quality availability",
-      "temporal_coverage": "MOD10A1 Collection 61 metadata begin 2000-02-24; check the dates of selected granules and the latest date available in the archive. The global listing has eight gaps through November 22, 2026. Tile-specific gaps may be longer.",
+      "temporal_coverage": "February 24, 2000 to December 1, 2026. Terra stopped during the final day. The global file listing has eight gaps. Individual tiles can have longer gaps.",
       "geographic_coverage": "Global 500 m grid; cloud and polar darkness limit observations",
       "supported_use_cases": [
         "Snow-cover comparison at supported observation times and spatial scale"
@@ -2155,7 +2195,9 @@
         "A05",
         "R26_MOD10A1",
         "REV2_MOD10_LATEST",
-        "V03_MOD10_DAYS"
+        "V03_MOD10_DAYS",
+        "TERRA_EOS_20261201",
+        "MOD10A1_FINAL_061"
       ],
       "documentation_url": "https://nsidc.org/data/mod10a1/versions/61",
       "access_url": "https://nsidc.org/data/mod10a1/versions/61",
@@ -2172,7 +2214,7 @@
         "Terra MOD10A1 Collection 6.1 granule metadata were checked. For each requested day, does a tile cover the site? Inspect its NDSI snow-cover and quality bands for usable values, cloud, darkness and missing data.",
         "Does the comparison product use the same Terra snow observations?"
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "ims_snow_ice",
@@ -2191,7 +2233,7 @@
       "data_nature": "multisensor and in situ analyst analysis",
       "spatial_support": "Northern Hemisphere; 24 km, 4 km or 1 km products with different start dates",
       "temporal_support": "Daily analysis",
-      "temporal_coverage": "The 24 km ASCII grid begins February 5, 1997. The finer grids start later, with 4 km on February 25, 2004 and 1 km on December 3, 2014.",
+      "temporal_coverage": "ASCII listings reach December 26, 2026. The 24 km grid starts February 5, 1997. The finer grids start later, with 4 km on February 25, 2004 and 1 km on December 3, 2014. Use the valid date in each current filename.",
       "geographic_coverage": "Northern Hemisphere",
       "supported_use_cases": [
         "Broad snow/ice cover validation and contextual comparison"
@@ -2202,13 +2244,16 @@
       ],
       "limitations": [
         "Analyst interpretation, input sharing and resolution changes.",
-        "NSIDC revised historical filenames to valid-at-00UTC dates, including a one-day shift for V1.1/V1.2 names. Inspect file valid time instead of assuming an older creation-date convention."
+        "NSIDC revised historical filenames to valid-at-00UTC dates, including a one-day shift for V1.1/V1.2 names. Inspect file valid time instead of assuming an older creation-date convention.",
+        "On 29 dates, every available ASCII grid has a gap. Five more dates affect a single grid. Other formats have separate exception lists."
       ],
       "dependence_notes": "Combines satellite and in situ sources; inputs may be shared with a model being evaluated and other snow products.",
       "evidence_ids": [
         "CRYO02",
         "ATLAS_SITE_SRC03",
-        "REV021_SUPPORT_IMS"
+        "REV021_SUPPORT_IMS",
+        "IMS_ASCII_EXCEPTIONS_20261226",
+        "IMS_ASCII_20261226"
       ],
       "documentation_url": "https://nsidc.org/data/g02156/versions/1",
       "access_url": "https://nsidc.org/data/g02156/versions/1",
@@ -2225,7 +2270,7 @@
       "unresolved_questions": [
         "Check the selected grid, version, dates and local classification accuracy."
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "nasa_coolr",
@@ -2240,7 +2285,7 @@
       "data_nature": "report-based and event-mapping inventory",
       "spatial_support": "Global reports plus selected mapped inventories; location precision varies",
       "temporal_support": "Event dates/periods, variable uncertainty",
-      "temporal_coverage": "Source-specific historical periods",
+      "temporal_coverage": "Periods vary by source inventory. The oldest dated report polygon found was April 3, 1897. All four layers include records with no event date.",
       "geographic_coverage": "Reported landslides worldwide plus selected mapped inventories; reporting is uneven",
       "supported_use_cases": [
         "Event discovery",
@@ -2254,10 +2299,15 @@
         "Reporting bias, location/date uncertainty, inconsistent event definitions and trigger coverage.",
         "Includes landslides with different triggers. For climate-related analyses, select events with documented relevant triggers; do not assume all events are rainfall-induced."
       ],
-      "dependence_notes": "Training inventory and source mapping overlap must be assessed.",
+      "dependence_notes": "COOLR contains inventories used in the LHASA v2 study. Check event IDs, mapping sources and dates before treating a comparison as independent.",
       "evidence_ids": [
         "LAND01",
-        "LAND02"
+        "LAND02",
+        "COOLR_REPORTS_POLYGONS_DATES",
+        "COOLR_REPORTS_POINTS_DATES",
+        "COOLR_EVENTS_POLYGONS_DATES",
+        "COOLR_EVENTS_POINTS_DATES",
+        "LHASA_V2_TRAINING"
       ],
       "documentation_url": "https://gpm.nasa.gov/applications/landslides/coolr",
       "access_url": "https://gpm.nasa.gov/applications/landslides/coolr",
@@ -2272,7 +2322,7 @@
       "unresolved_questions": [
         "The Reports_Points sample returned GeoJSON and the date/null query was checked. Which report or event layer, date precision, trigger and location uncertainty apply to this landslide?"
       ],
-      "last_checked_date": "2026-11-03"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "lhasa_model",
@@ -2301,14 +2351,15 @@
         "The 1.1 archive uses ordinal classes. The separately published 2.1.1 model code and near-real-time service have separate provenance.",
         "A high modeled hazard can occur without a reported landslide. Preserve the -9999 fill value and inspect grid cells and file time bounds."
       ],
-      "dependence_notes": "Precipitation and other geospatial inputs, plus training inventories; overlap with any model being evaluated requires explicit assessment.",
+      "dependence_notes": "The LHASA v2 study used IMERG, SMAP Level 4 and inventories also found in COOLR. Verify the forcing editions and individual training and evaluation records for the selected archive.",
       "evidence_ids": [
         "LAND03",
         "LAND04",
         "V021_LINEAGE_03",
         "V021_LINEAGE_04",
         "R26_LHASA",
-        "LHASA_V2_ARCHIVE_GUIDE"
+        "LHASA_V2_ARCHIVE_GUIDE",
+        "LHASA_V2_TRAINING"
       ],
       "documentation_url": "https://docserver.gesdisc.eosdis.nasa.gov/public/project/Community/LHASA/README.Global_Landslide_Nowcast_2.0.0.pdf",
       "access_url": "https://search.earthdata.nasa.gov/search/granules?p=C2654319036-GES_DISC",
@@ -2323,7 +2374,7 @@
       "unresolved_questions": [
         "Local validity, file-level time coordinate and quality, and shared training or input data."
       ],
-      "last_checked_date": "2026-11-17"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "cems_rapid_mapping",
@@ -2350,6 +2401,7 @@
         "Treating modeled depth/extension as independent observed flooding"
       ],
       "limitations": [
+        "The summary API omits older activations, including July 2021 flood event EMSR517. Check the portal and compare event, activation, image and delivery dates.",
         "Selected imagery determines limitations: optical cloud/shadow and revisit constraints, or SAR urban/vegetation scattering, shadow/layover, surface roughness and geometry constraints.",
         "Retain the selected activation product’s available quality, delineation, observation and uncertainty information. GFM layer names are not guaranteed Rapid Mapping fields."
       ],
@@ -2359,7 +2411,9 @@
         "OBS02",
         "OBS03",
         "OBS04",
-        "R26_CEMS"
+        "R26_CEMS",
+        "CEMS_RAPID_PAGE_20261226",
+        "CEMS_EMSR517_2021"
       ],
       "documentation_url": "https://mapping.emergency.copernicus.eu/about/",
       "access_url": "https://mapping.emergency.copernicus.eu/",
@@ -2376,7 +2430,7 @@
         "Which activation, area of interest, map revision and image acquisition cover the event? Check the delivered layers for observed flood delineation, reference water, unobserved areas and any separately modeled extension.",
         "Which imagery or reference-water layer does the proposed comparison share with this activation?"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-26",
       "vertical_reference": "The extent polygons carry no elevation. Where an activation includes a modeled depth layer, use its terrain model, units and activation-specific metadata.",
       "vertical_reference_sources": [
         "OBS03"
@@ -2395,7 +2449,7 @@
       "data_nature": "Automated satellite-derived Sentinel-1 flood classification ensemble",
       "spatial_support": "20 m processed grid, Equi7Grid; not 20 m positional/measurement accuracy",
       "temporal_support": "Per available processed Sentinel-1 IW GRD acquisition; actual revisit varies",
-      "temporal_coverage": "Acquisition dates vary by asset and location. The catalog has no verified latest archive date. Search the selected period for dated scenes.",
+      "temporal_coverage": "The global scene index spans January 1, 2015 to December 26, 2026 at review. Local coverage depends on satellite passes and usable pixels.",
       "geographic_coverage": "Global service domain subject to Sentinel-1 acquisition availability, processed land imagery and valid observation coverage; not an activation-based service.",
       "supported_use_cases": [
         "Acquisition-matched flood/water extent within independently valid observation coverage"
@@ -2408,7 +2462,8 @@
       "limitations": [
         "SAR can be affected by vegetation, urban scattering, shadow/layover, surface roughness, geometry and revisit. Cloud penetration does not ensure complete mapping.",
         "Retain permanent/reference water, likelihood, exclusion and advisory information; verify exact class semantics.",
-        "The documented Observed Water Extent includes the logical OR of flood extent and a temporally derived seasonal/permanent reference-water mask; it is not wholly new water detection on that pass. Zeros in reference/exclusion areas are not automatically observed dry."
+        "The documented Observed Water Extent includes the logical OR of flood extent and a temporally derived seasonal/permanent reference-water mask; it is not wholly new water detection on that pass. Zeros in reference/exclusion areas are not automatically observed dry.",
+        "The spatial index can misplace or miss tiles across the date line. Check the native projected bounds when the listed footprint looks too wide or no scene is returned near 180°."
       ],
       "dependence_notes": "Check overlap in Sentinel-1 imagery, reference-water layers, terrain/ancillary inputs, algorithms and calibration. When evaluating a model, assess independence for the selected acquisition and layer.",
       "evidence_ids": [
@@ -2418,7 +2473,11 @@
         "OBS09",
         "REV021_SUPPORT_GFM_ARCHIVE",
         "R26_GFM",
-        "GFM_AHR_REFERENCE"
+        "GFM_AHR_REFERENCE",
+        "GFM_STAC_RANGE_20261226",
+        "GFM_STAC_DATELINE",
+        "GFM_STAC_FIJI",
+        "GFM_EQUI7_T3"
       ],
       "documentation_url": "https://extwiki.eodc.eu/GFM/PUM/Products",
       "access_url": "https://extwiki.eodc.eu/GFM/PUM/DataAccess",
@@ -2436,7 +2495,7 @@
         "The July 18, 2021 Ahr STAC item linked six extent and companion assets. Which parent processing version, scene and UTC overpass cover the project relative to the flood peak?",
         "At the selected location, what do flood extent, reference water, likelihood, exclusion and advisory layers indicate together, including missing pixels?"
       ],
-      "last_checked_date": "2026-12-08"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "swot_raster_d",
@@ -2452,7 +2511,7 @@
       "data_nature": "Raster aggregation of satellite radar pixel-cloud retrievals",
       "spatial_support": "Standard 100 m and 250 m UTM grids; select one explicitly; nominal 128 x 128 km granules",
       "temporal_support": "Single-pass acquisition; 21-day science-orbit repeat, locally variable sampling",
-      "temporal_coverage": "Coverage depends on satellite passes and valid retrievals. Check the dated Raster granules for the project period. The catalog has no verified latest archive date.",
+      "temporal_coverage": "Version D files were listed from March 28, 2023 through December 22, 2026, with 5 global gaps. Check the pass and retrieval at your location.",
       "geographic_coverage": "Science-orbit domain approximately 78 degrees south to 78 degrees north; actual KaRIn swaths, acquisition plan and valid retrievals determine coverage.",
       "supported_use_cases": [
         "Acquisition-matched water-surface elevation and water area at the selected product support"
@@ -2465,17 +2524,19 @@
       ],
       "limitations": [
         "Selected variable datum, geoid/tide and other corrections, uncertainty and quality bits require full PDD and actual-file verification.",
-        "The linked product description documents could not be retrieved; collection metadata were reviewed.",
+        "Check processing IDs in the filenames. For the same pass, the mission recommends PGD0 over PID0. Use the latest file counter within a processing release.",
         "21-day science-orbit repeat does not imply one fixed local revisit or observation of the flood peak."
       ],
-      "dependence_notes": "Raster and RiverSP use shared SWOT retrievals/PIXC. RiverSP discharge is derived and can include gauge constraints. Keep node, reach, grid and field identities separate.",
+      "dependence_notes": "Raster and RiverSP share SWOT pixel-cloud retrievals. Keep the pass, node, reach, grid and field identities separate.",
       "evidence_ids": [
         "OBS11",
         "OBS14",
         "OBS15",
         "R26_SWOT_L2_HR_Raster_D",
         "SWOT_HANDBOOK",
-        "SWOT_RASTER_D_WSE_PDD"
+        "SWOT_RASTER_D_WSE_PDD",
+        "SWOT_D2_NOTE_20261120",
+        "SWOT_RASTER_20261222"
       ],
       "documentation_url": "https://podaac.jpl.nasa.gov/dataset/SWOT_L2_HR_Raster_D",
       "access_url": "https://search.earthdata.nasa.gov/search/granules?p=C3233944993-POCLOUD",
@@ -2492,7 +2553,7 @@
         "Version D raster granules were listed. Check the selected 100 m or 250 m file for acquisition time, water-surface elevation units and vertical reference, applied corrections, uncertainty and quality flags at the project cells.",
         "If comparing with SWOT RiverSP, do the grid cells and river features come from the same SWOT pass and pixel cloud?"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-26",
       "license_url_label": "Creative Commons Attribution 4.0",
       "vertical_reference": "For Raster D wse, pixel water-surface elevation is in metres relative to the supplied EGM2008 geoid in the mean-tide system. Solid Earth, ocean-load and pole tide corrections are applied. Verify the file’s wse and geoid attributes.",
       "vertical_reference_sources": [
@@ -2512,12 +2573,12 @@
         "riverine_flood",
         "surface_water"
       ],
-      "variable": "WSE, width, slope, area; distinguish derived discharge and its gauge constraints",
+      "variable": "Water-surface elevation, width, slope and area. RiverSP discharge estimates were unavailable at the Version D2 release.",
       "units": "Read field-level units, datum, geoid/tide corrections and uncertainty definitions from selected file/PDD",
       "data_nature": "Satellite retrievals aggregated to prior-database river features; discharge fields are derived estimates",
       "spatial_support": "Prior-database reaches approximately 10 km long and nodes approximately 200 m apart; geometry-specific support",
       "temporal_support": "Single pass; 21-day science-orbit repeat with variable local sampling",
-      "temporal_coverage": "Coverage depends on satellite passes and valid retrievals. Check the dated RiverSP granules for the project period. The catalog has no verified latest archive date.",
+      "temporal_coverage": "Version D files were listed from March 28, 2023 through December 22, 2026, with 6 global gaps. Check the pass and retrieval at your location.",
       "geographic_coverage": "Science-orbit domain approximately 78 degrees south to 78 degrees north; actual KaRIn swaths, acquisition plan and valid retrievals determine coverage. RiverSP is limited to represented prior-database river features.",
       "supported_use_cases": [
         "Acquisition-matched water-surface elevation and water area at the selected product support"
@@ -2529,11 +2590,12 @@
         "Treating all mapped water as new inundation or derived discharge as direct gauge truth"
       ],
       "limitations": [
+        "PGD0 and PID0 contain no discharge estimates. Check future releases separately before planning a discharge analysis.",
         "Selected variable datum, geoid/tide and other corrections, uncertainty and quality bits require full PDD and actual-file verification.",
-        "The linked product description documents could not be retrieved; collection metadata were reviewed.",
+        "Check processing IDs in the filenames. For the same pass, the mission recommends PGD0 over PID0. Use the latest file counter within a processing release.",
         "21-day science-orbit repeat does not imply one fixed local revisit or observation of the flood peak."
       ],
-      "dependence_notes": "Raster and RiverSP use shared SWOT retrievals/PIXC. RiverSP discharge is derived and can include gauge constraints. Keep node, reach, grid and field identities separate.",
+      "dependence_notes": "Raster and RiverSP share SWOT pixel-cloud retrievals. Keep the pass, node, reach, grid and field identities separate.",
       "evidence_ids": [
         "OBS12",
         "OBS13",
@@ -2541,7 +2603,9 @@
         "OBS15",
         "R26_SWOT_L2_HR_RiverSP_D",
         "SWOT_HANDBOOK",
-        "SWOT_RIVER_D_WSE_PDD"
+        "SWOT_RIVER_D_WSE_PDD",
+        "SWOT_D2_NOTE_20261120",
+        "SWOT_RIVERSP_20261222"
       ],
       "documentation_url": "https://podaac.jpl.nasa.gov/dataset/SWOT_L2_HR_RiverSP_D",
       "access_url": "https://search.earthdata.nasa.gov/search/granules?p=C3233944997-POCLOUD",
@@ -2556,11 +2620,11 @@
       ],
       "unresolved_questions": [
         "Version D node and reach granules were listed. For the selected feature and pass, check the elevation reference, corrections, units, uncertainty and quality flags in the file and its product description.",
-        "For derived discharge, which algorithm and gauge constraints apply to this reach, and is the comparison gauge one of those constraints?"
+        "If a later version provides discharge, which algorithm and gauge constraints contributed to it?"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-26",
       "license_url_label": "Creative Commons Attribution 4.0",
-      "vertical_reference": "For RiverSP D wse, node and fitted-reach water-surface elevations are in metres relative to the supplied EGM2008 geoid in the mean-tide system. Check the selected field, geoid height and applied corrections. Discharge and slope have different units.",
+      "vertical_reference": "For RiverSP D wse, node and fitted-reach water-surface elevations are in metres relative to the supplied EGM2008 geoid in the mean-tide system. Check the selected field, geoid height and applied corrections.",
       "vertical_reference_sources": [
         "SWOT_RIVER_D_WSE_PDD"
       ]
@@ -2576,7 +2640,7 @@
       "variable": "Precipitation accumulation, with exact GRIB2 field name",
       "units": "Native accumulation mm; rate product mm h-1; derivative service units can differ",
       "data_nature": "Radar-derived quantitative precipitation estimate",
-      "spatial_support": "Nominal 1 km grid, effective support determined by radar retrieval and mosaic",
+      "spatial_support": "Sampled native GRIB2 grid spacing was 0.005° in Hawaii and Guam and 0.01° in CONUS, Alaska and the Caribbean. Effective resolution depends on radar coverage and processing.",
       "temporal_support": "Specify accumulation and refresh separately. In the v12.2 table, RadarOnly_QPE_01H refreshes every 2 minutes, the 15M field every 15 minutes, and 03H to 72H and Since12Z fields every 60 minutes",
       "temporal_coverage": "Operational transition in 2014. Earlier research products require separate review. Selected AWS field listings begin October 14, 2020.",
       "geographic_coverage": "Selected operational/archival MRMS domain; verify grid, radar coverage and dates",
@@ -2601,7 +2665,8 @@
         "R26_MRMS",
         "R2_MRMS_NOAA",
         "SCS_MRMS_04",
-        "V03_MRMS_OPERATIONS"
+        "V03_MRMS_OPERATIONS",
+        "MRMS_GRID_HEADERS"
       ],
       "documentation_url": "https://www.nssl.noaa.gov/projects/mrms/operational/tables.php",
       "access_url": "https://www.nssl.noaa.gov/projects/mrms/MRMS_data.php",
@@ -2617,7 +2682,7 @@
         "The v12.2 field table and archive prefixes were checked. Which RadarOnly GRIB2 field, algorithm revision, accumulation interval, units and valid-data mask apply to the requested file?",
         "Does the comparison use the same radar inputs, especially where beam blockage limits coverage?"
       ],
-      "last_checked_date": "2026-12-10",
+      "last_checked_date": "2026-12-26",
       "search_aliases": [
         "weather radar"
       ]
@@ -2633,9 +2698,9 @@
       "variable": "Precipitation accumulation with exact GRIB2 field and pass",
       "units": "Native accumulation mm; verify selected payload",
       "data_nature": "Multisensor analysis including radar, gauges and possible NWP/climatology-assisted gapfill",
-      "spatial_support": "Nominal 1 km grid",
+      "spatial_support": "Sampled native GRIB2 grid spacing was 0.005° in Hawaii and Guam and 0.01° in CONUS, Alaska and the Caribbean. Effective resolution depends on radar coverage and processing.",
       "temporal_support": "Pass- and field-specific accumulation, refresh and latency; do not borrow radar-only cadence",
-      "temporal_coverage": "Operational transition in 2014. Earlier research products require separate review. Selected AWS field listings begin October 14, 2020.",
+      "temporal_coverage": "Operational MultiSensor QPE Pass 1 and Pass 2 began on October 14, 2020 with MRMS v12.0. Earlier locally gauge-corrected radar estimates are a different product. Verify the first available accumulation for each field and domain.",
       "geographic_coverage": "Selected operational/archival MRMS domain; verify grid, radar coverage and dates",
       "supported_use_cases": [
         "Matched-duration gridded precipitation evaluation and spatial-support sensitivity in the documented domain"
@@ -2660,7 +2725,8 @@
         "R26_MRMS",
         "R2_MRMS_NOAA",
         "SCS_MRMS_04",
-        "V03_MRMS_OPERATIONS"
+        "V03_MRMS_OPERATIONS",
+        "MRMS_GRID_HEADERS"
       ],
       "documentation_url": "https://vlab.noaa.gov/web/wdtd/-/multi-sensor-qpe",
       "access_url": "https://www.nssl.noaa.gov/projects/mrms/MRMS_data.php",
@@ -2676,7 +2742,7 @@
         "The v12.2 field table and archive prefixes were checked. Confirm the MultiSensor pass, accumulation interval, units and algorithm revision for the requested file using the GRIB2 metadata and dated provider documentation.",
         "At the comparison cell, what does the source information say about radar, gauge adjustment or model gap filling? Could the evaluation gauge have contributed to the estimate?"
       ],
-      "last_checked_date": "2026-12-13",
+      "last_checked_date": "2026-12-26",
       "search_aliases": [
         "weather radar"
       ]
@@ -2694,7 +2760,7 @@
       "data_nature": "Mosaic of regional multisensor precipitation analyses with varying manual QC",
       "spatial_support": "Nominal 4 km HRAP polar-stereographic grid",
       "temporal_support": "Hourly, 6-hourly and 24-hourly accumulations. The 24-hour construction varies by RFC and processing era; inspect the selected archive documentation and file lineage before assuming it equals four 6-hour values.",
-      "temporal_coverage": "Selected NCAR metadata checked 2026-11-16 lists 31 December 2001 through 30 September 2026. Individual file availability in the selected archive requires a date-specific check.",
+      "temporal_coverage": "NCAR’s December 17 archive record spans December 31, 2001 to November 30, 2026. The UCAR search page ends in August 2023. Verify the region, hours and accumulation in the selected files.",
       "geographic_coverage": "Historically CONUS RFC mosaic; selected archive adds Alaska and Puerto Rico from April 2017; inspect actual grids/masks and dates",
       "supported_use_cases": [
         "Matched-duration gridded precipitation evaluation and spatial-support sensitivity in the documented domain"
@@ -2716,7 +2782,9 @@
         "OBS28",
         "R26_STAGE4",
         "PRO26_STAGE4_PROCESSING",
-        "NOAA_STAGE4_SOURCE"
+        "NOAA_STAGE4_SOURCE",
+        "STAGE_IV_DOI_20261217",
+        "STAGE_IV_CKAN_20261209"
       ],
       "documentation_url": "https://data.ucar.edu/dataset/ncep-emc-4km-gridded-data-grib-stage-iv-data",
       "access_url": "https://doi.org/10.5065/D6PG1QDD",
@@ -2734,7 +2802,7 @@
         "The 2 February 2024 NOAA Puerto Rico 24-hour source GRIB2 had valid precipitation at San Juan, Vieques, Culebra and St. Thomas. Check the requested file, accumulation, flags and cell in the selected archive.",
         "Which regional River Forecast Center analysis and revision contributed to this Stage IV cell? Check whether its gauges or radar inputs also contribute to the comparison."
       ],
-      "last_checked_date": "2026-11-25",
+      "last_checked_date": "2026-12-26",
       "search_aliases": [
         "weather radar"
       ]
@@ -2822,7 +2890,8 @@
       "limitations": [
         "Reporting effort, observers, and size estimates vary across space and time.",
         "The U.S. severe-hail criterion changed from 0.75 to 1.0 inch in January 2010; thresholds and reporting practice require explicit treatment.",
-        "Several reports can describe one storm. Archive updates can revise older events."
+        "Several reports can describe one storm. Archive updates can revise older events.",
+        "In the inspected 2026 releases, the 19 November details file covers January–August but its locations omit May and June. For January–July, check the 26 October pair as well. Join details and locations by EVENT_ID within each version, keep unmatched reports and count each event once."
       ],
       "dependence_notes": "This is a view of NWS Storm Data. The three NCEI hazard views share one collection, and SPC historical severe-weather compilations overlap that reporting lineage. They are not independent replications.",
       "evidence_ids": [
@@ -2837,7 +2906,10 @@
         "NWS_MARINE",
         "STORM_FSM",
         "STORM_MHL",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/access/storm-events-database/",
       "access_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
@@ -2854,7 +2926,7 @@
         "Historical event-type naming and reporting changes must be checked for the intended period.",
         "For model evaluation, overlap with reports used for training or calibration has not been assessed."
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-26",
       "license_url": "https://www.weather.gov/disclaimer",
       "license_url_label": "NWS use of data and products"
     },
@@ -2885,7 +2957,8 @@
       "limitations": [
         "Observer availability and damage indicators affect both detection and intensity ratings.",
         "The F-to-EF transition in February 2007 requires scale-aware interpretation; unknown ratings remain unknown.",
-        "One physical tornado may cross administrative/reporting boundaries and appear as multiple segments."
+        "One physical tornado may cross administrative/reporting boundaries and appear as multiple segments.",
+        "In the inspected 2026 releases, the 19 November details file covers January–August but its locations omit May and June. For January–July, check the 26 October pair as well. Join details and locations by EVENT_ID within each version, keep unmatched reports and count each event once."
       ],
       "dependence_notes": "This is a view of NWS Storm Data. The three NCEI hazard views share one collection, and SPC historical severe-weather compilations overlap that reporting lineage. They are not independent replications.",
       "evidence_ids": [
@@ -2901,7 +2974,10 @@
         "NWS_MARINE",
         "STORM_FSM",
         "STORM_MHL",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/access/storm-events-database/",
       "access_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
@@ -2918,7 +2994,7 @@
         "Do not copy the inconsistent EF wind ranges in the bulk-format PDF; retain the reported category and refer to NWS EF guidance.",
         "For model evaluation, overlap with training or calibration records has not been assessed."
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-26",
       "license_url": "https://www.weather.gov/disclaimer",
       "license_url_label": "NWS use of data and products"
     },
@@ -2950,7 +3026,8 @@
       "limitations": [
         "Reporting effort and damage-based wind estimation are uneven.",
         "Source type, gust versus sustained semantics, and missing values must be kept.",
-        "Multiple reports may describe the same storm; a missing report is not a negative observation."
+        "Multiple reports may describe the same storm; a missing report is not a negative observation.",
+        "In the inspected 2026 releases, the 19 November details file covers January–August but its locations omit May and June. For January–July, check the 26 October pair as well. Join details and locations by EVENT_ID within each version, keep unmatched reports and count each event once."
       ],
       "dependence_notes": "This is a view of NWS Storm Data. The three NCEI hazard views share one collection, and SPC historical severe-weather compilations overlap that reporting lineage. They are not independent replications.",
       "evidence_ids": [
@@ -2964,7 +3041,10 @@
         "NWS_MARINE",
         "STORM_FSM",
         "STORM_MHL",
-        "V03_NWS_TERMS"
+        "V03_NWS_TERMS",
+        "NCEI_STORM_20261119",
+        "NCEI_LOCATION_PAIR",
+        "NCEI_LOCATION_OCT"
       ],
       "documentation_url": "https://www.ncei.noaa.gov/access/storm-events-database/",
       "access_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
@@ -2981,7 +3061,7 @@
         "Instrument siting, observing height and averaging period may be absent.",
         "For model evaluation, overlap with training or calibration reports has not been assessed."
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-26",
       "license_url": "https://www.weather.gov/disclaimer",
       "license_url_label": "NWS use of data and products"
     },
@@ -2996,7 +3076,7 @@
       "variable": "Radar-derived estimate of maximum hailstone size from the Severe Hail Index",
       "units": "Millimetres in the documented native GRIB2 field; AWIPS display can use inches.",
       "data_nature": "Radar-derived hail-size retrieval using model temperature information",
-      "spatial_support": "Documented 0.01-degree latitude by 0.01-degree longitude grid; effective support varies with radar geometry and processing.",
+      "spatial_support": "Sampled native GRIB2 grid spacing was 0.005° in Hawaii and Guam and 0.01° in CONUS, Alaska and the Caribbean. Effective resolution depends on radar coverage and processing.",
       "temporal_support": "Nominal two-minute updates for MESH. MESHMax window-maximum products are distinct fields with separate temporal support.",
       "temporal_coverage": "Operational transition in 2014. Earlier research products require separate review. Selected AWS field listings begin October 14, 2020.",
       "geographic_coverage": "NOAA MRMS CONUS, Alaska, Hawaii, Caribbean and Guam domains. Radar coverage, usable cells and archive holdings vary.",
@@ -3024,7 +3104,8 @@
         "SCS_IEM_01",
         "R26_MRMS",
         "R2_MRMS_NOAA",
-        "V03_MRMS_OPERATIONS"
+        "V03_MRMS_OPERATIONS",
+        "MRMS_GRID_HEADERS"
       ],
       "documentation_url": "https://www.nssl.noaa.gov/projects/mrms/operational/tables.php",
       "access_url": "https://mrms.ncep.noaa.gov/2D/MESH/",
@@ -3038,11 +3119,11 @@
         "GRIB2 (gzip)"
       ],
       "unresolved_questions": [
-        "No GRIB2 file contents inspected; selected algorithm, actual grid/mask, units and historical completeness remain unverified.",
+        "Sampled GRIB2 headers identify the grid and field. Verify the selected algorithm, units, valid cells and historical completeness for the event.",
         "The older WDTD technical note and v12.2 field table do not establish current deployment status.",
         "For model evaluation, input and calibration overlap has not been assessed."
       ],
-      "last_checked_date": "2026-11-24",
+      "last_checked_date": "2026-12-26",
       "search_aliases": [
         "weather radar"
       ]
@@ -3129,7 +3210,8 @@
       ],
       "limitations": [
         "Station placement samples selected terrain and elevation bands. Snow-pillow bridging, sensor changes and missing dates can affect the series.",
-        "AWDB can revise values. Save the request, retrieval time, flags and units with the observations."
+        "AWDB can revise values. Save the request, retrieval time, flags and units with the observations.",
+        "Station operating dates and the daily WTEQ period can disagree. Check the requested dates in the NRCS response even when a metadata boundary falls inside the project."
       ],
       "dependence_notes": "Check whether a model or gridded snow analysis used the same SNOTEL sites for assimilation, calibration or bias correction before treating them as independent validation.",
       "evidence_ids": [
@@ -3138,7 +3220,8 @@
         "NRCS_AWDB_API",
         "NRCS_SNOTEL_DIRECTORY",
         "NRCS_SNOTEL_WTEQ_SAMPLE",
-        "USDA_DIGITAL_RIGHTS"
+        "USDA_DIGITAL_RIGHTS",
+        "NRCS_SNOTEL_WTEQ_PERIODS"
       ],
       "documentation_url": "https://www.nrcs.usda.gov/resources/education-and-teaching-materials/water-and-climate-data-collection-and-stewardship",
       "access_url": "https://wcc.sc.egov.usda.gov/reportGenerator/",
@@ -3157,7 +3240,7 @@
       "unresolved_questions": [
         "Station and date availability, flags, local representativeness and independence for the proposed comparison."
       ],
-      "last_checked_date": "2026-11-23"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "gleam_v4_2a_actual_evaporation",
@@ -3272,9 +3355,10 @@
         "JRC_FLOODMAP_RP100",
         "JRC_FLOODMAP_SAMPLE",
         "JRC_FLOODMAP_NOTICE",
-        "JRC_FLOODMAP_ODBL"
+        "JRC_FLOODMAP_ODBL",
+        "JRC_RP100_ACCESS_20261226"
       ],
-      "last_checked_date": "2026-12-11",
+      "last_checked_date": "2026-12-26",
       "vertical_reference": "Water depth in metres above the modeled ground surface. Converting depth to a water-surface elevation requires compatible terrain elevations and their vertical reference.",
       "vertical_reference_sources": [
         "JRC_FLOODMAP_README"
@@ -3295,7 +3379,7 @@
       "data_nature": "Snow model analysis with assimilated ground, airborne and satellite observations",
       "spatial_support": "Nominal 1 km WGS84 grid at 1/120°. Values represent grid-scale estimates. Use the header for the file date.",
       "temporal_support": "Daily state estimate. The checked SWE header gives 06:00 UTC. Use the valid time in each header.",
-      "temporal_coverage": "Masked files begin 2003-09-30. NSIDC lists missing days and SWE-specific errors. The latest reviewed monthly directory listed files through 2026-11-23.",
+      "temporal_coverage": "Masked files start September 30, 2003. The latest directory check reaches December 26, 2026. NSIDC lists missing dates and SWE errors.",
       "geographic_coverage": "Conterminous United States (masked grid). Cells can be missing inside the rectangular grid, including over water and across borders.",
       "supported_use_cases": [
         "Assess daily snow-water storage and seasonal snowpack patterns.",
@@ -3309,7 +3393,9 @@
       "limitations": [
         "The model and assimilated observations have elevation and terrain-dependent errors.",
         "Grid registration changed on 2013-10-01. Read the matching header before comparing dates.",
-        "Check the provider errata. On 2005-07-31 the masked SWE file contains erroneous zeros."
+        "Check the provider errata. On 2005-07-31 the masked SWE file contains erroneous zeros.",
+        "From 2014-10-09 through 2019-10-10, affected SNODAS cells near water bodies and coasts can show false zero SWE. Check the NSIDC repair mask on the unmasked grid and verify grid alignment before using it with a masked file. Treat affected zeros as missing.",
+        "Some high-elevation cells can accumulate unrealistically high SWE. Check extremes against independent evidence."
       ],
       "dependence_notes": "NOHRSC combines snow modeling with observed meteorology and snow data. SNOTEL and other observations can enter the analysis. Check input overlap before using a station as independent validation.",
       "documentation_url": "https://nsidc.org/data/g02158/versions/1",
@@ -3339,9 +3425,10 @@
         "SNODAS_GAPS",
         "SNODAS_FILES",
         "SNODAS_SAMPLE",
-        "SNODAS_NWS_TERMS"
+        "SNODAS_NWS_TERMS",
+        "SNODAS_MASKED_20261226"
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "noaa_atlas14_precip_frequency",
@@ -3590,7 +3677,7 @@
       "data_nature": "Station precipitation interpolated using climate and terrain. From January 2002, Stage IV radar–gauge estimates can contribute in the central and eastern U.S.",
       "spatial_support": "4 km CONUS grid. Local terrain and station coverage affect representativeness.",
       "temporal_support": "Daily total for the 24 hours ending at 12 UTC on the labeled day. Compare station observation-day boundaries.",
-      "temporal_coverage": "Daily CONUS precipitation begins in 1981. The November 23, 2026 archive contains the dated 4 km precipitation raster. Recent PRISM grids can be revised.",
+      "temporal_coverage": "Daily CONUS precipitation begins in 1981. The checked 4 km archive includes December 25, 2026. Recent grids can change.",
       "geographic_coverage": "Conterminous U.S. raster. Check edge and coastal cells against the data mask.",
       "supported_use_cases": [
         "Summarize observed-based daily rainfall over catchments or characterize antecedent precipitation."
@@ -3609,7 +3696,8 @@
         "PRISM_CONUS_DAILY_PPT_ACCESS",
         "PRISM_CONUS_DAILY_PPT_REF1",
         "PRISM_CONUS_DAILY_PPT_TERMS",
-        "PRISM_DAILY_20261123"
+        "PRISM_DAILY_20261123",
+        "PRISM_DAILY_20261225"
       ],
       "documentation_url": "https://prism.oregonstate.edu/data/",
       "access_url": "https://prism.oregonstate.edu/downloads/",
@@ -3628,7 +3716,7 @@
       "unresolved_questions": [
         "The PRISM daily route was checked. Do the grid edition, station-supported terrain and 24-hour reporting day ending at 12 UTC match the comparison period, and is the downloaded grid provisional?"
       ],
-      "last_checked_date": "2026-11-30"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "daymet_v4r1_daily_prcp",
@@ -3698,7 +3786,7 @@
       "data_nature": "Gridded meteorological forcing blending station-derived climatology and regional weather data",
       "spatial_support": "1/24° CONUS grid, approximately 4 km. Effective spatial detail depends on the source fields.",
       "temporal_support": "Daily precipitation. The nominal gridMET day runs from 07 UTC to 07 UTC (midnight Mountain Standard Time). Verify the source period before pairing with gauges.",
-      "temporal_coverage": "Daily CONUS precipitation begins in 1979. On November 24, 2026 the provider time axis and a sampled land cell reached November 22. Recent data can be revised.",
+      "temporal_coverage": "Daily CONUS precipitation begins in 1979. The time axis and a sampled Kansas cell reach December 24, 2026. Recent data can change.",
       "geographic_coverage": "Contiguous United States. Use the original raster mask near coastlines and domain edges.",
       "supported_use_cases": [
         "Assess daily rainfall and antecedent moisture inputs alongside other gridMET meteorological variables."
@@ -3714,7 +3802,8 @@
         "GRIDMET_DAILY_PRECIPITATION_DOC",
         "GRIDMET_DAILY_PRECIPITATION_ACCESS",
         "GRIDMET_DAILY_PRECIPITATION_REF1",
-        "GRIDMET_DAILY_20261122"
+        "GRIDMET_DAILY_20261122",
+        "GRIDMET_DAILY_20261224"
       ],
       "documentation_url": "https://www.climatologylab.org/gridmet.html",
       "access_url": "https://www.northwestknowledge.net/metdata/data/",
@@ -3732,7 +3821,7 @@
       "unresolved_questions": [
         "The gridMET precipitation route was reviewed. Verify the selected daily grid’s reporting interval and missing cells, the local terrain represented by the grid, and the gauges shared with the comparison."
       ],
-      "last_checked_date": "2026-12-11"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "nldas2_hourly_forcing_precip",
@@ -3749,7 +3838,7 @@
       "data_nature": "Gauge-based precipitation forcing with spatial adjustment and hourly disaggregation",
       "spatial_support": "1/8° grid over central North America, approximately 12–14 km. This record selects precipitation in File A.",
       "temporal_support": "One-hour precipitation accumulation. Read interval time coordinates before daily aggregation.",
-      "temporal_coverage": "January 1, 1979 onward. Public granules were listed through November 20, 2026.",
+      "temporal_coverage": "Hourly timestamps begin at 13:00 UTC on January 1, 1979. The first UTC day is incomplete. The dated listing covers all 24 hours of December 22, 2026 and the first 12 hours of December 23.",
       "geographic_coverage": "25–53°N and 125–67°W. Portions of southern Canada and northern Mexico are included; source inputs differ by region.",
       "supported_use_cases": [
         "Prepare historical hydrological model precipitation forcing with explicit hourly totals and grid support."
@@ -3765,7 +3854,11 @@
         "NLDAS2_HOURLY_FORCING_PRECIP_DOC",
         "NLDAS2_HOURLY_FORCING_PRECIP_ACCESS",
         "NLDAS2_HOURLY_FORCING_PRECIP_TERMS",
-        "NLDAS2_HOURLY_FORCING_PRECIP_CMR"
+        "NLDAS2_HOURLY_FORCING_PRECIP_CMR",
+        "NLDAS2_FIRST_HOUR",
+        "NLDAS2_FILE_A_20261223",
+        "NLDAS_LEAP_MIDNIGHT",
+        "NLDAS_FILE_A_CELL_METHOD"
       ],
       "documentation_url": "https://ldas.gsfc.nasa.gov/nldas/v2/forcing",
       "access_url": "https://doi.org/10.5067/THUF4J1RLSYG",
@@ -3784,7 +3877,7 @@
       "unresolved_questions": [
         "CMR listed an NLDAS-2 hourly forcing granule. Which hourly precipitation accumulation and regional disaggregation inputs apply, including Stage II radar or a documented fallback for that date?"
       ],
-      "last_checked_date": "2026-12-10"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "usdm_weekly_drought",
@@ -3799,7 +3892,7 @@
       "data_nature": "Weekly expert synthesis of physical indicators, observations and local impact reports",
       "spatial_support": "Regional drought-class polygons. A polygon can cross many watersheds and contains no within-class intensity measurement.",
       "temporal_support": "Weekly map valid Tuesday and normally released Thursday. Compare editions by their valid date.",
-      "temporal_coverage": "The weekly GIS archive begins January 4, 2000. The November 17, 2026 merged shapefile was checked on November 24. D0–D4 polygons occur only where a class is mapped that week.",
+      "temporal_coverage": "Weekly GIS editions start January 4, 2000. The latest checked Tuesday is December 22, 2026. D0–D4 polygons occur only where a class is mapped.",
       "geographic_coverage": "The national polygon archive covers the contiguous U.S., Alaska, Hawaii and Puerto Rico. The U.S. Virgin Islands have separate island assessments. Separate USAPI drought assessments cover the U.S.-affiliated Pacific islands.",
       "supported_use_cases": [
         "Report the fraction of a project area in each mutually exclusive weekly drought class."
@@ -3817,7 +3910,8 @@
         "USDM_WEEKLY_DROUGHT_REF1",
         "USDM_WEEKLY_DROUGHT_TERMS",
         "USDM_ISLAND_ASSESSMENTS",
-        "USDM_PACIFIC_ASSESSMENTS"
+        "USDM_PACIFIC_ASSESSMENTS",
+        "USDM_20261222"
       ],
       "documentation_url": "https://droughtmonitor.unl.edu/About/WhatistheUSDM.aspx",
       "access_url": "https://droughtmonitor.unl.edu/Data/shapefiles_m/",
@@ -3836,7 +3930,7 @@
       "unresolved_questions": [
         "The weekly U.S. Drought Monitor route was reviewed. Which Tuesday valid date and polygon edition cover the project, and are class areas derived from mutually exclusive categories?"
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "smap_l3_enhanced_surface_moisture",
@@ -3852,7 +3946,7 @@
       "data_nature": "Enhanced passive L-band satellite soil-moisture retrieval",
       "spatial_support": "9 km EASE-Grid posting. The microwave footprint is coarser than the posting. Select the global or relevant polar grid.",
       "temporal_support": "Daily granules contain separate AM/PM swath retrievals; dates can lack a valid pass.",
-      "temporal_coverage": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026. The file index includes the 2019 and 2022 outages and isolated missing days.",
+      "temporal_coverage": "Since March 31, 2015. Global listings reach December 25, 2026, with outages in 2019 and 2022 and isolated missing dates. November 19, 2026 is now listed.",
       "geographic_coverage": "Global/polar land grids within collection coverage; retrieval eligibility varies with orbit, frozen soils and surface type.",
       "supported_use_cases": [
         "Assess shallow wetness anomalies and antecedent surface conditions using quality-screened retrievals."
@@ -3873,7 +3967,8 @@
         "SMAP_L3_ENHANCED_SURFACE_MOISTURE_CMR",
         "SMAP_2019_SAFE_MODE",
         "SMAP_2019_RECOVERY",
-        "V03_SMAP_L3_DAYS"
+        "V03_SMAP_L3_DAYS",
+        "SPL3SMP_E_20261225"
       ],
       "documentation_url": "https://nsidc.org/data/spl3smp_e/versions/6",
       "access_url": "https://doi.org/10.5067/M20OXIZHY3RJ",
@@ -3891,7 +3986,7 @@
       "unresolved_questions": [
         "CMR listed an enhanced L3 granule. Which AM or PM pass, retrieval-quality bits and frozen-land or open-water conditions support use of a surface retrieval on the project dates?"
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "smap_l4_surface_rootzone_moisture",
@@ -3907,7 +4002,7 @@
       "data_nature": "Land model analysis assimilating SMAP brightness temperatures",
       "spatial_support": "9 km EASE-Grid 2.0 estimates over land. Root-zone water is a modeled state informed indirectly by the observations.",
       "temporal_support": "Three-hourly geophysical fields. Inspect the model time bounds and analysis quality.",
-      "temporal_coverage": "March 31, 2015 onward. The reviewed version had CMR granules through November 2026.",
+      "temporal_coverage": "Since March 31, 2015. Three-hour model estimates are listed through December 24, 2026. Model output can continue during satellite outages.",
       "geographic_coverage": "Global land grid between approximately 85°S and 85°N. Inspect the native land mask and quality fields.",
       "supported_use_cases": [
         "Assess root-zone moisture storage anomalies for drought studies, or antecedent surface wetness for flood studies."
@@ -3929,7 +4024,9 @@
         "SMAP_2019_SAFE_MODE",
         "SMAP_2019_RECOVERY",
         "V03_SMAP_ASSIMILATION",
-        "SMAP_L4_V8_GUIDE"
+        "SMAP_L4_V8_GUIDE",
+        "SPL4SMGP_20261224",
+        "SMAP_L4_MIDNIGHT"
       ],
       "documentation_url": "https://nsidc.org/data/spl4smgp/versions/8",
       "access_url": "https://doi.org/10.5067/T5RUATAQREF8",
@@ -3947,7 +4044,7 @@
       "unresolved_questions": [
         "CMR listed an L4 granule. Which modeled three-hour field and depth represent the selected root zone, and were contemporaneous SMAP observations available for assimilation during the period?"
       ],
-      "last_checked_date": "2026-11-24"
+      "last_checked_date": "2026-12-26"
     },
     {
       "product_id": "openet_ensemble_monthly_v2",
@@ -4023,7 +4120,8 @@
         "Latent heat flux, potential ET, an instantaneous flux or an unweighted mean across unequal composite lengths."
       ],
       "limitations": [
-        "ET and PET have different meanings. Apply QA, scale and fill rules separately to ET; year-end gap filling introduces latency."
+        "ET and PET have different meanings. Apply QA, scale and fill rules separately to ET; year-end gap filling introduces latency.",
+        "Terra observations ended on December 1, 2026. A complete 2026 gap-filled release has not been verified."
       ],
       "dependence_notes": "Satellite vegetation properties and reanalysis forcing enter the ET model; overlap with other modeled ET products affects validation.",
       "evidence_ids": [
@@ -4031,7 +4129,9 @@
         "MODIS_MOD16A2GF_ACTUAL_ET_ACCESS",
         "MODIS_MOD16A2GF_ACTUAL_ET_REF1",
         "MODIS_MOD16A2GF_ACTUAL_ET_TERMS",
-        "MODIS_MOD16A2GF_ACTUAL_ET_CMR"
+        "MODIS_MOD16A2GF_ACTUAL_ET_CMR",
+        "TERRA_EOS_20261201",
+        "MOD16A2GF_2025"
       ],
       "documentation_url": "https://doi.org/10.5067/MODIS/MOD16A2GF.061",
       "access_url": "https://search.earthdata.nasa.gov/search/granules?p=C2565791021-LPCLOUD",
@@ -4049,7 +4149,7 @@
       "unresolved_questions": [
         "CMR listed a MOD16A2GF.061 granule. Do the actual ET values pass the fill, non-vegetated and QA checks, and does the scaled composite sum cover eight days or the shorter year-end interval?"
       ],
-      "last_checked_date": "2026-11-23",
+      "last_checked_date": "2026-12-26",
       "search_aliases": [
         "ET",
         "evapotranspiration",
